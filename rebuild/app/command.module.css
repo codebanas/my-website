@@ -59,6 +59,7 @@
 .panel {
   --muted-text: #d0d0d0;
   box-sizing: border-box;
+  container: cli-panel / inline-size;
   flex: none;
   min-height: 128px;
   padding: 12px 12px 12px 16px;
@@ -156,7 +157,7 @@
   font-size: 13px;
   line-height: 20px;
   flex-wrap: wrap;
-  row-gap: 4px;
+  row-gap: 16px;
 }
 
 .footer p {
@@ -173,7 +174,8 @@
   white-space: nowrap;
 }
 
-@media (max-width: 480px) {
+/* The legal copy, version, gap, and right padding take 808px on one line. */
+@container cli-panel (inline-size < 808px) {
   .footer {
     padding-right: 4px;
     flex-flow: column nowrap;
