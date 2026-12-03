@@ -1,19 +1,22 @@
 .dock {
   --muted-text: rgb(245 245 245 / 75%);
+  --dock-top: calc(72px + var(--visual-viewport-top, 0px));
+  --dock-bottom: calc(32px + var(--visual-viewport-bottom, 0px));
+  --dock-height: calc(100dvh - var(--dock-top) - var(--dock-bottom));
   position: fixed;
   inset-inline: 0;
-  bottom: 32px;
+  bottom: var(--dock-bottom);
   z-index: 1;
   width: min(960px, calc(100% - 32px));
   margin-inline: auto;
   display: flex;
   flex-direction: column;
   gap: 48px;
-  max-height: calc(100dvh - 104px);
+  max-height: var(--dock-height);
 }
 
 .dock:has(.menu[hidden]) {
-  top: 72px;
+  top: var(--dock-top);
   max-height: none;
   justify-content: flex-end;
   gap: 64px;
@@ -122,7 +125,7 @@
   box-sizing: border-box;
   min-width: 0;
   min-height: 32px;
-  max-height: max(32px, calc(100dvh - 200px));
+  max-height: max(32px, calc(var(--dock-height) - 96px));
   padding: 2px 0;
   border: 0;
   font: inherit;
@@ -203,6 +206,7 @@
 
 @media (max-width: 640px) {
   .panel {
+    min-height: 0;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
@@ -214,7 +218,6 @@
   }
 
   .panel:has(.input:focus) {
-    min-height: 0;
     grid-template-rows: auto 0fr;
     row-gap: 0;
   }
@@ -226,11 +229,15 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .panel {
-      transition: grid-template-rows 180ms ease, min-height 180ms ease, row-gap 180ms ease;
+      transition: grid-template-rows 360ms ease-in-out, row-gap 360ms ease-in-out;
     }
 
     .footer {
-      transition: opacity 180ms ease, visibility 180ms;
+      transition: opacity 220ms ease 140ms, visibility 360ms;
+    }
+
+    .panel:has(.input:focus) .footer {
+      transition-delay: 0ms;
     }
   }
 }

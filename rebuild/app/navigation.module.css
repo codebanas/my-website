@@ -1,4 +1,7 @@
 .header {
+  position: fixed;
+  inset: var(--visual-viewport-top, 0px) 0 auto;
+  z-index: 2;
   background: linear-gradient(to bottom, var(--dark) 50%, transparent);
   color: #f5f5f5;
   font: var(--weight-regular) 14px / 28px var(--font-geist-sans);

@@ -72,6 +72,32 @@ export default function HomePage() {
   const menuTimeline = useRef(null);
 
   useLayoutEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+
+    const rootStyle = document.documentElement.style;
+    function updateViewportInsets() {
+      const unzoomed = viewport.scale === 1;
+      const top = unzoomed ? Math.max(0, viewport.offsetTop) : 0;
+      const bottom = unzoomed ? Math.max(0, window.innerHeight - viewport.height - top) : 0;
+      rootStyle.setProperty("--visual-viewport-top", `${top}px`);
+      rootStyle.setProperty("--visual-viewport-bottom", `${bottom}px`);
+    }
+
+    updateViewportInsets();
+    viewport.addEventListener("resize", updateViewportInsets);
+    viewport.addEventListener("scroll", updateViewportInsets);
+    window.addEventListener("resize", updateViewportInsets);
+    return () => {
+      viewport.removeEventListener("resize", updateViewportInsets);
+      viewport.removeEventListener("scroll", updateViewportInsets);
+      window.removeEventListener("resize", updateViewportInsets);
+      rootStyle.removeProperty("--visual-viewport-top");
+      rootStyle.removeProperty("--visual-viewport-bottom");
+    };
+  }, []);
+
+  useLayoutEffect(() => {
     const menu = menuRef.current;
     const animation = gsap.context(() => {
       const timeline = gsap.timeline({
