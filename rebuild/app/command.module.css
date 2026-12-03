@@ -91,7 +91,7 @@
   overflow-y: auto;
   scrollbar-width: none;
   padding-inline: 16px;
-  font-family: var(--font-helvetica);
+  font-family: var(--font-archivo);
 }
 
 .menu h2 {
@@ -113,7 +113,7 @@
   /* Fit four rows between the header clearance and the fixed panel. */
   font-size: clamp(16px, min(10vw, calc((100dvh - 358px) / 4)), 96px);
   line-height: 1;
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
   letter-spacing: -0.02em;
 }
 
