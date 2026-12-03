@@ -9,6 +9,7 @@ const menuItems = ["CLI Pricing", "What’s a CLI?", "Contact", "Legal"];
 
 export default function HomePage() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [command, setCommand] = useState("");
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
   const menuTimeline = useRef(null);
@@ -105,13 +106,18 @@ export default function HomePage() {
         </section>
           <section className={styles.panel} aria-label="Codebanas CLI">
             <div className={styles.controls}>
-              <input
-                className={styles.input}
-                aria-label="Type command"
-                placeholder="/Type Command"
-                autoComplete="off"
-                spellCheck={false}
-              />
+              <div className={styles.commandField} data-command={command}>
+                <textarea
+                  className={styles.input}
+                  aria-label="Type command"
+                  placeholder="/Type Command"
+                  rows={1}
+                  value={command}
+                  onChange={event => setCommand(event.target.value)}
+                  autoComplete="off"
+                  spellCheck={false}
+                />
+              </div>
               <button className={styles.submit} type="button" aria-label="Run command" disabled>
                 <img src="/cli/submit.svg" width="32" height="32" alt="" />
               </button>
