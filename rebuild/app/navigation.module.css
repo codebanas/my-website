@@ -57,23 +57,7 @@
 }
 
 .clear {
-  gap: 8px;
-}
-
-@keyframes clearIconSpin {
-  0%, 98.5% {
-    transform: rotate(0turn);
-  }
-
-  100% {
-    transform: rotate(1turn);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .clear img {
-    animation: clearIconSpin 60s ease-in-out infinite;
-  }
+  perspective: 160px;
 }
 
 .menuToggle {
