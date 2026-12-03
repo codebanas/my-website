@@ -1,8 +1,7 @@
 .dock {
   --muted-text: rgb(245 245 245 / 75%);
-  --dock-gap: 32px;
   --dock-top: calc(72px + var(--visual-viewport-top, 0px));
-  --dock-bottom: calc(var(--dock-gap) + var(--visual-viewport-bottom, 0px));
+  --dock-bottom: calc(max(20px, env(safe-area-inset-bottom)) + var(--visual-viewport-bottom, 0px));
   --dock-height: calc(100dvh - var(--dock-top) - var(--dock-bottom));
   position: fixed;
   inset-inline: 0;
@@ -218,10 +217,6 @@
 }
 
 @media (max-width: 640px) {
-  .dock {
-    --dock-gap: max(20px, env(safe-area-inset-bottom));
-  }
-
   .panel {
     min-height: 0;
     display: grid;
