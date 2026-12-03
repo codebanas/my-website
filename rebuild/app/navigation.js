@@ -1,6 +1,6 @@
 import styles from "./navigation.module.css";
 
-export default function Navigation() {
+export default function Navigation({ menuOpen, onMenuToggle, menuButtonRef }) {
   return (
     <header className={styles.header}>
       <nav className={styles.nav} aria-label="Main navigation">
@@ -15,8 +15,16 @@ export default function Navigation() {
             <img src="/nav/clear.svg" alt="" />
             <span>Clear CLI</span>
           </button>
-          <button className={styles.close} type="button" aria-label="Close CLI" disabled>
-            <span className={styles.cross}>
+          <button
+            ref={menuButtonRef}
+            className={styles.menuToggle}
+            type="button"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            aria-controls="cli-menu"
+            onClick={onMenuToggle}
+          >
+            <span className={styles.menuIcon} aria-hidden="true">
               <img src="/nav/close-up.svg" alt="" />
               <img src="/nav/close-down.svg" alt="" />
             </span>

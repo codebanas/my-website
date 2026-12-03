@@ -8,7 +8,7 @@
 .brand,
 .actions,
 .clear,
-.close {
+.menuToggle {
   display: flex;
   align-items: center;
 }
@@ -44,7 +44,7 @@
 }
 
 .clear,
-.close {
+.menuToggle {
   padding: 0;
   border: 0;
   background: none;
@@ -57,27 +57,50 @@
   gap: 8px;
 }
 
-.cross {
+.menuToggle {
+  min-width: 32px;
+  min-height: 32px;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.menuIcon {
   position: relative;
   display: grid;
   place-items: center;
-  width: 16px;
+  width: 21px;
   height: 16px;
 }
 
-.cross img {
+.menuIcon img {
   position: absolute;
+  transition: transform 220ms cubic-bezier(0.2, 0.75, 0.25, 1);
 }
 
-.cross img:first-child {
+.menuIcon img:first-child {
+  transform: translateY(4.025px);
+}
+
+.menuIcon img:last-child {
+  transform: translateY(-4.025px);
+}
+
+.menuToggle[aria-expanded="true"] .menuIcon img:first-child {
   transform: rotate(-45deg);
 }
 
-.cross img:last-child {
+.menuToggle[aria-expanded="true"] .menuIcon img:last-child {
   transform: translateX(0.26px) rotate(45deg);
 }
 
-.brand:focus-visible {
+@media (prefers-reduced-motion: reduce) {
+  .menuIcon img {
+    transition: none;
+  }
+}
+
+.brand:focus-visible,
+.menuToggle:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 4px;
 }

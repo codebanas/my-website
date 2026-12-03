@@ -1,6 +1,5 @@
 import localFont from "next/font/local";
 import "./globals.css";
-import Navigation from "./navigation";
 
 const helveticaNeue = localFont({
   src: [
@@ -32,7 +31,6 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body className={helveticaNeue.variable}>
-        <Navigation />
         {children}
       </body>
     </html>

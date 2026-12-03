@@ -1,5 +1,4 @@
-.panel {
-  box-sizing: border-box;
+.dock {
   position: fixed;
   inset-inline: 0;
   bottom: 32px;
@@ -7,6 +6,15 @@
   width: min(960px, calc(100% - 32px));
   min-height: 128px;
   margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  max-height: calc(100dvh - 104px);
+}
+
+.panel {
+  box-sizing: border-box;
+  flex: none;
   padding: 12px;
   display: flex;
   flex-direction: column;
@@ -75,4 +83,52 @@
 .footer .version {
   margin-inline-start: auto;
   white-space: nowrap;
+}
+
+.menu {
+  box-sizing: border-box;
+  min-height: 0;
+  overflow-y: auto;
+  padding-inline: 16px;
+  font-family: var(--font-archivo);
+}
+
+.menu h2 {
+  margin: 0 0 20px;
+  color: rgb(245 245 245 / 65%);
+  font-size: 16px;
+  line-height: 21.3px;
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.02em;
+}
+
+.menu ul {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: rgb(245 245 245 / 90%);
+  font-size: clamp(32px, 10vw, 96px);
+  line-height: 1;
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.02em;
+}
+
+.legal {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.legalArrow {
+  display: grid;
+  place-items: center;
+  width: 67.654px;
+  height: 67.654px;
+}
+
+.legalArrow img {
+  display: block;
+  transform: rotate(-135deg);
 }
