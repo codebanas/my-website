@@ -210,7 +210,10 @@ export default function HomePage() {
                     onChange={event => setCommand(event.target.value)}
                     onFocus={() => setCommandFocused(true)}
                     onBlur={() => setCommandFocused(false)}
+                    inputMode="text"
+                    autoCapitalize="none"
                     autoComplete="off"
+                    autoCorrect="off"
                     spellCheck={false}
                   />
                 </div>
