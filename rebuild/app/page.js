@@ -137,7 +137,9 @@ export default function HomePage() {
                 By using the Codebanas CLI, you agree to the <strong>Terms of Use</strong>.
                 {" "}Our <strong>Privacy Policy</strong> explains how we handle your information.
               </p>
-              <p className={styles.version}>Version 1.0</p>
+              <p className={styles.version}>
+                <span>Version</span>{" "}<span>1.0</span>
+              </p>
             </footer>
           </section>
       </main>

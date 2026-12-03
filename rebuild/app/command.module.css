@@ -177,12 +177,15 @@
   .footer {
     padding-right: 4px;
     flex-flow: column nowrap;
+    align-items: stretch;
     gap: 16px;
-    text-align: center;
+    text-align: left;
   }
 
   .footer .version {
     margin-inline-start: 0;
+    display: flex;
+    justify-content: space-between;
   }
 }
 
