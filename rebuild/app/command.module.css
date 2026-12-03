@@ -14,8 +14,7 @@
   gap: 16px;
   border: 1px solid rgb(245 245 245 / 10%);
   border-radius: 20px;
-  background: rgb(38 38 38 / 90%);
-  backdrop-filter: blur(12.5px);
+  background: #242424;
 }
 
 .controls,
