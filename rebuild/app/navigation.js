@@ -12,7 +12,7 @@ export default function Navigation({ menuOpen, onMenuToggle, menuButtonRef }) {
         </a>
         <div className={styles.actions} aria-label="CLI controls">
           <button className={styles.clear} type="button" disabled>
-            <img src="/nav/clear.svg" alt="" />
+            <img src="/nav/clear.svg" width="12" height="12" alt="" />
             <span>Clear CLI</span>
           </button>
           <button
