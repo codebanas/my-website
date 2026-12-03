@@ -1,7 +1,7 @@
 .header {
   background: linear-gradient(to bottom, var(--dark) 50%, transparent);
   color: #f5f5f5;
-  font: var(--weight-regular) 14px / 28px var(--font-helvetica);
+  font: var(--weight-regular) 14px / 28px var(--font-geist-sans);
 }
 
 .nav,

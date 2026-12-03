@@ -40,7 +40,7 @@ body {
   min-height: 100%;
   background: #0d0d0d;
   color: var(--color-white);
-  font-family: var(--font-helvetica-neue), Arial, sans-serif;
+  font-family: var(--font-geist-sans);
   font-weight: var(--font-weight-regular);
   font-synthesis: none;
   letter-spacing: normal;
