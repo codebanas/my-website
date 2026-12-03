@@ -11,31 +11,54 @@ export default function HomePage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
+  const menuTimeline = useRef(null);
 
   useLayoutEffect(() => {
-    if (!menuOpen) return;
-
     const menu = menuRef.current;
-    const motion = gsap.matchMedia();
+    const animation = gsap.context(() => {
+      const timeline = gsap.timeline({
+        paused: true,
+        onReverseComplete: () => { menu.hidden = true; },
+      });
+      menuTimeline.current = timeline;
 
-    motion.add("(prefers-reduced-motion: no-preference)", () => {
-      const timeline = gsap.timeline();
+      timeline.fromTo(menu.querySelector("h2"), { opacity: 0 }, {
+        opacity: 1,
+        duration: 0.16,
+      }, 0);
 
       menu.querySelectorAll("li").forEach((row, index) => {
         const start = index * 0.055;
         timeline
-          .fromTo(row, { y: 12 }, { y: 0, duration: 0.44, ease: "back.out(1.8)", clearProps: "transform" }, start)
+          .fromTo(row, { y: 12 }, { y: 0, duration: 0.44, ease: "back.out(1.8)", force3D: false }, start)
           .fromTo(row.querySelectorAll("[data-menu-letter]"), { opacity: 0 }, {
             opacity: 1,
             duration: 0.1,
             stagger: 0.018,
             ease: "power1.out",
-            clearProps: "opacity",
           }, start);
       });
-    });
+    }, menu);
 
-    return () => motion.revert();
+    return () => animation.revert();
+  }, []);
+
+  useLayoutEffect(() => {
+    const menu = menuRef.current;
+    const timeline = menuTimeline.current;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      timeline.pause().progress(menuOpen ? 1 : 0, true);
+      menu.hidden = !menuOpen;
+    } else if (menuOpen) {
+      menu.hidden = false;
+      timeline.play();
+    } else if (timeline.time() > 0) {
+      timeline.reverse();
+    } else {
+      timeline.pause();
+      menu.hidden = true;
+    }
   }, [menuOpen]);
 
   useEffect(() => {
@@ -60,7 +83,7 @@ export default function HomePage() {
         onMenuToggle={() => setMenuOpen(open => !open)}
       />
       <main className={styles.dock}>
-        <section id="cli-menu" ref={menuRef} className={styles.menu} aria-labelledby="cli-menu-heading" hidden={!menuOpen}>
+        <section id="cli-menu" ref={menuRef} className={styles.menu} aria-labelledby="cli-menu-heading" aria-hidden={!menuOpen} inert={!menuOpen} hidden>
           <h2 id="cli-menu-heading">Menu</h2>
           <ul>
             {menuItems.map(label => (
