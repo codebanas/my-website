@@ -24,12 +24,26 @@
   min-height: min-content;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
   text-align: center;
 }
 
 .menu:not([hidden]) + .welcome {
   display: none;
+}
+
+.homeAnimation {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.homeAnimation img {
+  display: block;
+  max-height: 100%;
+  object-fit: contain;
+  filter: grayscale(1);
 }
 
 .welcome h1 {

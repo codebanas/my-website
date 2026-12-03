@@ -105,6 +105,10 @@ export default function HomePage() {
           </ul>
         </section>
         <section className={styles.welcome} aria-labelledby="welcome-heading">
+          <picture className={styles.homeAnimation}>
+            <source media="(prefers-reduced-motion: reduce)" srcSet="/cli/home-animation-still.webp" />
+            <img src="/cli/home-animation.webp" width="137" height="48" alt="" />
+          </picture>
           <h1 id="welcome-heading">Hello, what's for today?</h1>
         </section>
           <section className={styles.panel} aria-label="Codebanas CLI">
