@@ -13,6 +13,7 @@
 }
 
 .panel {
+  --muted-text: #d0d0d0;
   box-sizing: border-box;
   flex: none;
   min-height: 128px;
@@ -24,8 +25,7 @@
   border: 1px solid rgb(245 245 245 / 10%);
   border-radius: 20px;
   background: #242424;
-  text-rendering: geometricPrecision;
-  -webkit-font-smoothing: antialiased;
+  font-family: Arial, sans-serif;
 }
 
 .controls,
@@ -43,9 +43,11 @@
 .commandEntry {
   display: flex;
   align-items: flex-start;
+  gap: 2px;
   min-width: 0;
   flex: 1;
-  font: var(--weight-regular) 16px / 28px var(--font-helvetica);
+  font-size: 16px;
+  line-height: 28px;
 }
 
 .commandPrefix {
@@ -87,8 +89,6 @@
   background: transparent;
   color: #f5f5f5;
   outline: none;
-  text-rendering: inherit;
-  -webkit-font-smoothing: inherit;
 }
 
 .input::placeholder {
@@ -110,8 +110,8 @@
 .footer {
   padding-right: 8px;
   color: var(--muted-text);
-  font-size: 12px;
-  line-height: 18px;
+  font-size: 13px;
+  line-height: 20px;
   flex-wrap: wrap;
   row-gap: 4px;
 }
