@@ -108,7 +108,7 @@
 }
 
 .footer {
-  margin-right: -4px;
+  padding-right: 8px;
   color: var(--muted-text);
   font-size: 12px;
   line-height: 18px;
