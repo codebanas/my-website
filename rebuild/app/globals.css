@@ -6,21 +6,34 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: Archivo;
+  src: url("/fonts/archivo-latin-wght-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 :root {
   --dark: #0D0D0D;
   --font-archivo: Archivo, Arial, sans-serif;
-  --font-helvetica: "Helvetica Neue", Helvetica, var(--font-archivo);
+  --weight-thin: 100;
+  --weight-extra-light: 200;
   --weight-light: 300;
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
   --weight-bold: 700;
+  --weight-extra-bold: 800;
+  --weight-black: 900;
 }
 
 body {
   min-height: 100vh;
   margin: 0;
   background-color: var(--dark);
+  --font-helvetica: var(--font-helvetica-neue), "Helvetica Neue", Helvetica, var(--font-archivo);
   font-family: var(--font-helvetica);
+  font-synthesis: none;
   font-weight: var(--weight-regular);
 }
