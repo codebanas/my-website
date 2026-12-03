@@ -104,6 +104,9 @@ export default function HomePage() {
             ))}
           </ul>
         </section>
+        <section className={styles.welcome} aria-labelledby="welcome-heading">
+          <h1 id="welcome-heading">Hello, what's for today?</h1>
+        </section>
           <section className={styles.panel} aria-label="Codebanas CLI">
             <div className={styles.controls}>
               <div className={styles.commandEntry}>
