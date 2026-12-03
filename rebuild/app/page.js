@@ -159,6 +159,8 @@ export default function HomePage() {
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [menuOpen]);
 
+  const showTyping = commandFocused || command.length > 0;
+
   return (
     <>
       <Navigation
@@ -188,11 +190,11 @@ export default function HomePage() {
           </ul>
         </section>
         <section className={styles.welcome} aria-labelledby="welcome-heading">
-          <picture className={styles.homeAnimation}>
+          <picture className={styles.homeAnimation} data-typing={showTyping}>
             <source media="(prefers-reduced-motion: reduce)" srcSet="/cli/home-animation-still.webp" />
             <img src="/cli/home-animation.webp" width="137" height="48" alt="" />
           </picture>
-          <WelcomeHeading showTyping={commandFocused || command.length > 0} />
+          <WelcomeHeading showTyping={showTyping} />
         </section>
           <section className={styles.panel} aria-label="Codebanas CLI">
             <div className={styles.controls}>

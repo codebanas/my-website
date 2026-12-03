@@ -49,6 +49,18 @@
   filter: grayscale(1);
 }
 
+.homeAnimation[data-typing="true"] img {
+  opacity: 0;
+  transform: scale(0.7);
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .homeAnimation img {
+    transition: opacity 360ms ease-in-out, transform 360ms ease-in-out, visibility 360ms;
+  }
+}
+
 .welcome h1 {
   position: relative;
   flex: none;
