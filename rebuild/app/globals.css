@@ -1,9 +1,26 @@
+@font-face {
+  font-family: Archivo;
+  src: url("/fonts/archivo-latin-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 :root {
   --dark: #0D0D0D;
+  --font-archivo: Archivo, Arial, sans-serif;
+  --font-helvetica: "Helvetica Neue", Helvetica, var(--font-archivo);
+  --weight-light: 300;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
 }
 
 body {
   min-height: 100vh;
   margin: 0;
   background-color: var(--dark);
+  font-family: var(--font-helvetica);
+  font-weight: var(--weight-regular);
 }

@@ -1,7 +1,7 @@
 .header {
   background: linear-gradient(to bottom, var(--dark) 50%, transparent);
   color: #f5f5f5;
-  font: 500 14px / 28px "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font: var(--weight-regular) 14px / 28px var(--font-helvetica);
 }
 
 .nav,
@@ -22,7 +22,7 @@
 .brand {
   gap: 12px;
   color: inherit;
-  font-weight: 700;
+  font-weight: var(--weight-medium);
   text-decoration: none;
   white-space: nowrap;
 }
