@@ -63,6 +63,89 @@ function WelcomeHeading({ showTyping }) {
   );
 }
 
+function Welcome({ showTyping }) {
+  const welcomeRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const motion = gsap.matchMedia();
+    const compactMotion = "(max-width: 640px) and (prefers-reduced-motion: no-preference)";
+    const touchMotion = "(pointer: coarse) and (prefers-reduced-motion: no-preference)";
+
+    motion.add(`${compactMotion}, ${touchMotion}`, () => {
+      const welcome = welcomeRef.current;
+      const heading = welcome.querySelector("h1");
+      const picture = welcome.querySelector("picture");
+      const image = picture.querySelector("img");
+      const position = { heading: 0, picture: 0 };
+      const offset = { heading: 0, picture: 0 };
+      let destination;
+
+      function draw() {
+        offset.heading = position.heading - destination.heading;
+        offset.picture = position.picture - destination.picture;
+        heading.style.translate = offset.heading ? `0 ${offset.heading}px` : "";
+        picture.style.translate = offset.picture ? `0 ${offset.picture}px` : "";
+      }
+
+      function reset() {
+        gsap.killTweensOf(position);
+        destination = undefined;
+        offset.heading = 0;
+        offset.picture = 0;
+        heading.style.removeProperty("translate");
+        picture.style.removeProperty("translate");
+      }
+
+      function syncLayout() {
+        if (!welcome.getClientRects().length) {
+          reset();
+          return;
+        }
+
+        const dockTop = welcome.parentElement.getBoundingClientRect().top;
+        const imageBox = image.getBoundingClientRect();
+        const next = {
+          heading: heading.getBoundingClientRect().top - dockTop - offset.heading,
+          picture: imageBox.top + imageBox.height / 2 - dockTop - offset.picture,
+        };
+
+        if (!destination) {
+          destination = next;
+          Object.assign(position, next);
+          return;
+        }
+        if (Math.abs(next.heading - destination.heading) < 0.25 && Math.abs(next.picture - destination.picture) < 0.25) return;
+
+        destination = next;
+        // Preserve the painted position across the reflow, then ease to the new layout.
+        draw();
+        gsap.to(position, { ...next, duration: 0.28, ease: "power1.out", overwrite: true, onUpdate: draw });
+      }
+
+      syncLayout();
+      const observer = new ResizeObserver(syncLayout);
+      observer.observe(welcome);
+      observer.observe(picture);
+      return () => {
+        observer.disconnect();
+        reset();
+      };
+    });
+
+    return () => motion.revert();
+  }, []);
+
+  return (
+    <section ref={welcomeRef} className={styles.welcome} aria-labelledby="welcome-heading">
+      <picture className={styles.homeAnimation} data-typing={showTyping}>
+        <source media="(prefers-reduced-motion: reduce)" srcSet="/cli/home-animation-still.webp" />
+        <img src="/cli/home-animation.webp" width="137" height="48" alt="" />
+      </picture>
+      <WelcomeHeading showTyping={showTyping} />
+    </section>
+  );
+}
+
 export default function HomePage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [command, setCommand] = useState("");
@@ -76,7 +159,9 @@ export default function HomePage() {
     if (!viewport) return;
 
     const rootStyle = document.documentElement.style;
+    let frame = 0;
     function updateViewportInsets() {
+      frame = 0;
       const unzoomed = viewport.scale === 1;
       const top = unzoomed ? Math.max(0, viewport.offsetTop) : 0;
       const bottom = unzoomed ? Math.max(0, window.innerHeight - viewport.height - top) : 0;
@@ -84,14 +169,19 @@ export default function HomePage() {
       rootStyle.setProperty("--visual-viewport-bottom", `${bottom}px`);
     }
 
+    function scheduleViewportUpdate() {
+      if (!frame) frame = requestAnimationFrame(updateViewportInsets);
+    }
+
     updateViewportInsets();
-    viewport.addEventListener("resize", updateViewportInsets);
-    viewport.addEventListener("scroll", updateViewportInsets);
-    window.addEventListener("resize", updateViewportInsets);
+    viewport.addEventListener("resize", scheduleViewportUpdate);
+    viewport.addEventListener("scroll", scheduleViewportUpdate);
+    window.addEventListener("resize", scheduleViewportUpdate);
     return () => {
-      viewport.removeEventListener("resize", updateViewportInsets);
-      viewport.removeEventListener("scroll", updateViewportInsets);
-      window.removeEventListener("resize", updateViewportInsets);
+      cancelAnimationFrame(frame);
+      viewport.removeEventListener("resize", scheduleViewportUpdate);
+      viewport.removeEventListener("scroll", scheduleViewportUpdate);
+      window.removeEventListener("resize", scheduleViewportUpdate);
       rootStyle.removeProperty("--visual-viewport-top");
       rootStyle.removeProperty("--visual-viewport-bottom");
     };
@@ -189,13 +279,7 @@ export default function HomePage() {
             ))}
           </ul>
         </section>
-        <section className={styles.welcome} aria-labelledby="welcome-heading">
-          <picture className={styles.homeAnimation} data-typing={showTyping}>
-            <source media="(prefers-reduced-motion: reduce)" srcSet="/cli/home-animation-still.webp" />
-            <img src="/cli/home-animation.webp" width="137" height="48" alt="" />
-          </picture>
-          <WelcomeHeading showTyping={showTyping} />
-        </section>
+        <Welcome showTyping={showTyping} />
           <section className={styles.panel} aria-label="Codebanas CLI">
             <div className={styles.controls}>
               <div className={styles.commandEntry}>
