@@ -10,34 +10,53 @@ const welcomeMessage = "Hello, what's for today?";
 const typingMessage = "Typing...";
 const scrambleLetters = "abcdefghijklmnopqrstuvwxyz".split("");
 
-function WelcomeHeading({ commandFocused }) {
+function WelcomeHeading({ showTyping }) {
   const textRef = useRef(null);
+  const animationRef = useRef(null);
 
   useLayoutEffect(() => {
     const text = textRef.current;
-    if (!commandFocused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      text.textContent = commandFocused ? typingMessage : welcomeMessage;
-      return;
-    }
-
-    const flickerFrames = 4;
-    const eraseFrames = Array.from({ length: welcomeMessage.length + flickerFrames - 1 }, (_, frame) => {
-      const removed = Math.max(0, frame - flickerFrames + 1);
-      return welcomeMessage.slice(0, welcomeMessage.length - removed)
-        .replace(/[a-z]/gi, () => gsap.utils.random(scrambleLetters));
-    });
+    const flickerFrames = Array(4).fill(welcomeMessage);
+    const eraseFrames = Array.from({ length: welcomeMessage.length - 1 }, (_, frame) => welcomeMessage.slice(0, -(frame + 1)));
+    const scrambleFrames = [...flickerFrames, ...eraseFrames];
     const typingFrames = Array.from({ length: typingMessage.length + 1 }, (_, length) => typingMessage.slice(0, length));
+    const frames = [welcomeMessage, ...scrambleFrames, ...typingFrames];
+    const position = { frame: 0 };
 
-    const animation = gsap.timeline();
-    [...eraseFrames, ...typingFrames].forEach((frame, index) => {
-      animation.call(() => { text.textContent = frame; }, [], index * 0.028);
+    const animation = gsap.to(position, {
+      paused: true,
+      frame: frames.length - 1,
+      duration: 0.46,
+      ease: "none",
+      onStart: () => {
+        scrambleFrames.forEach((frame, index) => {
+          frames[index + 1] = frame.replace(/[a-z]/gi, () => gsap.utils.random(scrambleLetters));
+        });
+      },
+      onUpdate: () => {
+        const frame = frames[Math.round(position.frame)];
+        if (text.textContent !== frame) text.textContent = frame;
+      },
     });
-
+    animationRef.current = animation;
     return () => animation.kill();
-  }, [commandFocused]);
+  }, []);
+
+  useLayoutEffect(() => {
+    const animation = animationRef.current;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      animation.pause().progress(showTyping ? 1 : 0);
+    } else if (showTyping) {
+      animation.play();
+    } else if (animation.progress() > 0) {
+      animation.reverse();
+    } else {
+      animation.pause();
+    }
+  }, [showTyping]);
 
   return (
-    <h1 id="welcome-heading" aria-label={commandFocused ? typingMessage : welcomeMessage}>
+    <h1 id="welcome-heading" aria-label={showTyping ? typingMessage : welcomeMessage}>
       <span className={styles.headingPlaceholder} aria-hidden="true">{welcomeMessage}</span>
       <span className={styles.headingText} ref={textRef} aria-hidden="true">{welcomeMessage}</span>
     </h1>
@@ -147,7 +166,7 @@ export default function HomePage() {
             <source media="(prefers-reduced-motion: reduce)" srcSet="/cli/home-animation-still.webp" />
             <img src="/cli/home-animation.webp" width="137" height="48" alt="" />
           </picture>
-          <WelcomeHeading commandFocused={commandFocused} />
+          <WelcomeHeading showTyping={commandFocused || command.length > 0} />
         </section>
           <section className={styles.panel} aria-label="Codebanas CLI">
             <div className={styles.controls}>
