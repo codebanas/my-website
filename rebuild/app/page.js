@@ -6,10 +6,48 @@ import Navigation from "./navigation";
 import styles from "./command.module.css";
 
 const menuItems = ["CLI Pricing", "What’s a CLI?", "Contact", "Legal"];
+const welcomeMessage = "Hello, what's for today?";
+const typingMessage = "Typing...";
+const scrambleLetters = "abcdefghijklmnopqrstuvwxyz".split("");
+
+function WelcomeHeading({ commandFocused }) {
+  const textRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const text = textRef.current;
+    if (!commandFocused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      text.textContent = commandFocused ? typingMessage : welcomeMessage;
+      return;
+    }
+
+    const flickerFrames = 4;
+    const eraseFrames = Array.from({ length: welcomeMessage.length + flickerFrames - 1 }, (_, frame) => {
+      const removed = Math.max(0, frame - flickerFrames + 1);
+      return welcomeMessage.slice(0, welcomeMessage.length - removed)
+        .replace(/[a-z]/gi, () => gsap.utils.random(scrambleLetters));
+    });
+    const typingFrames = Array.from({ length: typingMessage.length + 1 }, (_, length) => typingMessage.slice(0, length));
+
+    const animation = gsap.timeline();
+    [...eraseFrames, ...typingFrames].forEach((frame, index) => {
+      animation.call(() => { text.textContent = frame; }, [], index * 0.028);
+    });
+
+    return () => animation.kill();
+  }, [commandFocused]);
+
+  return (
+    <h1 id="welcome-heading" aria-label={commandFocused ? typingMessage : welcomeMessage}>
+      <span className={styles.headingPlaceholder} aria-hidden="true">{welcomeMessage}</span>
+      <span className={styles.headingText} ref={textRef} aria-hidden="true">{welcomeMessage}</span>
+    </h1>
+  );
+}
 
 export default function HomePage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [command, setCommand] = useState("");
+  const [commandFocused, setCommandFocused] = useState(false);
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
   const menuTimeline = useRef(null);
@@ -109,7 +147,7 @@ export default function HomePage() {
             <source media="(prefers-reduced-motion: reduce)" srcSet="/cli/home-animation-still.webp" />
             <img src="/cli/home-animation.webp" width="137" height="48" alt="" />
           </picture>
-          <h1 id="welcome-heading">Hello, what's for today?</h1>
+          <WelcomeHeading commandFocused={commandFocused} />
         </section>
           <section className={styles.panel} aria-label="Codebanas CLI">
             <div className={styles.controls}>
@@ -123,6 +161,8 @@ export default function HomePage() {
                     rows={1}
                     value={command}
                     onChange={event => setCommand(event.target.value)}
+                    onFocus={() => setCommandFocused(true)}
+                    onBlur={() => setCommandFocused(false)}
                     autoComplete="off"
                     spellCheck={false}
                   />

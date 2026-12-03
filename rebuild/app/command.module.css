@@ -47,6 +47,7 @@
 }
 
 .welcome h1 {
+  position: relative;
   flex: none;
   margin: 0;
   color: #f5f5f5;
@@ -54,6 +55,15 @@
   font-size: 32px;
   font-weight: var(--weight-medium);
   line-height: 1;
+}
+
+.headingPlaceholder {
+  visibility: hidden;
+}
+
+.headingText {
+  position: absolute;
+  inset: 0;
 }
 
 .panel {
