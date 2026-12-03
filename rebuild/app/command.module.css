@@ -1,4 +1,5 @@
 .dock {
+  --muted-text: rgb(245 245 245 / 75%);
   position: fixed;
   inset-inline: 0;
   bottom: 32px;
@@ -39,11 +40,24 @@
   align-items: flex-start;
 }
 
+.commandEntry {
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+  flex: 1;
+  font: var(--weight-regular) 16px / 28px var(--font-helvetica);
+}
+
+.commandPrefix {
+  padding-block-start: 2px;
+  color: var(--muted-text);
+  user-select: none;
+}
+
 .commandField {
   display: grid;
   min-width: 0;
   flex: 1;
-  font: var(--weight-regular) 16px / 28px var(--font-helvetica);
 }
 
 .commandField::after,
@@ -78,7 +92,7 @@
 }
 
 .input::placeholder {
-  color: inherit;
+  color: var(--muted-text);
   opacity: 1;
 }
 
@@ -94,7 +108,7 @@
 }
 
 .footer {
-  color: rgb(245 245 245 / 65%);
+  color: var(--muted-text);
   font-size: 12px;
   line-height: 18px;
   flex-wrap: wrap;
@@ -126,7 +140,7 @@
 
 .menu h2 {
   margin: 0 0 20px;
-  color: rgb(245 245 245 / 65%);
+  color: var(--muted-text);
   font-size: 16px;
   line-height: 21.3px;
   font-weight: var(--weight-medium);
