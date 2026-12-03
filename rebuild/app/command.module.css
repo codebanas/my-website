@@ -173,6 +173,19 @@
   white-space: nowrap;
 }
 
+@media (max-width: 480px) {
+  .footer {
+    padding-right: 4px;
+    flex-flow: column nowrap;
+    gap: 16px;
+    text-align: center;
+  }
+
+  .footer .version {
+    margin-inline-start: 0;
+  }
+}
+
 .menu {
   box-sizing: border-box;
   --menu-bottom-clearance: 20px;
