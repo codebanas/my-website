@@ -4,7 +4,6 @@
   bottom: 32px;
   z-index: 1;
   width: min(960px, calc(100% - 32px));
-  min-height: 128px;
   margin-inline: auto;
   display: flex;
   flex-direction: column;
@@ -15,6 +14,7 @@
 .panel {
   box-sizing: border-box;
   flex: none;
+  min-height: 128px;
   padding: 12px;
   display: flex;
   flex-direction: column;
@@ -89,6 +89,7 @@
   box-sizing: border-box;
   min-height: 0;
   overflow-y: auto;
+  scrollbar-width: none;
   padding-inline: 16px;
   font-family: var(--font-archivo);
 }
@@ -109,7 +110,8 @@
   padding: 0;
   list-style: none;
   color: rgb(245 245 245 / 90%);
-  font-size: clamp(32px, 10vw, 96px);
+  /* Fit four rows between the header clearance and the fixed panel. */
+  font-size: clamp(16px, min(10vw, calc((100dvh - 358px) / 4)), 96px);
   line-height: 1;
   font-weight: var(--weight-semibold);
   letter-spacing: -0.02em;
@@ -124,11 +126,13 @@
 .legalArrow {
   display: grid;
   place-items: center;
-  width: 67.654px;
-  height: 67.654px;
+  width: 0.705em;
+  height: 0.705em;
 }
 
 .legalArrow img {
   display: block;
+  width: 0.498em;
+  height: auto;
   transform: rotate(-135deg);
 }
