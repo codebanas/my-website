@@ -224,6 +224,21 @@ function getFieldIssue(input, label) {
     const fieldName = input.type === "email" ? "email address" : label.toLowerCase();
     return { message: `Enter your ${fieldName}.` };
   }
+  if (input.type === "date" && value) {
+    const [year, month, day] = value.split("-").map(Number);
+    const today = new Date();
+    const birthday = month * 100 + day;
+    const currentDay = (today.getMonth() + 1) * 100 + today.getDate();
+    const age = today.getFullYear() - year - Number(currentDay < birthday);
+    if (age < 0) return { message: "Enter a date of birth in the past." };
+    if (age < 18) return { message: "You must be 18 or older to continue." };
+  }
+  if (input.type === "tel" && value) {
+    const digits = value.replace(/\D/g, "");
+    if (!/^\+?[\d\s().-]+$/.test(value) || digits.length < 7 || digits.length > 15) {
+      return { message: "Enter a valid mobile number, including the country code if needed." };
+    }
+  }
   if (validity.typeMismatch && input.type === "email") {
     return { message: "Enter a valid email address." };
   }
@@ -272,6 +287,7 @@ function ProfileField({ field, error, onError, onEdit }) {
               size={field.placeholder.length}
               type={type}
               placeholder={field.placeholder}
+              autoComplete={field.autoComplete}
               required={field.required ?? true}
               pattern={field.pattern}
               minLength={minLength}
@@ -295,6 +311,8 @@ function ProfileField({ field, error, onError, onEdit }) {
 }
 
 function OnboardingScreen({ definition, formRef }) {
+  const [stepIndex, setStepIndex] = useState(0);
+  const [complete, setComplete] = useState(false);
   const [copyStatus, setCopyStatus] = useState("");
   const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState("");
@@ -307,13 +325,47 @@ function OnboardingScreen({ definition, formRef }) {
   const continueCommand = definition.continueShortcut ?? "/c";
   const continuation = "Type or click ";
   const ending = " when finished to continue.";
+  const registeredFields = definition.fields ?? [];
+  const steps = [
+    {
+      heading: "Let’s get you started.",
+      instructions: "Enter your first and last name to set up your profile. To edit your info in the future, use",
+      fields: [
+        { name: "first_name", label: "First Name", placeholder: "Alex", autoComplete: "given-name" },
+        { name: "last_name", label: "Last Name", placeholder: "Morgan", autoComplete: "family-name" },
+      ].map(field => ({
+        ...field,
+        ...registeredFields.find(item => item.name.replace(/[-_]/g, "").toLowerCase() === field.name.replace("_", "")),
+      })),
+    },
+    {
+      heading: "When were you born?",
+      instructions: "Enter your date of birth to confirm you’re 18 or older.",
+      fields: [{ name: "birth_date", label: "Date of Birth", placeholder: "MM/DD/YYYY", type: "date", autoComplete: "bday" }],
+    },
+    {
+      heading: "How can we reach you?",
+      instructions: "Enter your email address and a mobile number you can access.",
+      fields: [
+        { name: "email", label: "Email", placeholder: "example@email.com", type: "email", autoComplete: "email", ...registeredFields.find(field => field.name === "email") },
+        { name: "phone", label: "Mobile Number", placeholder: "+1 555 123 4567", type: "tel", autoComplete: "tel" },
+      ],
+    },
+    {
+      heading: "Create your password.",
+      instructions: "Choose a password you’ll use to sign in to Codebanas.",
+      fields: [{ name: "password", label: "Password", placeholder: "••••••••", type: "password", autoComplete: "new-password" }],
+    },
+  ];
+  const step = steps[stepIndex];
+  const showEditCommand = stepIndex === 0;
   const totalCharacters = [
-    commandName, definition.heading, definition.instructions, editCommand,
-    ...definition.fields.map(field => `${field.label} [${field.placeholder}]`),
+    step.heading, step.instructions, showEditCommand ? editCommand : "",
+    ...step.fields.map(field => `${field.label} [${field.placeholder}]`),
     continuation, continueCommand, ending,
   ].reduce((total, text) => total + Array.from(text).length, 0);
 
-  const visibleCharacters = useTypedLength(totalCharacters, definition);
+  const visibleCharacters = useTypedLength(totalCharacters, stepIndex);
 
   useEffect(() => () => {
     clearTimeout(copyTimer.current);
@@ -343,11 +395,10 @@ function OnboardingScreen({ definition, formRef }) {
     return typed;
   }
 
-  const commandText = typeText(commandName);
-  const heading = typeText(definition.heading);
-  const instructions = typeText(definition.instructions);
-  const editText = typeText(editCommand);
-  const fields = definition.fields.map(field => ({
+  const heading = typeText(step.heading);
+  const instructions = typeText(step.instructions);
+  const editText = showEditCommand ? typeText(editCommand) : "";
+  const fields = step.fields.map(field => ({
     ...field,
     typedLabel: typeText(field.label),
     typedValue: typeText(` [${field.placeholder}]`),
@@ -372,7 +423,7 @@ function OnboardingScreen({ definition, formRef }) {
 
   function continueOnboarding(event) {
     event.preventDefault();
-    if (!finished || continueTimer.current !== null) return;
+    if (!finished || complete || continueTimer.current !== null) return;
 
     const inputs = event.currentTarget.querySelectorAll("input");
     const errors = Object.fromEntries(Array.from(inputs, input => {
@@ -381,6 +432,7 @@ function OnboardingScreen({ definition, formRef }) {
       return [input.name, issue?.message ?? ""];
     }));
 
+    const form = event.currentTarget;
     setContinuing(true);
     setStatus("");
     setFieldErrors({});
@@ -391,19 +443,25 @@ function OnboardingScreen({ definition, formRef }) {
       setContinuing(false);
       setFieldErrors(errors);
       if (!Object.values(errors).some(Boolean)) {
-        setStatus("Your entries are ready. The next step isn’t available yet.");
+        if (stepIndex < steps.length - 1) {
+          setStepIndex(stepIndex + 1);
+        } else {
+          form.reset();
+          setComplete(true);
+          setStatus("Onboarding complete. Account creation isn’t available yet.");
+        }
       }
     }, 400);
   }
 
   return (
-    <section className={styles.commandScreen} aria-label={definition.heading}>
+    <section className={styles.commandScreen} aria-label={step.heading}>
       <div className={styles.commandIntro}>
         <p className={styles.commandLabel} aria-busy={continuing}>
           {continuing && <img className={styles.commandSpinner} src="/cli/loading.svg" width="12" height="12" alt="" />}
-          {commandText}
+          {commandName}
         </p>
-        {heading && <h1 aria-label={definition.heading}>{heading}</h1>}
+        {heading && <h1 aria-label={step.heading}>{heading}</h1>}
         {instructions && (
           <p>
             {instructions}{" "}
@@ -419,14 +477,14 @@ function OnboardingScreen({ definition, formRef }) {
         )}
       </div>
       <form ref={formRef} className={styles.onboardingForm} noValidate onSubmit={continueOnboarding}>
-        {fields.some(field => field.typedLabel) && (
+        {!complete && fields.some(field => field.typedLabel) && (
           <div className={styles.profileFields}>
             {fields.filter(field => field.typedLabel).map(field => (
-              <ProfileField key={field.name} field={field} error={fieldErrors[field.name]} onError={updateFieldError} onEdit={clearFormFeedback} />
+              <ProfileField key={`${stepIndex}-${field.name}`} field={field} error={fieldErrors[field.name]} onError={updateFieldError} onEdit={clearFormFeedback} />
             ))}
           </div>
         )}
-        {continuationText && (
+        {!complete && continuationText && (
           <p className={styles.continueInstruction}>
             {continuationText}
             {continueText && <button type="submit" className={styles.continueCommand} disabled={!finished || continuing}>{continueText}</button>}
