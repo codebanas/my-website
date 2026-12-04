@@ -200,17 +200,21 @@ function useTypedLength(length, replayKey) {
   return visibleCharacters;
 }
 
-function TypedMessage({ text, className, role = "status", feedback = role === "alert" }) {
-  const message = role === "alert" ? text.toUpperCase() : text;
+function TypedMessage({ text, className, role = "status", feedback = false, id }) {
+  const message = text;
   const characters = Array.from(message);
   const visibleCharacters = useTypedLength(characters.length, message);
 
   return (
-    <p className={[className, feedback && styles.feedback].filter(Boolean).join(" ")} role={role}>
+    <p id={id} className={[className, feedback && styles.feedback].filter(Boolean).join(" ")} role={role}>
       <span className={styles.screenReaderOnly}>{message}</span>
       <span aria-hidden="true">{characters.slice(0, visibleCharacters).join("")}</span>
     </p>
   );
+}
+
+function CliError({ text, id }) {
+  return <TypedMessage id={id} className={styles.cliError} role="alert" text={`| ERROR: ${text.toUpperCase()}`} />;
 }
 
 function getFieldIssue(input, label) {
@@ -218,7 +222,7 @@ function getFieldIssue(input, label) {
   const value = input.value.trim();
   if (!validity.badInput && (validity.valueMissing || (input.required && !value))) {
     const fieldName = input.type === "email" ? "email address" : label.toLowerCase();
-    return { missing: true, message: `Enter your ${fieldName}.` };
+    return { message: `Enter your ${fieldName}.` };
   }
   if (validity.typeMismatch && input.type === "email") {
     return { message: "Enter a valid email address." };
@@ -229,11 +233,14 @@ function getFieldIssue(input, label) {
   if (value && value.length < input.minLength) {
     return { message: `Enter at least ${input.minLength} characters.` };
   }
+  if (validity.badInput) return { message: `Enter a valid value for ${label.toLowerCase()}.` };
+  if (validity.tooLong) return { message: `Enter no more than ${input.maxLength} characters.` };
+  if (validity.rangeUnderflow) return { message: `Enter a value of ${input.min} or higher.` };
+  if (validity.rangeOverflow) return { message: `Enter a value of ${input.max} or lower.` };
   return validity.valid ? null : { message: input.validationMessage };
 }
 
-function ProfileField({ field, onEdit }) {
-  const [error, setError] = useState("");
+function ProfileField({ field, error, onError, onEdit }) {
   const edited = useRef(false);
   const errorId = useId();
   const type = field.type ?? (field.name === "email" ? "email" : "text");
@@ -243,14 +250,14 @@ function ProfileField({ field, onEdit }) {
   function handleInput(event) {
     if (type === "text") capitalizeFirstLetter(event);
     edited.current = true;
-    setError("");
+    onError(field.name, "");
     onEdit();
   }
 
   function handleBlur(event) {
     if (!edited.current) return;
     edited.current = false;
-    setError(getFieldIssue(event.currentTarget, field.label)?.message ?? "");
+    onError(field.name, getFieldIssue(event.currentTarget, field.label)?.message ?? "");
   }
 
   return (
@@ -282,7 +289,7 @@ function ProfileField({ field, onEdit }) {
           </span>
         ) : <span className={styles.partialField}>{field.typedValue.trimStart()}</span>}
       </label>
-      {error && <p id={errorId} className={`${styles.fieldError} ${styles.feedback}`} role="alert">{error}</p>}
+      {error && <CliError id={errorId} text={error} />}
     </div>
   );
 }
@@ -291,7 +298,7 @@ function OnboardingScreen({ definition, formRef }) {
   const [copyStatus, setCopyStatus] = useState("");
   const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState("");
-  const [validationError, setValidationError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
   const [continuing, setContinuing] = useState(false);
   const continueTimer = useRef(null);
   const copyTimer = useRef(null);
@@ -357,7 +364,10 @@ function OnboardingScreen({ definition, formRef }) {
       setContinuing(false);
     }
     setStatus("");
-    setValidationError("");
+  }
+
+  function updateFieldError(name, error) {
+    setFieldErrors(current => ({ ...current, [name]: error }));
   }
 
   function continueOnboarding(event) {
@@ -365,23 +375,22 @@ function OnboardingScreen({ definition, formRef }) {
     if (!finished || continueTimer.current !== null) return;
 
     const inputs = event.currentTarget.querySelectorAll("input");
-    const issues = Array.from(inputs, input => {
+    const errors = Object.fromEntries(Array.from(inputs, input => {
       const field = fields.find(field => field.name === input.name);
-      return getFieldIssue(input, field?.label ?? input.name);
-    }).filter(Boolean);
-    const formError = issues.some(issue => issue.missing) ? "Please fill out all fields." : issues[0]?.message;
+      const issue = getFieldIssue(input, field?.label ?? input.name);
+      return [input.name, issue?.message ?? ""];
+    }));
 
     setContinuing(true);
     setStatus("");
-    setValidationError("");
+    setFieldErrors({});
 
     // Keep feedback visible briefly because this step validates locally.
     continueTimer.current = setTimeout(() => {
       continueTimer.current = null;
       setContinuing(false);
-      if (formError) {
-        setValidationError(`| ERROR: ${formError}`);
-      } else {
+      setFieldErrors(errors);
+      if (!Object.values(errors).some(Boolean)) {
         setStatus("Your entries are ready. The next step isn’t available yet.");
       }
     }, 400);
@@ -413,11 +422,10 @@ function OnboardingScreen({ definition, formRef }) {
         {fields.some(field => field.typedLabel) && (
           <div className={styles.profileFields}>
             {fields.filter(field => field.typedLabel).map(field => (
-              <ProfileField key={field.name} field={field} onEdit={clearFormFeedback} />
+              <ProfileField key={field.name} field={field} error={fieldErrors[field.name]} onError={updateFieldError} onEdit={clearFormFeedback} />
             ))}
           </div>
         )}
-        {validationError && <TypedMessage className={styles.validationError} role="alert" text={validationError} />}
         {continuationText && (
           <p className={styles.continueInstruction}>
             {continuationText}
@@ -652,7 +660,7 @@ export default function HomePage() {
           <div className={styles.results} role="region" aria-label="Command results">
             {definition && <OnboardingScreen definition={definition} formRef={onboardingFormRef} />}
             {running && <TypedMessage className={styles.commandStatus} text={typingMessage} />}
-            {commandError && <TypedMessage className={styles.commandStatus} role="alert" text={commandError} />}
+            {commandError && <CliError text={commandError} />}
           </div>
         ) : <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} />}
           <section className={styles.panel} aria-label="Codebanas CLI">
