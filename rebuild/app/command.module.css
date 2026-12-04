@@ -154,6 +154,7 @@
 
 .input {
   width: 100%;
+  scrollbar-width: none;
   resize: none;
   background: transparent;
   color: #f5f5f5;
@@ -316,14 +317,25 @@
   white-space: nowrap;
 }
 
+.dock:has(.menu[hidden] + .results) {
+  box-sizing: border-box;
+  position: relative;
+  inset: auto;
+  min-height: 100dvh;
+  padding-block: var(--dock-top) var(--dock-bottom);
+}
+
+.dock:has(.menu[hidden] + .results) .panel {
+  position: sticky;
+  bottom: var(--dock-bottom);
+}
+
 .results {
   display: flex;
   flex-direction: column;
-  justify-content: safe end;
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
+  justify-content: flex-end;
+  flex: 1 0 auto;
+  min-width: 0;
 }
 
 .menu:not([hidden]) + .results {
@@ -404,7 +416,9 @@
 
 .bracketField input {
   field-sizing: content;
-  min-width: 0;
+  min-width: 1ch;
+  max-width: 100%;
+  outline: none;
   padding: 0;
   border: 0;
   background: none;
@@ -457,6 +471,16 @@
   color: inherit;
   text-decoration: underline;
   cursor: pointer;
+}
+
+.bracketField input:focus {
+  background: rgb(245 245 245 / 8%);
+}
+
+.validationError {
+  font-size: 16px;
+  font-style: italic;
+  font-synthesis: style;
 }
 
 .commandStatus {

@@ -10,6 +10,18 @@ const welcomeMessage = "Hello, what's for today?";
 const typingMessage = "Typing...";
 const scrambleLetters = "abcdefghijklmnopqrstuvwxyz".split("");
 
+function capitalizeFirstLetter(event) {
+  const field = event.currentTarget;
+  if (field.type === "email" || event.nativeEvent.isComposing) return;
+  const firstLetter = field.value.match(/\p{L}/u);
+  if (!firstLetter) return;
+  const [letter] = firstLetter;
+  const uppercase = letter.toUpperCase();
+  if (letter !== uppercase) {
+    field.setRangeText(uppercase, firstLetter.index, firstLetter.index + letter.length, "preserve");
+  }
+}
+
 function WelcomeHeading({ showTyping }) {
   const textRef = useRef(null);
   const animationRef = useRef(null);
@@ -150,6 +162,7 @@ function OnboardingScreen({ definition, formRef }) {
   const [copyStatus, setCopyStatus] = useState("");
   const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState("");
+  const [validationError, setValidationError] = useState("");
   const [visibleCharacters, setVisibleCharacters] = useState(0);
   const copyTimer = useRef(null);
   const commandName = "/getstarted";
@@ -224,6 +237,20 @@ function OnboardingScreen({ definition, formRef }) {
   function continueOnboarding(event) {
     event.preventDefault();
     if (!finished) return;
+
+    const fields = Array.from(event.currentTarget.querySelectorAll("input[required]"));
+    const empty = fields.find(field => !field.value.trim());
+    const invalidEmail = fields.find(field => field.validity.typeMismatch);
+    setStatus("");
+    if (empty) {
+      setValidationError("| ERROR: Please fill out all fields.");
+      return;
+    }
+    if (invalidEmail) {
+      setValidationError("| ERROR: Please enter a valid email address.");
+      return;
+    }
+    setValidationError("");
     setStatus("Your entries are ready. The next step isn’t available yet.");
   }
 
@@ -248,7 +275,7 @@ function OnboardingScreen({ definition, formRef }) {
           )}
         </div>
       )}
-      <form ref={formRef} className={styles.onboardingForm} onSubmit={continueOnboarding}>
+      <form ref={formRef} className={styles.onboardingForm} noValidate onSubmit={continueOnboarding}>
         {fields.some(field => field.typedLabel) && (
           <div className={styles.profileFields}>
             {fields.filter(field => field.typedLabel).map(field => (
@@ -263,6 +290,8 @@ function OnboardingScreen({ definition, formRef }) {
                       type={field.name === "email" ? "email" : "text"}
                       placeholder={field.placeholder}
                       required
+                      onInput={capitalizeFirstLetter}
+                      onCompositionEnd={capitalizeFirstLetter}
                     />
                     <span aria-hidden="true">]</span>
                   </span>
@@ -278,6 +307,7 @@ function OnboardingScreen({ definition, formRef }) {
             {endingText}
           </p>
         )}
+        {validationError && <p className={styles.validationError} role="alert">{validationError}</p>}
         {status && <p role="status">{status}</p>}
       </form>
       <span className={styles.screenReaderOnly} role="status">{copyStatus}</span>
@@ -293,7 +323,6 @@ export default function HomePage() {
   const [commandError, setCommandError] = useState("");
   const [running, setRunning] = useState(false);
   const commandRequest = useRef(null);
-  const resultsRef = useRef(null);
   const onboardingFormRef = useRef(null);
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
@@ -406,7 +435,7 @@ export default function HomePage() {
   }
 
   useLayoutEffect(() => {
-    if (resultsRef.current) resultsRef.current.scrollTop = 0;
+    window.scrollTo(0, 0);
   }, [definition]);
 
   async function runCommand(event) {
@@ -483,7 +512,7 @@ export default function HomePage() {
           </ul>
         </section>
         {showResults ? (
-          <div className={styles.results} ref={resultsRef} role="region" aria-label="Command results" tabIndex={0}>
+          <div className={styles.results} role="region" aria-label="Command results">
             {definition && <OnboardingScreen definition={definition} formRef={onboardingFormRef} />}
             {running && <p className={styles.commandStatus} role="status">Typing...</p>}
             {commandError && <p className={styles.commandStatus} role="alert">{commandError}</p>}
@@ -500,7 +529,14 @@ export default function HomePage() {
                     placeholder="Type Command"
                     rows={1}
                     value={command}
-                    onChange={event => setCommand(event.target.value)}
+                    onChange={event => {
+                      capitalizeFirstLetter(event);
+                      setCommand(event.currentTarget.value);
+                    }}
+                    onCompositionEnd={event => {
+                      capitalizeFirstLetter(event);
+                      setCommand(event.currentTarget.value);
+                    }}
                     onKeyDown={event => {
                       if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
                         event.preventDefault();
