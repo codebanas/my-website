@@ -298,6 +298,42 @@ function BirthDateField({ field, error, onError, onEdit }) {
   );
 }
 
+function formatMobileNumber(value) {
+  const digits = value.replace(/\D/g, "");
+  if (!digits) return value.trimStart().startsWith("+") ? "+" : "";
+  if (!digits.startsWith("1") || digits.length > 11) return `+${digits}`;
+
+  const area = digits.slice(1, 4);
+  const prefix = digits.slice(4, 7);
+  const line = digits.slice(7);
+  if (!area) return "+1";
+  if (!prefix) return `+1 (${area}`;
+  return `+1 (${area}) ${prefix}${line ? `-${line}` : ""}`;
+}
+
+function formatMobileInput(input) {
+  const value = input.value;
+  const caret = input.selectionStart;
+  const formatted = formatMobileNumber(value);
+  if (formatted === value) return;
+
+  input.value = formatted;
+  if (caret === null) return;
+  if (caret === value.length) {
+    input.setSelectionRange(formatted.length, formatted.length);
+    return;
+  }
+
+  const digitsBeforeCaret = value.slice(0, caret).replace(/\D/g, "").length;
+  let position = 0;
+  let digitsSeen = 0;
+  while (position < formatted.length && digitsSeen < digitsBeforeCaret) {
+    if (/\d/.test(formatted[position])) digitsSeen += 1;
+    position += 1;
+  }
+  input.setSelectionRange(position, position);
+}
+
 function ProfileField({ field, error, onError, onEdit }) {
   const edited = useRef(false);
   const errorId = useId();
@@ -307,6 +343,7 @@ function ProfileField({ field, error, onError, onEdit }) {
 
   function handleInput(event) {
     if (type === "text") capitalizeFirstLetter(event);
+    if (type === "tel" && !event.nativeEvent.isComposing) formatMobileInput(event.currentTarget);
     edited.current = true;
     onError(field.name, "");
     onEdit();
@@ -342,7 +379,7 @@ function ProfileField({ field, error, onError, onEdit }) {
               aria-describedby={error ? errorId : undefined}
               onInput={handleInput}
               onBlur={handleBlur}
-              onCompositionEnd={type === "text" ? capitalizeFirstLetter : undefined}
+              onCompositionEnd={type === "text" ? capitalizeFirstLetter : type === "tel" ? handleInput : undefined}
             />
             <span aria-hidden="true">]</span>
           </span>
@@ -394,7 +431,7 @@ function OnboardingScreen({ definition, formRef }) {
       instructions: "Enter your email address and a mobile number you can access.",
       fields: [
         { name: "email", label: "Email", placeholder: "example@email.com", type: "email", autoComplete: "email", ...registeredFields.find(field => field.name === "email") },
-        { name: "phone", label: "Mobile Number", placeholder: "+1 555 123 4567", type: "tel", autoComplete: "tel" },
+        { name: "phone", label: "Mobile Number", placeholder: "+1 (555) 123-4567", type: "tel", autoComplete: "tel" },
       ],
     },
     {
