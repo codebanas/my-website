@@ -601,8 +601,12 @@ export default function HomePage() {
                   />
                 </div>
               </div>
-              <button className={styles.submit} type="submit" aria-label="Run command" disabled={running || !command.trim()}>
-                <img src="/cli/submit.svg" width="32" height="32" alt="" />
+              <button className={styles.submit} type="submit" aria-label={running ? "Loading command" : "Run command"} aria-busy={running} disabled={running || !command.trim()}>
+                {running ? (
+                  <img className={styles.submitSpinner} src="/cli/loading.svg" width="12" height="12" alt="" />
+                ) : (
+                  <img src="/cli/submit.svg" width="32" height="32" alt="" />
+                )}
               </button>
             </form>
             <footer className={styles.footer}>
