@@ -18,7 +18,14 @@ function capitalizeFirstLetter(event) {
   const [letter] = firstLetter;
   const uppercase = letter.toUpperCase();
   if (letter !== uppercase) {
-    field.setRangeText(uppercase, firstLetter.index, firstLetter.index + letter.length, "preserve");
+    const start = firstLetter.index;
+    const end = start + letter.length;
+    const caret = field.selectionEnd;
+    field.setRangeText(uppercase, start, end, "end");
+
+    // Restore the caret explicitly so the replacement cannot stay selected.
+    const nextCaret = caret < start ? caret : caret < end ? start + uppercase.length : caret + uppercase.length - letter.length;
+    field.setSelectionRange(nextCaret, nextCaret);
   }
 }
 
