@@ -215,7 +215,8 @@ function TypedMessage({ text, className, role = "status", feedback = role === "a
 
 function getFieldIssue(input, label) {
   const { validity } = input;
-  if (!validity.badInput && (validity.valueMissing || (input.required && !input.value.trim()))) {
+  const value = input.value.trim();
+  if (!validity.badInput && (validity.valueMissing || (input.required && !value))) {
     const fieldName = input.type === "email" ? "email address" : label.toLowerCase();
     return { missing: true, message: `Enter your ${fieldName}.` };
   }
@@ -225,6 +226,9 @@ function getFieldIssue(input, label) {
   if (validity.typeMismatch && input.type === "url") {
     return { message: "Enter a valid URL, such as https://example.com." };
   }
+  if (value && value.length < input.minLength) {
+    return { message: `Enter at least ${input.minLength} characters.` };
+  }
   return validity.valid ? null : { message: input.validationMessage };
 }
 
@@ -233,6 +237,8 @@ function ProfileField({ field, onEdit }) {
   const edited = useRef(false);
   const errorId = useId();
   const type = field.type ?? (field.name === "email" ? "email" : "text");
+  const isFirstName = /^first[_-]?name$/i.test(field.name) || field.label.trim().toLowerCase() === "first name";
+  const minLength = isFirstName ? Math.max(2, field.minLength ?? 0) : field.minLength;
 
   function handleInput(event) {
     if (type === "text") capitalizeFirstLetter(event);
@@ -261,7 +267,7 @@ function ProfileField({ field, onEdit }) {
               placeholder={field.placeholder}
               required={field.required ?? true}
               pattern={field.pattern}
-              minLength={field.minLength}
+              minLength={minLength}
               maxLength={field.maxLength}
               min={field.min}
               max={field.max}
