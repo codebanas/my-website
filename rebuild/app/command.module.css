@@ -56,7 +56,7 @@
   filter: grayscale(1);
 }
 
-.homeAnimation[data-typing="true"] img {
+.homeAnimation[data-command-active="true"] img {
   opacity: 0;
   transform: scale(0.7);
   visibility: hidden;
@@ -65,6 +65,10 @@
 @media (prefers-reduced-motion: no-preference) {
   .homeAnimation img {
     transition: opacity 360ms ease-in-out, transform 360ms ease-in-out, visibility 360ms;
+  }
+
+  .typingDots {
+    animation: typingDots 900ms step-end infinite;
   }
 }
 
@@ -86,6 +90,16 @@
 .headingText {
   position: absolute;
   inset: 0;
+}
+
+.typingDots {
+  display: inline-block;
+}
+
+@keyframes typingDots {
+  0% { clip-path: inset(0 66.667% 0 0); }
+  33.333% { clip-path: inset(0 33.333% 0 0); }
+  66.667%, 100% { clip-path: inset(0); }
 }
 
 .panel {

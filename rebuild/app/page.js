@@ -7,7 +7,9 @@ import styles from "./command.module.css";
 
 const menuItems = ["CLI Pricing", "What’s a CLI?", "Contact", "Legal"];
 const welcomeMessage = "Hello, what's for today?";
+const readyMessage = "I'm ready";
 const typingMessage = "Typing...";
+const typingIdleDelay = 1200;
 const scrambleLetters = "abcdefghijklmnopqrstuvwxyz".split("");
 
 function capitalizeFirstLetter(event) {
@@ -29,7 +31,7 @@ function capitalizeFirstLetter(event) {
   }
 }
 
-function WelcomeHeading({ showTyping }) {
+function WelcomeHeading({ commandActive, isTyping }) {
   const textRef = useRef(null);
   const animationRef = useRef(null);
 
@@ -38,8 +40,8 @@ function WelcomeHeading({ showTyping }) {
     const flickerFrames = Array(4).fill(welcomeMessage);
     const eraseFrames = Array.from({ length: welcomeMessage.length - 1 }, (_, frame) => welcomeMessage.slice(0, -(frame + 1)));
     const scrambleFrames = [...flickerFrames, ...eraseFrames];
-    const typingFrames = Array.from({ length: typingMessage.length + 1 }, (_, length) => typingMessage.slice(0, length));
-    const frames = [welcomeMessage, ...scrambleFrames, ...typingFrames];
+    const readyFrames = Array.from({ length: readyMessage.length + 1 }, (_, length) => readyMessage.slice(0, length));
+    const frames = [welcomeMessage, ...scrambleFrames, ...readyFrames];
     const position = { frame: 0 };
 
     const animation = gsap.to(position, {
@@ -64,25 +66,32 @@ function WelcomeHeading({ showTyping }) {
   useLayoutEffect(() => {
     const animation = animationRef.current;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      animation.pause().progress(showTyping ? 1 : 0);
-    } else if (showTyping) {
+      animation.pause().progress(commandActive ? 1 : 0);
+    } else if (commandActive) {
       animation.play();
     } else if (animation.progress() > 0) {
       animation.reverse();
     } else {
       animation.pause();
     }
-  }, [showTyping]);
+  }, [commandActive]);
+
+  const headingMessage = commandActive ? readyMessage : welcomeMessage;
 
   return (
-    <h1 id="welcome-heading" aria-label={showTyping ? typingMessage : welcomeMessage}>
+    <h1 id="welcome-heading" aria-label={isTyping ? typingMessage : headingMessage}>
       <span className={styles.headingPlaceholder} aria-hidden="true">{welcomeMessage}</span>
-      <span className={styles.headingText} ref={textRef} aria-hidden="true">{welcomeMessage}</span>
+      <span className={styles.headingText} ref={textRef} aria-hidden="true" hidden={isTyping}>{welcomeMessage}</span>
+      {isTyping && (
+        <span className={styles.headingText} aria-hidden="true">
+          Typing<span className={styles.typingDots}>...</span>
+        </span>
+      )}
     </h1>
   );
 }
 
-function Welcome({ showTyping }) {
+function Welcome({ commandActive, isTyping }) {
   const welcomeRef = useRef(null);
 
   useLayoutEffect(() => {
@@ -156,11 +165,11 @@ function Welcome({ showTyping }) {
 
   return (
     <section ref={welcomeRef} className={styles.welcome} aria-labelledby="welcome-heading">
-      <picture className={styles.homeAnimation} data-typing={showTyping}>
+      <picture className={styles.homeAnimation} data-command-active={commandActive}>
         <source media="(prefers-reduced-motion: reduce)" srcSet="/cli/home-animation-still.webp" />
         <img src="/cli/home-animation.webp" width="137" height="48" alt="" />
       </picture>
-      <WelcomeHeading showTyping={showTyping} />
+      <WelcomeHeading commandActive={commandActive} isTyping={isTyping} />
     </section>
   );
 }
@@ -344,10 +353,12 @@ export default function HomePage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [command, setCommand] = useState("");
   const [commandFocused, setCommandFocused] = useState(false);
+  const [commandTyping, setCommandTyping] = useState(false);
   const [definition, setDefinition] = useState(null);
   const [commandError, setCommandError] = useState("");
   const [running, setRunning] = useState(false);
   const commandRequest = useRef(null);
+  const typingTimer = useRef(null);
   const onboardingFormRef = useRef(null);
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
@@ -448,12 +459,28 @@ export default function HomePage() {
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [menuOpen]);
 
+  useEffect(() => () => clearTimeout(typingTimer.current), []);
+
+  function stopTyping() {
+    clearTimeout(typingTimer.current);
+    setCommandTyping(false);
+  }
+
+  function updateCommand(event) {
+    capitalizeFirstLetter(event);
+    setCommand(event.currentTarget.value);
+    setCommandTyping(true);
+    clearTimeout(typingTimer.current);
+    typingTimer.current = setTimeout(() => setCommandTyping(false), typingIdleDelay);
+  }
+
   function clearCli() {
     commandRequest.current?.abort();
     commandRequest.current = null;
     setRunning(false);
     setCommand("");
     setCommandFocused(false);
+    stopTyping();
     setCommandError("");
     setDefinition(null);
     setMenuOpen(false);
@@ -467,6 +494,7 @@ export default function HomePage() {
     event.preventDefault();
     const normalized = command.trim().replace(/^\//, "").toLowerCase();
     if (!normalized || commandRequest.current) return;
+    stopTyping();
     if (definition && `/${normalized}` === (definition.continueCommand ?? "/continue")) {
       const form = onboardingFormRef.current;
       const button = form?.querySelector('button[type="submit"]:enabled');
@@ -504,7 +532,7 @@ export default function HomePage() {
     }
   }
 
-  const showTyping = commandFocused || command.length > 0;
+  const commandActive = commandFocused || command.length > 0;
   const showResults = Boolean(definition || running || commandError);
 
   return (
@@ -542,7 +570,7 @@ export default function HomePage() {
             {running && <TypedMessage className={styles.commandStatus} text={typingMessage} />}
             {commandError && <TypedMessage className={styles.commandStatus} role="alert" text={commandError} />}
           </div>
-        ) : <Welcome showTyping={showTyping} />}
+        ) : <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} />}
           <section className={styles.panel} aria-label="Codebanas CLI">
             <form className={styles.controls} onSubmit={runCommand}>
               <div className={styles.commandEntry}>
@@ -554,14 +582,8 @@ export default function HomePage() {
                     placeholder="Type Command"
                     rows={1}
                     value={command}
-                    onChange={event => {
-                      capitalizeFirstLetter(event);
-                      setCommand(event.currentTarget.value);
-                    }}
-                    onCompositionEnd={event => {
-                      capitalizeFirstLetter(event);
-                      setCommand(event.currentTarget.value);
-                    }}
+                    onChange={updateCommand}
+                    onCompositionEnd={updateCommand}
                     onKeyDown={event => {
                       if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
                         event.preventDefault();
@@ -569,7 +591,10 @@ export default function HomePage() {
                       }
                     }}
                     onFocus={() => setCommandFocused(true)}
-                    onBlur={() => setCommandFocused(false)}
+                    onBlur={() => {
+                      setCommandFocused(false);
+                      stopTyping();
+                    }}
                     autoComplete="off"
                     spellCheck={false}
                   />
