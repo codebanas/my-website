@@ -347,6 +347,13 @@
   justify-content: flex-end;
   flex: 1 0 auto;
   min-width: 0;
+  padding-inline: 16px;
+}
+
+@media (max-width: 1024px) {
+  .results {
+    padding-inline: 0;
+  }
 }
 
 .menu:not([hidden]) + .results {
@@ -355,7 +362,6 @@
 
 .commandScreen {
   flex: none;
-  padding: 0 16px;
   display: grid;
   gap: 20px;
   color: #f5f5f5;
@@ -505,7 +511,6 @@
 .commandStatus {
   min-height: 32px;
   flex: none;
-  padding: 0 16px;
   color: var(--muted-text);
   font-size: 32px;
   line-height: 1;
