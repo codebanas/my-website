@@ -200,6 +200,22 @@ function useTypedLength(length, replayKey) {
   return visibleCharacters;
 }
 
+function HelpScreen({ definition }) {
+  const heading = Array.from(definition.heading);
+  const body = Array.from(definition.instructions);
+  const visible = useTypedLength(heading.length + body.length, definition);
+
+  return (
+    <section className={styles.commandScreen} aria-label={definition.heading}>
+      <div className={styles.commandIntro}>
+        <p className={styles.commandLabel}>/help</p>
+        <h1 aria-label={definition.heading}>{heading.slice(0, visible).join("")}</h1>
+        <p aria-label={definition.instructions}>{body.slice(0, Math.max(0, visible - heading.length)).join("")}</p>
+      </div>
+    </section>
+  );
+}
+
 function TypedMessage({ text, className, role = "status", feedback = false, id }) {
   const message = text;
   const characters = Array.from(message);
@@ -882,7 +898,7 @@ export default function HomePage() {
     if (!normalized || commandRequest.current) return;
     stopTyping();
     const requestedCommand = `/${normalized}`;
-    if (definition && [definition.continueCommand ?? "/continue", definition.continueShortcut ?? "/c"].includes(requestedCommand)) {
+    if (definition?.type === "onboarding" && [definition.continueCommand ?? "/continue", definition.continueShortcut ?? "/c"].includes(requestedCommand)) {
       const form = onboardingFormRef.current;
       const button = form?.querySelector('button[type="submit"]:enabled');
       if (button) {
@@ -903,7 +919,7 @@ export default function HomePage() {
       if (commandRequest.current !== request) return;
       if (!response.ok) {
         setCommandError(result.error);
-      } else if (result.type === "onboarding") {
+      } else if (result.type === "onboarding" || result.type === "help") {
         setDefinition(result);
         setCommand("");
       } else {
@@ -953,7 +969,8 @@ export default function HomePage() {
         </section>
         {showResults ? (
           <div className={styles.results} role="region" aria-label="Command results">
-            {definition && <OnboardingScreen definition={definition} formRef={onboardingFormRef} />}
+            {definition?.type === "onboarding" && <OnboardingScreen definition={definition} formRef={onboardingFormRef} />}
+            {definition?.type === "help" && <HelpScreen definition={definition} />}
             {running && <TypedMessage className={styles.commandStatus} text={typingMessage} />}
             {commandError && <CliError text={commandError} />}
           </div>
