@@ -220,6 +220,9 @@ function CliError({ text, id }) {
 function getFieldIssue(input, label) {
   const { validity } = input;
   const value = input.value.trim();
+  if (input.name === "confirm_password" && !value) {
+    return { message: "Confirm your password." };
+  }
   if (!validity.badInput && (validity.valueMissing || (input.required && !value))) {
     const fieldName = input.type === "email" ? "email address" : label.toLowerCase();
     return { message: `Enter your ${fieldName}.` };
@@ -236,7 +239,11 @@ function getFieldIssue(input, label) {
   if (validity.typeMismatch && input.type === "url") {
     return { message: "Enter a valid URL, such as https://example.com." };
   }
-  if (value && value.length < input.minLength) {
+  if (input.name === "confirm_password" && input.value !== input.form.elements.namedItem("password").value) {
+    return { message: "Passwords do not match." };
+  }
+  const length = input.type === "password" ? Array.from(input.value).length : value.length;
+  if (value && length < input.minLength) {
     return { message: `Enter at least ${input.minLength} characters.` };
   }
   if (validity.badInput) return { message: `Enter a valid value for ${label.toLowerCase()}.` };
@@ -436,8 +443,11 @@ function OnboardingScreen({ definition, formRef }) {
     },
     {
       heading: "Create your password.",
-      instructions: "Choose a password you’ll use to sign in to Codebanas.",
-      fields: [{ name: "password", label: "Password", placeholder: "••••••••", type: "password", autoComplete: "new-password" }],
+      instructions: "Use at least 15 characters, then enter the same password again.",
+      fields: [
+        { name: "password", label: "Password", placeholder: "••••••••", type: "password", autoComplete: "new-password", minLength: 15 },
+        { name: "confirm_password", label: "Confirm Password", placeholder: "••••••••", type: "password", autoComplete: "new-password" },
+      ],
     },
   ];
   const step = steps[stepIndex];
@@ -520,7 +530,11 @@ function OnboardingScreen({ definition, formRef }) {
   }
 
   function updateFieldError(name, error) {
-    setFieldErrors(current => ({ ...current, [name]: error }));
+    setFieldErrors(current => ({
+      ...current,
+      ...(name === "password" && !error ? { confirm_password: "" } : {}),
+      [name]: error,
+    }));
   }
 
   async function continueOnboarding(event) {
