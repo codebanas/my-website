@@ -427,7 +427,7 @@
 .commandScreen {
   flex: none;
   display: grid;
-  gap: 20px;
+  gap: 24px;
   color: #f5f5f5;
   font-size: 16px;
   line-height: 1.33;
@@ -467,6 +467,7 @@
   align-items: center;
   gap: 4px;
   min-height: 1lh;
+  margin-block-end: 4px;
 }
 
 .commandScreen h1 {
@@ -488,7 +489,7 @@
 }
 
 .profileFields {
-  gap: 10px;
+  gap: 12px;
 }
 
 .profileField {
@@ -557,7 +558,7 @@
 }
 
 .onboardingForm .continueInstruction {
-  margin-block-start: 8px;
+  margin-block-start: 12px;
 }
 
 .continueCommand {
