@@ -3,3 +3,4 @@
 - After completing and verifying changes in this repository, commit and push them to the current branch's configured upstream. The user has requested this as the default; do not ask for confirmation again unless the user explicitly changes this instruction or an action requires separate approval.
 - Use the website's default font family for text implemented from Figma, even when the design specifies a different font, unless the user requests a font override.
 - Use `#EADB99` for error, warning, and informational feedback. Reuse the `--color-feedback` token in the rebuild app. Keep activity labels such as `Typing...` in their original text color.
+- Clear stale form feedback on edit. Validate edited fields on blur and show a field-specific error 8 px below its field.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import Navigation from "./navigation";
 import styles from "./command.module.css";
@@ -213,6 +213,74 @@ function TypedMessage({ text, className, role = "status", feedback = role === "a
   );
 }
 
+function getFieldIssue(input, label) {
+  const { validity } = input;
+  if (!validity.badInput && (validity.valueMissing || (input.required && !input.value.trim()))) {
+    const fieldName = input.type === "email" ? "email address" : label.toLowerCase();
+    return { missing: true, message: `Enter your ${fieldName}.` };
+  }
+  if (validity.typeMismatch && input.type === "email") {
+    return { message: "Enter a valid email address." };
+  }
+  if (validity.typeMismatch && input.type === "url") {
+    return { message: "Enter a valid URL, such as https://example.com." };
+  }
+  return validity.valid ? null : { message: input.validationMessage };
+}
+
+function ProfileField({ field, onEdit }) {
+  const [error, setError] = useState("");
+  const edited = useRef(false);
+  const errorId = useId();
+  const type = field.type ?? (field.name === "email" ? "email" : "text");
+
+  function handleInput(event) {
+    if (type === "text") capitalizeFirstLetter(event);
+    edited.current = true;
+    setError("");
+    onEdit();
+  }
+
+  function handleBlur(event) {
+    if (!edited.current) return;
+    edited.current = false;
+    setError(getFieldIssue(event.currentTarget, field.label)?.message ?? "");
+  }
+
+  return (
+    <div className={styles.profileField}>
+      <label>
+        <strong>{field.typedLabel}</strong>
+        {field.typedValue.endsWith("]") ? (
+          <span className={styles.bracketField}>
+            <span aria-hidden="true">[</span>
+            <input
+              name={field.name}
+              size={field.placeholder.length}
+              type={type}
+              placeholder={field.placeholder}
+              required={field.required ?? true}
+              pattern={field.pattern}
+              minLength={field.minLength}
+              maxLength={field.maxLength}
+              min={field.min}
+              max={field.max}
+              step={field.step}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? errorId : undefined}
+              onInput={handleInput}
+              onBlur={handleBlur}
+              onCompositionEnd={type === "text" ? capitalizeFirstLetter : undefined}
+            />
+            <span aria-hidden="true">]</span>
+          </span>
+        ) : <span className={styles.partialField}>{field.typedValue.trimStart()}</span>}
+      </label>
+      {error && <p id={errorId} className={`${styles.fieldError} ${styles.feedback}`} role="alert">{error}</p>}
+    </div>
+  );
+}
+
 function OnboardingScreen({ definition, formRef }) {
   const [copyStatus, setCopyStatus] = useState("");
   const [copied, setCopied] = useState(false);
@@ -276,13 +344,26 @@ function OnboardingScreen({ definition, formRef }) {
   const endingText = typeText(ending);
   const finished = visibleCharacters >= totalCharacters;
 
+  function clearFormFeedback() {
+    if (continueTimer.current !== null) {
+      clearTimeout(continueTimer.current);
+      continueTimer.current = null;
+      setContinuing(false);
+    }
+    setStatus("");
+    setValidationError("");
+  }
+
   function continueOnboarding(event) {
     event.preventDefault();
     if (!finished || continueTimer.current !== null) return;
 
-    const fields = Array.from(event.currentTarget.querySelectorAll("input[required]"));
-    const empty = fields.some(field => !field.value.trim());
-    const invalidEmail = fields.some(field => field.validity.typeMismatch);
+    const inputs = event.currentTarget.querySelectorAll("input");
+    const issues = Array.from(inputs, input => {
+      const field = fields.find(field => field.name === input.name);
+      return getFieldIssue(input, field?.label ?? input.name);
+    }).filter(Boolean);
+    const formError = issues.some(issue => issue.missing) ? "Please fill out all fields." : issues[0]?.message;
 
     setContinuing(true);
     setStatus("");
@@ -292,10 +373,8 @@ function OnboardingScreen({ definition, formRef }) {
     continueTimer.current = setTimeout(() => {
       continueTimer.current = null;
       setContinuing(false);
-      if (empty) {
-        setValidationError("| ERROR: Please fill out all fields.");
-      } else if (invalidEmail) {
-        setValidationError("| ERROR: Please enter a valid email address.");
+      if (formError) {
+        setValidationError(`| ERROR: ${formError}`);
       } else {
         setStatus("Your entries are ready. The next step isn’t available yet.");
       }
@@ -328,24 +407,7 @@ function OnboardingScreen({ definition, formRef }) {
         {fields.some(field => field.typedLabel) && (
           <div className={styles.profileFields}>
             {fields.filter(field => field.typedLabel).map(field => (
-              <label key={field.name}>
-                <strong>{field.typedLabel}</strong>
-                {field.typedValue.endsWith("]") ? (
-                  <span className={styles.bracketField}>
-                    <span aria-hidden="true">[</span>
-                    <input
-                      name={field.name}
-                      size={field.placeholder.length}
-                      type={field.name === "email" ? "email" : "text"}
-                      placeholder={field.placeholder}
-                      required
-                      onInput={capitalizeFirstLetter}
-                      onCompositionEnd={capitalizeFirstLetter}
-                    />
-                    <span aria-hidden="true">]</span>
-                  </span>
-                ) : <span className={styles.partialField}>{field.typedValue.trimStart()}</span>}
-              </label>
+              <ProfileField key={field.name} field={field} onEdit={clearFormFeedback} />
             ))}
           </div>
         )}

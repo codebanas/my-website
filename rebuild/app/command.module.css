@@ -453,6 +453,7 @@
 
 .commandIntro,
 .profileFields,
+.profileField,
 .onboardingForm {
   display: grid;
 }
@@ -488,6 +489,10 @@
 
 .profileFields {
   gap: 10px;
+}
+
+.profileField {
+  gap: 8px;
 }
 
 .profileFields label,
@@ -569,11 +574,15 @@
   background: rgb(245 245 245 / 8%);
 }
 
+.fieldError,
 .validationError {
   font-size: 12px;
+  line-height: 1.5;
+}
+
+.validationError {
   font-style: italic;
   font-synthesis: style;
-  line-height: 1.5;
 }
 
 .commandStatus {
