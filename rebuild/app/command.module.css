@@ -574,13 +574,10 @@
   background: rgb(245 245 245 / 8%);
 }
 
-.fieldError,
-.validationError {
+.cliError {
+  color: var(--color-feedback);
   font-size: 12px;
   line-height: 1.5;
-}
-
-.validationError {
   font-style: italic;
   font-synthesis: style;
 }
