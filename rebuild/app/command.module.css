@@ -405,6 +405,15 @@
   bottom: var(--dock-bottom);
 }
 
+.dock[data-results-editing] {
+  --dock-bottom: max(20px, env(safe-area-inset-bottom));
+}
+
+.dock[data-results-editing]:has(.menu[hidden] + .results) .panel {
+  position: static;
+  visibility: hidden;
+}
+
 .results {
   display: flex;
   flex-direction: column;
