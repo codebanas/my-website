@@ -278,6 +278,7 @@ function BirthDateField({ field, error, onError, onEdit }) {
                   <span className={styles.bracketField}>
                     <span aria-hidden="true">[</span>
                     <input
+                      id={`signup-bday-${part.name}`}
                       name={part.name}
                       aria-label={part.label}
                       aria-invalid={error ? true : undefined}
@@ -364,12 +365,13 @@ function ProfileField({ field, error, onError, onEdit }) {
 
   return (
     <div className={styles.profileField}>
-      <label>
+      <label htmlFor={`signup-${field.autoComplete ?? field.name}-${field.name}`}>
         <strong>{field.typedLabel}</strong>
         {field.typedValue.endsWith("]") ? (
           <span className={styles.bracketField}>
             <span aria-hidden="true">[</span>
             <input
+              id={`signup-${field.autoComplete ?? field.name}-${field.name}`}
               name={field.name}
               size={field.placeholder.length}
               type={type}
@@ -426,6 +428,7 @@ function OnboardingScreen({ definition, formRef }) {
       ].map(field => ({
         ...field,
         ...registeredFields.find(item => item.name.replace(/[-_]/g, "").toLowerCase() === field.name.replace("_", "")),
+        autoComplete: field.autoComplete,
       })),
     },
     {
@@ -437,7 +440,7 @@ function OnboardingScreen({ definition, formRef }) {
       heading: "How can we reach you?",
       instructions: "Enter your email address and a mobile number you can access.",
       fields: [
-        { name: "email", label: "Email", placeholder: "example@email.com", type: "email", autoComplete: "email", ...registeredFields.find(field => field.name === "email") },
+        { name: "email", label: "Email", placeholder: "example@email.com", ...registeredFields.find(field => field.name === "email"), type: "email", autoComplete: "email" },
         { name: "phone", label: "Mobile Number", placeholder: "+1 (555) 123-4567", type: "tel", autoComplete: "tel" },
       ],
     },
@@ -664,7 +667,7 @@ function OnboardingScreen({ definition, formRef }) {
         )}
       </div>
       {noteLead && <p><strong className={styles.importantText}>{noteLead}</strong>{noteTail}</p>}
-      <form ref={formRef} className={styles.onboardingForm} noValidate onSubmit={continueOnboarding}>
+      <form ref={formRef} className={styles.onboardingForm} autoComplete="on" noValidate onSubmit={continueOnboarding}>
         {!complete && fields.some(field => field.typedLabel) && (
           <div className={styles.profileFields}>
             {fields.filter(field => field.typedLabel).map(field => {
