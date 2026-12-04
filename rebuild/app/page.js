@@ -146,14 +146,21 @@ function Welcome({ showTyping }) {
   );
 }
 
-function OnboardingScreen({ definition }) {
+function OnboardingScreen({ definition, formRef }) {
   const [copyStatus, setCopyStatus] = useState("");
+  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState("");
   const [visibleCharacters, setVisibleCharacters] = useState(0);
-  const heading = Array.from(definition.heading);
-  const instructions = Array.from(definition.instructions);
-  const headingLength = heading.length;
-  const totalCharacters = headingLength + instructions.length;
-  const finished = visibleCharacters >= totalCharacters;
+  const copyTimer = useRef(null);
+  const commandName = "/getstarted";
+  const continueCommand = definition.continueCommand ?? "/continue";
+  const continuation = "Type or click ";
+  const ending = " when finished.";
+  const totalCharacters = [
+    commandName, definition.heading, definition.instructions, definition.editCommand,
+    ...definition.fields.map(field => `${field.label} [${field.placeholder}]`),
+    continuation, continueCommand, ending,
+  ].reduce((total, text) => total + Array.from(text).length, 0);
 
   useLayoutEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -163,10 +170,9 @@ function OnboardingScreen({ definition }) {
 
     let frame;
     let start;
-
     function type(now) {
       start ??= now;
-      const count = Math.min(totalCharacters, 1 + Math.floor((now - start) / 14));
+      const count = Math.min(totalCharacters, 1 + Math.floor((now - start) / 10));
       setVisibleCharacters(count);
       if (count < totalCharacters) frame = requestAnimationFrame(type);
     }
@@ -176,51 +182,104 @@ function OnboardingScreen({ definition }) {
     return () => cancelAnimationFrame(frame);
   }, [definition, totalCharacters]);
 
+  useEffect(() => () => clearTimeout(copyTimer.current), []);
+
   async function copyEditCommand() {
     try {
       await navigator.clipboard.writeText(definition.editCommand);
+      clearTimeout(copyTimer.current);
+      setCopied(true);
       setCopyStatus("Command copied.");
+      copyTimer.current = setTimeout(() => {
+        setCopied(false);
+        setCopyStatus("");
+      }, 1400);
     } catch {
       setCopyStatus("Couldn’t copy the command.");
     }
   }
 
+  let remaining = visibleCharacters;
+  function typeText(text) {
+    const characters = Array.from(text);
+    const typed = characters.slice(0, Math.max(0, remaining)).join("");
+    remaining -= characters.length;
+    return typed;
+  }
+
+  const commandText = typeText(commandName);
+  const heading = typeText(definition.heading);
+  const instructions = typeText(definition.instructions);
+  const editText = typeText(definition.editCommand);
+  const fields = definition.fields.map(field => ({
+    ...field,
+    typedLabel: typeText(field.label),
+    typedValue: typeText(` [${field.placeholder}]`),
+  }));
+  const continuationText = typeText(continuation);
+  const continueText = typeText(continueCommand);
+  const endingText = typeText(ending);
+  const finished = visibleCharacters >= totalCharacters;
+
+  function continueOnboarding(event) {
+    event.preventDefault();
+    if (!finished) return;
+    setStatus("Your entries are ready. The next step isn’t available yet.");
+  }
+
   return (
-    <section className={styles.commandScreen} aria-labelledby="onboarding-heading">
-      <p className={styles.commandLabel}>/getstarted</p>
-      <div className={styles.commandIntro}>
-        <h1 id="onboarding-heading" aria-label={definition.heading}>
-          <span aria-hidden="true">{heading.slice(0, visibleCharacters).join("")}</span>
-        </h1>
-        <p>
-          <span aria-hidden="true">{instructions.slice(0, Math.max(0, visibleCharacters - headingLength)).join("")}</span>
-          <span className={styles.screenReaderOnly}>{definition.instructions}</span>{" "}
-          {finished && (
-            <button type="button" className={styles.commandChip} onClick={copyEditCommand}>
-              {definition.editCommand}
-              <img src="/cli/copy.svg" alt="" />
-            </button>
+    <section className={styles.commandScreen} aria-label={definition.heading}>
+      <p className={styles.commandLabel}>{commandText}</p>
+      {heading && (
+        <div className={styles.commandIntro}>
+          <h1 aria-label={definition.heading}>{heading}</h1>
+          {instructions && (
+            <p>
+              {instructions}{" "}
+              {editText && (
+                <button type="button" className={styles.commandChip} disabled={editText !== definition.editCommand} onClick={copyEditCommand}>
+                  {editText}
+                  <span className={styles.copyIcon} aria-hidden="true">
+                    {copied ? "✓" : <img src="/cli/copy.svg" alt="" />}
+                  </span>
+                </button>
+              )}
+            </p>
           )}
-        </p>
-      </div>
-      <div className={styles.profileFields} hidden={!finished}>
-        {definition.fields.map(field => (
-          <label key={field.name}>
-            <strong>{field.label}</strong>
-            <span className={styles.bracketField}>
-              <span aria-hidden="true">[</span>
-              <input
-                name={field.name}
-                size={field.placeholder.length}
-                type={field.name === "email" ? "email" : "text"}
-                placeholder={field.placeholder}
-              />
-              <span aria-hidden="true">]</span>
-            </span>
-          </label>
-        ))}
-      </div>
-      <button type="button" className={styles.saveChip} hidden={!finished} disabled>{definition.saveCommand}</button>
+        </div>
+      )}
+      <form ref={formRef} className={styles.onboardingForm} onSubmit={continueOnboarding}>
+        {fields.some(field => field.typedLabel) && (
+          <div className={styles.profileFields}>
+            {fields.filter(field => field.typedLabel).map(field => (
+              <label key={field.name}>
+                <strong>{field.typedLabel}</strong>
+                {field.typedValue.endsWith("]") ? (
+                  <span className={styles.bracketField}>
+                    <span aria-hidden="true">[</span>
+                    <input
+                      name={field.name}
+                      size={field.placeholder.length}
+                      type={field.name === "email" ? "email" : "text"}
+                      placeholder={field.placeholder}
+                      required
+                    />
+                    <span aria-hidden="true">]</span>
+                  </span>
+                ) : <span className={styles.partialField}>{field.typedValue.trimStart()}</span>}
+              </label>
+            ))}
+          </div>
+        )}
+        {continuationText && (
+          <p className={styles.continueInstruction}>
+            {continuationText}
+            {continueText && <button type="submit" className={styles.continueCommand} disabled={!finished}>{continueText}</button>}
+            {endingText}
+          </p>
+        )}
+        {status && <p role="status">{status}</p>}
+      </form>
       <span className={styles.screenReaderOnly} role="status">{copyStatus}</span>
     </section>
   );
@@ -235,6 +294,7 @@ export default function HomePage() {
   const [running, setRunning] = useState(false);
   const commandRequest = useRef(null);
   const resultsRef = useRef(null);
+  const onboardingFormRef = useRef(null);
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
   const menuTimeline = useRef(null);
@@ -353,6 +413,16 @@ export default function HomePage() {
     event.preventDefault();
     const normalized = command.trim().replace(/^\//, "").toLowerCase();
     if (!normalized || commandRequest.current) return;
+    if (definition && `/${normalized}` === (definition.continueCommand ?? "/continue")) {
+      const form = onboardingFormRef.current;
+      const button = form?.querySelector('button[type="submit"]:enabled');
+      if (button) {
+        form.requestSubmit(button);
+        setCommand("");
+        setCommandError("");
+      }
+      return;
+    }
     const request = new AbortController();
     commandRequest.current = request;
     setRunning(true);
@@ -391,7 +461,7 @@ export default function HomePage() {
         menuButtonRef={menuButtonRef}
         onMenuToggle={() => setMenuOpen(open => !open)}
       />
-      <main className={styles.dock} data-command-screen={showResults}>
+      <main className={styles.dock}>
         <section id="cli-menu" ref={menuRef} className={styles.menu} aria-labelledby="cli-menu-heading" aria-hidden={!menuOpen} inert={!menuOpen} hidden>
           <h2 id="cli-menu-heading">Menu</h2>
           <ul>
@@ -414,8 +484,8 @@ export default function HomePage() {
         </section>
         {showResults ? (
           <div className={styles.results} ref={resultsRef} role="region" aria-label="Command results" tabIndex={0}>
-            {definition && <OnboardingScreen definition={definition} />}
-            {running && <p className={styles.commandStatus} role="status">Running command…</p>}
+            {definition && <OnboardingScreen definition={definition} formRef={onboardingFormRef} />}
+            {running && <p className={styles.commandStatus} role="status">Typing...</p>}
             {commandError && <p className={styles.commandStatus} role="alert">{commandError}</p>}
           </div>
         ) : <Welcome showTyping={showTyping} />}

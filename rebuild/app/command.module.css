@@ -316,11 +316,10 @@
   white-space: nowrap;
 }
 
-.dock[data-command-screen="true"]:has(.menu[hidden]) {
-  gap: 24px;
-}
-
 .results {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe end;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -332,7 +331,8 @@
 }
 
 .commandScreen {
-  padding: 0 16px 4px;
+  flex: none;
+  padding: 0 16px;
   display: grid;
   gap: 24px;
   color: #f5f5f5;
@@ -359,9 +359,14 @@
 }
 
 .commandIntro,
-.profileFields {
+.profileFields,
+.onboardingForm {
   display: grid;
   gap: 16px;
+}
+
+.commandScreen .commandLabel {
+  min-height: 32px;
 }
 
 .commandScreen h1 {
@@ -371,6 +376,10 @@
 
 .commandIntro p {
   line-height: 1.8;
+}
+
+.onboardingForm:empty {
+  display: none;
 }
 
 .profileFields {
@@ -394,6 +403,7 @@
 }
 
 .bracketField input {
+  field-sizing: content;
   min-width: 0;
   padding: 0;
   border: 0;
@@ -403,8 +413,7 @@
   letter-spacing: inherit;
 }
 
-.commandChip,
-.saveChip {
+.commandChip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -414,7 +423,7 @@
   color: inherit;
   border-radius: 8px;
   font: inherit;
-  font-size: 15px;
+  font-size: 14px;
   line-height: 21px;
   font-weight: var(--weight-bold);
   vertical-align: middle;
@@ -424,20 +433,37 @@
   cursor: pointer;
 }
 
-.saveChip {
-  justify-self: start;
-  padding-right: 12px;
-  border-radius: 4px;
-  background: rgb(40 72 196 / 25%);
+.copyIcon {
+  display: inline-grid;
+  place-items: center;
+  width: 13.5px;
+  height: 13.5px;
+  line-height: 1;
 }
 
-.profileFields[hidden],
-.saveChip[hidden] {
-  display: none;
+.partialField {
+  color: var(--muted-text);
+}
+
+.continueInstruction {
+  line-height: 1.8;
+}
+
+.continueCommand {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .commandStatus {
-  padding: 12px 16px;
+  flex: none;
+  padding: 0 16px;
   color: var(--muted-text);
-  font-size: 14px;
+  font-size: 32px;
+  line-height: 1;
+  text-align: center;
 }
