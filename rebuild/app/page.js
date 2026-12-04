@@ -201,19 +201,22 @@ function useTypedLength(length, replayKey) {
 }
 
 const helpFloatRows = [
-  "         +---+        ",
-  "      +--|   |--+     ",
-  "    +-'  |   |  '-+   ",
-  "   /    +-----+    \\  ",
-  "  /   +-'     '-+   \\ ",
-  " +---+           +---+",
-  " |   |           |   |",
-  " +---+           +---+",
-  "  \\   +-.     .-+   / ",
-  "   \\    +-----+    /  ",
-  "    +-.  |   |  .-+   ",
-  "      +--|   |--+     ",
-  "         +---+        "
+  "              +=======+            ",
+  "          .---| : : : |---.        ",
+  "       .-'    | : : : |    '-.     ",
+  "     .'  .----+=======+----.  '.   ",
+  "    /  .'      .-----.      '.  \\  ",
+  "   /  /     .-'       '-.     \\  \\ ",
+  "  +=======+/             \\+=======+",
+  "  | . . . ||             || . . . |",
+  "  | . . . ||             || . . . |",
+  "  +=======+\\             /+=======+",
+  "   \\  \\     '-.       .-'     /  / ",
+  "    \\  '.      '-----'      .'  /  ",
+  "     '.  '----+=======+----'  .'   ",
+  "       '-.    | : : : |    .-'     ",
+  "          '---| : : : |---'        ",
+  "              +=======+            "
 ];
 const helpParticles = [
   [7, 22, "."], [11, 53, "'"], [17, 76, "."], [23, 35, "*"],
@@ -225,14 +228,7 @@ const helpParticles = [
 function HelpFloat() {
   return (
     <div className={styles.helpCanvas} aria-hidden="true">
-      <pre className={styles.helpFloat}>{helpFloatRows.map((row, index) => (
-        <Fragment key={index}>
-          {row.split(/(#+)/).map((part, partIndex) =>
-            part.startsWith("#") ? <span key={partIndex}>{part}</span> : part
-          )}
-          {index < helpFloatRows.length - 1 && "\n"}
-        </Fragment>
-      ))}</pre>
+      <pre className={styles.helpFloat}>{helpFloatRows.join("\n")}</pre>
       {helpParticles.map(([left, top, character]) => (
         <span className={styles.helpParticle} key={left} style={{ left: `${left}%`, top: `${top}%` }}>
           {character}
