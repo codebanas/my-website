@@ -200,13 +200,13 @@ function useTypedLength(length, replayKey) {
   return visibleCharacters;
 }
 
-function TypedMessage({ text, className, role = "status" }) {
+function TypedMessage({ text, className, role = "status", feedback = role === "alert" }) {
   const message = role === "alert" ? text.toUpperCase() : text;
   const characters = Array.from(message);
   const visibleCharacters = useTypedLength(characters.length, message);
 
   return (
-    <p className={[styles.feedback, className].filter(Boolean).join(" ")} role={role}>
+    <p className={[className, feedback && styles.feedback].filter(Boolean).join(" ")} role={role}>
       <span className={styles.screenReaderOnly}>{message}</span>
       <span aria-hidden="true">{characters.slice(0, visibleCharacters).join("")}</span>
     </p>
@@ -357,7 +357,7 @@ function OnboardingScreen({ definition, formRef }) {
             {endingText}
           </p>
         )}
-        {status && <TypedMessage text={status} />}
+        {status && <TypedMessage feedback text={status} />}
       </form>
       <span className={styles.screenReaderOnly} role="status">{copyStatus}</span>
     </section>
