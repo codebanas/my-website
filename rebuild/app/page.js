@@ -146,10 +146,62 @@ function Welcome({ showTyping }) {
   );
 }
 
+function OnboardingScreen({ definition }) {
+  const [copyStatus, setCopyStatus] = useState("");
+
+  async function copyEditCommand() {
+    try {
+      await navigator.clipboard.writeText(definition.editCommand);
+      setCopyStatus("Command copied.");
+    } catch {
+      setCopyStatus("Couldn’t copy the command.");
+    }
+  }
+
+  return (
+    <section className={styles.commandScreen} aria-labelledby="onboarding-heading">
+      <p className={styles.commandLabel}>/getstarted</p>
+      <div className={styles.commandIntro}>
+        <h1 id="onboarding-heading">{definition.heading}</h1>
+        <p>
+          {definition.instructions}{" "}
+          <button type="button" className={styles.commandChip} onClick={copyEditCommand}>
+            {definition.editCommand}
+            <img src="/cli/copy.svg" alt="" />
+          </button>
+        </p>
+      </div>
+      <div className={styles.profileFields}>
+        {definition.fields.map(field => (
+          <label key={field.name}>
+            <strong>{field.label}</strong>
+            <span className={styles.bracketField}>
+              <span aria-hidden="true">[</span>
+              <input
+                name={field.name}
+                size={field.placeholder.length}
+                type={field.name === "email" ? "email" : "text"}
+                placeholder={field.placeholder}
+              />
+              <span aria-hidden="true">]</span>
+            </span>
+          </label>
+        ))}
+      </div>
+      <button type="button" className={styles.saveChip} disabled>{definition.saveCommand}</button>
+      <span className={styles.screenReaderOnly} role="status">{copyStatus}</span>
+    </section>
+  );
+}
+
 export default function HomePage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [command, setCommand] = useState("");
   const [commandFocused, setCommandFocused] = useState(false);
+  const [definition, setDefinition] = useState(null);
+  const [commandError, setCommandError] = useState("");
+  const [running, setRunning] = useState(false);
+  const commandRequest = useRef(false);
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
   const menuTimeline = useRef(null);
@@ -249,6 +301,33 @@ export default function HomePage() {
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [menuOpen]);
 
+  async function runCommand(event) {
+    event.preventDefault();
+    const normalized = command.trim().replace(/^\//, "").toLowerCase();
+    if (!normalized || commandRequest.current) return;
+    commandRequest.current = true;
+    setRunning(true);
+    setCommandError("");
+    try {
+      const params = new URLSearchParams({ command: `/${normalized}` });
+      const response = await fetch(`/api/cli-command?${params}`, { cache: "no-store" });
+      const result = await response.json();
+      if (!response.ok) {
+        setCommandError(result.error);
+      } else if (result.type === "onboarding") {
+        setDefinition(result);
+        setCommand("");
+      } else {
+        setCommandError("This command isn’t available in the CLI yet.");
+      }
+    } catch {
+      setCommandError("Couldn’t load the command. Try again.");
+    } finally {
+      commandRequest.current = false;
+      setRunning(false);
+    }
+  }
+
   const showTyping = commandFocused || command.length > 0;
 
   return (
@@ -258,7 +337,7 @@ export default function HomePage() {
         menuButtonRef={menuButtonRef}
         onMenuToggle={() => setMenuOpen(open => !open)}
       />
-      <main className={styles.dock}>
+      <main className={styles.dock} data-command-screen={Boolean(definition)}>
         <section id="cli-menu" ref={menuRef} className={styles.menu} aria-labelledby="cli-menu-heading" aria-hidden={!menuOpen} inert={!menuOpen} hidden>
           <h2 id="cli-menu-heading">Menu</h2>
           <ul>
@@ -279,9 +358,9 @@ export default function HomePage() {
             ))}
           </ul>
         </section>
-        <Welcome showTyping={showTyping} />
+        {definition ? <OnboardingScreen definition={definition} /> : <Welcome showTyping={showTyping} />}
           <section className={styles.panel} aria-label="Codebanas CLI">
-            <div className={styles.controls}>
+            <form className={styles.controls} onSubmit={runCommand}>
               <div className={styles.commandEntry}>
                 <span className={styles.commandPrefix} aria-hidden="true">/</span>
                 <div className={styles.commandField} data-command={command}>
@@ -292,6 +371,12 @@ export default function HomePage() {
                     rows={1}
                     value={command}
                     onChange={event => setCommand(event.target.value)}
+                    onKeyDown={event => {
+                      if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                        event.preventDefault();
+                        event.currentTarget.form.requestSubmit();
+                      }
+                    }}
                     onFocus={() => setCommandFocused(true)}
                     onBlur={() => setCommandFocused(false)}
                     autoComplete="off"
@@ -299,10 +384,11 @@ export default function HomePage() {
                   />
                 </div>
               </div>
-              <button className={styles.submit} type="button" aria-label="Run command" disabled>
+              <button className={styles.submit} type="submit" aria-label="Run command" disabled={running || !command.trim()}>
                 <img src="/cli/submit.svg" width="32" height="32" alt="" />
               </button>
-            </div>
+            </form>
+            {commandError && <p className={styles.commandError} role="alert">{commandError}</p>}
             <footer className={styles.footer}>
               <p>
                 By using the Codebanas CLI, you agree to the <strong>Terms of Use</strong>.
