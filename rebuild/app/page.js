@@ -218,6 +218,8 @@ function OnboardingScreen({ definition, formRef }) {
   const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState("");
   const [validationError, setValidationError] = useState("");
+  const [continuing, setContinuing] = useState(false);
+  const continueTimer = useRef(null);
   const copyTimer = useRef(null);
   const commandName = "/getstarted";
   const continueCommand = definition.continueShortcut ?? "/c";
@@ -231,7 +233,10 @@ function OnboardingScreen({ definition, formRef }) {
 
   const visibleCharacters = useTypedLength(totalCharacters, definition);
 
-  useEffect(() => () => clearTimeout(copyTimer.current), []);
+  useEffect(() => () => {
+    clearTimeout(copyTimer.current);
+    clearTimeout(continueTimer.current);
+  }, []);
 
   async function copyEditCommand() {
     try {
@@ -272,28 +277,37 @@ function OnboardingScreen({ definition, formRef }) {
 
   function continueOnboarding(event) {
     event.preventDefault();
-    if (!finished) return;
+    if (!finished || continueTimer.current !== null) return;
 
     const fields = Array.from(event.currentTarget.querySelectorAll("input[required]"));
-    const empty = fields.find(field => !field.value.trim());
-    const invalidEmail = fields.find(field => field.validity.typeMismatch);
+    const empty = fields.some(field => !field.value.trim());
+    const invalidEmail = fields.some(field => field.validity.typeMismatch);
+
+    setContinuing(true);
     setStatus("");
-    if (empty) {
-      setValidationError("| ERROR: Please fill out all fields.");
-      return;
-    }
-    if (invalidEmail) {
-      setValidationError("| ERROR: Please enter a valid email address.");
-      return;
-    }
     setValidationError("");
-    setStatus("Your entries are ready. The next step isn’t available yet.");
+
+    // Keep feedback visible briefly because this step validates locally.
+    continueTimer.current = setTimeout(() => {
+      continueTimer.current = null;
+      setContinuing(false);
+      if (empty) {
+        setValidationError("| ERROR: Please fill out all fields.");
+      } else if (invalidEmail) {
+        setValidationError("| ERROR: Please enter a valid email address.");
+      } else {
+        setStatus("Your entries are ready. The next step isn’t available yet.");
+      }
+    }, 400);
   }
 
   return (
     <section className={styles.commandScreen} aria-label={definition.heading}>
       <div className={styles.commandIntro}>
-        <p className={styles.commandLabel}>{commandText}</p>
+        <p className={styles.commandLabel} aria-busy={continuing}>
+          {continuing && <img className={styles.commandSpinner} src="/cli/loading.svg" width="12" height="12" alt="" />}
+          {commandText}
+        </p>
         {heading && <h1 aria-label={definition.heading}>{heading}</h1>}
         {instructions && (
           <p>
@@ -337,7 +351,7 @@ function OnboardingScreen({ definition, formRef }) {
         {continuationText && (
           <p className={styles.continueInstruction}>
             {continuationText}
-            {continueText && <button type="submit" className={styles.continueCommand} disabled={!finished}>{continueText}</button>}
+            {continueText && <button type="submit" className={styles.continueCommand} disabled={!finished || continuing}>{continueText}</button>}
             {endingText}
           </p>
         )}
