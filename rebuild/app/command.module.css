@@ -1,7 +1,7 @@
 .dock {
   --muted-text: rgb(245 245 245 / 75%);
   --dock-top: calc(72px + var(--visual-viewport-top, 0px));
-  --dock-bottom: calc(max(20px, env(safe-area-inset-bottom)) + var(--visual-viewport-bottom, 0px));
+  --dock-bottom: calc(max(24px, env(safe-area-inset-bottom)) + var(--visual-viewport-bottom, 0px));
   --dock-height: calc(100dvh - var(--dock-top) - var(--dock-bottom));
   position: fixed;
   inset-inline: 0;
@@ -392,8 +392,8 @@
   box-sizing: border-box;
   position: relative;
   inset: auto;
-  min-height: 100svh;
-  padding-block: 72px max(20px, env(safe-area-inset-bottom));
+  min-height: 100dvh;
+  padding-block: 72px max(24px, env(safe-area-inset-bottom));
 }
 
 .dock:has(.menu[hidden] + .results > .commandScreen) {
@@ -406,7 +406,7 @@
 }
 
 .dock[data-results-editing] {
-  --dock-bottom: max(20px, env(safe-area-inset-bottom));
+  --dock-bottom: max(24px, env(safe-area-inset-bottom));
 }
 
 .dock[data-results-editing]:has(.menu[hidden] + .results) .panel {
