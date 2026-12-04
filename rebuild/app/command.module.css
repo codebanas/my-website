@@ -434,8 +434,14 @@
   letter-spacing: -0.02em;
 }
 
+.commandScreen + .commandScreen {
+  margin-block-start: 48px;
+  scroll-margin-block-start: var(--dock-top);
+}
+
 .commandScreen p,
 .commandScreen h1,
+.commandScreen h2,
 .commandStatus {
   margin: 0;
 }
@@ -447,7 +453,8 @@
 }
 
 .commandLabel,
-.commandScreen h1 {
+.commandScreen h1,
+.commandScreen h2 {
   font-weight: var(--weight-medium);
 }
 
@@ -470,7 +477,8 @@
   margin-block-end: 4px;
 }
 
-.commandScreen h1 {
+.commandScreen h1,
+.commandScreen h2 {
   font-size: 32px;
   line-height: 1.1;
 }
