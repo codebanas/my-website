@@ -371,7 +371,9 @@ function ProfileField({ field, error, onError, onEdit }) {
 }
 
 function OnboardingScreen({ definition, formRef }) {
-  const [stepIndex, setStepIndex] = useState(0);
+  const [history, setHistory] = useState([]);
+  const stepIndex = history.length;
+  const activeStepRef = useRef(null);
   const [complete, setComplete] = useState(false);
   const [copyStatus, setCopyStatus] = useState("");
   const [copied, setCopied] = useState(false);
@@ -468,6 +470,13 @@ function OnboardingScreen({ definition, formRef }) {
   const endingText = typeText(ending);
   const finished = visibleCharacters >= totalCharacters;
 
+  const headingVisible = Boolean(heading);
+  useEffect(() => {
+    if (stepIndex === 0 || !headingVisible) return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    activeStepRef.current?.scrollIntoView({ block: "start", behavior: reducedMotion ? "instant" : "smooth" });
+  }, [stepIndex, headingVisible, finished]);
+
   function clearFormFeedback() {
     if (continueTimer.current !== null) {
       clearTimeout(continueTimer.current);
@@ -503,7 +512,14 @@ function OnboardingScreen({ definition, formRef }) {
       setFieldErrors(errors);
       if (!Object.values(errors).some(Boolean)) {
         if (stepIndex < steps.length - 1) {
-          setStepIndex(stepIndex + 1);
+          const entries = fields.map(field => ({
+            name: field.name,
+            label: field.label,
+            values: field.type === "birthDate"
+              ? birthDateParts.map(part => form.elements.namedItem(part.name).value)
+              : [form.elements.namedItem(field.name).value],
+          }));
+          setHistory(previous => [...previous, { heading: step.heading, instructions: step.instructions, entries }]);
         } else {
           form.reset();
           setComplete(true);
@@ -514,12 +530,43 @@ function OnboardingScreen({ definition, formRef }) {
   }
 
   return (
-    <section className={styles.commandScreen} aria-label={step.heading}>
+    <>
+    {history.map((entry, index) => (
+      <section key={entry.heading} className={styles.commandScreen} aria-label={entry.heading}>
+        <div className={styles.commandIntro}>
+          {index === 0 && <p className={styles.commandLabel}>{commandName}</p>}
+          <h2>{entry.heading}</h2>
+          <p>
+            {entry.instructions}
+            {index === 0 && <> <button type="button" className={styles.commandChip} onClick={copyEditCommand}>
+              {editCommand}
+              <span className={styles.copyIcon} aria-hidden="true">
+                {copied ? "✓" : <img src="/cli/copy.svg" alt="" />}
+              </span>
+            </button></>}
+          </p>
+        </div>
+        <div className={styles.profileFields}>
+          {entry.entries.map(field => (
+            <p key={field.name}>
+              <strong>{field.label}</strong>{" "}
+              {field.values.map((value, index) => (
+                <Fragment key={index}>
+                  {index > 0 && <span className={styles.partialField}> / </span>}
+                  [{value}]
+                </Fragment>
+              ))}
+            </p>
+          ))}
+        </div>
+      </section>
+    ))}
+    <section ref={activeStepRef} className={styles.commandScreen} aria-label={step.heading}>
       <div className={styles.commandIntro}>
-        <p className={styles.commandLabel} aria-busy={continuing}>
+        {(stepIndex === 0 || continuing) && <p className={styles.commandLabel} aria-busy={continuing}>
           {continuing && <img className={styles.commandSpinner} src="/cli/loading.svg" width="12" height="12" alt="" />}
           {commandName}
-        </p>
+        </p>}
         {heading && <h1 aria-label={step.heading}>{heading}</h1>}
         {instructions && (
           <p>
@@ -551,10 +598,12 @@ function OnboardingScreen({ definition, formRef }) {
             {endingText}
           </p>
         )}
+        {complete && <p><strong>Password</strong> [••••••••]</p>}
         {status && <TypedMessage feedback text={status} />}
       </form>
       <span className={styles.screenReaderOnly} role="status">{copyStatus}</span>
     </section>
+    </>
   );
 }
 
