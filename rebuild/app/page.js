@@ -222,11 +222,12 @@ function OnboardingScreen({ definition, formRef }) {
   const continueTimer = useRef(null);
   const copyTimer = useRef(null);
   const commandName = "/getstarted";
+  const editCommand = "/p-e";
   const continueCommand = definition.continueShortcut ?? "/c";
   const continuation = "Type or click ";
   const ending = " when finished to continue.";
   const totalCharacters = [
-    commandName, definition.heading, definition.instructions, definition.editCommand,
+    commandName, definition.heading, definition.instructions, editCommand,
     ...definition.fields.map(field => `${field.label} [${field.placeholder}]`),
     continuation, continueCommand, ending,
   ].reduce((total, text) => total + Array.from(text).length, 0);
@@ -240,7 +241,7 @@ function OnboardingScreen({ definition, formRef }) {
 
   async function copyEditCommand() {
     try {
-      await navigator.clipboard.writeText(definition.editCommand);
+      await navigator.clipboard.writeText(editCommand);
       clearTimeout(copyTimer.current);
       setCopied(true);
       setCopyStatus("Command copied.");
@@ -264,7 +265,7 @@ function OnboardingScreen({ definition, formRef }) {
   const commandText = typeText(commandName);
   const heading = typeText(definition.heading);
   const instructions = typeText(definition.instructions);
-  const editText = typeText(definition.editCommand);
+  const editText = typeText(editCommand);
   const fields = definition.fields.map(field => ({
     ...field,
     typedLabel: typeText(field.label),
@@ -313,7 +314,7 @@ function OnboardingScreen({ definition, formRef }) {
           <p>
             {instructions}{" "}
             {editText && (
-              <button type="button" className={styles.commandChip} disabled={editText !== definition.editCommand} onClick={copyEditCommand}>
+              <button type="button" className={styles.commandChip} disabled={editText !== editCommand} onClick={copyEditCommand}>
                 {editText}
                 <span className={styles.copyIcon} aria-hidden="true">
                   {copied ? "✓" : <img src="/cli/copy.svg" alt="" />}
