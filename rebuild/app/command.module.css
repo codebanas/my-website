@@ -191,13 +191,30 @@
 
 .submit {
   flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border: 0;
-  background: transparent;
+  border-radius: 50%;
+  background: #2848c4;
 }
 
 .submit img {
   display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .submitSpinner {
+    animation: submitSpin 800ms linear infinite;
+  }
+}
+
+@keyframes submitSpin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .footer {
