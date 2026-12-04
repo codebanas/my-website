@@ -206,7 +206,8 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .submitSpinner {
+  .submitSpinner,
+  .commandSpinner {
     animation: submitSpin 800ms linear infinite;
   }
 }
@@ -431,6 +432,9 @@
 }
 
 .commandScreen .commandLabel {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   min-height: 1lh;
 }
 
