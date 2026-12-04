@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import Navigation from "./navigation";
 import styles from "./command.module.css";
@@ -224,15 +224,6 @@ function getFieldIssue(input, label) {
     const fieldName = input.type === "email" ? "email address" : label.toLowerCase();
     return { message: `Enter your ${fieldName}.` };
   }
-  if (input.type === "date" && value) {
-    const [year, month, day] = value.split("-").map(Number);
-    const today = new Date();
-    const birthday = month * 100 + day;
-    const currentDay = (today.getMonth() + 1) * 100 + today.getDate();
-    const age = today.getFullYear() - year - Number(currentDay < birthday);
-    if (age < 0) return { message: "Enter a date of birth in the past." };
-    if (age < 18) return { message: "You must be 18 or older to continue." };
-  }
   if (input.type === "tel" && value) {
     const digits = value.replace(/\D/g, "");
     if (!/^\+?[\d\s().-]+$/.test(value) || digits.length < 7 || digits.length > 15) {
@@ -253,6 +244,75 @@ function getFieldIssue(input, label) {
   if (validity.rangeUnderflow) return { message: `Enter a value of ${input.min} or higher.` };
   if (validity.rangeOverflow) return { message: `Enter a value of ${input.max} or lower.` };
   return validity.valid ? null : { message: input.validationMessage };
+}
+
+const birthDatePlaceholder = "[mm] / [dd] / [yyyy]";
+
+const birthDateParts = [
+  { name: "month", placeholder: "mm", label: "Month" },
+  { name: "day", placeholder: "dd", label: "Day" },
+  { name: "year", placeholder: "yyyy", label: "Year" },
+];
+
+function getBirthDateError(form) {
+  const values = birthDateParts.map(part => form.elements.namedItem(part.name).value);
+  if (values.some(value => !value)) return "Enter your full date of birth.";
+  const [month, day, year] = values.map(Number);
+  const date = new Date(0);
+  date.setUTCFullYear(year, month - 1, day);
+  if (!values.every(value => /^\d+$/.test(value)) || values[2].length !== 4 || year < 1 ||
+      date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+    return "Enter a valid date of birth.";
+  }
+  const today = new Date();
+  const age = today.getFullYear() - year -
+    Number((today.getMonth() + 1) * 100 + today.getDate() < month * 100 + day);
+  if (age < 0) return "Enter a date of birth in the past.";
+  return age < 18 ? "You must be 18 or older to continue." : "";
+}
+
+function BirthDateField({ field, error, onError, onEdit }) {
+  const errorId = useId();
+
+  return (
+    <div className={styles.profileField} role="group" aria-label={field.label}>
+      <div className={styles.birthDateRow}>
+        <strong>{field.typedLabel}</strong>
+        <span className={styles.birthDateParts}>
+          {field.typedValue.trimStart().split(" /").map((partText, index) => {
+            const part = birthDateParts[index];
+            return (
+              <Fragment key={part.name}>
+                {index > 0 && <span className={styles.partialField} aria-hidden="true">/</span>}
+                {partText.endsWith("]") ? (
+                  <span className={styles.bracketField}>
+                    <span aria-hidden="true">[</span>
+                    <input
+                      name={part.name}
+                      aria-label={part.label}
+                      aria-invalid={error ? true : undefined}
+                      aria-describedby={error ? errorId : undefined}
+                      autoComplete={`bday-${part.name}`}
+                      inputMode="numeric"
+                      maxLength={part.placeholder.length}
+                      placeholder={part.placeholder}
+                      required
+                      onInput={() => {
+                        onError(field.name, "");
+                        onEdit();
+                      }}
+                    />
+                    <span aria-hidden="true">]</span>
+                  </span>
+                ) : <span className={styles.partialField} aria-hidden="true">{partText.trimStart()}</span>}
+              </Fragment>
+            );
+          })}
+        </span>
+      </div>
+      {error && <CliError id={errorId} text={error} />}
+    </div>
+  );
 }
 
 function ProfileField({ field, error, onError, onEdit }) {
@@ -341,7 +401,7 @@ function OnboardingScreen({ definition, formRef }) {
     {
       heading: "When were you born?",
       instructions: "Enter your date of birth to confirm you’re 18 or older.",
-      fields: [{ name: "birth_date", label: "Date of Birth", placeholder: "MM/DD/YYYY", type: "date", autoComplete: "bday" }],
+      fields: [{ name: "birth_date", label: "Date of Birth", type: "birthDate" }],
     },
     {
       heading: "How can we reach you?",
@@ -361,7 +421,7 @@ function OnboardingScreen({ definition, formRef }) {
   const showEditCommand = stepIndex === 0;
   const totalCharacters = [
     step.heading, step.instructions, showEditCommand ? editCommand : "",
-    ...step.fields.map(field => `${field.label} [${field.placeholder}]`),
+    ...step.fields.map(field => `${field.label} ${field.type === "birthDate" ? birthDatePlaceholder : `[${field.placeholder}]`}`),
     continuation, continueCommand, ending,
   ].reduce((total, text) => total + Array.from(text).length, 0);
 
@@ -401,7 +461,7 @@ function OnboardingScreen({ definition, formRef }) {
   const fields = step.fields.map(field => ({
     ...field,
     typedLabel: typeText(field.label),
-    typedValue: typeText(` [${field.placeholder}]`),
+    typedValue: typeText(` ${field.type === "birthDate" ? birthDatePlaceholder : `[${field.placeholder}]`}`),
   }));
   const continuationText = typeText(continuation);
   const continueText = typeText(continueCommand);
@@ -425,14 +485,13 @@ function OnboardingScreen({ definition, formRef }) {
     event.preventDefault();
     if (!finished || complete || continueTimer.current !== null) return;
 
-    const inputs = event.currentTarget.querySelectorAll("input");
-    const errors = Object.fromEntries(Array.from(inputs, input => {
-      const field = fields.find(field => field.name === input.name);
-      const issue = getFieldIssue(input, field?.label ?? input.name);
-      return [input.name, issue?.message ?? ""];
-    }));
-
     const form = event.currentTarget;
+    const errors = Object.fromEntries(fields.map(field => [
+      field.name,
+      field.type === "birthDate"
+        ? getBirthDateError(form)
+        : getFieldIssue(form.elements.namedItem(field.name), field.label)?.message ?? "",
+    ]));
     setContinuing(true);
     setStatus("");
     setFieldErrors({});
@@ -479,9 +538,10 @@ function OnboardingScreen({ definition, formRef }) {
       <form ref={formRef} className={styles.onboardingForm} noValidate onSubmit={continueOnboarding}>
         {!complete && fields.some(field => field.typedLabel) && (
           <div className={styles.profileFields}>
-            {fields.filter(field => field.typedLabel).map(field => (
-              <ProfileField key={`${stepIndex}-${field.name}`} field={field} error={fieldErrors[field.name]} onError={updateFieldError} onEdit={clearFormFeedback} />
-            ))}
+            {fields.filter(field => field.typedLabel).map(field => {
+              const Field = field.type === "birthDate" ? BirthDateField : ProfileField;
+              return <Field key={`${stepIndex}-${field.name}`} field={field} error={fieldErrors[field.name]} onError={updateFieldError} onEdit={clearFormFeedback} />;
+            })}
           </div>
         )}
         {!complete && continuationText && (
