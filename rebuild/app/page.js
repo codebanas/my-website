@@ -405,8 +405,12 @@ function OnboardingScreen({ definition, formRef }) {
   ];
   const step = steps[stepIndex];
   const showEditCommand = stepIndex === 0;
+  const birthDateNoteLead = "Use your actual date of birth";
+  const birthDateNoteTail = ". If it doesn’t match your ID, we may be unable to verify your age.";
+  const showBirthDateNote = step.fields.some(field => field.type === "birthDate");
   const totalCharacters = [
     step.heading, step.instructions, showEditCommand ? editCommand : "",
+    showBirthDateNote ? birthDateNoteLead + birthDateNoteTail : "",
     ...step.fields.map(field => `${field.label} ${field.type === "birthDate" ? birthDatePlaceholder : `[${field.placeholder}]`}`),
     continuation, continueCommand, ending,
   ].reduce((total, text) => total + Array.from(text).length, 0);
@@ -445,6 +449,8 @@ function OnboardingScreen({ definition, formRef }) {
   const heading = typeText(step.heading);
   const instructions = typeText(step.instructions);
   const editText = showEditCommand ? typeText(editCommand) : "";
+  const noteLead = showBirthDateNote ? typeText(birthDateNoteLead) : "";
+  const noteTail = showBirthDateNote ? typeText(birthDateNoteTail) : "";
   const fields = step.fields.map(field => ({
     ...field,
     typedLabel: typeText(field.label),
@@ -507,7 +513,7 @@ function OnboardingScreen({ definition, formRef }) {
               ? birthDateParts.map(part => form.elements.namedItem(part.name).value)
               : [form.elements.namedItem(field.name).value],
           }));
-          setHistory(previous => [...previous, { heading: step.heading, instructions: step.instructions, entries }]);
+          setHistory(previous => [...previous, { heading: step.heading, instructions: step.instructions, showBirthDateNote, entries }]);
         } else {
           form.reset();
           setComplete(true);
@@ -567,6 +573,9 @@ function OnboardingScreen({ definition, formRef }) {
             </button></>}
           </p>
         </div>
+        {entry.showBirthDateNote && (
+          <p><strong className={styles.importantText}>{birthDateNoteLead}</strong>{birthDateNoteTail}</p>
+        )}
         <div className={styles.profileFields}>
           {entry.entries.map(field => (
             <p key={field.name}>
@@ -603,6 +612,7 @@ function OnboardingScreen({ definition, formRef }) {
           </p>
         )}
       </div>
+      {noteLead && <p><strong className={styles.importantText}>{noteLead}</strong>{noteTail}</p>}
       <form ref={formRef} className={styles.onboardingForm} noValidate onSubmit={continueOnboarding}>
         {!complete && fields.some(field => field.typedLabel) && (
           <div className={styles.profileFields}>
