@@ -415,7 +415,7 @@ function ProfileField({ field, error, onError, onEdit }) {
   );
 }
 
-function OnboardingScreen({ definition, formRef }) {
+function OnboardingScreen({ definition, formRef, onComplete }) {
   const [history, setHistory] = useState([]);
   const stepIndex = history.length;
   const activeStepRef = useRef(null);
@@ -587,6 +587,7 @@ function OnboardingScreen({ definition, formRef }) {
         } else {
           form.reset();
           setComplete(true);
+          onComplete();
           setStatus("Onboarding complete. Account creation isn’t available yet.");
         }
       }
@@ -714,6 +715,8 @@ export default function HomePage() {
   const [commandFocused, setCommandFocused] = useState(false);
   const [commandTyping, setCommandTyping] = useState(false);
   const [definition, setDefinition] = useState(null);
+  const [commandFinished, setCommandFinished] = useState(false);
+  const [pendingCommand, setPendingCommand] = useState("");
   const [commandError, setCommandError] = useState("");
   const [running, setRunning] = useState(false);
   const commandRequest = useRef(null);
@@ -885,6 +888,7 @@ export default function HomePage() {
     stopTyping();
     setCommandError("");
     setDefinition(null);
+    setPendingCommand("");
     setMenuOpen(false);
   }
 
@@ -897,7 +901,15 @@ export default function HomePage() {
     const normalized = command.trim().replace(/^\//, "").toLowerCase();
     if (!normalized || commandRequest.current) return;
     stopTyping();
-    const requestedCommand = `/${normalized}`;
+    let requestedCommand = `/${normalized}`;
+    if (pendingCommand) {
+      if (requestedCommand !== "/y" && requestedCommand !== "/n") return;
+      setPendingCommand("");
+      setCommand("");
+      if (requestedCommand === "/n") return;
+      requestedCommand = pendingCommand;
+      setDefinition(null);
+    }
     if (definition?.type === "onboarding" && [definition.continueCommand ?? "/continue", definition.continueShortcut ?? "/c"].includes(requestedCommand)) {
       const form = onboardingFormRef.current;
       const button = form?.querySelector('button[type="submit"]:enabled');
@@ -906,6 +918,12 @@ export default function HomePage() {
         setCommand("");
         setCommandError("");
       }
+      return;
+    }
+    if (!pendingCommand && definition?.type === "onboarding" && !commandFinished) {
+      setPendingCommand(requestedCommand);
+      setCommand("");
+      setCommandError("");
       return;
     }
     const request = new AbortController();
@@ -920,6 +938,7 @@ export default function HomePage() {
       if (!response.ok) {
         setCommandError(result.error);
       } else if (result.type === "onboarding" || result.type === "help") {
+        setCommandFinished(false);
         setDefinition(result);
         setCommand("");
       } else {
@@ -969,8 +988,17 @@ export default function HomePage() {
         </section>
         {showResults ? (
           <div className={styles.results} role="region" aria-label="Command results">
-            {definition?.type === "onboarding" && <OnboardingScreen definition={definition} formRef={onboardingFormRef} />}
+            {definition?.type === "onboarding" && <OnboardingScreen definition={definition} formRef={onboardingFormRef} onComplete={() => setCommandFinished(true)} />}
             {definition?.type === "help" && <HelpScreen definition={definition} />}
+            {pendingCommand && (
+              <section className={styles.commandScreen} aria-label="Confirmation Dialog">
+                <div className={styles.commandIntro}>
+                  <p><strong className={styles.importantText} style={{ color: "#b886f9", backgroundColor: "rgb(138 56 245 / 25%)" }}>Confirmation Dialog</strong></p>
+                  <h2>Leave this command?</h2>
+                  <TypedMessage text="This command is still in progress. Type /y to leave and run your new command, or /n to stay and finish." />
+                </div>
+              </section>
+            )}
             {running && <TypedMessage className={styles.commandStatus} text={typingMessage} />}
             {commandError && <CliError text={commandError} />}
           </div>
