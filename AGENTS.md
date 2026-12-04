@@ -4,3 +4,4 @@
 - Use the website's default font family for text implemented from Figma, even when the design specifies a different font, unless the user requests a font override.
 - Use `#EADB99` for error, warning, and informational feedback. Reuse the `--color-feedback` token in the rebuild app. Keep activity labels such as `Typing...` in their original text color.
 - Clear stale form feedback on edit. Validate edited fields on blur and show a field-specific error 8 px below its field.
+- For important informational text, reuse the `importantText` style in `rebuild/app/command.module.css` for the key phrase. Use the project font, bold 14px mint-green text (`#99EAB2`), and a matching 25% opacity background with 8px corners and 4px vertical / 8px horizontal padding. Keep the supporting explanation in regular text next to the highlighted phrase.
