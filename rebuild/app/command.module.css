@@ -541,6 +541,19 @@
   letter-spacing: inherit;
 }
 
+.importantText {
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgb(153 234 178 / 25%);
+  color: #99eab2;
+  font-size: 14px;
+  line-height: 21.3px;
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.02em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
 .commandChip {
   display: inline-flex;
   align-items: center;
