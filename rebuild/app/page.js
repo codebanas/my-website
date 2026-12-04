@@ -283,25 +283,23 @@ function OnboardingScreen({ definition, formRef }) {
 
   return (
     <section className={styles.commandScreen} aria-label={definition.heading}>
-      <p className={styles.commandLabel}>{commandText}</p>
-      {heading && (
-        <div className={styles.commandIntro}>
-          <h1 aria-label={definition.heading}>{heading}</h1>
-          {instructions && (
-            <p>
-              {instructions}{" "}
-              {editText && (
-                <button type="button" className={styles.commandChip} disabled={editText !== definition.editCommand} onClick={copyEditCommand}>
-                  {editText}
-                  <span className={styles.copyIcon} aria-hidden="true">
-                    {copied ? "✓" : <img src="/cli/copy.svg" alt="" />}
-                  </span>
-                </button>
-              )}
-            </p>
-          )}
-        </div>
-      )}
+      <div className={styles.commandIntro}>
+        <p className={styles.commandLabel}>{commandText}</p>
+        {heading && <h1 aria-label={definition.heading}>{heading}</h1>}
+        {instructions && (
+          <p>
+            {instructions}{" "}
+            {editText && (
+              <button type="button" className={styles.commandChip} disabled={editText !== definition.editCommand} onClick={copyEditCommand}>
+                {editText}
+                <span className={styles.copyIcon} aria-hidden="true">
+                  {copied ? "✓" : <img src="/cli/copy.svg" alt="" />}
+                </span>
+              </button>
+            )}
+          </p>
+        )}
+      </div>
       <form ref={formRef} className={styles.onboardingForm} noValidate onSubmit={continueOnboarding}>
         {fields.some(field => field.typedLabel) && (
           <div className={styles.profileFields}>
