@@ -488,8 +488,8 @@
 
 .commandScreen h1,
 .commandScreen h2 {
-  font-size: 32px;
-  line-height: 1.1;
+  font-size: clamp(20px, 4vw, 24px);
+  line-height: 1.25;
 }
 
 .commandIntro p:not(.commandLabel),
