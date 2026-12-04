@@ -7,12 +7,19 @@
   inset-inline: 0;
   bottom: var(--dock-bottom);
   z-index: 1;
-  width: min(960px, calc(100% - 32px));
+  width: calc(100% - 2 * var(--page-gutter));
+  max-width: 960px;
   margin-inline: auto;
   display: flex;
   flex-direction: column;
   gap: 48px;
   max-height: var(--dock-height);
+}
+
+@media (max-width: 1024px) {
+  .dock {
+    max-width: none;
+  }
 }
 
 .dock:has(.menu[hidden]) {

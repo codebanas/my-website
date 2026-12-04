@@ -19,7 +19,7 @@
 .nav {
   justify-content: space-between;
   gap: 12px;
-  padding: 16px 32px 32px;
+  padding: 16px var(--page-gutter) 32px;
 }
 
 .brand {
@@ -110,10 +110,6 @@
 }
 
 @media (max-width: 480px) {
-  .nav {
-    padding-inline: 16px;
-  }
-
   .actions {
     gap: 16px;
   }
