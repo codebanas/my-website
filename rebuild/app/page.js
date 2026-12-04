@@ -703,13 +703,48 @@ export default function HomePage() {
   const menuButtonRef = useRef(null);
   const menuRef = useRef(null);
   const menuTimeline = useRef(null);
+  const dockRef = useRef(null);
 
   useLayoutEffect(() => {
     const viewport = window.visualViewport;
     if (!viewport) return;
 
     const rootStyle = document.documentElement.style;
+    const dock = dockRef.current;
+    const touchInput = window.matchMedia("(any-pointer: coarse)");
     let frame = 0;
+    let restoreTimer;
+    let previousField;
+    let previousHeight;
+
+    function updateResultsEditing(height, keyboardInset) {
+      const active = document.activeElement;
+      const field = touchInput.matches && onboardingFormRef.current?.contains(active) &&
+        active.matches("input, textarea") ? active : null;
+
+      if (field) {
+        clearTimeout(restoreTimer);
+        dock.dataset.resultsEditing = "true";
+        if (field !== previousField || Math.abs(height - previousHeight) > 8) {
+          const bounds = field.getBoundingClientRect();
+          const visibleBottom = viewport.offsetTop + height - 24;
+          const visibleTop = viewport.offsetTop + 80;
+          const delta = bounds.bottom > visibleBottom ? bounds.bottom - visibleBottom :
+            Math.min(0, bounds.top - visibleTop);
+          if (delta) window.scrollBy({ top: delta, behavior: "instant" });
+          previousHeight = height;
+        }
+      } else if (dock.dataset.resultsEditing) {
+        clearTimeout(restoreTimer);
+        if (keyboardInset < 80) {
+          restoreTimer = setTimeout(() => {
+            delete dock.dataset.resultsEditing;
+          }, 300);
+        }
+      }
+
+      previousField = field;
+    }
     function updateViewportInsets() {
       frame = 0;
       const unzoomed = viewport.scale === 1;
@@ -717,6 +752,7 @@ export default function HomePage() {
       const bottom = unzoomed ? Math.max(0, window.innerHeight - viewport.height - top) : 0;
       rootStyle.setProperty("--visual-viewport-top", `${top}px`);
       rootStyle.setProperty("--visual-viewport-bottom", `${bottom}px`);
+      updateResultsEditing(viewport.height, unzoomed ? Math.max(0, window.innerHeight - viewport.height) : 0);
     }
 
     function scheduleViewportUpdate() {
@@ -727,8 +763,14 @@ export default function HomePage() {
     viewport.addEventListener("resize", scheduleViewportUpdate);
     viewport.addEventListener("scroll", scheduleViewportUpdate);
     window.addEventListener("resize", scheduleViewportUpdate);
+    document.addEventListener("focusin", scheduleViewportUpdate);
+    document.addEventListener("focusout", scheduleViewportUpdate);
     return () => {
       cancelAnimationFrame(frame);
+      clearTimeout(restoreTimer);
+      delete dock.dataset.resultsEditing;
+      document.removeEventListener("focusin", scheduleViewportUpdate);
+      document.removeEventListener("focusout", scheduleViewportUpdate);
       viewport.removeEventListener("resize", scheduleViewportUpdate);
       viewport.removeEventListener("scroll", scheduleViewportUpdate);
       window.removeEventListener("resize", scheduleViewportUpdate);
@@ -884,7 +926,7 @@ export default function HomePage() {
         menuButtonRef={menuButtonRef}
         onMenuToggle={() => setMenuOpen(open => !open)}
       />
-      <main className={styles.dock}>
+      <main ref={dockRef} className={styles.dock}>
         <section id="cli-menu" ref={menuRef} className={styles.menu} aria-labelledby="cli-menu-heading" aria-hidden={!menuOpen} inert={!menuOpen} hidden>
           <h2 id="cli-menu-heading">Menu</h2>
           <ul>
