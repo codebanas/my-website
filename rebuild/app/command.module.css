@@ -392,8 +392,8 @@
   box-sizing: border-box;
   position: relative;
   inset: auto;
-  min-height: 100dvh;
-  padding-block: var(--dock-top) var(--dock-bottom);
+  min-height: 100svh;
+  padding-block: 72px max(20px, env(safe-area-inset-bottom));
 }
 
 .dock:has(.menu[hidden] + .results > .commandScreen) {
@@ -445,7 +445,7 @@
 
 .commandScreen + .commandScreen {
   margin-block-start: 48px;
-  scroll-margin-block-start: var(--dock-top);
+  scroll-margin-block-start: 72px;
 }
 
 .commandScreen p,
