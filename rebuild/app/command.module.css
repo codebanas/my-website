@@ -496,6 +496,14 @@
   gap: 8px;
 }
 
+.birthDateRow,
+.birthDateParts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+}
+
 .profileFields label,
 .bracketField {
   display: flex;
