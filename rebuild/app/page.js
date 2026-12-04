@@ -165,12 +165,49 @@ function Welcome({ showTyping }) {
   );
 }
 
+function useTypedLength(length, replayKey) {
+  const [visibleCharacters, setVisibleCharacters] = useState(0);
+
+  useLayoutEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setVisibleCharacters(length);
+      return;
+    }
+
+    let frame;
+    let start;
+    function type(now) {
+      start ??= now;
+      const count = Math.min(length, 1 + Math.floor((now - start) / 10));
+      setVisibleCharacters(count);
+      if (count < length) frame = requestAnimationFrame(type);
+    }
+
+    setVisibleCharacters(0);
+    frame = requestAnimationFrame(type);
+    return () => cancelAnimationFrame(frame);
+  }, [replayKey, length]);
+
+  return visibleCharacters;
+}
+
+function TypedMessage({ text, className, role = "status" }) {
+  const characters = Array.from(text);
+  const visibleCharacters = useTypedLength(characters.length, text);
+
+  return (
+    <p className={className} role={role}>
+      <span className={styles.screenReaderOnly}>{text}</span>
+      <span aria-hidden="true">{characters.slice(0, visibleCharacters).join("")}</span>
+    </p>
+  );
+}
+
 function OnboardingScreen({ definition, formRef }) {
   const [copyStatus, setCopyStatus] = useState("");
   const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState("");
   const [validationError, setValidationError] = useState("");
-  const [visibleCharacters, setVisibleCharacters] = useState(0);
   const copyTimer = useRef(null);
   const commandName = "/getstarted";
   const continueCommand = definition.continueCommand ?? "/continue";
@@ -182,25 +219,7 @@ function OnboardingScreen({ definition, formRef }) {
     continuation, continueCommand, ending,
   ].reduce((total, text) => total + Array.from(text).length, 0);
 
-  useLayoutEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setVisibleCharacters(totalCharacters);
-      return;
-    }
-
-    let frame;
-    let start;
-    function type(now) {
-      start ??= now;
-      const count = Math.min(totalCharacters, 1 + Math.floor((now - start) / 10));
-      setVisibleCharacters(count);
-      if (count < totalCharacters) frame = requestAnimationFrame(type);
-    }
-
-    setVisibleCharacters(0);
-    frame = requestAnimationFrame(type);
-    return () => cancelAnimationFrame(frame);
-  }, [definition, totalCharacters]);
+  const visibleCharacters = useTypedLength(totalCharacters, definition);
 
   useEffect(() => () => clearTimeout(copyTimer.current), []);
 
@@ -314,8 +333,8 @@ function OnboardingScreen({ definition, formRef }) {
             {endingText}
           </p>
         )}
-        {validationError && <p className={styles.validationError} role="alert">{validationError}</p>}
-        {status && <p role="status">{status}</p>}
+        {validationError && <TypedMessage className={styles.validationError} role="alert" text={validationError} />}
+        {status && <TypedMessage text={status} />}
       </form>
       <span className={styles.screenReaderOnly} role="status">{copyStatus}</span>
     </section>
@@ -521,8 +540,8 @@ export default function HomePage() {
         {showResults ? (
           <div className={styles.results} role="region" aria-label="Command results">
             {definition && <OnboardingScreen definition={definition} formRef={onboardingFormRef} />}
-            {running && <p className={styles.commandStatus} role="status">Typing...</p>}
-            {commandError && <p className={styles.commandStatus} role="alert">{commandError}</p>}
+            {running && <TypedMessage className={styles.commandStatus} text={typingMessage} />}
+            {commandError && <TypedMessage className={styles.commandStatus} role="alert" text={commandError} />}
           </div>
         ) : <Welcome showTyping={showTyping} />}
           <section className={styles.panel} aria-label="Codebanas CLI">

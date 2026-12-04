@@ -478,12 +478,13 @@
 }
 
 .validationError {
-  font-size: 16px;
+  font-size: 12px;
   font-style: italic;
   font-synthesis: style;
 }
 
 .commandStatus {
+  min-height: 32px;
   flex: none;
   padding: 0 16px;
   color: var(--muted-text);
