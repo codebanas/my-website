@@ -569,16 +569,20 @@
   background: rgb(245 245 245 / 8%);
 }
 
+.feedback {
+  color: var(--color-feedback);
+}
+
 .validationError {
   font-size: 12px;
   font-style: italic;
   font-synthesis: style;
+  line-height: 1.5;
 }
 
 .commandStatus {
   min-height: 32px;
   flex: none;
-  color: var(--muted-text);
   font-size: 32px;
   line-height: 1;
   text-align: center;

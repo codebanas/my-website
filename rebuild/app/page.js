@@ -206,7 +206,7 @@ function TypedMessage({ text, className, role = "status" }) {
   const visibleCharacters = useTypedLength(characters.length, message);
 
   return (
-    <p className={className} role={role}>
+    <p className={[styles.feedback, className].filter(Boolean).join(" ")} role={role}>
       <span className={styles.screenReaderOnly}>{message}</span>
       <span aria-hidden="true">{characters.slice(0, visibleCharacters).join("")}</span>
     </p>
@@ -349,6 +349,7 @@ function OnboardingScreen({ definition, formRef }) {
             ))}
           </div>
         )}
+        {validationError && <TypedMessage className={styles.validationError} role="alert" text={validationError} />}
         {continuationText && (
           <p className={styles.continueInstruction}>
             {continuationText}
@@ -356,7 +357,6 @@ function OnboardingScreen({ definition, formRef }) {
             {endingText}
           </p>
         )}
-        {validationError && <TypedMessage className={styles.validationError} role="alert" text={validationError} />}
         {status && <TypedMessage text={status} />}
       </form>
       <span className={styles.screenReaderOnly} role="status">{copyStatus}</span>
