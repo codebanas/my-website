@@ -220,9 +220,9 @@ function OnboardingScreen({ definition, formRef }) {
   const [validationError, setValidationError] = useState("");
   const copyTimer = useRef(null);
   const commandName = "/getstarted";
-  const continueCommand = definition.continueCommand ?? "/continue";
+  const continueCommand = definition.continueShortcut ?? "/c";
   const continuation = "Type or click ";
-  const ending = " when finished.";
+  const ending = " when finished to continue.";
   const totalCharacters = [
     commandName, definition.heading, definition.instructions, definition.editCommand,
     ...definition.fields.map(field => `${field.label} [${field.placeholder}]`),
@@ -495,7 +495,8 @@ export default function HomePage() {
     const normalized = command.trim().replace(/^\//, "").toLowerCase();
     if (!normalized || commandRequest.current) return;
     stopTyping();
-    if (definition && `/${normalized}` === (definition.continueCommand ?? "/continue")) {
+    const requestedCommand = `/${normalized}`;
+    if (definition && [definition.continueCommand ?? "/continue", definition.continueShortcut ?? "/c"].includes(requestedCommand)) {
       const form = onboardingFormRef.current;
       const button = form?.querySelector('button[type="submit"]:enabled');
       if (button) {
@@ -510,7 +511,7 @@ export default function HomePage() {
     setRunning(true);
     setCommandError("");
     try {
-      const params = new URLSearchParams({ command: `/${normalized}` });
+      const params = new URLSearchParams({ command: requestedCommand });
       const response = await fetch(`/api/cli-command?${params}`, { cache: "no-store", signal: request.signal });
       const result = await response.json();
       if (commandRequest.current !== request) return;
@@ -520,7 +521,7 @@ export default function HomePage() {
         setDefinition(result);
         setCommand("");
       } else {
-        setCommandError("This command isn’t available in the CLI yet.");
+        setCommandError(result.message ?? "This command isn’t available in the CLI yet.");
       }
     } catch {
       if (commandRequest.current === request) setCommandError("Couldn’t load the command. Try again.");

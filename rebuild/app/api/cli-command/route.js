@@ -12,8 +12,8 @@ export async function GET(request) {
   try {
     const url = new URL("/rest/v1/cli_commands", SUPABASE_URL);
     url.search = new URLSearchParams({
-      select: "published_definition",
-      command: `eq.${command}`,
+      select: "command,published_definition",
+      or: `(command.eq."${command}",published_definition->>shortcut.eq."${command}")`,
     }).toString();
     const response = await fetch(url, {
       headers: { apikey: SUPABASE_PUBLISHABLE_KEY },
@@ -21,7 +21,8 @@ export async function GET(request) {
       signal: AbortSignal.timeout(5000),
     });
     if (!response.ok) throw new Error("Command lookup failed");
-    const [row] = await response.json();
+    const rows = await response.json();
+    const row = rows.find(entry => entry.command === command) ?? (rows.length === 1 ? rows[0] : null);
     if (!row) return Response.json({ error: "Unknown command." }, { status: 404 });
     return Response.json(row.published_definition, {
       headers: { "Cache-Control": "no-store" },
