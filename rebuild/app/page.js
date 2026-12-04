@@ -200,6 +200,44 @@ function useTypedLength(length, replayKey) {
   return visibleCharacters;
 }
 
+const helpFloatRows = [
+  "       .--------.",
+  "    .-'##      ##'-.",
+  "  .'####        ####'.",
+  " /####   .----.   ####\\",
+  "|       /      \\       |",
+  "|       \\      /       |",
+  " \\####   '----'   ####/",
+  "  '.####        ####.'",
+  "    '-.##______##.-'"
+];
+const helpParticles = [
+  [7, 22, "."], [11, 53, "'"], [17, 76, "."], [23, 35, "*"],
+  [30, 67, "/"], [36, 18, "-"], [53, 81, "."], [62, 19, "~"],
+  [66, 61, "."], [75, 75, "+"], [81, 24, "."], [86, 54, "'"],
+  [92, 32, "."], [94, 77, "."],
+];
+
+function HelpFloat() {
+  return (
+    <div className={styles.helpCanvas} aria-hidden="true">
+      <pre className={styles.helpFloat}>{helpFloatRows.map((row, index) => (
+        <Fragment key={index}>
+          {row.split(/(#+)/).map((part, partIndex) =>
+            part.startsWith("#") ? <span key={partIndex}>{part}</span> : part
+          )}
+          {index < helpFloatRows.length - 1 && "\n"}
+        </Fragment>
+      ))}</pre>
+      {helpParticles.map(([left, top, character]) => (
+        <span className={styles.helpParticle} key={left} style={{ left: `${left}%`, top: `${top}%` }}>
+          {character}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 function HelpScreen({ definition }) {
   const heading = Array.from(definition.heading);
   const body = Array.from(definition.instructions);
@@ -207,6 +245,7 @@ function HelpScreen({ definition }) {
 
   return (
     <section className={styles.commandScreen} aria-label={definition.heading}>
+      <HelpFloat />
       <div className={styles.commandIntro}>
         <p className={styles.commandLabel}>/help</p>
         <h1 aria-label={definition.heading}>{heading.slice(0, visible).join("")}</h1>
