@@ -57,6 +57,7 @@
 }
 
 .clear {
+  cursor: pointer;
   perspective: 160px;
 }
 

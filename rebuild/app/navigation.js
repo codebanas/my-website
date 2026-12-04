@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import { gsap } from "gsap";
 import styles from "./navigation.module.css";
 
-export default function Navigation({ menuOpen, onMenuToggle, menuButtonRef }) {
+export default function Navigation({ onClear, menuOpen, onMenuToggle, menuButtonRef }) {
   const clearLabelRef = useRef(null);
 
   useLayoutEffect(() => {
@@ -35,7 +35,7 @@ export default function Navigation({ menuOpen, onMenuToggle, menuButtonRef }) {
           <span>Codebanas™</span>
         </a>
         <div className={styles.actions} aria-label="CLI controls">
-          <button className={styles.clear} type="button" disabled>
+          <button className={styles.clear} type="button" onClick={onClear}>
             <span ref={clearLabelRef}>Clear all</span>
           </button>
           <button
