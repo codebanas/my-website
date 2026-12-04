@@ -254,23 +254,6 @@ const birthDateParts = [
   { name: "year", placeholder: "yyyy", label: "Year" },
 ];
 
-function getBirthDateError(form) {
-  const values = birthDateParts.map(part => form.elements.namedItem(part.name).value);
-  if (values.some(value => !value)) return "Enter your full date of birth.";
-  const [month, day, year] = values.map(Number);
-  const date = new Date(0);
-  date.setUTCFullYear(year, month - 1, day);
-  if (!values.every(value => /^\d+$/.test(value)) || values[2].length !== 4 || year < 1 ||
-      date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
-    return "Enter a valid date of birth.";
-  }
-  const today = new Date();
-  const age = today.getFullYear() - year -
-    Number((today.getMonth() + 1) * 100 + today.getDate() < month * 100 + day);
-  if (age < 0) return "Enter a date of birth in the past.";
-  return age < 18 ? "You must be 18 or older to continue." : "";
-}
-
 function BirthDateField({ field, error, onError, onEdit }) {
   const errorId = useId();
 
@@ -381,6 +364,7 @@ function OnboardingScreen({ definition, formRef }) {
   const [fieldErrors, setFieldErrors] = useState({});
   const [continuing, setContinuing] = useState(false);
   const continueTimer = useRef(null);
+  const ageCheck = useRef(null);
   const copyTimer = useRef(null);
   const commandName = "/getstarted";
   const editCommand = "/p-e";
@@ -432,6 +416,7 @@ function OnboardingScreen({ definition, formRef }) {
   useEffect(() => () => {
     clearTimeout(copyTimer.current);
     clearTimeout(continueTimer.current);
+    ageCheck.current?.abort();
   }, []);
 
   async function copyEditCommand() {
@@ -478,6 +463,11 @@ function OnboardingScreen({ definition, formRef }) {
   }, [stepIndex, headingVisible, finished]);
 
   function clearFormFeedback() {
+    if (ageCheck.current) {
+      ageCheck.current.abort();
+      ageCheck.current = null;
+      setContinuing(false);
+    }
     if (continueTimer.current !== null) {
       clearTimeout(continueTimer.current);
       continueTimer.current = null;
@@ -490,24 +480,22 @@ function OnboardingScreen({ definition, formRef }) {
     setFieldErrors(current => ({ ...current, [name]: error }));
   }
 
-  function continueOnboarding(event) {
+  async function continueOnboarding(event) {
     event.preventDefault();
-    if (!finished || complete || continueTimer.current !== null) return;
+    if (!finished || complete || continueTimer.current !== null || ageCheck.current) return;
 
     const form = event.currentTarget;
     const errors = Object.fromEntries(fields.map(field => [
       field.name,
       field.type === "birthDate"
-        ? getBirthDateError(form)
+        ? ""
         : getFieldIssue(form.elements.namedItem(field.name), field.label)?.message ?? "",
     ]));
     setContinuing(true);
     setStatus("");
     setFieldErrors({});
 
-    // Keep feedback visible briefly because this step validates locally.
-    continueTimer.current = setTimeout(() => {
-      continueTimer.current = null;
+    function finishStep() {
       setContinuing(false);
       setFieldErrors(errors);
       if (!Object.values(errors).some(Boolean)) {
@@ -526,6 +514,39 @@ function OnboardingScreen({ definition, formRef }) {
           setStatus("Onboarding complete. Account creation isn’t available yet.");
         }
       }
+    }
+
+    const birthDateField = fields.find(field => field.type === "birthDate");
+    if (birthDateField) {
+      const check = new AbortController();
+      ageCheck.current = check;
+      const birthDate = Object.fromEntries(birthDateParts.map(({ name }) => [name, form.elements.namedItem(name).value]));
+      try {
+        const response = await fetch("/api/onboarding/age", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(birthDate),
+          signal: check.signal,
+        });
+        const result = await response.json();
+        if (response.status === 422 && result.error) {
+          errors[birthDateField.name] = result.error;
+        } else if (!response.ok || result.eligible !== true) {
+          throw new Error("Age check failed");
+        }
+      } catch {
+        errors[birthDateField.name] = "Couldn’t check your age. Try again.";
+      }
+      if (ageCheck.current !== check) return;
+      ageCheck.current = null;
+      finishStep();
+      return;
+    }
+
+    // Keep feedback visible briefly because these steps validate locally.
+    continueTimer.current = setTimeout(() => {
+      continueTimer.current = null;
+      finishStep();
     }, 400);
   }
 
