@@ -633,3 +633,47 @@
 .feedback {
   color: var(--color-feedback);
 }
+
+.helpCanvas {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: 192px;
+  overflow: hidden;
+  isolation: isolate;
+  font-family: ui-monospace, monospace;
+}
+
+.helpFloat {
+  z-index: 1;
+  margin: 0;
+  color: #f5f5f5;
+  font: inherit;
+  font-size: clamp(8px, 2.4vw, 13px);
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.helpFloat span,
+.helpParticle {
+  color: var(--color-feedback, #eadb99);
+}
+
+.helpParticle {
+  position: absolute;
+  font-size: clamp(10px, 2vw, 16px);
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .helpFloat {
+    animation: helpFloat 4s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes helpFloat {
+  from { transform: translateY(-6px); }
+  to { transform: translateY(6px); }
+}
