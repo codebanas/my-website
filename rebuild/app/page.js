@@ -443,9 +443,9 @@ function OnboardingScreen({ definition, formRef }) {
     },
     {
       heading: "Create your password.",
-      instructions: "Use at least 15 characters, then enter the same password again.",
+      instructions: "Use at least 8 characters, then enter the same password again.",
       fields: [
-        { name: "password", label: "Password", placeholder: "••••••••", type: "password", autoComplete: "new-password", minLength: 15 },
+        { name: "password", label: "Password", placeholder: "••••••••", type: "password", autoComplete: "new-password", minLength: 8 },
         { name: "confirm_password", label: "Confirm Password", placeholder: "••••••••", type: "password", autoComplete: "new-password" },
       ],
     },
