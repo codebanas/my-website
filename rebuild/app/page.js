@@ -192,12 +192,13 @@ function useTypedLength(length, replayKey) {
 }
 
 function TypedMessage({ text, className, role = "status" }) {
-  const characters = Array.from(text);
-  const visibleCharacters = useTypedLength(characters.length, text);
+  const message = role === "alert" ? text.toUpperCase() : text;
+  const characters = Array.from(message);
+  const visibleCharacters = useTypedLength(characters.length, message);
 
   return (
     <p className={className} role={role}>
-      <span className={styles.screenReaderOnly}>{text}</span>
+      <span className={styles.screenReaderOnly}>{message}</span>
       <span aria-hidden="true">{characters.slice(0, visibleCharacters).join("")}</span>
     </p>
   );
