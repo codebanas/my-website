@@ -513,7 +513,7 @@ function OnboardingScreen({ definition, formRef }) {
     if (stepIndex === 0 || !headingVisible) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     activeStepRef.current?.scrollIntoView({ block: "start", behavior: reducedMotion ? "instant" : "smooth" });
-  }, [stepIndex, headingVisible, finished]);
+  }, [stepIndex, headingVisible]);
 
   function clearFormFeedback() {
     if (ageCheck.current) {
@@ -725,7 +725,7 @@ export default function HomePage() {
       if (field) {
         clearTimeout(restoreTimer);
         dock.dataset.resultsEditing = "true";
-        if (field !== previousField || Math.abs(height - previousHeight) > 8) {
+        if (keyboardInset >= 80 && (field !== previousField || previousHeight === undefined || Math.abs(height - previousHeight) > 24)) {
           const bounds = field.getBoundingClientRect();
           const visibleBottom = viewport.offsetTop + height - 24;
           const visibleTop = viewport.offsetTop + 80;
@@ -743,6 +743,7 @@ export default function HomePage() {
         }
       }
 
+      if (!field || keyboardInset < 80) previousHeight = undefined;
       previousField = field;
     }
     function updateViewportInsets() {
