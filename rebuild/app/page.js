@@ -1121,10 +1121,10 @@ export default function HomePage() {
     if ((!results.length && !pendingCommand) || !resultsRegion || !panel) return;
 
     function revealLatestResult() {
-      if (panel.getClientRects().length === 0) return;
-      const latest = resultsRegion.lastElementChild;
-      if (!latest) return;
-      const overlap = latest.getBoundingClientRect().bottom + 16 - panel.getBoundingClientRect().top;
+      const dock = dockRef.current;
+      if (!dock || dock.dataset.resultsEditing || !resultsRegion.getClientRects().length) return;
+      const gap = Number.parseFloat(window.getComputedStyle(dock).rowGap) || 0;
+      const overlap = resultsRegion.getBoundingClientRect().bottom + gap - panel.getBoundingClientRect().top;
       if (overlap > 0) window.scrollBy({ top: overlap, behavior: "instant" });
     }
 
@@ -1132,7 +1132,12 @@ export default function HomePage() {
     const observer = new ResizeObserver(revealLatestResult);
     observer.observe(resultsRegion);
     observer.observe(panel);
-    const stopFollowing = () => observer.disconnect();
+    const viewport = window.visualViewport;
+    viewport?.addEventListener("resize", revealLatestResult);
+    const stopFollowing = () => {
+      observer.disconnect();
+      viewport?.removeEventListener("resize", revealLatestResult);
+    };
     window.addEventListener("wheel", stopFollowing, { passive: true });
     window.addEventListener("touchmove", stopFollowing, { passive: true });
     return () => {
