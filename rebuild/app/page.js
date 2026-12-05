@@ -228,7 +228,57 @@ const addCardFields = [
   { label: "Security code", placeholder: "CVC", inputMode: "numeric", type: "password" },
 ];
 
+function getCardFieldIssue(label, value, cardNumber) {
+  const input = value.trim();
+  const americanExpress = /^3[47]/.test(cardNumber);
+  switch (label) {
+    case "Name on card":
+      return input ? "" : "Enter the name as it appears on your card.";
+    case "Card number": {
+      const digits = input.replace(/[ -]/g, "");
+      if (!input) return "Enter your card number.";
+      if (!/^\d{12,19}$/.test(digits)) return "Enter a valid card number.";
+      const supportedPrefix = /^(?:4|5[1-5]|2(?:22[1-9]|2[3-9]|[3-6]|7[01]|720)|3(?:[47]|0[0-5]|[689]|5)|6011|6[245])/;
+      if (!supportedPrefix.test(digits)) return "This card network isn’t supported. Try a different card.";
+      // Some UnionPay numbers do not use a Luhn check digit.
+      if (digits.startsWith("62")) return "";
+      const checksum = Array.from(digits).reduce((sum, digit, index) => {
+        const doubled = (digits.length - index) % 2 === 0 ? Number(digit) * 2 : Number(digit);
+        return sum + (doubled > 9 ? doubled - 9 : doubled);
+      }, 0);
+      return checksum % 10 === 0 ? "" : "Enter a valid card number.";
+    }
+    case "Expiry date": {
+      if (!input) return "Enter your card’s expiry date.";
+      const match = /^(0[1-9]|1[0-2])\s*\/\s*(\d{2}|\d{4})$/.exec(input);
+      if (!match) return "Enter the expiry date as MM / YY.";
+      const year = Number(match[2]) + (match[2].length === 2 ? 2000 : 0);
+      const today = new Date();
+      return year * 12 + Number(match[1]) < today.getFullYear() * 12 + today.getMonth() + 1
+        ? "This card has expired. Try a different card." : "";
+    }
+    case "Security code":
+      if (!input) return "Enter your card’s security code.";
+      if (americanExpress) return /^\d{4}$/.test(input) ? "" : "Enter the 4-digit security code.";
+      if (cardNumber.replace(/[ -]/g, "").length >= 12) {
+        return /^\d{3}$/.test(input) ? "" : "Enter the 3-digit security code.";
+      }
+      return /^\d{3,4}$/.test(input) ? "" : "Enter a valid security code.";
+    default:
+      return "";
+  }
+}
+
 function GuideScreen({ definition }) {
+  const [cardErrors, setCardErrors] = useState({});
+  const cardNumberRef = useRef(null);
+  const cardFieldId = useId();
+
+  function validateCardField(label, value) {
+    const issue = getCardFieldIssue(label, value, cardNumberRef.current?.value.trim() ?? "");
+    setCardErrors(previous => ({ ...previous, [label]: issue }));
+  }
+
   const addingCard = definition.type === "addpayment";
   const commandLabel = addingCard ? "/addpayment" : "/help";
   const fields = addingCard ? addCardFields : [];
@@ -258,21 +308,41 @@ function GuideScreen({ definition }) {
       </div>
       {addingCard && (
         <div className={styles.profileFields}>
-          {fields.map(({ label, placeholder, inputMode, type = "text" }) => {
+          {fields.map(({ label, placeholder, inputMode, type = "text" }, index) => {
+            const error = cardErrors[label];
+            const errorId = `${cardFieldId}-${index}`;
             const typedLabel = typeText(label);
             const typedField = typeText(`[${placeholder}]`);
             if (!typedLabel) return null;
             return (
-              <label key={label}>
+              <div key={label} className={styles.profileField}>
+              <label>
                 <strong>{typedLabel}</strong>
                 {typedField.endsWith("]") ? (
                   <span className={styles.bracketField}>
                     <span aria-hidden="true">[</span>
-                    <input type={type} inputMode={inputMode} autoComplete="off" placeholder={placeholder} size={placeholder.length} />
+                    <input
+                  ref={label === "Card number" ? cardNumberRef : undefined}
+                  type={type}
+                  inputMode={inputMode}
+                  autoComplete="off"
+                  placeholder={placeholder}
+                  size={placeholder.length}
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={error ? errorId : undefined}
+                  onBlur={event => validateCardField(label, event.currentTarget.value)}
+                  onInput={() => setCardErrors(previous => ({
+                    ...previous,
+                    [label]: "",
+                    ...(label === "Card number" ? { "Security code": "" } : {}),
+                  }))}
+                />
                     <span aria-hidden="true">]</span>
                   </span>
                 ) : <span className={styles.partialField}>{typedField}</span>}
               </label>
+              {error && <CliError id={errorId} text={error} />}
+              </div>
             );
           })}
         </div>
