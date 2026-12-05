@@ -279,6 +279,13 @@ function getCardFieldIssue(label, value, cardNumber) {
   }
 }
 
+function shakeSideToSide(element, delay = 0) {
+  return element.animate(
+    [0, -5, 5, -3, 2, 0].map(x => ({ transform: `translateX(${x}px)` })),
+    { duration: 260, delay, easing: "ease-out" },
+  );
+}
+
 function shakeValidationFeedback(form) {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
@@ -289,12 +296,7 @@ function shakeValidationFeedback(form) {
     .filter(Boolean);
   if (!targets.length) return;
 
-  const animations = targets.map((target, index) =>
-    target.animate(
-      [0, -5, 5, -3, 2, 0].map(x => ({ transform: `translateX(${x}px)` })),
-      { duration: 260, delay: index * 90, easing: "ease-out" },
-    )
-  );
+  const animations = targets.map((target, index) => shakeSideToSide(target, index * 90));
   return Promise.allSettled(animations.map(animation => animation.finished));
 }
 
@@ -1200,9 +1202,21 @@ export default function HomePage() {
     }
     if (!pendingCommand && definition &&
         [definition.command, definition.shortcut, activeResult.requestedCommand].includes(requestedCommand)) {
-      appendResult({ notice: activeResult.requiresCompletion && !activeResult.finished
-        ? "{{ This command is already active. Finish it or enter a different command. }}"
-        : "{{ This command is already open. Enter a different command to continue. }}" });
+      const existingNotice = results.find(result => result.duplicateOf === activeResult.id);
+      if (existingNotice) {
+        const notice = document.getElementById(`duplicate-command-notice-${existingNotice.id}`);
+        if (notice && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          notice.getAnimations().forEach(animation => animation.cancel());
+          shakeSideToSide(notice);
+        }
+      } else {
+        appendResult({
+          duplicateOf: activeResult.id,
+          notice: activeResult.requiresCompletion && !activeResult.finished
+            ? "{{ This command is already active. Finish it or enter a different command. }}"
+            : "{{ This command is already open. Enter a different command to continue. }}",
+        });
+      }
       setCommand("");
       return;
     }
@@ -1271,7 +1285,7 @@ export default function HomePage() {
               if (result.error) return <CliError key={result.id} text={result.error} />;
               if (result.notice) {
                 return (
-                  <TypedMessage key={result.id} className={styles.commandNotice} text={result.notice} />
+                  <TypedMessage key={result.id} id={`duplicate-command-notice-${result.id}`} className={styles.commandNotice} text={result.notice} />
                 );
               }
               if (result.definition.type === "help" || result.definition.type === "addpayment" || result.definition.type === "info") {
