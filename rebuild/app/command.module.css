@@ -616,6 +616,11 @@
   color: var(--muted-text);
 }
 
+.commandSpinner {
+  margin-inline-end: 6px;
+  vertical-align: -1px;
+}
+
 .onboardingForm .continueInstruction {
   margin-block-start: 12px;
 }
