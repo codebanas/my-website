@@ -13,3 +13,4 @@
 - CLI input fields should be focusable and editable as soon as their labels and placeholders finish typing. Disable them only for an explicit read-only state or while an action is submitting. Preview card fields are for test data and must never transmit or persist the values.
 - In every future CLI workflow, include ASCII and other text-based artwork in the same `useTypedLength` reveal sequence as the command copy. Reveal artwork character by character in display order, reserve its layout space, and honor reduced motion.
 - For every CLI workflow, recognize repeated submissions of the active command by canonical name and shortcut. Preserve the active result and show a separate typed notice beneath it, with 24px spacing.
+- For copyable CLI highlights, keep copy confirmation in the existing icon and screen-reader status. Do not show a separate visible copy-success message or badge.
