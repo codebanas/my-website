@@ -997,7 +997,7 @@ export default function HomePage() {
       }
       return;
     }
-    if (!pendingCommand && definition?.type === "onboarding" && !activeResult.finished) {
+    if (!pendingCommand && activeResult?.requiresCompletion && !activeResult.finished) {
       setPendingCommand(requestedCommand);
       setCommand("");
       return;
@@ -1013,7 +1013,8 @@ export default function HomePage() {
       if (!response.ok) {
         appendResult({ error: result.error });
       } else if (result.type === "onboarding" || result.type === "help") {
-        setActiveResultId(appendResult({ definition: result }));
+        const requiresCompletion = result.type === "onboarding" || result.requiresCompletion === true;
+        setActiveResultId(appendResult({ definition: result, requiresCompletion }));
         setCommand("");
       } else {
         appendResult({ error: result.message ?? "This command isn’t available in the CLI yet." });
