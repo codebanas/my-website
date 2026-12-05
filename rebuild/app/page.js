@@ -1280,7 +1280,7 @@ export default function HomePage() {
             {pendingCommand && (
               <section className={styles.commandScreen} aria-label="Confirmation Dialog">
                 <div className={styles.commandIntro}>
-                  <p><strong className={styles.importantText} style={{ color: "#b886f9", backgroundColor: "rgb(138 56 245 / 20%)" }}>Confirmation Dialog</strong></p>
+                  <p><strong className={styles.importantText} style={{ color: "#caa5fb", backgroundColor: "rgb(138 56 245 / 20%)" }}>Confirmation Dialog</strong></p>
                   <h2>Leave this command?</h2>
                   <ConfirmationChoices onChoose={submitCommand} />
                 </div>
