@@ -295,6 +295,7 @@
 @media (max-width: 640px) {
   .panel {
     min-height: 0;
+    margin-inline: -4px;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
