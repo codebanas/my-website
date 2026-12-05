@@ -279,6 +279,20 @@ function getCardFieldIssue(label, value, cardNumber) {
   }
 }
 
+function revealValidationTarget(element) {
+  const viewport = window.visualViewport;
+  const top = (viewport?.offsetTop ?? 0) + 72;
+  const viewportBottom = (viewport?.offsetTop ?? 0) + (viewport?.height ?? window.innerHeight);
+  const panel = element.closest(`.${styles.dock}`)?.querySelector(`.${styles.panel}`);
+  const panelTop = panel && getComputedStyle(panel).visibility === "visible"
+    ? panel.getBoundingClientRect().top
+    : viewportBottom;
+  const bottom = Math.min(viewportBottom, panelTop > top ? panelTop : viewportBottom) - 12;
+  const bounds = element.getBoundingClientRect();
+  const distance = bounds.top < top ? bounds.top - top : Math.max(0, bounds.bottom - bottom);
+  if (distance) window.scrollBy({ top: distance, behavior: "instant" });
+}
+
 function shakeSideToSide(element, delay = 0) {
   return element.animate(
     [0, -5, 5, -3, 2, 0].map(x => ({ transform: `translateX(${x}px)` })),
@@ -287,14 +301,15 @@ function shakeSideToSide(element, delay = 0) {
 }
 
 function shakeValidationFeedback(form) {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
   const errors = [...form.querySelectorAll(`.${styles.cliError}`)];
   const targets = errors.length ? errors : [...form.querySelectorAll("input")]
     .filter(input => !input.disabled && !input.readOnly && !input.value.trim())
     .map(input => input.closest(`.${styles.bracketField}`))
     .filter(Boolean);
   if (!targets.length) return;
+
+  revealValidationTarget(targets[0]);
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   const animations = targets.map((target, index) => shakeSideToSide(target, index * 90));
   return Promise.allSettled(animations.map(animation => animation.finished));
@@ -1205,9 +1220,12 @@ export default function HomePage() {
       const existingNotice = results.find(result => result.duplicateOf === activeResult.id);
       if (existingNotice) {
         const notice = document.getElementById(`duplicate-command-notice-${existingNotice.id}`);
-        if (notice && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          notice.getAnimations().forEach(animation => animation.cancel());
-          shakeSideToSide(notice);
+        if (notice) {
+          revealValidationTarget(notice);
+          if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            notice.getAnimations().forEach(animation => animation.cancel());
+            shakeSideToSide(notice);
+          }
         }
       } else {
         appendResult({
