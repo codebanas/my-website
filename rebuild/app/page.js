@@ -466,7 +466,7 @@ function ProfileField({ field, error, onError, onEdit }) {
   );
 }
 
-function OnboardingScreen({ definition, formRef, onComplete }) {
+function OnboardingScreen({ definition, formRef, onComplete, active }) {
   const [history, setHistory] = useState([]);
   const stepIndex = history.length;
   const activeStepRef = useRef(null);
@@ -735,7 +735,7 @@ function OnboardingScreen({ definition, formRef, onComplete }) {
         )}
       </div>
       {noteLead && <p><strong className={styles.importantText}>{noteLead}</strong>{noteTail}</p>}
-      <form ref={formRef} className={styles.onboardingForm} autoComplete="on" noValidate onSubmit={continueOnboarding}>
+      <form ref={formRef} inert={!active} className={styles.onboardingForm} autoComplete="on" noValidate onSubmit={continueOnboarding}>
         {!complete && fields.some(field => field.typedLabel) && (
           <div className={styles.profileFields}>
             {fields.filter(field => field.typedLabel).map(field => {
@@ -765,10 +765,12 @@ export default function HomePage() {
   const [command, setCommand] = useState("");
   const [commandFocused, setCommandFocused] = useState(false);
   const [commandTyping, setCommandTyping] = useState(false);
-  const [definition, setDefinition] = useState(null);
-  const [commandFinished, setCommandFinished] = useState(false);
+  const [results, setResults] = useState([]);
+  const [activeResultId, setActiveResultId] = useState(null);
+  const nextResultId = useRef(0);
+  const activeResult = results.find(result => result.id === activeResultId);
+  const definition = activeResult?.definition;
   const [pendingCommand, setPendingCommand] = useState("");
-  const [commandError, setCommandError] = useState("");
   const [running, setRunning] = useState(false);
   const commandRequest = useRef(null);
   const typingTimer = useRef(null);
@@ -937,15 +939,21 @@ export default function HomePage() {
     setCommand("");
     setCommandFocused(false);
     stopTyping();
-    setCommandError("");
-    setDefinition(null);
+    setResults([]);
+    setActiveResultId(null);
     setPendingCommand("");
     setMenuOpen(false);
   }
 
   useLayoutEffect(() => {
-    window.scrollTo(0, 0);
-  }, [definition]);
+    if (results.length === 0) window.scrollTo(0, 0);
+  }, [results.length]);
+
+  function appendResult(result) {
+    const id = nextResultId.current++;
+    setResults(previous => [...previous, { ...result, id }]);
+    return id;
+  }
 
   async function runCommand(event) {
     event.preventDefault();
@@ -959,44 +967,40 @@ export default function HomePage() {
       setCommand("");
       if (requestedCommand === "/n") return;
       requestedCommand = pendingCommand;
-      setDefinition(null);
+      setActiveResultId(null);
     }
-    if (definition?.type === "onboarding" && [definition.continueCommand ?? "/continue", definition.continueShortcut ?? "/c"].includes(requestedCommand)) {
+    if (!pendingCommand && definition?.type === "onboarding" && [definition.continueCommand ?? "/continue", definition.continueShortcut ?? "/c"].includes(requestedCommand)) {
       const form = onboardingFormRef.current;
       const button = form?.querySelector('button[type="submit"]:enabled');
       if (button) {
         form.requestSubmit(button);
         setCommand("");
-        setCommandError("");
       }
       return;
     }
-    if (!pendingCommand && definition?.type === "onboarding" && !commandFinished) {
+    if (!pendingCommand && definition?.type === "onboarding" && !activeResult.finished) {
       setPendingCommand(requestedCommand);
       setCommand("");
-      setCommandError("");
       return;
     }
     const request = new AbortController();
     commandRequest.current = request;
     setRunning(true);
-    setCommandError("");
     try {
       const params = new URLSearchParams({ command: requestedCommand });
       const response = await fetch(`/api/cli-command?${params}`, { cache: "no-store", signal: request.signal });
       const result = await response.json();
       if (commandRequest.current !== request) return;
       if (!response.ok) {
-        setCommandError(result.error);
+        appendResult({ error: result.error });
       } else if (result.type === "onboarding" || result.type === "help") {
-        setCommandFinished(false);
-        setDefinition(result);
+        setActiveResultId(appendResult({ definition: result }));
         setCommand("");
       } else {
-        setCommandError(result.message ?? "This command isn’t available in the CLI yet.");
+        appendResult({ error: result.message ?? "This command isn’t available in the CLI yet." });
       }
     } catch {
-      if (commandRequest.current === request) setCommandError("Couldn’t load the command. Try again.");
+      if (commandRequest.current === request) appendResult({ error: "Couldn’t load the command. Try again." });
     } finally {
       if (commandRequest.current === request) {
         commandRequest.current = null;
@@ -1006,7 +1010,7 @@ export default function HomePage() {
   }
 
   const commandActive = commandFocused || command.length > 0;
-  const showResults = Boolean(definition || running || commandError);
+  const showResults = results.length > 0 || running;
 
   return (
     <>
@@ -1039,8 +1043,24 @@ export default function HomePage() {
         </section>
         {showResults ? (
           <div className={styles.results} role="region" aria-label="Command results">
-            {definition?.type === "onboarding" && <OnboardingScreen definition={definition} formRef={onboardingFormRef} onComplete={() => setCommandFinished(true)} />}
-            {definition?.type === "help" && <HelpScreen definition={definition} />}
+            {results.map(result => {
+              if (result.error) return <CliError key={result.id} text={result.error} />;
+              if (result.definition.type === "help") {
+                return <HelpScreen key={result.id} definition={result.definition} />;
+              }
+              const active = result.id === activeResultId;
+              return (
+                <OnboardingScreen
+                  key={result.id}
+                  definition={result.definition}
+                  active={active}
+                  formRef={active ? onboardingFormRef : undefined}
+                  onComplete={() => setResults(previous => previous.map(entry =>
+                    entry.id === result.id ? { ...entry, finished: true } : entry
+                  ))}
+                />
+              );
+            })}
             {pendingCommand && (
               <section className={styles.commandScreen} aria-label="Confirmation Dialog">
                 <div className={styles.commandIntro}>
@@ -1050,8 +1070,6 @@ export default function HomePage() {
                 </div>
               </section>
             )}
-            {running && <TypedMessage className={styles.commandStatus} text={typingMessage} />}
-            {commandError && <CliError text={commandError} />}
           </div>
         ) : <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} />}
           <section className={styles.panel} aria-label="Codebanas CLI">
