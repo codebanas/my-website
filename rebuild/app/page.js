@@ -298,7 +298,12 @@ function shakeValidationFeedback(form) {
   return Promise.allSettled(animations.map(animation => animation.finished));
 }
 
+function ActionSpinner() {
+  return <img className={styles.commandSpinner} src="/cli/loading.svg" width="12" height="12" alt="" />;
+}
+
 function GuideScreen({ definition, active, formRef }) {
+  const [checkingCard, setCheckingCard] = useState(false);
   const shakingFeedback = useRef(false);
   const [cardErrors, setCardErrors] = useState({});
   const cardNumberRef = useRef(null);
@@ -339,8 +344,10 @@ function GuideScreen({ definition, active, formRef }) {
     const shake = shakeValidationFeedback(form);
     if (shake) {
       shakingFeedback.current = true;
+      setCheckingCard(true);
       await shake;
       shakingFeedback.current = false;
+      setCheckingCard(false);
       if (!form.isConnected || form.inert) return;
     }
 
@@ -406,7 +413,8 @@ function GuideScreen({ definition, active, formRef }) {
         {(() => {
           const [before, shortcut, after] = continueParts.map(typeText);
           return before && (
-            <p className={styles.continueInstruction}>
+            <p className={styles.continueInstruction} aria-busy={checkingCard}>
+              {checkingCard && <ActionSpinner />}
               {before}
               {shortcut && <button type="submit" disabled={remaining < 0} className={styles.continueCommand}>{shortcut}</button>}
               {after}
@@ -894,10 +902,7 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
     ))}
     <section ref={activeStepRef} className={styles.commandScreen} aria-label={step.heading}>
       <div className={styles.commandIntro}>
-        {(stepIndex === 0 || continuing) && <p className={styles.commandLabel} aria-busy={continuing}>
-          {continuing && <img className={styles.commandSpinner} src="/cli/loading.svg" width="12" height="12" alt="" />}
-          {commandName}
-        </p>}
+        {stepIndex === 0 && <p className={styles.commandLabel}>{commandName}</p>}
         {heading && <h1 aria-label={step.heading}>{heading}</h1>}
         {instructions && (
           <p>
@@ -924,7 +929,8 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
           </div>
         )}
         {!complete && continuationText && (
-          <p className={styles.continueInstruction}>
+          <p className={styles.continueInstruction} aria-busy={continuing}>
+            {continuing && <ActionSpinner />}
             {continuationText}
             {continueText && <button type="submit" className={styles.continueCommand} disabled={!finished || continuing}>{continueText}</button>}
             {endingText}
