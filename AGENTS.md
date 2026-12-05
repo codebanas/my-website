@@ -10,3 +10,4 @@
 - Use `var(--text-size-32)` for the 32px typography size on current and future screens. The shared token becomes 28px at viewport widths of 640px or less.
 - For future CLI results, type out all displayed text in reading order using `useTypedLength`, including slash labels, headings, instructions, field labels and placeholders, and action labels. Reveal controls when their text is complete and respect reduced motion.
 - For unsuccessful outcome highlights, use `#F9868D` at full opacity for the text and `rgb(249 134 141 / 20%)` for the background. Reuse the existing highlight typography, padding, and corner radius. Use real outcome copy in the badge.
+- CLI input fields should be focusable and editable as soon as their labels and placeholders finish typing. Disable them only for an explicit read-only state or while an action is submitting. Preview card fields are for test data and must never transmit or persist the values.
