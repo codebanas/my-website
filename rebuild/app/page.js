@@ -962,8 +962,43 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
   );
 }
 
+function VoiceUpgrade() {
+  const [copyStatus, setCopyStatus] = useState("");
+  const copyTimer = useRef(null);
+
+  useEffect(() => () => clearTimeout(copyTimer.current), []);
+
+  async function copyPlansShortcut() {
+    clearTimeout(copyTimer.current);
+    try {
+      await navigator.clipboard.writeText("/pl");
+      setCopyStatus("Command copied.");
+      copyTimer.current = setTimeout(() => setCopyStatus(""), 1400);
+    } catch {
+      setCopyStatus("Couldn’t copy the command.");
+    }
+  }
+
+  return (
+    <>
+      <h2 id="voice-upgrade-heading" className={styles.voiceUpgradeHeading}>To use this feature upgrade your plan</h2>
+      <p className={styles.voiceUpgradeInstructions}>
+        Run <button type="button" className={`${styles.commandChip} ${styles.voicePlanChip}`} onClick={copyPlansShortcut} aria-label="Copy /pl">
+          /pl <span className={styles.copyIcon} aria-hidden="true">
+            {copyStatus === "Command copied." ? "✓" : <img src="/cli/copy.svg" alt="" />}
+          </span>
+        </button> to view available plans and choose one that includes voice commands.
+      </p>
+      <span className={styles.screenReaderOnly} role="status">{copyStatus}</span>
+    </>
+  );
+}
+
 export default function HomePage() {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuView, setMenuView] = useState(null);
+  const menuOpen = menuView !== null;
+  const voiceUpgradeOpen = menuView === "voice";
+  const voiceButtonRef = useRef(null);
   const [command, setCommand] = useState("");
   const commandEntryRef = useRef(null);
   const [commandFocused, setCommandFocused] = useState(false);
@@ -1064,14 +1099,14 @@ export default function HomePage() {
 
     function closeOnEscape(event) {
       if (event.key === "Escape") {
-        setMenuOpen(false);
-        menuButtonRef.current?.focus();
+        setMenuView(null);
+        (voiceUpgradeOpen ? voiceButtonRef : menuButtonRef).current?.focus({ preventScroll: true });
       }
     }
 
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [menuOpen]);
+  }, [menuOpen, voiceUpgradeOpen]);
 
   useEffect(() => () => clearTimeout(typingTimer.current), []);
 
@@ -1089,6 +1124,7 @@ export default function HomePage() {
       setSlashEntered(true);
     }
     capitalizeFirstLetter(event);
+    if (voiceUpgradeOpen && input.value.trim()) setMenuView(null);
     setCommand(event.currentTarget.value);
     setCommandTyping(true);
     clearTimeout(typingTimer.current);
@@ -1105,7 +1141,7 @@ export default function HomePage() {
     setResults([]);
     setActiveResultId(null);
     setPendingCommand("");
-    setMenuOpen(false);
+    setMenuView(null);
   }
 
   useLayoutEffect(() => {
@@ -1279,23 +1315,28 @@ export default function HomePage() {
         onClear={clearCli}
         menuOpen={menuOpen}
         menuButtonRef={menuButtonRef}
-        onMenuToggle={() => setMenuOpen(open => !open)}
+        onMenuToggle={() => {
+          setMenuView(menuOpen ? null : "menu");
+          if (voiceUpgradeOpen) voiceButtonRef.current?.focus({ preventScroll: true });
+        }}
       />
       <main ref={dockRef} className={styles.dock}>
-        <section id="cli-menu" className={styles.menu} aria-labelledby="cli-menu-heading" hidden={!menuOpen}>
-          <h2 id="cli-menu-heading">Menu</h2>
-          <ul>
-            {menuItems.map(label => (
-              <li key={label} className={label === "Legal" ? styles.legal : undefined}>
-                <span>{label}</span>
-                {label === "Legal" && (
-                  <span className={styles.legalArrow}>
-                    <img src="/cli/menu/legal-arrow.svg" width="47.832" height="47.845" alt="" />
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
+        <section id="cli-menu" className={styles.menu} aria-labelledby={voiceUpgradeOpen ? "voice-upgrade-heading" : "cli-menu-heading"} hidden={!menuOpen}>
+          {voiceUpgradeOpen ? <VoiceUpgrade /> : <>
+            <h2 id="cli-menu-heading">Menu</h2>
+            <ul>
+              {menuItems.map(label => (
+                <li key={label} className={label === "Legal" ? styles.legal : undefined}>
+                  <span>{label}</span>
+                  {label === "Legal" && (
+                    <span className={styles.legalArrow}>
+                      <img src="/cli/menu/legal-arrow.svg" width="47.832" height="47.845" alt="" />
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </>}
         </section>
         {showResults ? (
           <div ref={resultsRef} className={styles.results} role="region" aria-label="Command results">
@@ -1369,10 +1410,27 @@ export default function HomePage() {
                   />
                 </div>
               </div>
-              <button className={styles.submit} type="submit" aria-label={running ? "Loading command" : "Run command"} aria-busy={running} disabled={running}>
-                <img className={styles.submitArrow} src="/cli/submit.svg" width="32" height="32" alt="" />
-                <img className={styles.submitSpinner} src="/cli/loading.svg" width="12" height="12" alt="" />
-              </button>
+              {command.trim() || running ? (
+                <button className={styles.submit} type="submit" aria-label={running ? "Loading command" : "Run command"} aria-busy={running} disabled={running}>
+                  <img className={styles.submitArrow} src="/cli/submit.svg" width="32" height="32" alt="" />
+                  <img className={styles.submitSpinner} src="/cli/loading.svg" width="12" height="12" alt="" />
+                </button>
+              ) : (
+                <button
+                  ref={voiceButtonRef}
+                  className={styles.submit}
+                  type="button"
+                  aria-label="Voice command"
+                  aria-controls="cli-menu"
+                  aria-expanded={voiceUpgradeOpen}
+                  onClick={() => {
+                    setMenuView("voice");
+                    menuButtonRef.current?.focus({ preventScroll: true });
+                  }}
+                >
+                  <img src="/cli/voice.svg" width="16" height="16" alt="" />
+                </button>
+              )}
             </form>
             <footer className={styles.footer}>
               <p>
