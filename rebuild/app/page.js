@@ -223,9 +223,9 @@ function HelpFloat() {
 
 const addCardFields = [
   { label: "Name on card", placeholder: "Alex Morgan" },
-  { label: "Card number", placeholder: "0000 0000 0000 0000" },
-  { label: "Expiry date", placeholder: "MM / YY" },
-  { label: "Security code", placeholder: "CVC" },
+  { label: "Card number", placeholder: "0000 0000 0000 0000", inputMode: "numeric" },
+  { label: "Expiry date", placeholder: "MM / YY", inputMode: "numeric" },
+  { label: "Security code", placeholder: "CVC", inputMode: "numeric", type: "password" },
 ];
 
 function GuideScreen({ definition }) {
@@ -258,7 +258,7 @@ function GuideScreen({ definition }) {
       </div>
       {addingCard && (
         <div className={styles.profileFields}>
-          {fields.map(({ label, placeholder }) => {
+          {fields.map(({ label, placeholder, inputMode, type = "text" }) => {
             const typedLabel = typeText(label);
             const typedField = typeText(`[${placeholder}]`);
             if (!typedLabel) return null;
@@ -268,7 +268,7 @@ function GuideScreen({ definition }) {
                 {typedField.endsWith("]") ? (
                   <span className={styles.bracketField}>
                     <span aria-hidden="true">[</span>
-                    <input disabled placeholder={placeholder} size={placeholder.length} />
+                    <input type={type} inputMode={inputMode} autoComplete="off" placeholder={placeholder} size={placeholder.length} />
                     <span aria-hidden="true">]</span>
                   </span>
                 ) : <span className={styles.partialField}>{typedField}</span>}
