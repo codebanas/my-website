@@ -493,7 +493,7 @@
 
 .commandScreen h1,
 .commandScreen h2 {
-  color: rgb(245 245 245 / 80%);
+  color: rgb(245 245 245 / 90%);
   font-size: clamp(20px, 4vw, 24px);
   line-height: 1.25;
 }
