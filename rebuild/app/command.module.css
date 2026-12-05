@@ -561,8 +561,8 @@
 .importantText {
   padding: 4px 8px;
   border-radius: 8px;
-  background: color-mix(in srgb, var(--command-blue) 25%, transparent);
-  color: var(--command-blue);
+  background: color-mix(in srgb, var(--command-blue) 20%, transparent);
+  color: #6b83e1;
   font-size: 14px;
   line-height: 21.3px;
   font-weight: var(--weight-bold);
