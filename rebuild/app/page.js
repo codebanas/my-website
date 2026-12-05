@@ -279,16 +279,18 @@ function getCardFieldIssue(label, value, cardNumber) {
   }
 }
 
-function shakeEmptyFields(form) {
-  if (form.querySelector(`.${styles.cliError}`)) return;
+function shakeValidationFeedback(form) {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const emptyInputs = [...form.querySelectorAll("input")].filter(input =>
-    !input.disabled && !input.readOnly && !input.value.trim()
-  );
-  if (!emptyInputs.length) return;
 
-  const animations = emptyInputs.map((input, index) =>
-    input.closest(`.${styles.bracketField}`).animate(
+  const errors = [...form.querySelectorAll(`.${styles.cliError}`)];
+  const targets = errors.length ? errors : [...form.querySelectorAll("input")]
+    .filter(input => !input.disabled && !input.readOnly && !input.value.trim())
+    .map(input => input.closest(`.${styles.bracketField}`))
+    .filter(Boolean);
+  if (!targets.length) return;
+
+  const animations = targets.map((target, index) =>
+    target.animate(
       [0, -5, 5, -3, 2, 0].map(x => ({ transform: `translateX(${x}px)` })),
       { duration: 260, delay: index * 90, easing: "ease-out" },
     )
@@ -297,7 +299,7 @@ function shakeEmptyFields(form) {
 }
 
 function GuideScreen({ definition, active, formRef }) {
-  const shakingFields = useRef(false);
+  const shakingFeedback = useRef(false);
   const [cardErrors, setCardErrors] = useState({});
   const cardNumberRef = useRef(null);
   const cardFieldId = useId();
@@ -332,14 +334,13 @@ function GuideScreen({ definition, active, formRef }) {
 
   async function checkCard(event) {
     event.preventDefault();
-    if (!active || remaining < 0 || shakingFields.current) return;
+    if (!active || remaining < 0 || shakingFeedback.current) return;
     const form = event.currentTarget;
-    const shake = shakeEmptyFields(form);
+    const shake = shakeValidationFeedback(form);
     if (shake) {
-      shakingFields.current = true;
-      setCardErrors({});
+      shakingFeedback.current = true;
       await shake;
-      shakingFields.current = false;
+      shakingFeedback.current = false;
       if (!form.isConnected || form.inert) return;
     }
 
@@ -636,7 +637,7 @@ function ProfileField({ field, error, onError, onEdit }) {
 }
 
 function OnboardingScreen({ definition, formRef, onComplete, active }) {
-  const shakingFields = useRef(false);
+  const shakingFeedback = useRef(false);
   const [history, setHistory] = useState([]);
   const stepIndex = history.length;
   const activeStepRef = useRef(null);
@@ -777,15 +778,14 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
 
   async function continueOnboarding(event) {
     event.preventDefault();
-    if (!active || !finished || complete || shakingFields.current || continueTimer.current !== null || ageCheck.current) return;
+    if (!active || !finished || complete || shakingFeedback.current || continueTimer.current !== null || ageCheck.current) return;
 
     const form = event.currentTarget;
-    const shake = shakeEmptyFields(form);
+    const shake = shakeValidationFeedback(form);
     if (shake) {
-      shakingFields.current = true;
-      setFieldErrors({});
+      shakingFeedback.current = true;
       await shake;
-      shakingFields.current = false;
+      shakingFeedback.current = false;
       if (!form.isConnected || form.inert) return;
     }
 
@@ -796,7 +796,6 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
         : getFieldIssue(form.elements.namedItem(field.name), field.label)?.message ?? "",
     ]));
     setContinuing(true);
-    setFieldErrors({});
 
     function finishStep() {
       setContinuing(false);
