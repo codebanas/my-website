@@ -1207,8 +1207,8 @@ export default function HomePage() {
     if (!pendingCommand && definition &&
         [definition.command, definition.shortcut, activeResult.requestedCommand].includes(requestedCommand)) {
       appendResult({ notice: activeResult.requiresCompletion && !activeResult.finished
-        ? "This command is already active. Finish it or enter a different command."
-        : "This command is already open. Enter a different command to continue." });
+        ? "{{ This command is already active. Finish it or enter a different command. }}"
+        : "{{ This command is already open. Enter a different command to continue. }}" });
       setCommand("");
       return;
     }
