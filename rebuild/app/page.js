@@ -1204,6 +1204,14 @@ export default function HomePage() {
       }
       return;
     }
+    if (!pendingCommand && definition &&
+        [definition.command, definition.shortcut, activeResult.requestedCommand].includes(requestedCommand)) {
+      appendResult({ notice: activeResult.requiresCompletion && !activeResult.finished
+        ? "This command is already active. Finish it or enter a different command."
+        : "This command is already open. Enter a different command to continue." });
+      setCommand("");
+      return;
+    }
     if (!pendingCommand && activeResult?.requiresCompletion && !activeResult.finished) {
       setPendingCommand(requestedCommand);
       setCommand("");
@@ -1221,7 +1229,7 @@ export default function HomePage() {
         appendResult({ error: result.error });
       } else if (result.type === "onboarding" || result.type === "help" || result.type === "addpayment") {
         const requiresCompletion = result.type === "onboarding" || result.requiresCompletion === true;
-        setActiveResultId(appendResult({ definition: result, requiresCompletion }));
+        setActiveResultId(appendResult({ definition: result, requiresCompletion, requestedCommand }));
         setCommand("");
       } else {
         appendResult({ error: result.message ?? "This command isn’t available in the CLI yet." });
@@ -1272,6 +1280,13 @@ export default function HomePage() {
           <div ref={resultsRef} className={styles.results} role="region" aria-label="Command results">
             {results.map(result => {
               if (result.error) return <CliError key={result.id} text={result.error} />;
+              if (result.notice) {
+                return (
+                  <div key={result.id} style={{ marginBlockStart: 24, color: "var(--muted-text)" }}>
+                    <TypedMessage text={result.notice} />
+                  </div>
+                );
+              }
               if (result.definition.type === "help" || result.definition.type === "addpayment") {
                 return <GuideScreen key={result.id} definition={result.definition} active={result.id === activeResultId} formRef={result.id === activeResultId ? onboardingFormRef : undefined} />;
               }
