@@ -648,21 +648,19 @@
 
 .helpFloat {
   z-index: 1;
-  margin: 0;
-  color: #f5f5f5;
-  font: inherit;
-  font-size: clamp(8px, 2.4vw, 13px);
-  line-height: 1;
-  letter-spacing: 0;
+  display: block;
+  inline-size: min(100%, 174px);
+  block-size: auto;
+  mix-blend-mode: lighten;
 }
 
-.helpFloat span,
-.helpParticle {
-  color: var(--color-feedback, #eadb99);
+.helpCanvas {
+  background: var(--dark);
 }
 
 .helpParticle {
   position: absolute;
+  color: #f5f5f5;
   font-size: clamp(10px, 2vw, 16px);
   line-height: 1;
 }

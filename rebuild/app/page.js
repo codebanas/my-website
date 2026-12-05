@@ -200,24 +200,6 @@ function useTypedLength(length, replayKey) {
   return visibleCharacters;
 }
 
-const helpFloatRows = [
-  "              +=======+            ",
-  "          .---| : : : |---.        ",
-  "       .-'    | : : : |    '-.     ",
-  "     .'  .----+=======+----.  '.   ",
-  "    /  .'      .-----.      '.  \\  ",
-  "   /  /     .-'       '-.     \\  \\ ",
-  "  +=======+/             \\+=======+",
-  "  | . . . ||             || . . . |",
-  "  | . . . ||             || . . . |",
-  "  +=======+\\             /+=======+",
-  "   \\  \\     '-.       .-'     /  / ",
-  "    \\  '.      '-----'      .'  /  ",
-  "     '.  '----+=======+----'  .'   ",
-  "       '-.    | : : : |    .-'     ",
-  "          '---| : : : |---'        ",
-  "              +=======+            "
-];
 const helpParticles = [
   [7, 22, "."], [11, 53, "'"], [17, 76, "."], [23, 35, "*"],
   [30, 67, "/"], [36, 18, "-"], [53, 81, "."], [62, 19, "~"],
@@ -228,7 +210,7 @@ const helpParticles = [
 function HelpFloat() {
   return (
     <div className={styles.helpCanvas} aria-hidden="true">
-      <pre className={styles.helpFloat}>{helpFloatRows.join("\n")}</pre>
+      <img className={styles.helpFloat} src="/cli/ascii-art-4x.webp" width={1453} height={1425} alt="" />
       {helpParticles.map(([left, top, character]) => (
         <span className={styles.helpParticle} key={left} style={{ left: `${left}%`, top: `${top}%` }}>
           {character}
