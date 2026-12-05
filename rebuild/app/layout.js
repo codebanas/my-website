@@ -1,4 +1,5 @@
 import localFont from "next/font/local";
+import ThemeFavicon from "./theme-favicon";
 import "./globals.css";
 
 const geistSans = localFont({
@@ -15,6 +16,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={geistSans.variable}>
       <body>
+        <ThemeFavicon />
         {children}
       </body>
     </html>
