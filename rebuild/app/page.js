@@ -174,7 +174,7 @@ function Welcome({ commandActive, isTyping }) {
   );
 }
 
-function useTypedLength(length, replayKey) {
+function useTypedLength(length, replayKey, artworkLength = 0) {
   const [visibleCharacters, setVisibleCharacters] = useState(0);
 
   useLayoutEffect(() => {
@@ -187,7 +187,12 @@ function useTypedLength(length, replayKey) {
     let start;
     function type(now) {
       start ??= now;
-      const count = Math.min(length, 1 + Math.floor((now - start) / 10));
+      const elapsed = now - start;
+      const artworkInterval = 90;
+      const artworkDuration = artworkLength * artworkInterval;
+      const count = elapsed < artworkDuration
+        ? 1 + Math.floor(elapsed / artworkInterval)
+        : Math.min(length, artworkLength + 1 + Math.floor((elapsed - artworkDuration) / 10));
       setVisibleCharacters(count);
       if (count < length) frame = requestAnimationFrame(type);
     }
@@ -195,7 +200,7 @@ function useTypedLength(length, replayKey) {
     setVisibleCharacters(0);
     frame = requestAnimationFrame(type);
     return () => cancelAnimationFrame(frame);
-  }, [replayKey, length]);
+  }, [replayKey, length, artworkLength]);
 
   return visibleCharacters;
 }
@@ -208,14 +213,17 @@ const helpParticles = [
 const helpArtLength = 3 + helpParticles.length;
 
 function HelpFloat({ visible }) {
+  const leftParticleCount = helpParticles.filter(([left]) => left < 50).length;
+  const visibilityAt = index => visible > index ? "visible" : "hidden";
+
   return (
     <div className={styles.helpCanvas} aria-hidden="true">
       <div className={styles.helpFloat}>
-        <div className={styles.helpFaceEyes}><span style={{ visibility: visible >= 1 ? "visible" : "hidden" }}>+</span><span style={{ visibility: visible >= 2 ? "visible" : "hidden" }}>-</span></div>
-        <span className={styles.helpSmile} style={{ visibility: visible >= 3 ? "visible" : "hidden" }}>)</span>
+        <div className={styles.helpFaceEyes}><span style={{ visibility: visibilityAt(leftParticleCount) }}>+</span><span style={{ visibility: visibilityAt(leftParticleCount + 2) }}>-</span></div>
+        <span className={styles.helpSmile} style={{ visibility: visibilityAt(leftParticleCount + 1) }}>)</span>
       </div>
       {helpParticles.map(([left, top, character], index) => (
-        <span className={styles.helpParticle} key={left} style={{ left: `${left}%`, top: `${top}%`, visibility: visible > index + 3 ? "visible" : "hidden" }}>
+        <span className={styles.helpParticle} key={left} style={{ left: `${left}%`, top: `${top}%`, visibility: visibilityAt(index < leftParticleCount ? index : index + 3) }}>
           {character}
         </span>
       ))}
@@ -290,7 +298,7 @@ function GuideScreen({ definition, active, formRef }) {
     ...continueParts,
   ].reduce((length, text) => length + Array.from(text).length, 0);
   const artLength = addingCard ? 0 : helpArtLength;
-  const visible = useTypedLength(total + artLength, definition);
+  const visible = useTypedLength(total + artLength, definition, artLength);
   let remaining = visible - artLength;
 
   function typeText(text) {
