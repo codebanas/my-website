@@ -15,3 +15,4 @@
 - For every CLI workflow, recognize repeated submissions of the active command by canonical name and shortcut. Preserve the active result and show a separate typed notice beneath it, with 24px spacing.
 - For copyable CLI highlights, keep copy confirmation in the existing icon and screen-reader status. Do not show a separate visible copy-success message or badge.
 - Add a visible success message or badge only when the user explicitly requests it for that specific location or flow.
+- When a form already displays a validation error, submitting it again must skip every field shake and run validation normally. For CLI forms, use the shared `shakeEmptyFields` guard on `/c` and other submit actions.
