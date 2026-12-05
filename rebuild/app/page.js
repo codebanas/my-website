@@ -221,16 +221,17 @@ function HelpFloat() {
   );
 }
 
-function HelpScreen({ definition }) {
+function GuideScreen({ definition }) {
+  const addingCard = definition.type === "addpayment";
   const heading = Array.from(definition.heading);
   const body = Array.from(definition.instructions);
   const visible = useTypedLength(heading.length + body.length, definition);
 
   return (
     <section className={styles.commandScreen} aria-label={definition.heading}>
-      <HelpFloat />
+      {!addingCard && <HelpFloat />}
       <div className={styles.commandIntro}>
-        <p className={styles.commandLabel}>/help</p>
+        <p className={styles.commandLabel}>{addingCard ? "/addpayment" : "/help"}</p>
         <h1 aria-label={definition.heading}>{heading.slice(0, visible).join("")}</h1>
         <p aria-label={definition.instructions}>{body.slice(0, Math.max(0, visible - heading.length)).join("")}</p>
       </div>
@@ -1023,7 +1024,7 @@ export default function HomePage() {
       if (commandRequest.current !== request) return;
       if (!response.ok) {
         appendResult({ error: result.error });
-      } else if (result.type === "onboarding" || result.type === "help") {
+      } else if (result.type === "onboarding" || result.type === "help" || result.type === "addpayment") {
         const requiresCompletion = result.type === "onboarding" || result.requiresCompletion === true;
         setActiveResultId(appendResult({ definition: result, requiresCompletion }));
         setCommand("");
@@ -1076,8 +1077,8 @@ export default function HomePage() {
           <div ref={resultsRef} className={styles.results} role="region" aria-label="Command results">
             {results.map(result => {
               if (result.error) return <CliError key={result.id} text={result.error} />;
-              if (result.definition.type === "help") {
-                return <HelpScreen key={result.id} definition={result.definition} />;
+              if (result.definition.type === "help" || result.definition.type === "addpayment") {
+                return <GuideScreen key={result.id} definition={result.definition} />;
               }
               const active = result.id === activeResultId;
               return (
