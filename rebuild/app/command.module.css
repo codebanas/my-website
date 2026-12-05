@@ -657,18 +657,27 @@
 
 .helpFloat {
   z-index: 1;
-  margin: 0;
+  display: grid;
+  justify-items: center;
   color: #f5f5f5;
-  font: 10px / 1 ui-monospace, monospace;
-  font-size: min(11px, 3.15cqi);
+  font-family: var(--font-geist-sans), sans-serif;
+  font-size: min(88px, 22cqi);
+  font-weight: var(--weight-light);
+  line-height: .85;
   letter-spacing: 0;
-  white-space: pre;
 }
 
-@media (max-width: 600px) {
-  .helpFloat {
-    font-size: min(8px, 2.7cqi);
-  }
+.helpFaceEyes {
+  display: flex;
+  align-items: center;
+  gap: .45em;
+}
+
+.helpSmile {
+  display: block;
+  font-size: 1.25em;
+  line-height: .7;
+  transform: rotate(90deg);
 }
 
 .helpCanvas {
