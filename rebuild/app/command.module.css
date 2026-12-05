@@ -1,4 +1,5 @@
 .dock {
+  --command-blue: #2848c4;
   --muted-text: rgb(245 245 245 / 75%);
   --dock-top: calc(72px + var(--visual-viewport-top, 0px));
   --dock-bottom: calc(max(24px, env(safe-area-inset-bottom)) + var(--visual-viewport-bottom, 0px));
@@ -202,7 +203,7 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: #2848c4;
+  background: var(--command-blue);
   outline: none;
   -webkit-tap-highlight-color: transparent;
 }
@@ -560,8 +561,8 @@
 .importantText {
   padding: 4px 8px;
   border-radius: 8px;
-  background: rgb(153 234 178 / 25%);
-  color: #99eab2;
+  background: color-mix(in srgb, var(--command-blue) 25%, transparent);
+  color: var(--command-blue);
   font-size: 14px;
   line-height: 21.3px;
   font-weight: var(--weight-bold);
