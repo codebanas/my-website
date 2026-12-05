@@ -764,6 +764,7 @@ export default function HomePage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [command, setCommand] = useState("");
   const [commandFocused, setCommandFocused] = useState(false);
+  const [slashEntered, setSlashEntered] = useState(false);
   const [commandTyping, setCommandTyping] = useState(false);
   const [results, setResults] = useState([]);
   const [activeResultId, setActiveResultId] = useState(null);
@@ -927,6 +928,13 @@ export default function HomePage() {
   }
 
   function updateCommand(event) {
+    const input = event.currentTarget;
+    if (!event.nativeEvent.isComposing && input.value.includes("/")) {
+      const cursor = input.value.slice(0, input.selectionStart).replaceAll("/", "").length;
+      input.value = input.value.replaceAll("/", "");
+      input.setSelectionRange(cursor, cursor);
+      setSlashEntered(true);
+    }
     capitalizeFirstLetter(event);
     setCommand(event.currentTarget.value);
     setCommandTyping(true);
@@ -1095,7 +1103,7 @@ export default function HomePage() {
           <section ref={commandPanelRef} className={styles.panel} aria-label="Codebanas CLI">
             <form className={styles.controls} onSubmit={runCommand}>
               <div className={styles.commandEntry}>
-                <span className={styles.commandPrefix} aria-hidden="true">/</span>
+                <span className={styles.commandPrefix} data-active={commandFocused && (slashEntered || command.length > 0)} aria-hidden="true">/</span>
                 <div className={styles.commandField} data-command={command}>
                   <textarea
                     className={styles.input}
@@ -1106,6 +1114,12 @@ export default function HomePage() {
                     onChange={updateCommand}
                     onCompositionEnd={updateCommand}
                     onKeyDown={event => {
+                      if (event.key === "/" && !event.nativeEvent.isComposing &&
+                          !event.ctrlKey && !event.metaKey && !event.altKey) {
+                        event.preventDefault();
+                        setSlashEntered(true);
+                        return;
+                      }
                       if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
                         event.preventDefault();
                         event.currentTarget.form.requestSubmit();
@@ -1114,6 +1128,7 @@ export default function HomePage() {
                     onFocus={() => setCommandFocused(true)}
                     onBlur={() => {
                       setCommandFocused(false);
+                      setSlashEntered(false);
                       stopTyping();
                     }}
                     autoComplete="off"
