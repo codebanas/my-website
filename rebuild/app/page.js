@@ -269,7 +269,8 @@ function getCardFieldIssue(label, value, cardNumber) {
   }
 }
 
-function GuideScreen({ definition }) {
+function GuideScreen({ definition, active, formRef }) {
+  const [cardChecked, setCardChecked] = useState(false);
   const [cardErrors, setCardErrors] = useState({});
   const cardNumberRef = useRef(null);
   const cardFieldId = useId();
@@ -282,8 +283,10 @@ function GuideScreen({ definition }) {
   const addingCard = definition.type === "addpayment";
   const commandLabel = addingCard ? "/addpayment" : "/help";
   const fields = addingCard ? addCardFields : [];
+  const continueParts = addingCard ? ["Type or click ", "/c", " when finished to check your card details."] : [];
   const total = [commandLabel, definition.heading, definition.instructions,
     ...fields.flatMap(({ label, placeholder }) => [label, `[${placeholder}]`]),
+    ...continueParts,
   ].reduce((length, text) => length + Array.from(text).length, 0);
   let remaining = useTypedLength(total, definition);
 
@@ -298,6 +301,18 @@ function GuideScreen({ definition }) {
   const heading = typeText(definition.heading);
   const body = typeText(definition.instructions);
 
+  function checkCard(event) {
+    event.preventDefault();
+    if (!active || remaining < 0) return;
+    const inputs = event.currentTarget.querySelectorAll("input");
+    const cardNumber = cardNumberRef.current?.value.trim() ?? "";
+    const errors = Object.fromEntries(fields.map(({ label }, index) => [
+      label, getCardFieldIssue(label, inputs[index].value, cardNumber),
+    ]));
+    setCardErrors(errors);
+    setCardChecked(!Object.values(errors).some(Boolean));
+  }
+
   return (
     <section className={styles.commandScreen} aria-label={definition.heading}>
       {!addingCard && <HelpFloat />}
@@ -307,6 +322,7 @@ function GuideScreen({ definition }) {
         <p aria-label={definition.instructions}>{body}</p>
       </div>
       {addingCard && (
+        <form ref={formRef} inert={!active} className={styles.onboardingForm} onSubmit={checkCard} noValidate>
         <div className={styles.profileFields}>
           {fields.map(({ label, placeholder, inputMode, type = "text" }, index) => {
             const error = cardErrors[label];
@@ -331,11 +347,14 @@ function GuideScreen({ definition }) {
                   aria-invalid={error ? true : undefined}
                   aria-describedby={error ? errorId : undefined}
                   onBlur={event => validateCardField(label, event.currentTarget.value)}
-                  onInput={() => setCardErrors(previous => ({
+                  onInput={() => {
+                    setCardChecked(false);
+                    setCardErrors(previous => ({
                     ...previous,
                     [label]: "",
                     ...(label === "Card number" ? { "Security code": "" } : {}),
-                  }))}
+                    }));
+                  }}
                 />
                     <span aria-hidden="true">]</span>
                   </span>
@@ -346,6 +365,18 @@ function GuideScreen({ definition }) {
             );
           })}
         </div>
+        {(() => {
+          const [before, shortcut, after] = continueParts.map(typeText);
+          return before && (
+            <p className={styles.continueInstruction}>
+              {before}
+              {shortcut && <button type="submit" disabled={remaining < 0} className={styles.continueCommand}>{shortcut}</button>}
+              {after}
+            </p>
+          );
+        })()}
+        {cardChecked && <SuccessMessage text="Card details passed the format checks." />}
+        </form>
       )}
     </section>
   );
@@ -1129,7 +1160,7 @@ export default function HomePage() {
       requestedCommand = pendingCommand;
       setActiveResultId(null);
     }
-    if (!pendingCommand && definition?.type === "onboarding" && [definition.continueCommand ?? "/continue", definition.continueShortcut ?? "/c"].includes(requestedCommand)) {
+    if (!pendingCommand && (definition?.type === "onboarding" || definition?.type === "addpayment") && [definition.continueCommand ?? "/continue", definition.continueShortcut ?? "/c"].includes(requestedCommand)) {
       const form = onboardingFormRef.current;
       const button = form?.querySelector('button[type="submit"]:enabled');
       if (button) {
@@ -1207,7 +1238,7 @@ export default function HomePage() {
             {results.map(result => {
               if (result.error) return <CliError key={result.id} text={result.error} />;
               if (result.definition.type === "help" || result.definition.type === "addpayment") {
-                return <GuideScreen key={result.id} definition={result.definition} />;
+                return <GuideScreen key={result.id} definition={result.definition} active={result.id === activeResultId} formRef={result.id === activeResultId ? onboardingFormRef : undefined} />;
               }
               const active = result.id === activeResultId;
               return (
