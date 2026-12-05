@@ -238,6 +238,24 @@ function HelpScreen({ definition }) {
   );
 }
 
+function ConfirmationChoices({ onChoose }) {
+  const parts = ["This command is still in progress. Type or click ", "/Y", " to leave and run your new command, or ", "/n", " to stay and finish."];
+  const visible = useTypedLength(parts.join("").length, "confirmation");
+  let remaining = visible;
+
+  return (
+    <p>
+      {parts.map((part, index) => {
+        const typed = part.slice(0, Math.max(0, remaining));
+        remaining -= part.length;
+        if (index !== 1 && index !== 3) return typed;
+        if (!typed) return null;
+        return <button key={part} type="button" className={styles.continueCommand} disabled={typed !== part} onClick={() => onChoose(part)}>{typed}</button>;
+      })}
+    </p>
+  );
+}
+
 function TypedMessage({ text, className, role = "status", feedback = false, id }) {
   const message = text;
   const characters = Array.from(message);
@@ -963,9 +981,13 @@ export default function HomePage() {
     };
   }, [results.length, pendingCommand]);
 
-  async function runCommand(event) {
+  function runCommand(event) {
     event.preventDefault();
-    const normalized = command.trim().replace(/^\//, "").toLowerCase();
+    void submitCommand(command);
+  }
+
+  async function submitCommand(value) {
+    const normalized = value.trim().replace(/^\//, "").toLowerCase();
     if (!normalized || commandRequest.current) return;
     stopTyping();
     let requestedCommand = `/${normalized}`;
@@ -1075,7 +1097,7 @@ export default function HomePage() {
                 <div className={styles.commandIntro}>
                   <p><strong className={styles.importantText} style={{ color: "#b886f9", backgroundColor: "rgb(138 56 245 / 25%)" }}>Confirmation Dialog</strong></p>
                   <h2>Leave this command?</h2>
-                  <TypedMessage text="This command is still in progress. Type /y to leave and run your new command, or /n to stay and finish." />
+                  <ConfirmationChoices onChoose={submitCommand} />
                 </div>
               </section>
             )}
