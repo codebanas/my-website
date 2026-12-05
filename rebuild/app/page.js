@@ -1264,9 +1264,7 @@ export default function HomePage() {
               if (result.error) return <CliError key={result.id} text={result.error} />;
               if (result.notice) {
                 return (
-                  <div key={result.id} style={{ marginBlockStart: 24, color: "var(--muted-text)" }}>
-                    <TypedMessage text={result.notice} />
-                  </div>
+                  <TypedMessage key={result.id} className={styles.commandNotice} text={result.notice} />
                 );
               }
               if (result.definition.type === "help" || result.definition.type === "addpayment") {
