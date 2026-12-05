@@ -771,6 +771,8 @@ export default function HomePage() {
   const activeResult = results.find(result => result.id === activeResultId);
   const definition = activeResult?.definition;
   const [pendingCommand, setPendingCommand] = useState("");
+  const confirmationRef = useRef(null);
+  const commandPanelRef = useRef(null);
   const [running, setRunning] = useState(false);
   const commandRequest = useRef(null);
   const typingTimer = useRef(null);
@@ -955,6 +957,23 @@ export default function HomePage() {
     return id;
   }
 
+  useLayoutEffect(() => {
+    const dialog = confirmationRef.current;
+    const panel = commandPanelRef.current;
+    if (!pendingCommand || !dialog || !panel) return;
+
+    function revealDialog() {
+      const panelTop = panel.getBoundingClientRect().top;
+      const overlap = dialog.getBoundingClientRect().bottom + 16 - panelTop;
+      if (overlap > 0) window.scrollBy({ top: overlap, behavior: "instant" });
+    }
+
+    revealDialog();
+    const observer = new ResizeObserver(revealDialog);
+    observer.observe(dialog);
+    return () => observer.disconnect();
+  }, [pendingCommand]);
+
   async function runCommand(event) {
     event.preventDefault();
     const normalized = command.trim().replace(/^\//, "").toLowerCase();
@@ -1062,7 +1081,7 @@ export default function HomePage() {
               );
             })}
             {pendingCommand && (
-              <section className={styles.commandScreen} aria-label="Confirmation Dialog">
+              <section ref={confirmationRef} className={styles.commandScreen} aria-label="Confirmation Dialog">
                 <div className={styles.commandIntro}>
                   <p><strong className={styles.importantText} style={{ color: "#b886f9", backgroundColor: "rgb(138 56 245 / 25%)" }}>Confirmation Dialog</strong></p>
                   <h2>Leave this command?</h2>
@@ -1072,7 +1091,7 @@ export default function HomePage() {
             )}
           </div>
         ) : <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} />}
-          <section className={styles.panel} aria-label="Codebanas CLI">
+          <section ref={commandPanelRef} className={styles.panel} aria-label="Codebanas CLI">
             <form className={styles.controls} onSubmit={runCommand}>
               <div className={styles.commandEntry}>
                 <span className={styles.commandPrefix} aria-hidden="true">/</span>
