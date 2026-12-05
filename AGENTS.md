@@ -9,3 +9,4 @@
 - On screens 640px wide or narrower, hide scrollbar indicators across all pages and scrollable components, including nested scroll areas. Keep scrolling enabled and use the existing mobile breakpoint in `rebuild/app/globals.css`.
 - Use `var(--text-size-32)` for the 32px typography size on current and future screens. The shared token becomes 28px at viewport widths of 640px or less.
 - For future CLI results, type out all displayed text in reading order using `useTypedLength`, including slash labels, headings, instructions, field labels and placeholders, and action labels. Reveal controls when their text is complete and respect reduced motion.
+- For unsuccessful outcome highlights, use `#F9868D` at full opacity for the text and `rgb(249 134 141 / 20%)` for the background. Reuse the existing highlight typography, padding, and corner radius. Use real outcome copy in the badge.
