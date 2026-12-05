@@ -230,30 +230,51 @@ const addCardFields = [
 
 function GuideScreen({ definition }) {
   const addingCard = definition.type === "addpayment";
-  const heading = Array.from(definition.heading);
-  const body = Array.from(definition.instructions);
-  const visible = useTypedLength(heading.length + body.length, definition);
+  const commandLabel = addingCard ? "/addpayment" : "/help";
+  const fields = addingCard ? addCardFields : [];
+  const total = [commandLabel, definition.heading, definition.instructions,
+    ...fields.flatMap(({ label, placeholder }) => [label, `[${placeholder}]`]),
+  ].reduce((length, text) => length + Array.from(text).length, 0);
+  let remaining = useTypedLength(total, definition);
+
+  function typeText(text) {
+    const characters = Array.from(text);
+    const typed = characters.slice(0, Math.max(0, remaining)).join("");
+    remaining -= characters.length;
+    return typed;
+  }
+
+  const commandText = typeText(commandLabel);
+  const heading = typeText(definition.heading);
+  const body = typeText(definition.instructions);
 
   return (
     <section className={styles.commandScreen} aria-label={definition.heading}>
       {!addingCard && <HelpFloat />}
       <div className={styles.commandIntro}>
-        <p className={styles.commandLabel}>{addingCard ? "/addpayment" : "/help"}</p>
-        <h1 aria-label={definition.heading}>{heading.slice(0, visible).join("")}</h1>
-        <p aria-label={definition.instructions}>{body.slice(0, Math.max(0, visible - heading.length)).join("")}</p>
+        <p className={styles.commandLabel}>{commandText}</p>
+        <h1 aria-label={definition.heading}>{heading}</h1>
+        <p aria-label={definition.instructions}>{body}</p>
       </div>
       {addingCard && (
         <div className={styles.profileFields}>
-          {addCardFields.map(({ label, placeholder }) => (
-            <label key={label}>
-              <strong>{label}</strong>
-              <span className={styles.bracketField}>
-                <span aria-hidden="true">[</span>
-                <input disabled placeholder={placeholder} size={placeholder.length} />
-                <span aria-hidden="true">]</span>
-              </span>
-            </label>
-          ))}
+          {fields.map(({ label, placeholder }) => {
+            const typedLabel = typeText(label);
+            const typedField = typeText(`[${placeholder}]`);
+            if (!typedLabel) return null;
+            return (
+              <label key={label}>
+                <strong>{typedLabel}</strong>
+                {typedField.endsWith("]") ? (
+                  <span className={styles.bracketField}>
+                    <span aria-hidden="true">[</span>
+                    <input disabled placeholder={placeholder} size={placeholder.length} />
+                    <span aria-hidden="true">]</span>
+                  </span>
+                ) : <span className={styles.partialField}>{typedField}</span>}
+              </label>
+            );
+          })}
         </div>
       )}
     </section>
