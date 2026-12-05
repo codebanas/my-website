@@ -299,6 +299,22 @@ function ConfirmationChoices({ onChoose }) {
   );
 }
 
+function SuccessMessage({ text }) {
+  const label = "Success";
+  const message = ` ${text}`;
+  const visible = useTypedLength(label.length + message.length, text);
+
+  return (
+    <p role="status">
+      <span className={styles.screenReaderOnly}>{label}. {text}</span>
+      <span aria-hidden="true">
+        {visible > 0 && <strong className={styles.importantText}>{label.slice(0, visible)}</strong>}
+        {message.slice(0, Math.max(0, visible - label.length))}
+      </span>
+    </p>
+  );
+}
+
 function TypedMessage({ text, className, role = "status", feedback = false, id }) {
   const message = text;
   const characters = Array.from(message);
@@ -666,7 +682,7 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
               ? birthDateParts.map(part => form.elements.namedItem(part.name).value)
               : [form.elements.namedItem(field.name).value],
           }));
-          setHistory(previous => [...previous, { heading: step.heading, instructions: step.instructions, showBirthDateNote, entries }]);
+          setHistory(previous => [...previous, { heading: step.heading, instructions: step.instructions, showBirthDateNote, entries, success: ["Name confirmed.", "Age requirement met.", "Contact details entered."][stepIndex] }]);
         } else {
           form.reset();
           setComplete(true);
@@ -743,6 +759,7 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
             </p>
           ))}
         </div>
+        <SuccessMessage text={entry.success} />
       </section>
     ))}
     <section ref={activeStepRef} className={styles.commandScreen} aria-label={step.heading}>
@@ -784,9 +801,9 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
           </p>
         )}
         {complete && <p><strong>Password</strong> [••••••••]</p>}
-        {status && <TypedMessage feedback text={status} />}
+        {status && <SuccessMessage text={status} />}
       </form>
-      <span className={styles.screenReaderOnly} role="status">{copyStatus}</span>
+      {copied ? <SuccessMessage text={copyStatus} /> : <span className={styles.screenReaderOnly} role="status">{copyStatus}</span>}
     </section>
     </>
   );
