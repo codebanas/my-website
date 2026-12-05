@@ -280,6 +280,7 @@ function getCardFieldIssue(label, value, cardNumber) {
 }
 
 function shakeEmptyFields(form) {
+  if (form.querySelector(`.${styles.cliError}`)) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const emptyInputs = [...form.querySelectorAll("input")].filter(input =>
     !input.disabled && !input.readOnly && !input.value.trim()
