@@ -964,8 +964,6 @@ export default function HomePage() {
   const typingTimer = useRef(null);
   const onboardingFormRef = useRef(null);
   const menuButtonRef = useRef(null);
-  const menuRef = useRef(null);
-  const menuTimeline = useRef(null);
   const dockRef = useRef(null);
 
   useLayoutEffect(() => {
@@ -1042,54 +1040,6 @@ export default function HomePage() {
       rootStyle.removeProperty("--visual-viewport-bottom");
     };
   }, []);
-
-  useLayoutEffect(() => {
-    const menu = menuRef.current;
-    const animation = gsap.context(() => {
-      const timeline = gsap.timeline({
-        paused: true,
-        onReverseComplete: () => { menu.hidden = true; },
-      });
-      menuTimeline.current = timeline;
-
-      timeline.fromTo(menu.querySelector("h2"), { opacity: 0 }, {
-        opacity: 1,
-        duration: 0.16,
-      }, 0);
-
-      menu.querySelectorAll("li").forEach((row, index) => {
-        const start = index * 0.055;
-        timeline
-          .fromTo(row, { y: 12 }, { y: 0, duration: 0.44, ease: "back.out(1.8)", force3D: false }, start)
-          .fromTo(row.querySelectorAll("[data-menu-letter]"), { opacity: 0 }, {
-            opacity: 1,
-            duration: 0.1,
-            stagger: 0.018,
-            ease: "power1.out",
-          }, start);
-      });
-    }, menu);
-
-    return () => animation.revert();
-  }, []);
-
-  useLayoutEffect(() => {
-    const menu = menuRef.current;
-    const timeline = menuTimeline.current;
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      timeline.pause().progress(menuOpen ? 1 : 0, true);
-      menu.hidden = !menuOpen;
-    } else if (menuOpen) {
-      menu.hidden = false;
-      timeline.play();
-    } else if (timeline.time() > 0) {
-      timeline.reverse();
-    } else {
-      timeline.pause();
-      menu.hidden = true;
-    }
-  }, [menuOpen]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -1299,19 +1249,14 @@ export default function HomePage() {
         onMenuToggle={() => setMenuOpen(open => !open)}
       />
       <main ref={dockRef} className={styles.dock}>
-        <section id="cli-menu" ref={menuRef} className={styles.menu} aria-labelledby="cli-menu-heading" aria-hidden={!menuOpen} inert={!menuOpen} hidden>
+        <section id="cli-menu" className={styles.menu} aria-labelledby="cli-menu-heading" hidden={!menuOpen}>
           <h2 id="cli-menu-heading">Menu</h2>
           <ul>
             {menuItems.map(label => (
               <li key={label} className={label === "Legal" ? styles.legal : undefined}>
-                <span className={styles.screenReaderOnly}>{label}</span>
-                <span aria-hidden="true">
-                  {Array.from(label, (letter, index) => (
-                    <span key={index} data-menu-letter>{letter}</span>
-                  ))}
-                </span>
+                <span>{label}</span>
                 {label === "Legal" && (
-                  <span className={styles.legalArrow} data-menu-letter>
+                  <span className={styles.legalArrow}>
                     <img src="/cli/menu/legal-arrow.svg" width="47.832" height="47.845" alt="" />
                   </span>
                 )}
