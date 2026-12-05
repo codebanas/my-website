@@ -1120,12 +1120,36 @@ export default function HomePage() {
     const panel = commandPanelRef.current;
     if ((!results.length && !pendingCommand) || !resultsRegion || !panel) return;
 
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    let target = window.scrollY;
+
+    function scrollTowardResult() {
+      frame = 0;
+      const current = window.scrollY;
+      const distance = target - current;
+      if (distance <= 0) return;
+
+      const next = distance <= 2 ? target : current + distance * 0.24;
+      window.scrollTo({ top: next, behavior: "instant" });
+      if (next < target && window.scrollY > current) {
+        frame = requestAnimationFrame(scrollTowardResult);
+      }
+    }
+
     function revealLatestResult() {
       const dock = dockRef.current;
       if (!dock || dock.dataset.resultsEditing || !resultsRegion.getClientRects().length) return;
       const gap = Number.parseFloat(window.getComputedStyle(dock).rowGap) || 0;
       const overlap = resultsRegion.getBoundingClientRect().bottom + gap - panel.getBoundingClientRect().top;
-      if (overlap > 0) window.scrollBy({ top: overlap, behavior: "instant" });
+      const scroller = document.scrollingElement;
+      if (!scroller) return;
+      target = Math.min(window.scrollY + Math.max(0, overlap), scroller.scrollHeight - scroller.clientHeight);
+      if (reducedMotion.matches) {
+        window.scrollTo({ top: target, behavior: "instant" });
+      } else if (!frame && target - window.scrollY > 1) {
+        frame = requestAnimationFrame(scrollTowardResult);
+      }
     }
 
     revealLatestResult();
@@ -1135,6 +1159,8 @@ export default function HomePage() {
     const viewport = window.visualViewport;
     viewport?.addEventListener("resize", revealLatestResult);
     const stopFollowing = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
       observer.disconnect();
       viewport?.removeEventListener("resize", revealLatestResult);
     };
