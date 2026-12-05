@@ -24,7 +24,7 @@ export async function GET(request) {
     const rows = await response.json();
     const row = rows.find(entry => entry.command === command) ?? (rows.length === 1 ? rows[0] : null);
     if (!row) return Response.json({ error: "Unknown command." }, { status: 404 });
-    return Response.json(row.published_definition, {
+    return Response.json({ ...row.published_definition, command: row.command }, {
       headers: { "Cache-Control": "no-store" },
     });
   } catch {
