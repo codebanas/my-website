@@ -8,3 +8,4 @@
 - For any CLI flow that must be finished before switching commands, set `requiresCompletion: true` on its command definition and wire its completion callback to mark the result finished. Reuse the shared `/y` and `/n` confirmation dialog and its scroll positioning above the command box.
 - On screens 640px wide or narrower, hide scrollbar indicators across all pages and scrollable components, including nested scroll areas. Keep scrolling enabled and use the existing mobile breakpoint in `rebuild/app/globals.css`.
 - Use `var(--text-size-32)` for the 32px typography size on current and future screens. The shared token becomes 28px at viewport widths of 640px or less.
+- For future CLI results, type out all displayed text in reading order using `useTypedLength`, including slash labels, headings, instructions, field labels and placeholders, and action labels. Reveal controls when their text is complete and respect reduced motion.
