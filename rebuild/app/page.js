@@ -908,7 +908,7 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
         {complete && <p><strong>Password</strong> [••••••••]</p>}
         {status && <SuccessMessage text={status} />}
       </form>
-      {copied ? <SuccessMessage text={copyStatus} /> : <span className={styles.screenReaderOnly} role="status">{copyStatus}</span>}
+      <span className={styles.screenReaderOnly} role="status">{copyStatus}</span>
     </section>
     </>
   );
