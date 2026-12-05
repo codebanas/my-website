@@ -315,14 +315,15 @@ function GuideScreen({ definition, active, formRef }) {
   }
 
   const addingCard = definition.type === "addpayment";
-  const commandLabel = addingCard ? "/addpayment" : "/help";
+  const commandLabel = definition.command;
+  const showHelpArt = definition.type === "help";
   const fields = addingCard ? addCardFields : [];
   const continueParts = addingCard ? ["Type or click ", "/c", " when finished to check your card details."] : [];
   const total = [commandLabel, definition.heading, definition.instructions,
     ...fields.flatMap(({ label, placeholder }) => [label, `[${placeholder}]`]),
     ...continueParts,
   ].reduce((length, text) => length + Array.from(text).length, 0);
-  const artLength = addingCard ? 0 : helpArtLength;
+  const artLength = showHelpArt ? helpArtLength : 0;
   const visible = useTypedLength(total + artLength, definition, artLength);
   let remaining = visible - artLength;
 
@@ -361,7 +362,7 @@ function GuideScreen({ definition, active, formRef }) {
 
   return (
     <section className={styles.commandScreen} aria-label={definition.heading}>
-      {!addingCard && <HelpFloat visible={visible} />}
+      {showHelpArt && <HelpFloat visible={visible} />}
       <div className={styles.commandIntro}>
         <p className={styles.commandLabel}>{commandText}</p>
         <h1 aria-label={definition.heading}>{heading}</h1>
@@ -1220,7 +1221,7 @@ export default function HomePage() {
       if (commandRequest.current !== request) return;
       if (!response.ok) {
         appendResult({ error: result.error });
-      } else if (result.type === "onboarding" || result.type === "help" || result.type === "addpayment") {
+      } else if (result.type === "onboarding" || result.type === "help" || result.type === "addpayment" || result.type === "info") {
         const requiresCompletion = result.type === "onboarding" || result.requiresCompletion === true;
         setActiveResultId(appendResult({ definition: result, requiresCompletion, requestedCommand }));
         setCommand("");
@@ -1273,7 +1274,7 @@ export default function HomePage() {
                   <TypedMessage key={result.id} className={styles.commandNotice} text={result.notice} />
                 );
               }
-              if (result.definition.type === "help" || result.definition.type === "addpayment") {
+              if (result.definition.type === "help" || result.definition.type === "addpayment" || result.definition.type === "info") {
                 return <GuideScreen key={result.id} definition={result.definition} active={result.id === activeResultId} formRef={result.id === activeResultId ? onboardingFormRef : undefined} />;
               }
               const active = result.id === activeResultId;
