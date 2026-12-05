@@ -200,6 +200,36 @@ function useTypedLength(length, replayKey) {
   return visibleCharacters;
 }
 
+const helpFloatArt = [
+  "                   .*******=",
+  "              .====+@%****@%====-",
+  "      .:::::::-%%%%@@*    @@@%%@#:..::::.",
+  "      +@@@@@@@#    :@*    @*    .@@@@@@@%:",
+  "    +@* -@+.       :@*    @*        .@%.-%@",
+  "    +@@@*.         :@*    @*         .:%@@@",
+  "    +@*..        .%@@@%%%%@@%=         .=%@",
+  "    +@+       :%%%-::::::::::*%%#       -%@",
+  "  :*++-     .+++++           -+++++-    .=+*+.",
+  "  =@=       :@%                 :@+        @%.",
+  "  =@=     =@%                     =@%      @%.",
+  "*@@@@@@@@@@@@%                    =@@@@@@@@@@@@%:",
+  "*@*       =@%                     =@%      .%%:",
+  "*@*       =@%                     =@%      .%%:",
+  "*@%*******#@%                     =@@*******@%:",
+  "+%@@%%%%%%%@%                     =@@%%%%%%@@%*.",
+  "  =@=     -##-:                  -+#*      @%.",
+  "  =@=       :@#                 :@+        @%.",
+  "    *@+       :@@%.          *@@%       -%@.",
+  "    +@+        --=###########+--:       -%@",
+  "    +@%*=        .+*@%+++*@%*-        .*#@@",
+  "    +@%#*=:        .@*    @*         ==#%@@",
+  "    +@*:+@*-:::    :@*    @*     :::-@%-+@@",
+  "    .=%@@@@@@@@#....-@*   @#....-@@@@@@@@@@%",
+  "              :@@@@@@@*   @@@@@@@%",
+  "                   :@@@@@@@@*",
+  "                    ::::::::"
+].join("\n");
+
 const helpParticles = [
   [7, 22, "."], [11, 53, "'"], [17, 76, "."], [23, 35, "*"],
   [30, 67, "/"], [36, 18, "-"], [53, 81, "."], [62, 19, "~"],
@@ -210,7 +240,7 @@ const helpParticles = [
 function HelpFloat() {
   return (
     <div className={styles.helpCanvas} aria-hidden="true">
-      <img className={styles.helpFloat} src="/cli/ascii-art-4x.webp" width={1453} height={1425} alt="" />
+      <pre className={styles.helpFloat}>{helpFloatArt}</pre>
       {helpParticles.map(([left, top, character]) => (
         <span className={styles.helpParticle} key={left} style={{ left: `${left}%`, top: `${top}%` }}>
           {character}
