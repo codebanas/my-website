@@ -205,15 +205,17 @@ const helpParticles = [
   [68, 23, "#"], [74, 69, "@"], [85, 34, "*"], [92, 63, "#"],
 ];
 
-function HelpFloat() {
+const helpArtLength = 3 + helpParticles.length;
+
+function HelpFloat({ visible }) {
   return (
     <div className={styles.helpCanvas} aria-hidden="true">
       <div className={styles.helpFloat}>
-        <div className={styles.helpFaceEyes}><span>+</span><span>-</span></div>
-        <span className={styles.helpSmile}>)</span>
+        <div className={styles.helpFaceEyes}><span style={{ visibility: visible >= 1 ? "visible" : "hidden" }}>+</span><span style={{ visibility: visible >= 2 ? "visible" : "hidden" }}>-</span></div>
+        <span className={styles.helpSmile} style={{ visibility: visible >= 3 ? "visible" : "hidden" }}>)</span>
       </div>
-      {helpParticles.map(([left, top, character]) => (
-        <span className={styles.helpParticle} key={left} style={{ left: `${left}%`, top: `${top}%` }}>
+      {helpParticles.map(([left, top, character], index) => (
+        <span className={styles.helpParticle} key={left} style={{ left: `${left}%`, top: `${top}%`, visibility: visible > index + 3 ? "visible" : "hidden" }}>
           {character}
         </span>
       ))}
@@ -288,7 +290,9 @@ function GuideScreen({ definition, active, formRef }) {
     ...fields.flatMap(({ label, placeholder }) => [label, `[${placeholder}]`]),
     ...continueParts,
   ].reduce((length, text) => length + Array.from(text).length, 0);
-  let remaining = useTypedLength(total, definition);
+  const artLength = addingCard ? 0 : helpArtLength;
+  const visible = useTypedLength(total + artLength, definition);
+  let remaining = visible - artLength;
 
   function typeText(text) {
     const characters = Array.from(text);
@@ -315,7 +319,7 @@ function GuideScreen({ definition, active, formRef }) {
 
   return (
     <section className={styles.commandScreen} aria-label={definition.heading}>
-      {!addingCard && <HelpFloat />}
+      {!addingCard && <HelpFloat visible={visible} />}
       <div className={styles.commandIntro}>
         <p className={styles.commandLabel}>{commandText}</p>
         <h1 aria-label={definition.heading}>{heading}</h1>
