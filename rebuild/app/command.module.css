@@ -148,6 +148,10 @@
   user-select: none;
 }
 
+.commandPrefix[data-active="true"] {
+  color: #f5f5f5;
+}
+
 .commandField {
   display: grid;
   min-width: 0;
@@ -657,6 +661,12 @@
   font-size: min(11px, 3.15cqi);
   letter-spacing: 0;
   white-space: pre;
+}
+
+@media (max-width: 600px) {
+  .helpFloat {
+    font-size: min(8px, 2.7cqi);
+  }
 }
 
 .helpCanvas {
