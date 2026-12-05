@@ -339,6 +339,7 @@
 .menu {
   box-sizing: border-box;
   --menu-bottom-clearance: 20px;
+  --menu-text-size: clamp(16px, min(9vw, calc((100dvh - 358px - var(--menu-bottom-clearance)) / 4)), 84px);
   padding-bottom: var(--menu-bottom-clearance);
   min-height: 0;
   overflow-y: auto;
@@ -362,7 +363,7 @@
   padding: 0;
   list-style: none;
   /* Fit four rows between the header clearance and the fixed panel. */
-  font-size: clamp(16px, min(9vw, calc((100dvh - 358px - var(--menu-bottom-clearance)) / 4)), 84px);
+  font-size: var(--menu-text-size);
   line-height: 1.05;
   font-weight: var(--weight-semibold);
   letter-spacing: -0.02em;
@@ -739,4 +740,25 @@
   color: #f5f5f5;
   font-size: clamp(10px, 2vw, 16px);
   line-height: 1;
+}
+
+.menu .voiceUpgradeHeading {
+  margin: 0 0 16px;
+  color: rgb(245 245 245 / 90%);
+  font-size: var(--menu-text-size);
+  line-height: 1.05;
+  font-weight: var(--weight-semibold);
+  text-wrap: balance;
+}
+
+.voiceUpgradeInstructions {
+  margin: 0;
+  color: var(--muted-text);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.voiceUpgradeInstructions .voicePlanChip {
+  color: #6b83e1;
+  background: color-mix(in srgb, var(--command-blue) 20%, transparent);
 }
