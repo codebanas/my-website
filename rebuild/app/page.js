@@ -272,7 +272,6 @@ function getCardFieldIssue(label, value, cardNumber) {
 }
 
 function GuideScreen({ definition, active, formRef }) {
-  const [cardChecked, setCardChecked] = useState(false);
   const [cardErrors, setCardErrors] = useState({});
   const cardNumberRef = useRef(null);
   const cardFieldId = useId();
@@ -314,7 +313,6 @@ function GuideScreen({ definition, active, formRef }) {
       label, getCardFieldIssue(label, inputs[index].value, cardNumber),
     ]));
     setCardErrors(errors);
-    setCardChecked(!Object.values(errors).some(Boolean));
   }
 
   return (
@@ -352,7 +350,6 @@ function GuideScreen({ definition, active, formRef }) {
                   aria-describedby={error ? errorId : undefined}
                   onBlur={event => validateCardField(label, event.currentTarget.value)}
                   onInput={() => {
-                    setCardChecked(false);
                     setCardErrors(previous => ({
                     ...previous,
                     [label]: "",
@@ -379,7 +376,6 @@ function GuideScreen({ definition, active, formRef }) {
             </p>
           );
         })()}
-        {cardChecked && <SuccessMessage text="Card details passed the format checks." />}
         </form>
       )}
     </section>
@@ -400,22 +396,6 @@ function ConfirmationChoices({ onChoose }) {
         if (!typed) return null;
         return <button key={part} type="button" className={styles.continueCommand} disabled={typed !== part} onClick={() => onChoose(part)}>{typed}</button>;
       })}
-    </p>
-  );
-}
-
-function SuccessMessage({ text }) {
-  const label = "Success";
-  const message = ` ${text}`;
-  const visible = useTypedLength(label.length + message.length, text);
-
-  return (
-    <p role="status">
-      <span className={styles.screenReaderOnly}>{label}. {text}</span>
-      <span aria-hidden="true">
-        {visible > 0 && <strong className={styles.importantText}>{label.slice(0, visible)}</strong>}
-        {message.slice(0, Math.max(0, visible - label.length))}
-      </span>
     </p>
   );
 }
@@ -626,7 +606,6 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
   const [complete, setComplete] = useState(false);
   const [copyStatus, setCopyStatus] = useState("");
   const [copied, setCopied] = useState(false);
-  const [status, setStatus] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
   const [continuing, setContinuing] = useState(false);
   const continueTimer = useRef(null);
@@ -749,7 +728,6 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
       continueTimer.current = null;
       setContinuing(false);
     }
-    setStatus("");
   }
 
   function updateFieldError(name, error) {
@@ -772,7 +750,6 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
         : getFieldIssue(form.elements.namedItem(field.name), field.label)?.message ?? "",
     ]));
     setContinuing(true);
-    setStatus("");
     setFieldErrors({});
 
     function finishStep() {
@@ -787,12 +764,11 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
               ? birthDateParts.map(part => form.elements.namedItem(part.name).value)
               : [form.elements.namedItem(field.name).value],
           }));
-          setHistory(previous => [...previous, { heading: step.heading, instructions: step.instructions, showBirthDateNote, entries, success: ["Name confirmed.", "Age requirement met.", "Contact details entered."][stepIndex] }]);
+          setHistory(previous => [...previous, { heading: step.heading, instructions: step.instructions, showBirthDateNote, entries }]);
         } else {
           form.reset();
           setComplete(true);
           onComplete();
-          setStatus("You’ve finished entering your signup details.");
         }
       }
     }
@@ -864,7 +840,6 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
             </p>
           ))}
         </div>
-        <SuccessMessage text={entry.success} />
       </section>
     ))}
     <section ref={activeStepRef} className={styles.commandScreen} aria-label={step.heading}>
@@ -906,7 +881,6 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
           </p>
         )}
         {complete && <p><strong>Password</strong> [••••••••]</p>}
-        {status && <SuccessMessage text={status} />}
       </form>
       <span className={styles.screenReaderOnly} role="status">{copyStatus}</span>
     </section>
