@@ -648,10 +648,11 @@
 
 .helpFloat {
   z-index: 1;
-  display: block;
-  inline-size: min(100%, 174px);
-  block-size: auto;
-  mix-blend-mode: lighten;
+  margin: 0;
+  color: #f5f5f5;
+  font: 7px / 6.4px ui-monospace, monospace;
+  letter-spacing: 0;
+  white-space: pre;
 }
 
 .helpCanvas {
