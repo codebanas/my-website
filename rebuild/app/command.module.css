@@ -453,6 +453,15 @@
   letter-spacing: -0.02em;
 }
 
+.results > .commandNotice {
+  margin: 24px 0 0;
+  color: var(--muted-text);
+}
+
+.results > .commandNotice + * {
+  margin-block-start: 48px;
+}
+
 .commandScreen + .commandScreen {
   margin-block-start: 48px;
   scroll-margin-block-start: 72px;
