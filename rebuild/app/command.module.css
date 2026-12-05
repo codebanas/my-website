@@ -640,7 +640,10 @@
   place-items: center;
   inline-size: 100%;
   min-inline-size: 0;
-  block-size: 192px;
+  min-block-size: 192px;
+  box-sizing: border-box;
+  padding-block: 12px;
+  container-type: inline-size;
   overflow: hidden;
   isolation: isolate;
   font-family: ui-monospace, monospace;
@@ -650,7 +653,8 @@
   z-index: 1;
   margin: 0;
   color: #f5f5f5;
-  font: 7px / 6.4px ui-monospace, monospace;
+  font: 10px / 1 ui-monospace, monospace;
+  font-size: min(11px, 3.15cqi);
   letter-spacing: 0;
   white-space: pre;
 }
@@ -664,15 +668,4 @@
   color: #f5f5f5;
   font-size: clamp(10px, 2vw, 16px);
   line-height: 1;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .helpFloat {
-    animation: helpFloat 4s ease-in-out infinite alternate;
-  }
-}
-
-@keyframes helpFloat {
-  from { transform: translateY(-6px); }
-  to { transform: translateY(6px); }
 }
