@@ -520,7 +520,7 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
   const steps = [
     {
       heading: "Let’s get you started.",
-      instructions: "Enter your first and last name to set up your profile. To edit your info in the future, use",
+      instructions: "Enter your first and last name. You can update your profile anytime with",
       fields: [
         { name: "first_name", label: "First Name", placeholder: "Alex", autoComplete: "given-name" },
         { name: "last_name", label: "Last Name", placeholder: "Morgan", autoComplete: "family-name" },
@@ -537,7 +537,7 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
     },
     {
       heading: "How can we reach you?",
-      instructions: "Enter your email address and a mobile number you can access.",
+      instructions: "Enter an email address and mobile number you can access to verify and recover your account.",
       fields: [
         { name: "email", label: "Email", placeholder: "example@email.com", ...registeredFields.find(field => field.name === "email"), type: "email", autoComplete: "email" },
         { name: "phone", label: "Mobile Number", placeholder: "+1 (555) 123-4567", type: "tel", autoComplete: "tel" },
@@ -545,7 +545,7 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
     },
     {
       heading: "Create your password.",
-      instructions: "Use at least 8 characters, then enter the same password again.",
+      instructions: "Choose a password with at least 8 characters, then enter it again to confirm.",
       fields: [
         { name: "password", label: "Password", placeholder: "••••••••", type: "password", autoComplete: "new-password", minLength: 8 },
         { name: "confirm_password", label: "Confirm Password", placeholder: "••••••••", type: "password", autoComplete: "new-password" },
@@ -671,7 +671,7 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
           form.reset();
           setComplete(true);
           onComplete();
-          setStatus("Onboarding complete. Account creation isn’t available yet.");
+          setStatus("You’ve finished entering your signup details.");
         }
       }
     }
