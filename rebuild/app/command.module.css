@@ -383,6 +383,7 @@
 @media (hover: hover) {
   .menu li:hover {
     color: #f5f5f5;
+    cursor: pointer;
   }
 }
 
@@ -393,6 +394,14 @@
 
   .menu li:hover {
     translate: 8px 0;
+  }
+
+  .legalArrow img {
+    transition: transform 150ms ease-out;
+  }
+
+  .menu .legal:hover .legalArrow img {
+    transform: rotate(-130deg);
   }
 }
 
