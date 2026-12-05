@@ -221,6 +221,13 @@ function HelpFloat() {
   );
 }
 
+const addCardFields = [
+  { label: "Name on card", placeholder: "Alex Morgan" },
+  { label: "Card number", placeholder: "0000 0000 0000 0000" },
+  { label: "Expiry date", placeholder: "MM / YY" },
+  { label: "Security code", placeholder: "CVC" },
+];
+
 function GuideScreen({ definition }) {
   const addingCard = definition.type === "addpayment";
   const heading = Array.from(definition.heading);
@@ -235,6 +242,20 @@ function GuideScreen({ definition }) {
         <h1 aria-label={definition.heading}>{heading.slice(0, visible).join("")}</h1>
         <p aria-label={definition.instructions}>{body.slice(0, Math.max(0, visible - heading.length)).join("")}</p>
       </div>
+      {addingCard && (
+        <div className={styles.profileFields}>
+          {addCardFields.map(({ label, placeholder }) => (
+            <label key={label}>
+              <strong>{label}</strong>
+              <span className={styles.bracketField}>
+                <span aria-hidden="true">[</span>
+                <input disabled placeholder={placeholder} size={placeholder.length} />
+                <span aria-hidden="true">]</span>
+              </span>
+            </label>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
