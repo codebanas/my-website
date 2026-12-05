@@ -899,6 +899,7 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
 export default function HomePage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [command, setCommand] = useState("");
+  const commandEntryRef = useRef(null);
   const [commandFocused, setCommandFocused] = useState(false);
   const [slashEntered, setSlashEntered] = useState(false);
   const [commandTyping, setCommandTyping] = useState(false);
@@ -1161,6 +1162,18 @@ export default function HomePage() {
 
   function runCommand(event) {
     event.preventDefault();
+    if (running) return;
+    if (!command.trim()) {
+      const entry = commandEntryRef.current;
+      if (entry && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        entry.getAnimations().forEach(animation => animation.cancel());
+        entry.animate(
+          [0, -5, 5, -3, 2, 0].map(x => ({ transform: `translateX(${x}px)` })),
+          { duration: 260, easing: "ease-out" },
+        );
+      }
+      return;
+    }
     void submitCommand(command);
   }
 
@@ -1296,7 +1309,7 @@ export default function HomePage() {
         ) : <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} />}
           <section ref={commandPanelRef} className={styles.panel} aria-label="Codebanas CLI">
             <form className={styles.controls} onSubmit={runCommand}>
-              <div className={styles.commandEntry}>
+              <div ref={commandEntryRef} className={styles.commandEntry}>
                 <span className={styles.commandPrefix} data-active={commandFocused && (slashEntered || command.length > 0)} aria-hidden="true">/</span>
                 <div className={styles.commandField} data-command={command}>
                   <textarea
@@ -1330,7 +1343,7 @@ export default function HomePage() {
                   />
                 </div>
               </div>
-              <button className={styles.submit} type="submit" aria-label={running ? "Loading command" : "Run command"} aria-busy={running} disabled={running || !command.trim()}>
+              <button className={styles.submit} type="submit" aria-label={running ? "Loading command" : "Run command"} aria-busy={running} disabled={running}>
                 <img className={styles.submitArrow} src="/cli/submit.svg" width="32" height="32" alt="" />
                 <img className={styles.submitSpinner} src="/cli/loading.svg" width="12" height="12" alt="" />
               </button>
