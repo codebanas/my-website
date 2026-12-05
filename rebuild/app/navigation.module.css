@@ -86,7 +86,6 @@
 
 .menuIcon img {
   position: absolute;
-  transition: transform 220ms cubic-bezier(0.2, 0.75, 0.25, 1);
 }
 
 .menuIcon img:first-child {
@@ -103,12 +102,6 @@
 
 .menuToggle[aria-expanded="true"] .menuIcon img:last-child {
   transform: translateX(0.26px) rotate(45deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .menuIcon img {
-    transition: none;
-  }
 }
 
 .brand:focus-visible,
