@@ -22,6 +22,11 @@
 @media (max-width: 640px) {
   :root {
     --page-gutter: 16px;
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar {
+    display: none;
   }
 }
 
