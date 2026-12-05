@@ -16,3 +16,4 @@
 - For copyable CLI highlights, keep copy confirmation in the existing icon and screen-reader status. Do not show a separate visible copy-success message or badge.
 - Add a visible success message or badge only when the user explicitly requests it for that specific location or flow.
 - When a CLI form already displays validation errors, keep the messages mounted on resubmit and briefly shake the visible errors side to side in staggered order. Use `shakeValidationFeedback` and respect reduced motion. Clear a field’s error when the user edits that field.
+- Place loading indicators for `/c` and similar CLI actions immediately before the instruction containing the action shortcut. Reuse `ActionSpinner` and keep command labels free of loading indicators.
