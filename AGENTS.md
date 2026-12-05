@@ -5,3 +5,4 @@
 - Use `#EADB99` for error, warning, and informational feedback. Reuse the `--color-feedback` token in the rebuild app. Keep activity labels such as `Typing...` in their original text color.
 - Clear stale form feedback on edit. Validate edited fields on blur and show a field-specific error 8 px below its field.
 - For important informational text, reuse the `importantText` style in `rebuild/app/command.module.css` for the key phrase. Use the project font, bold 14px mint-green text (`#99EAB2`), and a matching 25% opacity background with 8px corners and 4px vertical / 8px horizontal padding. Keep the supporting explanation in regular text next to the highlighted phrase.
+- For any CLI flow that must be finished before switching commands, set `requiresCompletion: true` on its command definition and wire its completion callback to mark the result finished. Reuse the shared `/y` and `/n` confirmation dialog and its scroll positioning above the command box.
