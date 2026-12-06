@@ -289,10 +289,6 @@ function PlansScreen() {
     return visible;
   }
 
-  function typeSupportEmail(text, enabled) {
-    return text && <CopyChip text={text} underline disabled={!enabled} />;
-  }
-
   function moveTab(event, index) {
     const offsets = { ArrowLeft: -1, ArrowRight: 1 };
     let next;
@@ -365,7 +361,7 @@ function PlansScreen() {
         <h2 id={`${id}-billing`}>{typeText(billingHeading)}</h2>
         <p>
           {typeText(billing)}
-          {typeSupportEmail(typeText(support), finished)}
+          <HighlightChip text={typeText(support)} />
           {typeText(billingEnd)}
         </p>
       </section>
@@ -929,7 +925,7 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
           <h2>{entry.heading}</h2>
           <p>
             {entry.instructions}
-            {index === 0 && <> <CopyChip text={editCommand} /></>}
+            {index === 0 && <> <HighlightChip text={editCommand} /></>}
           </p>
         </div>
         {entry.showBirthDateNote && (
@@ -958,7 +954,7 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
           <p>
             {instructions}{" "}
             {editText && (
-              <CopyChip text={editText} disabled={editText !== editCommand} />
+              <HighlightChip text={editText} />
             )}
           </p>
         )}
@@ -992,28 +988,8 @@ function TextHighlight({ text }) {
   return <span className={styles.textHighlight}>{`{{ ${text} }}`}</span>;
 }
 
-function CopyChip({ text, disabled = false, underline = false }) {
-  const [copyStatus, setCopyStatus] = useState("");
-
-  async function copyText() {
-    setCopyStatus("");
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      setCopyStatus("Couldn’t copy.");
-    }
-  }
-
-  return (
-    <>
-      <button type="button" className={styles.commandChip} disabled={disabled} onClick={copyText} aria-label={`Copy ${text}`}>
-        {underline ? <span style={{ textDecoration: "underline" }}>{text}</span> : text}<span className={styles.copyIcon} aria-hidden="true">
-          <img src="/cli/copy.svg" alt="" />
-        </span>
-      </button>
-      <span className={styles.screenReaderOnly} role="status">{copyStatus}</span>
-    </>
-  );
+function HighlightChip({ text }) {
+  return text ? <span className={styles.commandChip}>{text}</span> : null;
 }
 
 function FeatureUpgrade({ feature }) {
@@ -1021,7 +997,7 @@ function FeatureUpgrade({ feature }) {
     <>
       <h2 id="voice-upgrade-heading" className={styles.voiceUpgradeHeading}>To use this feature upgrade your plan</h2>
       <p className={styles.voiceUpgradeInstructions}>
-        Run <CopyChip text="/pl" /> to view available plans and choose one that includes {feature}.
+        Run <HighlightChip text="/pl" /> to view available plans and choose one that includes {feature}.
       </p>
     </>
   );
@@ -1271,6 +1247,15 @@ export default function HomePage() {
     if (!normalized || commandRequest.current) return;
     stopTyping();
     let requestedCommand = `/${normalized}`;
+    if ((definition?.type === "onboarding" || definition?.type === "addpayment") && [definition.continueCommand ?? "/continue", definition.continueShortcut ?? "/c"].includes(requestedCommand)) {
+      const form = onboardingFormRef.current;
+      const button = form?.querySelector('button[type="submit"]:enabled');
+      if (button) {
+        form.requestSubmit(button);
+        setCommand("");
+      }
+      return;
+    }
     if (pendingCommand) {
       if (requestedCommand !== "/y" && requestedCommand !== "/n") {
         const confirmation = confirmationRef.current;
@@ -1288,15 +1273,6 @@ export default function HomePage() {
       if (requestedCommand === "/n") return;
       requestedCommand = pendingCommand;
       setActiveResultId(null);
-    }
-    if (!pendingCommand && (definition?.type === "onboarding" || definition?.type === "addpayment") && [definition.continueCommand ?? "/continue", definition.continueShortcut ?? "/c"].includes(requestedCommand)) {
-      const form = onboardingFormRef.current;
-      const button = form?.querySelector('button[type="submit"]:enabled');
-      if (button) {
-        form.requestSubmit(button);
-        setCommand("");
-      }
-      return;
     }
     if (!pendingCommand && definition &&
         [definition.command, definition.shortcut, activeResult.requestedCommand].includes(requestedCommand)) {
@@ -1387,7 +1363,11 @@ export default function HomePage() {
           </>}
         </section>
         {showResults ? (
-          <div ref={resultsRef} className={styles.results} role="region" aria-label="Command results">
+          <div ref={resultsRef} onSubmitCapture={event => {
+            if (pendingCommand && event.target === onboardingFormRef.current) {
+              setPendingCommand("");
+            }
+          }} className={styles.results} role="region" aria-label="Command results">
             {results.map(result => {
               if (result.error) return <CliError key={result.id} text={result.error} />;
               if (result.notice) {

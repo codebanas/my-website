@@ -624,41 +624,16 @@
 }
 
 .commandChip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 8px;
-  border: 0;
+  display: inline;
+  padding: 2px 5px;
   background: #2f2f2f;
   color: var(--color-text);
-  border-radius: 8px;
-  font: inherit;
+  border-radius: 5px;
   font-size: 14px;
-  letter-spacing: -0.02em;
-  line-height: 21px;
   font-weight: var(--weight-regular);
-  vertical-align: middle;
-  max-width: 100%;
-  text-align: start;
-}
-
-.commandChip {
-  cursor: pointer;
-}
-
-.copyIcon {
-  display: inline-grid;
-  place-items: center;
-  width: 13.5px;
-  height: 13.5px;
-  line-height: 1;
-}
-
-.copyIcon img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  box-decoration-break: clone;
 }
 
 .partialField {
