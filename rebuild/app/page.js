@@ -936,16 +936,11 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
 
 function CopyChip({ text, disabled = false }) {
   const [copyStatus, setCopyStatus] = useState("");
-  const copyTimer = useRef(null);
-
-  useEffect(() => () => clearTimeout(copyTimer.current), []);
 
   async function copyText() {
-    clearTimeout(copyTimer.current);
+    setCopyStatus("");
     try {
       await navigator.clipboard.writeText(text);
-      setCopyStatus("Copied.");
-      copyTimer.current = setTimeout(() => setCopyStatus(""), 1400);
     } catch {
       setCopyStatus("Couldn’t copy.");
     }
@@ -955,7 +950,7 @@ function CopyChip({ text, disabled = false }) {
     <>
       <button type="button" className={styles.commandChip} disabled={disabled} onClick={copyText} aria-label={`Copy ${text}`}>
         {text}<span className={styles.copyIcon} aria-hidden="true">
-          {copyStatus === "Copied." ? "✓" : <img src="/cli/copy.svg" alt="" />}
+          <img src="/cli/copy.svg" alt="" />
         </span>
       </button>
       <span className={styles.screenReaderOnly} role="status">{copyStatus}</span>
