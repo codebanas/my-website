@@ -1,5 +1,9 @@
 :root {
   --text-size-32: 32px;
+  --color-text: #f5f5f5;
+  --heading-welcome-size: 30px;
+  --heading-result-size: clamp(18px, 4vw, 22px);
+  --heading-menu-label-size: 14px;
   --dark: #0D0D0D;
   --color-feedback: #EADB99;
   --page-gutter: 32px;
@@ -24,6 +28,7 @@
   :root {
     --page-gutter: 16px;
     --text-size-32: 28px;
+    --heading-welcome-size: 26px;
     scrollbar-width: none;
   }
 
@@ -36,6 +41,7 @@ body {
   min-height: 100dvh;
   margin: 0;
   background-color: var(--dark);
+  color: var(--color-text);
   font-family: var(--font-geist-sans);
   font-synthesis: none;
   font-weight: var(--weight-regular);
