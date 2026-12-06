@@ -794,8 +794,9 @@
 
 .planTabs button span {
   display: inline-block;
-  color: var(--muted-text);
-  font-size: clamp(11px, 2.2vw, 16px);
+  color: rgb(245 245 245 / 60%);
+  font-size: 14px;
+  font-weight: var(--weight-regular);
   white-space: nowrap;
 }
 
