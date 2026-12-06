@@ -30,11 +30,11 @@
   gap: 64px;
 }
 
-.dock[data-welcome="true"] {
+.dock[data-welcome="true"]:has(.menu[hidden]) {
   box-sizing: border-box;
   justify-content: safe center;
-  gap: clamp(12px, 2dvh, 20px);
-  padding-block-start: clamp(12px, 5dvh, 48px);
+  gap: 16px;
+  padding-block-end: 24px;
   overflow-y: auto;
   scrollbar-width: none;
 }
@@ -80,7 +80,7 @@
   color: var(--color-text);
   font-family: inherit;
   font-size: 30px;
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-regular);
   line-height: 1;
 }
 
