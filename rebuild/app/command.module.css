@@ -762,21 +762,18 @@
 
 .plans {
   inline-size: 100%;
-  max-inline-size: 640px;
   min-inline-size: 0;
-  align-self: center;
   gap: 28px;
 }
 
 .planTabs {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(8px, 4vw, 32px);
   border-block-end: 1px solid rgb(245 245 245 / 25%);
 }
 
 .planTabs button {
-  justify-self: start;
+  min-inline-size: 0;
   max-inline-size: 100%;
   padding: 4px 0 8px;
   margin-block-end: -1px;
@@ -796,9 +793,14 @@
 }
 
 .planTabs button span {
+  display: inline-block;
   color: var(--muted-text);
   font-size: clamp(11px, 2.2vw, 16px);
   white-space: nowrap;
+}
+
+.planDetails {
+  font-size: 16px;
 }
 
 .planDetails .planName {
@@ -810,7 +812,7 @@
   inline-size: 100%;
   margin-block-start: 20px;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.5;
   text-align: start;
 }
@@ -831,5 +833,5 @@
 }
 
 .planFeatures tbody th {
-  font-weight: inherit;
+  font-weight: var(--weight-bold);
 }
