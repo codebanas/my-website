@@ -77,9 +77,9 @@
   position: relative;
   flex: none;
   margin: 0;
-  color: #f5f5f5;
+  color: var(--color-text);
   font-family: inherit;
-  font-size: var(--text-size-32);
+  font-size: var(--heading-welcome-size);
   font-weight: var(--weight-medium);
   line-height: 1;
 }
@@ -339,7 +339,7 @@
 .menu {
   box-sizing: border-box;
   --menu-bottom-clearance: 20px;
-  --menu-text-size: clamp(16px, min(9vw, calc((100dvh - 358px - var(--menu-bottom-clearance)) / 4)), 84px);
+  --menu-text-size: clamp(16px, min(9vw, calc((100dvh - 358px - var(--menu-bottom-clearance)) / 4)), 80px);
   padding-bottom: var(--menu-bottom-clearance);
   min-height: 0;
   overflow-y: auto;
@@ -349,8 +349,8 @@
 
 .menu h2 {
   margin: 0 0 14px;
-  color: var(--muted-text);
-  font-size: 16px;
+  color: var(--color-text);
+  font-size: var(--heading-menu-label-size);
   line-height: 21.3px;
   font-weight: var(--weight-medium);
   letter-spacing: -0.02em;
@@ -539,8 +539,8 @@
 
 .commandScreen h1,
 .commandScreen h2 {
-  color: rgb(245 245 245 / 90%);
-  font-size: clamp(20px, 4vw, 24px);
+  color: var(--color-text);
+  font-size: var(--heading-result-size);
   line-height: 1.25;
 }
 
@@ -741,7 +741,7 @@
 
 .menu .voiceUpgradeHeading {
   margin: 0 0 16px;
-  color: rgb(245 245 245 / 90%);
+  color: var(--color-text);
   font-size: var(--menu-text-size);
   line-height: 1.05;
   font-weight: var(--weight-semibold);
