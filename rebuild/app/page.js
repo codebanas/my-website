@@ -1058,12 +1058,12 @@ function CopyChip({ text, disabled = false, underline = false }) {
   );
 }
 
-function VoiceUpgrade() {
+function FeatureUpgrade({ feature }) {
   return (
     <>
       <h2 id="voice-upgrade-heading" className={styles.voiceUpgradeHeading}>To use this feature upgrade your plan</h2>
       <p className={styles.voiceUpgradeInstructions}>
-        Run <CopyChip text="/pl" /> to view available plans and choose one that includes voice commands.
+        Run <CopyChip text="/pl" /> to view available plans and choose one that includes {feature}.
       </p>
     </>
   );
@@ -1073,6 +1073,9 @@ export default function HomePage() {
   const [menuView, setMenuView] = useState(null);
   const menuOpen = menuView !== null;
   const voiceUpgradeOpen = menuView === "voice";
+  const aiUpgradeOpen = menuView === "ai";
+  const upgradeOpen = voiceUpgradeOpen || aiUpgradeOpen;
+  const aiButtonRef = useRef(null);
   const voiceButtonRef = useRef(null);
   const [command, setCommand] = useState("");
   const commandEntryRef = useRef(null);
@@ -1176,13 +1179,13 @@ export default function HomePage() {
     function closeOnEscape(event) {
       if (event.key === "Escape") {
         setMenuView(null);
-        (voiceUpgradeOpen ? voiceButtonRef : menuButtonRef).current?.focus({ preventScroll: true });
+        (aiUpgradeOpen ? aiButtonRef : voiceUpgradeOpen ? voiceButtonRef : menuButtonRef).current?.focus({ preventScroll: true });
       }
     }
 
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [menuOpen, voiceUpgradeOpen]);
+  }, [menuOpen, voiceUpgradeOpen, aiUpgradeOpen]);
 
   useEffect(() => () => clearTimeout(typingTimer.current), []);
 
@@ -1200,7 +1203,7 @@ export default function HomePage() {
       setSlashEntered(true);
     }
     capitalizeFirstLetter(event);
-    if (voiceUpgradeOpen && input.value.trim()) setMenuView(null);
+    if (upgradeOpen && input.value.trim()) setMenuView(null);
     setCommand(event.currentTarget.value);
     setCommandTyping(true);
     clearTimeout(typingTimer.current);
@@ -1403,12 +1406,13 @@ export default function HomePage() {
         menuButtonRef={menuButtonRef}
         onMenuToggle={() => {
           setMenuView(menuOpen ? null : "menu");
+          if (aiUpgradeOpen) aiButtonRef.current?.focus({ preventScroll: true });
           if (voiceUpgradeOpen) voiceButtonRef.current?.focus({ preventScroll: true });
         }}
       />
       <main ref={dockRef} className={styles.dock}>
-        <section id="cli-menu" className={styles.menu} aria-labelledby={voiceUpgradeOpen ? "voice-upgrade-heading" : "cli-menu-heading"} hidden={!menuOpen}>
-          {voiceUpgradeOpen ? <VoiceUpgrade /> : <>
+        <section id="cli-menu" className={styles.menu} aria-labelledby={upgradeOpen ? "voice-upgrade-heading" : "cli-menu-heading"} hidden={!menuOpen}>
+          {upgradeOpen ? <FeatureUpgrade feature={aiUpgradeOpen ? "AI Mode" : "voice commands"} /> : <>
             <h2 id="cli-menu-heading">Menu</h2>
             <ul>
               {menuItems.map(label => (
@@ -1461,8 +1465,8 @@ export default function HomePage() {
             )}
           </div>
         ) : <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} />}
-          <section ref={commandPanelRef} className={styles.panel} aria-label="Codebanas CLI">
-            <form className={styles.controls} onSubmit={runCommand}>
+          <section ref={commandPanelRef} className={styles.composer} aria-label="Codebanas CLI">
+            <form className={styles.panel} onSubmit={runCommand}>
               <div ref={commandEntryRef} className={styles.commandEntry}>
                 <span className={styles.commandPrefix} data-active={commandFocused && (slashEntered || command.length > 0)} aria-hidden="true">/</span>
                 <div className={styles.commandField} data-command={command}>
@@ -1497,35 +1501,63 @@ export default function HomePage() {
                   />
                 </div>
               </div>
-              {command.trim() || running ? (
-                <button className={styles.submit} type="submit" aria-label={running ? "Loading command" : "Run command"} aria-busy={running} disabled={running}>
-                  <img className={styles.submitArrow} src="/cli/submit.svg" width="32" height="32" alt="" />
-                  <img className={styles.submitSpinner} src="/cli/loading.svg" width="12" height="12" alt="" />
-                </button>
-              ) : (
+              <div className={styles.composerToolbar}>
                 <button
-                  ref={voiceButtonRef}
-                  className={styles.submit}
+                  className={styles.appsButton}
                   type="button"
-                  aria-label="Voice command"
+                  aria-label="Apps menu"
                   aria-controls="cli-menu"
-                  aria-expanded={voiceUpgradeOpen}
+                  aria-expanded={menuView === "menu"}
                   onClick={() => {
-                    setMenuView("voice");
+                    setMenuView(menuView === "menu" ? null : "menu");
                     menuButtonRef.current?.focus({ preventScroll: true });
                   }}
                 >
-                  <img src="/cli/voice.svg" width="16" height="16" alt="" />
+                  <img src="/cli/apps.svg" width="24" height="24" alt="" />
                 </button>
-              )}
+                <div className={styles.composerActions}>
+                  <button
+                    ref={aiButtonRef}
+                    className={styles.aiButton}
+                    type="button"
+                    aria-controls="cli-menu"
+                    aria-expanded={aiUpgradeOpen}
+                    onClick={() => {
+                      setMenuView("ai");
+                      menuButtonRef.current?.focus({ preventScroll: true });
+                    }}
+                  >
+                    <img src="/cli/ai-mode.svg" width="20" height="20" alt="" />
+                    AI Mode
+                  </button>
+                  {command.trim() || running ? (
+                    <button className={styles.submit} type="submit" aria-label={running ? "Loading command" : "Run command"} aria-busy={running} disabled={running}>
+                      <img className={styles.submitArrow} src="/cli/submit.svg" width="32" height="32" alt="" />
+                      <img className={styles.submitSpinner} src="/cli/loading.svg" width="12" height="12" alt="" />
+                    </button>
+                  ) : (
+                    <button
+                      ref={voiceButtonRef}
+                      className={styles.submit}
+                      type="button"
+                      aria-label="Voice command"
+                      aria-controls="cli-menu"
+                      aria-expanded={voiceUpgradeOpen}
+                      onClick={() => {
+                        setMenuView("voice");
+                        menuButtonRef.current?.focus({ preventScroll: true });
+                      }}
+                    >
+                      <img src="/cli/voice.svg" width="16" height="16" alt="" />
+                    </button>
+                  )}
+                </div>
+              </div>
             </form>
             <footer className={styles.footer}>
               <p>
                 By using the Codebanas CLI, you agree to the <strong>Terms of Use</strong>.
                 {" "}Our <strong>Privacy Policy</strong> explains how we handle your information.
-              </p>
-              <p className={styles.version}>
-                <span>Version</span>{" "}<span>1.0</span>
               </p>
             </footer>
           </section>
