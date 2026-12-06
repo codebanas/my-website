@@ -94,10 +94,6 @@ function WelcomeHeading({ commandActive, isTyping }) {
 function Welcome({ commandActive, isTyping }) {
   return (
     <section className={styles.welcome} aria-labelledby="welcome-heading">
-      <picture className={styles.homeAnimation} data-command-active={commandActive}>
-        <source media="(prefers-reduced-motion: reduce)" srcSet="/cli/welcome-scribble-still.webp" />
-        <img src="/cli/welcome-scribble.gif" width="500" height="500" alt="" />
-      </picture>
       <WelcomeHeading commandActive={commandActive} isTyping={isTyping} />
     </section>
   );
