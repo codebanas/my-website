@@ -804,16 +804,6 @@
   font-size: 16px;
 }
 
-.planDetails .planName {
-  margin-block-end: 8px;
-  font-size: 16px;
-  font-weight: var(--weight-bold);
-}
-
-.planName::before {
-  content: "| " / "";
-}
-
 .planFeatures {
   inline-size: 100%;
   margin-block-start: 20px;
