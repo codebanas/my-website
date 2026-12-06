@@ -879,7 +879,7 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
           </p>
         </div>
         {entry.showBirthDateNote && (
-          <p><CopyChip text={birthDateNoteLead} />{birthDateNoteTail}</p>
+          <p><TextHighlight text={birthDateNoteLead} />{birthDateNoteTail}</p>
         )}
         <div className={styles.profileFields}>
           {entry.entries.map(field => (
@@ -909,7 +909,7 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
           </p>
         )}
       </div>
-      {noteLead && <p><CopyChip text={noteLead} disabled={noteLead !== birthDateNoteLead} />{noteTail}</p>}
+      {noteLead && <p><TextHighlight text={noteLead} />{noteTail}</p>}
       <form ref={formRef} inert={!active} className={styles.onboardingForm} autoComplete="on" noValidate onSubmit={continueOnboarding}>
         {!complete && fields.some(field => field.typedLabel) && (
           <div className={styles.profileFields}>
@@ -932,6 +932,10 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
     </section>
     </>
   );
+}
+
+function TextHighlight({ text }) {
+  return <span className={styles.textHighlight}>{`{{ ${text} }}`}</span>;
 }
 
 function CopyChip({ text, disabled = false }) {
@@ -985,6 +989,7 @@ export default function HomePage() {
   const activeResult = results.find(result => result.id === activeResultId);
   const definition = activeResult?.definition;
   const [pendingCommand, setPendingCommand] = useState("");
+  const confirmationRef = useRef(null);
   const resultsRef = useRef(null);
   const commandPanelRef = useRef(null);
   const [running, setRunning] = useState(false);
@@ -1210,7 +1215,17 @@ export default function HomePage() {
     stopTyping();
     let requestedCommand = `/${normalized}`;
     if (pendingCommand) {
-      if (requestedCommand !== "/y" && requestedCommand !== "/n") return;
+      if (requestedCommand !== "/y" && requestedCommand !== "/n") {
+        const confirmation = confirmationRef.current;
+        if (confirmation) {
+          revealValidationTarget(confirmation);
+          if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            confirmation.getAnimations().forEach(animation => animation.cancel());
+            shakeSideToSide(confirmation);
+          }
+        }
+        return;
+      }
       setPendingCommand("");
       setCommand("");
       if (requestedCommand === "/n") return;
@@ -1339,9 +1354,9 @@ export default function HomePage() {
               );
             })}
             {pendingCommand && (
-              <section className={styles.commandScreen} aria-label="Confirmation Dialog">
+              <section ref={confirmationRef} className={styles.commandScreen} aria-label="Confirmation Dialog">
                 <div className={styles.commandIntro}>
-                  <p><CopyChip text="Confirmation Dialog" /></p>
+                  <p><TextHighlight text="Confirmation Dialog" /></p>
                   <h2>Leave this command?</h2>
                   <ConfirmationChoices onChoose={submitCommand} />
                 </div>
