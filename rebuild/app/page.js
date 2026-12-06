@@ -263,6 +263,36 @@ function PlansScreen() {
   const id = useId();
   const [selected, setSelected] = useState(0);
 
+  const commandLabel = "/plans";
+  const heading = "Find your Codebanas plan";
+  const intro = "Compare monthly plans for the CLI, from essential commands to voice controls and AI Mode.";
+  const monthly = "/monthly";
+  const billingHeading = "Billing, cancellations, and refunds";
+  const billing = "Paid plans renew monthly until canceled. Cancel before your next billing date to avoid the next charge. You’ll keep access through the end of your current billing period. We generally don’t refund partial months or unused time, except where required by law. If you were charged in error, contact ";
+  const support = "support@codebanas.com";
+  const billingEnd = " so we can review it.";
+  const availability = (index, feature) => index >= feature.from ? "Yes" : "–";
+  const firstPlan = plans[0];
+  const length = [
+    commandLabel, heading, intro, ...plans.flatMap(({ price }) => [price, monthly]),
+    firstPlan.name, " - ", firstPlan.description, "Feature", "Included",
+    ...planFeatures.flatMap(feature => [feature.name, availability(0, feature)]),
+    billingHeading, billing, support, billingEnd,
+  ].join("").length;
+  let remaining = useTypedLength(length, commandLabel);
+  const finished = remaining >= length;
+
+  function typeText(value) {
+    if (finished) return value;
+    const visible = value.slice(0, Math.max(0, remaining));
+    remaining -= value.length;
+    return visible;
+  }
+
+  function typeSupportEmail(text, enabled) {
+    return text && <CopyChip text={text} underline disabled={!enabled} />;
+  }
+
   function moveTab(event, index) {
     const offsets = { ArrowLeft: -1, ArrowRight: 1 };
     let next;
@@ -278,8 +308,9 @@ function PlansScreen() {
   return (
     <section className={`${styles.commandScreen} ${styles.plans}`} aria-labelledby={`${id}-heading`}>
       <header className={styles.commandIntro}>
-        <h1 id={`${id}-heading`}>Find your Codebanas plan</h1>
-        <p>Compare monthly plans for the CLI, from essential commands to voice controls and AI Mode.</p>
+        <p className={styles.commandLabel}>{typeText(commandLabel)}</p>
+        <h1 id={`${id}-heading`} aria-label={heading}>{typeText(heading)}</h1>
+        <p>{typeText(intro)}</p>
       </header>
       <div className={styles.planTabs} role="tablist" aria-label="Monthly plans">
         {plans.map(({ name, price }, index) => (
@@ -292,10 +323,11 @@ function PlansScreen() {
             aria-controls={`${id}-panel-${index}`}
             aria-label={`${name}, ${price} monthly`}
             tabIndex={selected === index ? 0 : -1}
+            disabled={!finished}
             onClick={() => setSelected(index)}
             onKeyDown={event => moveTab(event, index)}
           >
-            {price}<span>/monthly</span>
+            {typeText(price)}<span>{typeText(monthly)}</span>
           </button>
         ))}
       </div>
@@ -309,31 +341,32 @@ function PlansScreen() {
           hidden={selected !== index}
           tabIndex={0}
         >
-          <p><strong>{name}</strong> - {description}</p>
-          <table className={styles.planFeatures}>
-            <thead>
-              <tr><th scope="col">Feature</th><th scope="col">Included</th></tr>
-            </thead>
-            <tbody>
-              {planFeatures.map(feature => (
-                <tr key={feature.name}>
-                  <th scope="row">{feature.name}</th>
-                  <td>
-                    {index >= feature.from ? "Yes" : <><span aria-hidden="true">–</span><span className={styles.screenReaderOnly}>No</span></>}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          {selected === index && <>
+            <p><strong>{typeText(name)}</strong>{typeText(" - ")}{typeText(description)}</p>
+            <table className={styles.planFeatures}>
+              <thead>
+                <tr><th scope="col">{typeText("Feature")}</th><th scope="col">{typeText("Included")}</th></tr>
+              </thead>
+              <tbody>
+                {planFeatures.map(feature => (
+                  <tr key={feature.name}>
+                    <th scope="row">{typeText(feature.name)}</th>
+                    <td>
+                      {index >= feature.from ? typeText("Yes") : <><span aria-hidden="true">{typeText("–")}</span><span className={styles.screenReaderOnly}>No</span></>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>}
         </div>
       ))}
       <section className={styles.commandIntro} aria-labelledby={`${id}-billing`}>
-        <h2 id={`${id}-billing`}>Billing, cancellations, and refunds</h2>
+        <h2 id={`${id}-billing`}>{typeText(billingHeading)}</h2>
         <p>
-          Paid plans renew monthly until canceled. Cancel before your next billing date to avoid the next charge.
-          You’ll keep access through the end of your current billing period. We generally don’t refund partial months
-          or unused time, except where required by law. If you were charged in error, contact{" "}
-          <CopyChip text="support@codebanas.com" underline /> so we can review it.
+          {typeText(billing)}
+          {typeSupportEmail(typeText(support), finished)}
+          {typeText(billingEnd)}
         </p>
       </section>
     </section>
