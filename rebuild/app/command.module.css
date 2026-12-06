@@ -1,6 +1,6 @@
 .dock {
   --command-blue: #2848c4;
-  --muted-text: rgb(245 245 245 / 75%);
+  --muted-text: color-mix(in srgb, var(--color-text) 75%, transparent);
   --dock-top: calc(72px + var(--visual-viewport-top, 0px));
   --dock-bottom: calc(max(24px, env(safe-area-inset-bottom)) + var(--visual-viewport-bottom, 0px));
   --dock-height: calc(100dvh - var(--dock-top) - var(--dock-bottom));
@@ -79,8 +79,8 @@
   margin: 0;
   color: var(--color-text);
   font-family: inherit;
-  font-size: var(--heading-welcome-size);
-  font-weight: var(--weight-medium);
+  font-size: var(--heading-size);
+  font-weight: var(--weight-semibold);
   line-height: 1;
 }
 
@@ -104,7 +104,7 @@
 }
 
 .panel {
-  --muted-text: #d0d0d0;
+  --muted-text: color-mix(in srgb, var(--color-text) 90%, transparent);
   box-sizing: border-box;
   container: cli-panel / inline-size;
   flex: none;
@@ -150,7 +150,7 @@
 }
 
 .commandPrefix[data-active="true"] {
-  color: #f5f5f5;
+  color: var(--color-text);
 }
 
 .commandField {
@@ -185,7 +185,7 @@
   scrollbar-width: none;
   resize: none;
   background: transparent;
-  color: #f5f5f5;
+  color: var(--color-text);
   outline: none;
 }
 
@@ -350,9 +350,9 @@
 .menu h2 {
   margin: 0 0 14px;
   color: var(--color-text);
-  font-size: var(--heading-menu-label-size);
+  font-size: var(--heading-size);
   line-height: 21.3px;
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-semibold);
   letter-spacing: -0.02em;
 }
 
@@ -378,12 +378,12 @@
 .menu li {
   width: fit-content;
   max-width: 100%;
-  color: rgb(245 245 245 / 90%);
+  color: color-mix(in srgb, var(--color-text) 90%, transparent);
 }
 
 @media (hover: hover) {
   .menu li:hover {
-    color: #f5f5f5;
+    color: var(--color-text);
     cursor: pointer;
   }
 }
@@ -478,7 +478,7 @@
   flex: none;
   display: grid;
   gap: 24px;
-  color: #f5f5f5;
+  color: var(--color-text);
   font-size: 16px;
   line-height: var(--body-line-height);
   letter-spacing: -0.02em;
@@ -519,7 +519,7 @@
 .commandLabel,
 .commandScreen h1,
 .commandScreen h2 {
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-semibold);
 }
 
 .commandIntro,
@@ -534,7 +534,9 @@
 }
 
 .commandScreen .commandLabel {
-  color: rgb(245 245 245 / 60%);
+  font-size: 16px;
+  font-weight: var(--weight-regular);
+  color: color-mix(in srgb, var(--color-text) 60%, transparent);
   display: flex;
   align-items: center;
   gap: 4px;
@@ -545,7 +547,7 @@
 .commandScreen h1,
 .commandScreen h2 {
   color: var(--color-text);
-  font-size: var(--heading-result-size);
+  font-size: var(--heading-size);
   line-height: 1.25;
 }
 
@@ -712,7 +714,7 @@
   z-index: 1;
   display: grid;
   justify-items: center;
-  color: #f5f5f5;
+  color: var(--color-text);
   font-family: var(--font-geist-sans), sans-serif;
   font-size: min(88px, 22cqi);
   font-weight: var(--weight-light);
@@ -739,7 +741,7 @@
 
 .helpParticle {
   position: absolute;
-  color: #f5f5f5;
+  color: var(--color-text);
   font-size: clamp(10px, 2vw, 16px);
   line-height: 1;
 }
@@ -747,7 +749,7 @@
 .menu .voiceUpgradeHeading {
   margin: 0 0 16px;
   color: var(--color-text);
-  font-size: var(--menu-text-size);
+  font-size: var(--heading-size);
   line-height: 1.05;
   font-weight: var(--weight-semibold);
   text-wrap: balance;
@@ -755,7 +757,7 @@
 
 .voiceUpgradeInstructions {
   margin: 0;
-  color: #f5f5f5;
+  color: var(--color-text);
   font-size: 16px;
   letter-spacing: -0.02em;
 }
@@ -782,7 +784,8 @@
   background: none;
   color: var(--color-text);
   font: inherit;
-  font-size: clamp(21px, 5vw, 32px);
+  font-size: 16px;
+  font-weight: var(--weight-regular);
   line-height: 1.15;
   text-align: start;
   cursor: pointer;
@@ -794,8 +797,8 @@
 
 .planTabs button span {
   display: inline-block;
-  color: rgb(245 245 245 / 60%);
-  font-size: 14px;
+  color: color-mix(in srgb, var(--color-text) 60%, transparent);
+  font-size: 16px;
   font-weight: var(--weight-regular);
   white-space: nowrap;
 }
