@@ -30,11 +30,20 @@
   gap: 64px;
 }
 
+.dock[data-welcome="true"] {
+  box-sizing: border-box;
+  justify-content: safe center;
+  gap: clamp(12px, 2dvh, 20px);
+  padding-block-start: clamp(12px, 5dvh, 48px);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
 .welcome {
-  flex: 1;
-  min-height: min-content;
-  display: flex;
-  flex-direction: column;
+  flex: none;
+  display: grid;
+  justify-items: center;
+  gap: clamp(12px, 4dvh, 40px);
   text-align: center;
 }
 
@@ -42,19 +51,10 @@
   display: none;
 }
 
-.homeAnimation {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-}
-
 .homeAnimation img {
   display: block;
-  max-height: 100%;
-  object-fit: contain;
-  filter: grayscale(1);
+  width: clamp(80px, 22dvh, 160px);
+  height: auto;
 }
 
 .homeAnimation[data-command-active="true"] img {
@@ -310,6 +310,11 @@
 }
 
 @media (max-width: 640px) {
+  .dock[data-welcome="true"] {
+    width: calc(100% - 2 * var(--page-gutter) + 8px);
+    padding-inline: 4px;
+  }
+
   .panel {
     min-height: 0;
     margin-inline: -4px;
@@ -317,6 +322,9 @@
 
   .composer {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .composer:has(.footer) {
     grid-template-rows: auto 1fr;
   }
 
@@ -325,7 +333,7 @@
     overflow: hidden;
   }
 
-  .composer:has(.input:focus) {
+  .composer:has(.input:focus):has(.footer) {
     grid-template-rows: auto 0fr;
     row-gap: 0;
   }

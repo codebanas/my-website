@@ -92,82 +92,11 @@ function WelcomeHeading({ commandActive, isTyping }) {
 }
 
 function Welcome({ commandActive, isTyping }) {
-  const welcomeRef = useRef(null);
-
-  useLayoutEffect(() => {
-    const motion = gsap.matchMedia();
-    const compactMotion = "(max-width: 640px) and (prefers-reduced-motion: no-preference)";
-    const touchMotion = "(pointer: coarse) and (prefers-reduced-motion: no-preference)";
-
-    motion.add(`${compactMotion}, ${touchMotion}`, () => {
-      const welcome = welcomeRef.current;
-      const heading = welcome.querySelector("h1");
-      const picture = welcome.querySelector("picture");
-      const image = picture.querySelector("img");
-      const position = { heading: 0, picture: 0 };
-      const offset = { heading: 0, picture: 0 };
-      let destination;
-
-      function draw() {
-        offset.heading = position.heading - destination.heading;
-        offset.picture = position.picture - destination.picture;
-        heading.style.translate = offset.heading ? `0 ${offset.heading}px` : "";
-        picture.style.translate = offset.picture ? `0 ${offset.picture}px` : "";
-      }
-
-      function reset() {
-        gsap.killTweensOf(position);
-        destination = undefined;
-        offset.heading = 0;
-        offset.picture = 0;
-        heading.style.removeProperty("translate");
-        picture.style.removeProperty("translate");
-      }
-
-      function syncLayout() {
-        if (!welcome.getClientRects().length) {
-          reset();
-          return;
-        }
-
-        const dockTop = welcome.parentElement.getBoundingClientRect().top;
-        const imageBox = image.getBoundingClientRect();
-        const next = {
-          heading: heading.getBoundingClientRect().top - dockTop - offset.heading,
-          picture: imageBox.top + imageBox.height / 2 - dockTop - offset.picture,
-        };
-
-        if (!destination) {
-          destination = next;
-          Object.assign(position, next);
-          return;
-        }
-        if (Math.abs(next.heading - destination.heading) < 0.25 && Math.abs(next.picture - destination.picture) < 0.25) return;
-
-        destination = next;
-        // Preserve the painted position across the reflow, then ease to the new layout.
-        draw();
-        gsap.to(position, { ...next, duration: 0.28, ease: "power1.out", overwrite: true, onUpdate: draw });
-      }
-
-      syncLayout();
-      const observer = new ResizeObserver(syncLayout);
-      observer.observe(welcome);
-      observer.observe(picture);
-      return () => {
-        observer.disconnect();
-        reset();
-      };
-    });
-
-    return () => motion.revert();
-  }, []);
-
   return (
-    <section ref={welcomeRef} className={styles.welcome} aria-labelledby="welcome-heading">
+    <section className={styles.welcome} aria-labelledby="welcome-heading">
       <picture className={styles.homeAnimation} data-command-active={commandActive}>
-        <source media="(prefers-reduced-motion: reduce)" srcSet="/cli/home-animation-still.webp" />
-        <img src="/cli/home-animation.webp" width="137" height="48" alt="" />
+        <source media="(prefers-reduced-motion: reduce)" srcSet="/cli/welcome-scribble-still.webp" />
+        <img src="/cli/welcome-scribble.gif" width="500" height="500" alt="" />
       </picture>
       <WelcomeHeading commandActive={commandActive} isTyping={isTyping} />
     </section>
@@ -1410,7 +1339,7 @@ export default function HomePage() {
           if (voiceUpgradeOpen) voiceButtonRef.current?.focus({ preventScroll: true });
         }}
       />
-      <main ref={dockRef} className={styles.dock}>
+      <main ref={dockRef} className={styles.dock} data-welcome={!showResults && !menuOpen}>
         <section id="cli-menu" className={styles.menu} aria-labelledby={upgradeOpen ? "voice-upgrade-heading" : "cli-menu-heading"} hidden={!menuOpen}>
           {upgradeOpen ? <FeatureUpgrade feature={aiUpgradeOpen ? "AI Mode" : "voice commands"} /> : <>
             <h2 id="cli-menu-heading">Menu</h2>
@@ -1554,12 +1483,12 @@ export default function HomePage() {
                 </div>
               </div>
             </form>
-            <footer className={styles.footer}>
+            {!showResults && <footer className={styles.footer}>
               <p>
                 By using the Codebanas CLI, you agree to the <strong>Terms of Use</strong>.
                 {" "}Our <strong>Privacy Policy</strong> explains how we handle your information.
               </p>
-            </footer>
+            </footer>}
           </section>
       </main>
     </>
