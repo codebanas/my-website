@@ -544,9 +544,9 @@
   line-height: 1.25;
 }
 
-.commandIntro p:not(.commandLabel),
-.continueInstruction {
-  line-height: 1.5;
+.commandScreen p:not(.commandLabel):not(.cliError),
+.voiceUpgradeInstructions {
+  line-height: 1.9;
 }
 
 .onboardingForm {
@@ -602,19 +602,6 @@
   letter-spacing: inherit;
 }
 
-.importantText {
-  padding: 4px 8px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--command-blue) 20%, transparent);
-  color: #6b83e1;
-  font-size: 14px;
-  line-height: 21.3px;
-  font-weight: var(--weight-bold);
-  letter-spacing: -0.02em;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-}
-
 .commandChip {
   display: inline-flex;
   align-items: center;
@@ -629,6 +616,8 @@
   line-height: 21px;
   font-weight: var(--weight-bold);
   vertical-align: middle;
+  max-width: 100%;
+  text-align: start;
 }
 
 .commandChip {
@@ -755,10 +744,5 @@
   margin: 0;
   color: var(--muted-text);
   font-size: 16px;
-  line-height: 1.5;
 }
 
-.voiceUpgradeInstructions .voicePlanChip {
-  color: #6b83e1;
-  background: color-mix(in srgb, var(--command-blue) 20%, transparent);
-}
