@@ -798,7 +798,7 @@
   background: none;
   color: var(--color-text);
   font: inherit;
-  font-size: 16px;
+  font-size: 22px;
   font-weight: var(--weight-regular);
   line-height: 1.15;
   text-align: start;
@@ -812,7 +812,7 @@
 .planTabs button span {
   display: inline-block;
   color: color-mix(in srgb, var(--color-text) 60%, transparent);
-  font-size: 16px;
+  font-size: 12px;
   font-weight: var(--weight-regular);
   white-space: nowrap;
 }
