@@ -759,3 +759,77 @@
   letter-spacing: -0.02em;
 }
 
+
+.plans {
+  inline-size: 100%;
+  max-inline-size: 640px;
+  min-inline-size: 0;
+  align-self: center;
+  gap: 28px;
+}
+
+.planTabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 4vw, 32px);
+  border-block-end: 1px solid rgb(245 245 245 / 25%);
+}
+
+.planTabs button {
+  justify-self: start;
+  max-inline-size: 100%;
+  padding: 4px 0 8px;
+  margin-block-end: -1px;
+  border: 0;
+  border-block-end: 3px solid transparent;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: clamp(21px, 5vw, 32px);
+  line-height: 1.15;
+  text-align: start;
+  cursor: pointer;
+}
+
+.planTabs button[aria-selected="true"] {
+  border-block-end-color: currentColor;
+}
+
+.planTabs button span {
+  color: var(--muted-text);
+  font-size: clamp(11px, 2.2vw, 16px);
+  white-space: nowrap;
+}
+
+.planDetails .planName {
+  font-size: 16px;
+  font-weight: var(--weight-semibold);
+}
+
+.planFeatures {
+  inline-size: 100%;
+  margin-block-start: 20px;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: start;
+}
+
+.planFeatures :is(th, td) {
+  padding: 10px 0;
+  text-align: start;
+  vertical-align: top;
+}
+
+.planFeatures tr:not(tbody tr:last-child) {
+  border-block-end: 1px solid rgb(245 245 245 / 10%);
+}
+
+.planFeatures :is(th, td):last-child {
+  inline-size: 36%;
+  padding-inline-start: 12px;
+}
+
+.planFeatures tbody th {
+  font-weight: inherit;
+}
