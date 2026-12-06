@@ -351,7 +351,11 @@ function PlansScreen() {
   }
 
   return (
-    <section className={`${styles.commandScreen} ${styles.plans}`} aria-label="Codebanas plans">
+    <section className={`${styles.commandScreen} ${styles.plans}`} aria-labelledby={`${id}-heading`}>
+      <header className={styles.commandIntro}>
+        <h1 id={`${id}-heading`}>Find your Codebanas plan</h1>
+        <p>Compare monthly plans for the CLI, from essential commands to voice controls and AI Mode.</p>
+      </header>
       <div className={styles.planTabs} role="tablist" aria-label="Monthly plans">
         {plans.map(({ name, price }, index) => (
           <button
@@ -399,6 +403,15 @@ function PlansScreen() {
           </table>
         </div>
       ))}
+      <section className={styles.commandIntro} aria-labelledby={`${id}-billing`}>
+        <h2 id={`${id}-billing`}>Billing, cancellations, and refunds</h2>
+        <p>
+          Paid plans renew monthly until canceled. Cancel before your next billing date to avoid the next charge.
+          You’ll keep access through the end of your current billing period. We generally don’t refund partial months
+          or unused time, except where required by law. If you were charged in error, contact{" "}
+          <CopyChip text="support@codebanas.com" underline /> so we can review it.
+        </p>
+      </section>
     </section>
   );
 }
@@ -1022,7 +1035,7 @@ function TextHighlight({ text }) {
   return <span className={styles.textHighlight}>{`{{ ${text} }}`}</span>;
 }
 
-function CopyChip({ text, disabled = false }) {
+function CopyChip({ text, disabled = false, underline = false }) {
   const [copyStatus, setCopyStatus] = useState("");
 
   async function copyText() {
@@ -1037,7 +1050,7 @@ function CopyChip({ text, disabled = false }) {
   return (
     <>
       <button type="button" className={styles.commandChip} disabled={disabled} onClick={copyText} aria-label={`Copy ${text}`}>
-        {text}<span className={styles.copyIcon} aria-hidden="true">
+        {underline ? <span style={{ textDecoration: "underline" }}>{text}</span> : text}<span className={styles.copyIcon} aria-hidden="true">
           <img src="/cli/copy.svg" alt="" />
         </span>
       </button>
