@@ -33,7 +33,7 @@
 .dock[data-welcome="true"]:has(.menu[hidden]) {
   box-sizing: border-box;
   justify-content: safe center;
-  gap: 16px;
+  gap: 28px;
   padding-block-end: 24px;
   overflow-y: auto;
   scrollbar-width: none;
@@ -43,7 +43,6 @@
   flex: none;
   display: grid;
   justify-items: center;
-  gap: clamp(12px, 4dvh, 40px);
   text-align: center;
 }
 
@@ -51,23 +50,7 @@
   display: none;
 }
 
-.homeAnimation img {
-  display: block;
-  width: clamp(80px, 22dvh, 160px);
-  height: auto;
-}
-
-.homeAnimation[data-command-active="true"] img {
-  opacity: 0;
-  transform: scale(0.7);
-  visibility: hidden;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .homeAnimation img {
-    transition: opacity 360ms ease-in-out, transform 360ms ease-in-out, visibility 360ms;
-  }
-
   .typingDots {
     animation: typingDots 900ms step-end infinite;
   }
