@@ -804,8 +804,11 @@
 }
 
 .planDetails .planName {
-  font-size: 16px;
-  font-weight: var(--weight-semibold);
+  margin-block-end: 8px;
+}
+
+.planName::before {
+  content: "| " / "";
 }
 
 .planFeatures {
