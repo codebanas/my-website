@@ -384,8 +384,7 @@ function PlansScreen() {
           hidden={selected !== index}
           tabIndex={0}
         >
-          <h2 className={styles.planName}>{name}</h2>
-          <p>{description}</p>
+          <p><strong>{name}</strong> - {description}</p>
           <table className={styles.planFeatures}>
             <thead>
               <tr><th scope="col">Feature</th><th scope="col">Included</th></tr>
