@@ -79,9 +79,15 @@
   margin: 0;
   color: var(--color-text);
   font-family: inherit;
-  font-size: var(--heading-size);
+  font-size: 30px;
   font-weight: var(--weight-semibold);
   line-height: 1;
+}
+
+@media (max-width: 640px) {
+  .welcome h1 {
+    font-size: 26px;
+  }
 }
 
 .headingPlaceholder {
