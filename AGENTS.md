@@ -4,7 +4,7 @@
 - Use the website's default font family for text implemented from Figma, even when the design specifies a different font, unless the user requests a font override.
 - Use `#EADB99` for error, warning, and informational feedback. Reuse the `--color-feedback` token in the rebuild app. Keep activity labels such as `Typing...` in their original text color.
 - Clear stale form feedback on edit. Validate edited fields on blur and show a field-specific error 8 px below its field.
-- Use the neutral gray `CopyChip` for copyable CLI commands and muted `{{ }}` text for non-command highlights. Give surrounding copy a 1.9 line height so wrapped lines leave breathing room around the chips.
+- Use the neutral gray `CopyChip` for copyable CLI commands and unboxed `{{ }}` text for non-command highlights. Use regular-weight, full-opacity text for highlights and the shared 1.75 body line height for surrounding prose.
 - For any CLI flow that must be finished before switching commands, set `requiresCompletion: true` on its command definition and wire its completion callback to mark the result finished. Reuse the shared `/y` and `/n` confirmation dialog and its scroll positioning above the command box. If a different command is submitted while confirmation is pending, keep the same dialog and briefly shake its entire wrapper, respecting reduced motion.
 - On screens 640px wide or narrower, hide scrollbar indicators across all pages and scrollable components, including nested scroll areas. Keep scrolling enabled and use the existing mobile breakpoint in `rebuild/app/globals.css`.
 - Use `var(--text-size-32)` for the 32px typography size on current and future screens. The shared token becomes 28px at viewport widths of 640px or less.
