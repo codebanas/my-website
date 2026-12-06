@@ -319,6 +319,90 @@ function ActionSpinner() {
   return <img className={styles.commandSpinner} src="/cli/loading.svg" width="12" height="12" alt="" />;
 }
 
+const plans = [
+  { name: "Free", price: "$0", description: "Get started with the basic CLI and sign in with a passkey." },
+  { name: "Plus", price: "$4.99", description: "Discover your next command, use your voice, and get updates from your host." },
+  { name: "Pro", price: "$9.99", description: "Get everything in Plus, along with AI Mode for tasks inside Codebanas." },
+];
+
+const planFeatures = [
+  { name: "Basic CLI Features", from: 0 },
+  { name: "Next Command Suggestions", from: 1 },
+  { name: "Voice Commands", from: 1 },
+  { name: "AI Mode", from: 2 },
+  { name: "Host Updates", from: 1 },
+  { name: "Passkey Login", from: 0 },
+];
+
+function PlansScreen() {
+  const id = useId();
+  const [selected, setSelected] = useState(0);
+
+  function moveTab(event, index) {
+    const offsets = { ArrowLeft: -1, ArrowRight: 1 };
+    let next;
+    if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = plans.length - 1;
+    else if (event.key in offsets) next = (index + offsets[event.key] + plans.length) % plans.length;
+    else return;
+    event.preventDefault();
+    setSelected(next);
+    event.currentTarget.parentElement.children[next].focus();
+  }
+
+  return (
+    <section className={`${styles.commandScreen} ${styles.plans}`} aria-label="Codebanas plans">
+      <div className={styles.planTabs} role="tablist" aria-label="Monthly plans">
+        {plans.map(({ name, price }, index) => (
+          <button
+            key={name}
+            type="button"
+            role="tab"
+            id={`${id}-tab-${index}`}
+            aria-selected={selected === index}
+            aria-controls={`${id}-panel-${index}`}
+            aria-label={`${name}, ${price} monthly`}
+            tabIndex={selected === index ? 0 : -1}
+            onClick={() => setSelected(index)}
+            onKeyDown={event => moveTab(event, index)}
+          >
+            {price}<span>/monthly</span>
+          </button>
+        ))}
+      </div>
+      {plans.map(({ name, description }, index) => (
+        <div
+          key={name}
+          className={styles.planDetails}
+          role="tabpanel"
+          id={`${id}-panel-${index}`}
+          aria-labelledby={`${id}-tab-${index}`}
+          hidden={selected !== index}
+          tabIndex={0}
+        >
+          <h2 className={styles.planName}>{name}</h2>
+          <p>{description}</p>
+          <table className={styles.planFeatures}>
+            <thead>
+              <tr><th scope="col">Feature</th><th scope="col">Included</th></tr>
+            </thead>
+            <tbody>
+              {planFeatures.map(feature => (
+                <tr key={feature.name}>
+                  <th scope="row">{feature.name}</th>
+                  <td>
+                    {index >= feature.from ? "Yes" : <><span aria-hidden="true">–</span><span className={styles.screenReaderOnly}>No</span></>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ))}
+    </section>
+  );
+}
+
 function GuideScreen({ definition, active, formRef }) {
   const [checkingCard, setCheckingCard] = useState(false);
   const shakingFeedback = useRef(false);
@@ -1337,6 +1421,7 @@ export default function HomePage() {
                   <TypedMessage key={result.id} id={`duplicate-command-notice-${result.id}`} className={styles.commandNotice} text={result.notice} />
                 );
               }
+              if (result.definition.command === "/plans") return <PlansScreen key={result.id} />;
               if (result.definition.type === "help" || result.definition.type === "addpayment" || result.definition.type === "info") {
                 return <GuideScreen key={result.id} definition={result.definition} active={result.id === activeResultId} formRef={result.id === activeResultId ? onboardingFormRef : undefined} />;
               }
