@@ -668,13 +668,12 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
   const stepIndex = history.length;
   const activeStepRef = useRef(null);
   const [complete, setComplete] = useState(false);
-  const [copyStatus, setCopyStatus] = useState("");
-  const [copied, setCopied] = useState(false);
+
+
   const [fieldErrors, setFieldErrors] = useState({});
   const [continuing, setContinuing] = useState(false);
   const continueTimer = useRef(null);
   const ageCheck = useRef(null);
-  const copyTimer = useRef(null);
   const commandName = "/getstarted";
   const editCommand = "/p-e";
   const continueCommand = definition.continueShortcut ?? "/c";
@@ -731,25 +730,9 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
   const visibleCharacters = useTypedLength(totalCharacters, stepIndex);
 
   useEffect(() => () => {
-    clearTimeout(copyTimer.current);
     clearTimeout(continueTimer.current);
     ageCheck.current?.abort();
   }, []);
-
-  async function copyEditCommand() {
-    try {
-      await navigator.clipboard.writeText(editCommand);
-      clearTimeout(copyTimer.current);
-      setCopied(true);
-      setCopyStatus("Command copied.");
-      copyTimer.current = setTimeout(() => {
-        setCopied(false);
-        setCopyStatus("");
-      }, 1400);
-    } catch {
-      setCopyStatus("Couldn’t copy the command.");
-    }
-  }
 
   let remaining = visibleCharacters;
   function typeText(text) {
@@ -892,16 +875,11 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
           <h2>{entry.heading}</h2>
           <p>
             {entry.instructions}
-            {index === 0 && <> <button type="button" className={styles.commandChip} onClick={copyEditCommand}>
-              {editCommand}
-              <span className={styles.copyIcon} aria-hidden="true">
-                {copied ? "✓" : <img src="/cli/copy.svg" alt="" />}
-              </span>
-            </button></>}
+            {index === 0 && <> <CopyChip text={editCommand} /></>}
           </p>
         </div>
         {entry.showBirthDateNote && (
-          <p><strong className={styles.importantText}>{birthDateNoteLead}</strong>{birthDateNoteTail}</p>
+          <p><CopyChip text={birthDateNoteLead} />{birthDateNoteTail}</p>
         )}
         <div className={styles.profileFields}>
           {entry.entries.map(field => (
@@ -926,17 +904,12 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
           <p>
             {instructions}{" "}
             {editText && (
-              <button type="button" className={styles.commandChip} disabled={editText !== editCommand} onClick={copyEditCommand}>
-                {editText}
-                <span className={styles.copyIcon} aria-hidden="true">
-                  {copied ? "✓" : <img src="/cli/copy.svg" alt="" />}
-                </span>
-              </button>
+              <CopyChip text={editText} disabled={editText !== editCommand} />
             )}
           </p>
         )}
       </div>
-      {noteLead && <p><strong className={styles.importantText}>{noteLead}</strong>{noteTail}</p>}
+      {noteLead && <p><CopyChip text={noteLead} disabled={noteLead !== birthDateNoteLead} />{noteTail}</p>}
       <form ref={formRef} inert={!active} className={styles.onboardingForm} autoComplete="on" noValidate onSubmit={continueOnboarding}>
         {!complete && fields.some(field => field.typedLabel) && (
           <div className={styles.profileFields}>
@@ -956,40 +929,47 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
         )}
         {complete && <p><strong>Password</strong> [••••••••]</p>}
       </form>
-      <span className={styles.screenReaderOnly} role="status">{copyStatus}</span>
     </section>
     </>
   );
 }
 
-function VoiceUpgrade() {
+function CopyChip({ text, disabled = false }) {
   const [copyStatus, setCopyStatus] = useState("");
   const copyTimer = useRef(null);
 
   useEffect(() => () => clearTimeout(copyTimer.current), []);
 
-  async function copyPlansShortcut() {
+  async function copyText() {
     clearTimeout(copyTimer.current);
     try {
-      await navigator.clipboard.writeText("/pl");
-      setCopyStatus("Command copied.");
+      await navigator.clipboard.writeText(text);
+      setCopyStatus("Copied.");
       copyTimer.current = setTimeout(() => setCopyStatus(""), 1400);
     } catch {
-      setCopyStatus("Couldn’t copy the command.");
+      setCopyStatus("Couldn’t copy.");
     }
   }
 
   return (
     <>
+      <button type="button" className={styles.commandChip} disabled={disabled} onClick={copyText} aria-label={`Copy ${text}`}>
+        {text}<span className={styles.copyIcon} aria-hidden="true">
+          {copyStatus === "Copied." ? "✓" : <img src="/cli/copy.svg" alt="" />}
+        </span>
+      </button>
+      <span className={styles.screenReaderOnly} role="status">{copyStatus}</span>
+    </>
+  );
+}
+
+function VoiceUpgrade() {
+  return (
+    <>
       <h2 id="voice-upgrade-heading" className={styles.voiceUpgradeHeading}>To use this feature upgrade your plan</h2>
       <p className={styles.voiceUpgradeInstructions}>
-        Run <button type="button" className={`${styles.commandChip} ${styles.voicePlanChip}`} onClick={copyPlansShortcut} aria-label="Copy /pl">
-          /pl <span className={styles.copyIcon} aria-hidden="true">
-            {copyStatus === "Command copied." ? "✓" : <img src="/cli/copy.svg" alt="" />}
-          </span>
-        </button> to view available plans and choose one that includes voice commands.
+        Run <CopyChip text="/pl" /> to view available plans and choose one that includes voice commands.
       </p>
-      <span className={styles.screenReaderOnly} role="status">{copyStatus}</span>
     </>
   );
 }
@@ -1366,7 +1346,7 @@ export default function HomePage() {
             {pendingCommand && (
               <section className={styles.commandScreen} aria-label="Confirmation Dialog">
                 <div className={styles.commandIntro}>
-                  <p><strong className={styles.importantText} style={{ color: "#caa5fb", backgroundColor: "rgb(138 56 245 / 20%)" }}>Confirmation Dialog</strong></p>
+                  <p><CopyChip text="Confirmation Dialog" /></p>
                   <h2>Leave this command?</h2>
                   <ConfirmationChoices onChoose={submitCommand} />
                 </div>
