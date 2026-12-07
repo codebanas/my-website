@@ -886,3 +886,21 @@
 .submit:enabled:is(:hover, :focus-visible) {
   background-color: var(--command-blue-hover);
 }
+
+.clearButton img {
+  display: block;
+  flex: none;
+  transform-origin: center;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .clearButton:hover img {
+    animation: clearIconSpin 360ms ease-in-out;
+  }
+}
+
+@keyframes clearIconSpin {
+  to {
+    transform: rotate(1turn);
+  }
+}

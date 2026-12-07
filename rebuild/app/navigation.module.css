@@ -120,7 +120,6 @@
 .brand:is(:hover, :focus-visible),
 .menuToggle:is(:hover, :focus-visible) {
   color: var(--color-interactive-hover);
-  background-color: var(--background-interactive-hover);
 }
 
 .menuToggle:is(:hover, :focus-visible) img {
