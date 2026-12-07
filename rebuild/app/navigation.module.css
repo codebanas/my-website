@@ -103,3 +103,26 @@
     gap: 16px;
   }
 }
+
+.brand,
+.menuToggle {
+  border-radius: 8px;
+}
+
+.logo svg {
+  fill: currentColor;
+}
+
+.menuIcon img {
+  filter: brightness(0) invert(.898);
+}
+
+.brand:is(:hover, :focus-visible),
+.menuToggle:is(:hover, :focus-visible) {
+  color: var(--color-interactive-hover);
+  background-color: var(--background-interactive-hover);
+}
+
+.menuToggle:is(:hover, :focus-visible) img {
+  filter: brightness(0) invert(1);
+}

@@ -1,5 +1,6 @@
 .dock {
   --command-blue: #2848c4;
+  --command-blue-hover: #203aa3;
   --muted-text: color-mix(in srgb, var(--color-text) 75%, transparent);
   --dock-top: calc(72px + var(--visual-viewport-top, 0px));
   --dock-bottom: calc(max(24px, env(safe-area-inset-bottom)) + var(--visual-viewport-bottom, 0px));
@@ -140,6 +141,8 @@
 
 .appsButton {
   border: 0;
+  min-width: 32px;
+  border-radius: 8px;
   padding: 0;
   background: none;
 }
@@ -148,7 +151,6 @@
   box-sizing: border-box;
   height: 32px;
   gap: 8px;
-  color: #fff;
   font-size: 14px;
   padding: 0 12px 0 8px;
   border: 1px solid rgb(255 255 255 / 25%);
@@ -182,14 +184,7 @@
   font: var(--weight-regular) 14px / 20px var(--font-geist-sans);
   white-space: nowrap;
   cursor: pointer;
-  opacity: .9;
   perspective: 160px;
-}
-
-.clearButton:hover,
-.clearButton:focus-visible {
-  opacity: 1;
-  background: rgb(255 255 255 / 8%);
 }
 
 .clearButton:focus-visible {
@@ -428,12 +423,14 @@
 .menu li {
   width: fit-content;
   max-width: 100%;
-  color: color-mix(in srgb, var(--color-text) 90%, transparent);
+  color: var(--color-text);
+  border-radius: 8px;
 }
 
 @media (hover: hover) {
   .menu li:hover {
-    color: var(--color-text);
+    color: var(--color-interactive-hover);
+    background-color: var(--background-interactive-hover);
     cursor: pointer;
   }
 }
@@ -690,7 +687,8 @@
   border: 0;
   padding: 0;
   font: inherit;
-  color: inherit;
+  color: var(--color-text);
+  border-radius: 4px;
   text-decoration: underline;
   cursor: pointer;
 }
@@ -858,4 +856,33 @@
 
 .planFeatures tbody th {
   font-weight: var(--weight-regular);
+}
+
+.appsButton:is(:hover, :focus-visible),
+.clearButton:is(:hover, :focus-visible),
+.continueCommand:enabled:is(:hover, :focus-visible),
+.planTabs button:enabled:is(:hover, :focus-visible) {
+  color: var(--color-interactive-hover);
+  background-color: var(--background-interactive-hover);
+}
+
+.aiButton:is(:hover, :focus-visible) {
+  color: var(--color-interactive-hover);
+  background-image: linear-gradient(var(--background-interactive-hover), var(--background-interactive-hover));
+}
+
+.appsButton img,
+.aiButton img,
+.clearButton img {
+  filter: brightness(0) invert(.898);
+}
+
+.appsButton:is(:hover, :focus-visible) img,
+.aiButton:is(:hover, :focus-visible) img,
+.clearButton:is(:hover, :focus-visible) img {
+  filter: brightness(0) invert(1);
+}
+
+.submit:enabled:is(:hover, :focus-visible) {
+  background-color: var(--command-blue-hover);
 }
