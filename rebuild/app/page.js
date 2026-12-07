@@ -1335,7 +1335,6 @@ export default function HomePage() {
   return (
     <>
       <Navigation
-        onClear={clearCli}
         menuOpen={menuOpen}
         menuButtonRef={menuButtonRef}
         onMenuToggle={() => {
@@ -1405,39 +1404,50 @@ export default function HomePage() {
         ) : <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} />}
           <section ref={commandPanelRef} className={styles.composer} aria-label="Codebanas CLI">
             <form className={styles.panel} onSubmit={runCommand}>
-              <div ref={commandEntryRef} className={styles.commandEntry}>
-                <span className={styles.commandPrefix} data-active={commandFocused && (slashEntered || command.length > 0)} aria-hidden="true">/</span>
-                <div className={styles.commandField} data-command={command}>
-                  <textarea
-                    className={styles.input}
-                    aria-label="Type command"
-                    placeholder="Type Command"
-                    rows={1}
-                    value={command}
-                    onChange={updateCommand}
-                    onCompositionEnd={updateCommand}
-                    onKeyDown={event => {
-                      if (event.key === "/" && !event.nativeEvent.isComposing &&
-                          !event.ctrlKey && !event.metaKey && !event.altKey) {
-                        event.preventDefault();
-                        setSlashEntered(true);
-                        return;
-                      }
-                      if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-                        event.preventDefault();
-                        event.currentTarget.form.requestSubmit();
-                      }
-                    }}
-                    onFocus={() => setCommandFocused(true)}
-                    onBlur={() => {
-                      setCommandFocused(false);
-                      setSlashEntered(false);
-                      stopTyping();
-                    }}
-                    autoComplete="off"
-                    spellCheck={false}
-                  />
+              <div className={styles.composerTopRow}>
+                <div ref={commandEntryRef} className={styles.commandEntry}>
+                  <span className={styles.commandPrefix} data-active={commandFocused && (slashEntered || command.length > 0)} aria-hidden="true">/</span>
+                  <div className={styles.commandField} data-command={command}>
+                    <textarea
+                      className={styles.input}
+                      aria-label="Type command"
+                      placeholder="Type Command"
+                      rows={1}
+                      value={command}
+                      onChange={updateCommand}
+                      onCompositionEnd={updateCommand}
+                      onKeyDown={event => {
+                        if (event.key === "/" && !event.nativeEvent.isComposing &&
+                            !event.ctrlKey && !event.metaKey && !event.altKey) {
+                          event.preventDefault();
+                          setSlashEntered(true);
+                          return;
+                        }
+                        if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                          event.preventDefault();
+                          event.currentTarget.form.requestSubmit();
+                        }
+                      }}
+                      onFocus={() => setCommandFocused(true)}
+                      onBlur={() => {
+                        setCommandFocused(false);
+                        setSlashEntered(false);
+                        stopTyping();
+                      }}
+                      autoComplete="off"
+                      spellCheck={false}
+                    />
+                  </div>
                 </div>
+                <button
+                  className={styles.clearButton}
+                  type="button"
+                  onClick={clearCli}
+                  aria-label="Clear all"
+                  title="Clear all"
+                >
+                  <img src="/cli/clear.svg" width="14" height="14" alt="" />
+                </button>
               </div>
               <div className={styles.composerToolbar}>
                 <button

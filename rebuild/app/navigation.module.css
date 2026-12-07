@@ -18,7 +18,6 @@
 .nav,
 .brand,
 .actions,
-.clear,
 .menuToggle {
   display: flex;
   align-items: center;
@@ -45,16 +44,16 @@
 }
 
 .logo img {
-  position: absolute;
-  left: -0.751px;
-  top: -0.75px;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .actions {
   gap: 24px;
 }
 
-.clear,
 .menuToggle {
   padding: 0;
   border: 0;
@@ -62,11 +61,6 @@
   color: inherit;
   font: inherit;
   white-space: nowrap;
-}
-
-.clear {
-  cursor: pointer;
-  perspective: 160px;
 }
 
 .menuToggle {

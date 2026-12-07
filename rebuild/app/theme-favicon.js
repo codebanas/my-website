@@ -9,7 +9,7 @@ export default function ThemeFavicon() {
     function updateFavicon() {
       const favicon = document.head.querySelector('link[rel="icon"][type="image/svg+xml"]');
       if (favicon) {
-        favicon.href = theme.matches ? "/favicon-dark.svg?v=6039-25" : "/favicon-light.svg?v=6039-25";
+        favicon.href = theme.matches ? "/favicon-dark.svg?v=6064-611" : "/favicon-light.svg?v=6064-611";
       }
     }
 

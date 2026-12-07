@@ -162,7 +162,38 @@
   height: 16px;
 }
 
+.composerTopRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.clearButton {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  opacity: .75;
+}
+
+.clearButton:hover,
+.clearButton:focus-visible {
+  opacity: 1;
+  background: rgb(255 255 255 / 8%);
+}
+
+.clearButton:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
 .commandEntry {
+  flex: 1;
   display: flex;
   align-items: flex-start;
   gap: 2px;
