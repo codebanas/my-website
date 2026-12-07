@@ -1030,6 +1030,7 @@ export default function HomePage() {
   const typingTimer = useRef(null);
   const onboardingFormRef = useRef(null);
   const menuButtonRef = useRef(null);
+  const clearLabelRef = useRef(null);
   const dockRef = useRef(null);
 
   useLayoutEffect(() => {
@@ -1330,7 +1331,30 @@ export default function HomePage() {
   }
 
   const commandActive = commandFocused || command.length > 0;
-  const showResults = results.length > 0 || running;
+  const hasCommandOutput = results.length > 0;
+  const showResults = hasCommandOutput || running;
+
+  useLayoutEffect(() => {
+    if (!hasCommandOutput) return;
+    const label = clearLabelRef.current;
+    const motion = gsap.matchMedia();
+
+    motion.add("(prefers-reduced-motion: no-preference)", () => {
+      const interval = 10;
+      const halfFlip = 0.28;
+
+      gsap.timeline({ delay: interval, repeat: -1, repeatDelay: interval - 2 * halfFlip })
+        .to(label, { rotationX: 90, duration: halfFlip, ease: "power2.in" })
+        .fromTo(label, { rotationX: -90 }, {
+          rotationX: 0,
+          duration: halfFlip,
+          ease: "power2.out",
+          immediateRender: false,
+        });
+    });
+
+    return () => motion.revert();
+  }, [hasCommandOutput]);
 
   return (
     <>
@@ -1439,14 +1463,16 @@ export default function HomePage() {
                     />
                   </div>
                 </div>
-                <button
-                  className={styles.clearButton}
-                  type="button"
-                  onClick={clearCli}
-                >
-                  <img src="/cli/clear.svg" width="14" height="14" alt="" />
-                  <span>Clear Screen</span>
-                </button>
+                {hasCommandOutput && (
+                  <button
+                    className={styles.clearButton}
+                    type="button"
+                    onClick={clearCli}
+                  >
+                    <img src="/cli/clear.svg" width="14" height="14" alt="" />
+                    <span ref={clearLabelRef}>Clear Screen</span>
+                  </button>
+                )}
               </div>
               <div className={styles.composerToolbar}>
                 <button

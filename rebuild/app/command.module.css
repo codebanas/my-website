@@ -183,6 +183,7 @@
   white-space: nowrap;
   cursor: pointer;
   opacity: .9;
+  perspective: 160px;
 }
 
 .clearButton:hover,
