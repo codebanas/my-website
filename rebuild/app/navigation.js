@@ -1,3 +1,4 @@
+import BrandMark from "./brand-mark";
 import styles from "./navigation.module.css";
 
 export default function Navigation({ menuOpen, onMenuToggle, menuButtonRef }) {
@@ -6,7 +7,7 @@ export default function Navigation({ menuOpen, onMenuToggle, menuButtonRef }) {
       <nav className={styles.nav} aria-label="Main navigation">
         <a className={styles.brand} href="/">
           <span className={styles.logo}>
-            <img src="/nav/logo.svg" alt="" />
+            <BrandMark />
           </span>
           <span>Codebanas™</span>
         </a>

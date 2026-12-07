@@ -1443,10 +1443,9 @@ export default function HomePage() {
                   className={styles.clearButton}
                   type="button"
                   onClick={clearCli}
-                  aria-label="Clear all"
-                  title="Clear all"
                 >
                   <img src="/cli/clear.svg" width="14" height="14" alt="" />
+                  <span>Clear Screen</span>
                 </button>
               </div>
               <div className={styles.composerToolbar}>

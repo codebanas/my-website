@@ -169,16 +169,20 @@
 }
 
 .clearButton {
-  display: grid;
-  place-items: center;
-  flex: 0 0 32px;
-  height: 32px;
-  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-height: 32px;
+  padding: 0 8px;
   border: 0;
   border-radius: 8px;
   background: transparent;
+  color: var(--color-text);
+  font: var(--weight-regular) 14px / 20px var(--font-geist-sans);
+  white-space: nowrap;
   cursor: pointer;
-  opacity: .75;
+  opacity: .9;
 }
 
 .clearButton:hover,
