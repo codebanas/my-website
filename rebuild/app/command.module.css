@@ -859,15 +859,18 @@
 }
 
 .appsButton:is(:hover, :focus-visible),
-.clearButton:is(:hover, :focus-visible),
 .continueCommand:enabled:is(:hover, :focus-visible),
 .planTabs button:enabled:is(:hover, :focus-visible) {
   color: var(--color-interactive-hover);
   background-color: var(--background-interactive-hover);
 }
 
+.clearButton:is(:hover, :focus-visible),
 .aiButton:is(:hover, :focus-visible) {
   color: var(--color-interactive-hover);
+}
+
+.aiButton:is(:hover, :focus-visible) {
   background-image: linear-gradient(var(--background-interactive-hover), var(--background-interactive-hover));
 }
 
