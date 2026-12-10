@@ -109,12 +109,17 @@
   border-radius: 8px;
 }
 
-.logo svg {
-  fill: currentColor;
+.logo img {
+  display: block;
+  filter: brightness(.961);
+}
+
+.brand:is(:hover, :focus-visible) .logo img {
+  filter: none;
 }
 
 .menuIcon img {
-  filter: brightness(0) invert(.898);
+  filter: brightness(0) invert(.961);
 }
 
 .brand:is(:hover, :focus-visible),

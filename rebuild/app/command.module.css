@@ -877,7 +877,7 @@
 .appsButton img,
 .aiButton img,
 .clearButton img {
-  filter: brightness(0) invert(.898);
+  filter: brightness(0) invert(.961);
 }
 
 .appsButton:is(:hover, :focus-visible) img,
