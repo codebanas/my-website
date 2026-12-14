@@ -1500,7 +1500,9 @@ export default function HomePage() {
                       menuButtonRef.current?.focus({ preventScroll: true });
                     }}
                   >
-                    <img src="/cli/ai-mode.svg" width="20" height="20" alt="" />
+                    <span className={styles.aiModeIcon}>
+                      <img src="/cli/ai-mode-mark.svg" alt="" />
+                    </span>
                     AI Mode
                   </button>
                   {command.trim() || running ? (
