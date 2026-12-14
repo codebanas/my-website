@@ -154,7 +154,7 @@
 
 .appsButton {
   /* Align the visible artwork with the prompt despite the icon’s inset. */
-  margin-inline-start: -6px;
+  margin-inline-start: -7px;
   border: 0;
   width: var(--composer-icon-button-size);
   height: var(--composer-icon-button-size);

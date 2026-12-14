@@ -1486,7 +1486,7 @@ export default function HomePage() {
                     menuButtonRef.current?.focus({ preventScroll: true });
                   }}
                 >
-                  <img src="/cli/apps.svg" width="24" height="24" alt="" />
+                  <img src="/cli/apps.svg" width="20" height="20" alt="" />
                 </button>
                 <div className={styles.composerActions}>
                   <button
@@ -1503,7 +1503,7 @@ export default function HomePage() {
                     <span className={styles.aiModeIcon}>
                       <img src="/cli/ai-mode-mark.svg" alt="" />
                     </span>
-                    AI Mode
+                    Vayn
                   </button>
                   {command.trim() || running ? (
                     <button className={styles.submit} type="submit" aria-label={running ? "Loading command" : "Run command"} aria-busy={running} disabled={running}>
