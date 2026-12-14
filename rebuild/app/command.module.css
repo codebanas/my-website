@@ -341,7 +341,7 @@
 
 .footer {
   color: var(--muted-text);
-  font-size: 13px;
+  font-size: 12px;
   line-height: 20px;
   text-align: center;
 }
@@ -739,57 +739,6 @@
 
 .feedback {
   color: var(--color-feedback);
-}
-
-.helpCanvas {
-  position: relative;
-  display: grid;
-  place-items: center;
-  inline-size: 100%;
-  min-inline-size: 0;
-  min-block-size: 192px;
-  box-sizing: border-box;
-  padding-block: 12px;
-  container-type: inline-size;
-  overflow: hidden;
-  isolation: isolate;
-  font-family: ui-monospace, monospace;
-}
-
-.helpFloat {
-  z-index: 1;
-  display: grid;
-  justify-items: center;
-  color: var(--color-text);
-  font-family: var(--font-geist-sans), sans-serif;
-  font-size: min(88px, 22cqi);
-  font-weight: var(--weight-light);
-  line-height: .85;
-  letter-spacing: 0;
-}
-
-.helpFaceEyes {
-  display: flex;
-  align-items: center;
-  gap: .45em;
-}
-
-.helpSmile {
-  display: block;
-  font-size: 1.25em;
-  line-height: .7;
-  transform: rotate(90deg);
-}
-
-.helpCanvas {
-  background: var(--dark);
-}
-
-.helpParticle {
-  position: absolute;
-  color: var(--color-text);
-  font-size: clamp(10px, 2vw, 16px);
-  line-height: 1;
 }
 
 .menu .voiceUpgradeHeading {

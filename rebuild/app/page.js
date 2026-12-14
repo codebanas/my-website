@@ -99,7 +99,7 @@ function Welcome({ commandActive, isTyping }) {
   );
 }
 
-function useTypedLength(length, replayKey, artworkLength = 0) {
+function useTypedLength(length, replayKey) {
   const [visibleCharacters, setVisibleCharacters] = useState(0);
 
   useLayoutEffect(() => {
@@ -113,11 +113,7 @@ function useTypedLength(length, replayKey, artworkLength = 0) {
     function type(now) {
       start ??= now;
       const elapsed = now - start;
-      const artworkInterval = 90;
-      const artworkDuration = artworkLength * artworkInterval;
-      const count = elapsed < artworkDuration
-        ? 1 + Math.floor(elapsed / artworkInterval)
-        : Math.min(length, artworkLength + 1 + Math.floor((elapsed - artworkDuration) / 10));
+      const count = Math.min(length, 1 + Math.floor(elapsed / 10));
       setVisibleCharacters(count);
       if (count < length) frame = requestAnimationFrame(type);
     }
@@ -125,35 +121,9 @@ function useTypedLength(length, replayKey, artworkLength = 0) {
     setVisibleCharacters(0);
     frame = requestAnimationFrame(type);
     return () => cancelAnimationFrame(frame);
-  }, [replayKey, length, artworkLength]);
+  }, [replayKey, length]);
 
   return visibleCharacters;
-}
-
-const helpParticles = [
-  [8, 30, "#"], [14, 66, "*"], [25, 47, "@"], [31, 21, "*"],
-  [68, 23, "#"], [74, 69, "@"], [85, 34, "*"], [92, 63, "#"],
-];
-
-const helpArtLength = 3 + helpParticles.length;
-
-function HelpFloat({ visible }) {
-  const leftParticleCount = helpParticles.filter(([left]) => left < 50).length;
-  const visibilityAt = index => visible > index ? "visible" : "hidden";
-
-  return (
-    <div className={styles.helpCanvas} aria-hidden="true">
-      <div className={styles.helpFloat}>
-        <div className={styles.helpFaceEyes}><span style={{ visibility: visibilityAt(leftParticleCount) }}>+</span><span style={{ visibility: visibilityAt(leftParticleCount + 2) }}>-</span></div>
-        <span className={styles.helpSmile} style={{ visibility: visibilityAt(leftParticleCount + 1) }}>)</span>
-      </div>
-      {helpParticles.map(([left, top, character], index) => (
-        <span className={styles.helpParticle} key={left} style={{ left: `${left}%`, top: `${top}%`, visibility: visibilityAt(index < leftParticleCount ? index : index + 3) }}>
-          {character}
-        </span>
-      ))}
-    </div>
-  );
 }
 
 const addCardFields = [
@@ -383,16 +353,13 @@ function GuideScreen({ definition, active, formRef }) {
 
   const addingCard = definition.type === "addpayment";
   const commandLabel = definition.command;
-  const showHelpArt = definition.type === "help";
   const fields = addingCard ? addCardFields : [];
   const continueParts = addingCard ? ["Type or click ", "/c", " when finished to check your card details."] : [];
   const total = [commandLabel, definition.heading, definition.instructions,
     ...fields.flatMap(({ label, placeholder }) => [label, `[${placeholder}]`]),
     ...continueParts,
   ].reduce((length, text) => length + Array.from(text).length, 0);
-  const artLength = showHelpArt ? helpArtLength : 0;
-  const visible = useTypedLength(total + artLength, definition, artLength);
-  let remaining = visible - artLength;
+  let remaining = useTypedLength(total, definition);
 
   function typeText(text) {
     const characters = Array.from(text);
@@ -429,7 +396,6 @@ function GuideScreen({ definition, active, formRef }) {
 
   return (
     <section className={styles.commandScreen} aria-label={definition.heading}>
-      {showHelpArt && <HelpFloat visible={visible} />}
       <div className={styles.commandIntro}>
         <p className={styles.commandLabel}>{commandText}</p>
         <h1 aria-label={definition.heading}>{heading}</h1>
