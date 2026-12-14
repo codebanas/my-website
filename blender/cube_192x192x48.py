@@ -1,4 +1,4 @@
-"""Build the 192x192x48 px rounded device with lifted buttons, Torx screws, and perforated screen mesh."""
+"""Build the 192x192x48 px recorder with #C1D6C8 plastic body, #262626 rubber Vayne-Eye button, and RJ45 Ethernet port."""
 
 import math
 from pathlib import Path
@@ -31,24 +31,21 @@ VENT_H = 5.5 * PX
 VENT_DEPTH = 4.5 * PX
 VENT_LIP_BEVEL = 1.0 * PX
 
-# Perimeter parting crease wrapping around X-Z at Y = +25 px (between vents and square button)
+# Perimeter parting crease wrapping around X-Z at Y = +25 px (between vents and Ethernet port)
 CREASE_Y = 25 * PX
 CREASE_WIDTH = 1.4 * PX
 CREASE_DEPTH = 1.4 * PX
 CREASE_SCREEN_GAP = 2.5 * PX
 
-# Lifted square button (middle-right)
-SQ_BTN_X = 59 * PX
-SQ_BTN_Y = -12 * PX
-SQ_BTN_SIZE = 32 * PX
-SQ_BTN_CORNER_RADIUS = 4 * PX
-SQ_BTN_GAP = 4.5 * PX
-SQ_BTN_CAP_H = 11.0 * PX
-SQ_BTN_BEVEL = 1.6 * PX
-SQ_BTN_DIP_SIZE = 23 * PX
-SQ_BTN_DIP_DEPTH = 3.0 * PX
+# RJ45 Ethernet port (middle-right, replacing the square button)
+ETH_X = 59 * PX
+ETH_Y = -12 * PX
+ETH_SHIELD_W = 28 * PX
+ETH_SHIELD_H = 25 * PX
+ETH_POCKET_DEPTH = 13 * PX
+ETH_SHIELD_PROUD = 0.9 * PX
 
-# Lifted round button (bottom-right)
+# Lifted round rubber button with Vayne Eye emblem (bottom-right)
 RD_BTN_X = 59 * PX
 RD_BTN_Y = -58 * PX
 RD_BTN_RADIUS = 17 * PX
@@ -76,6 +73,16 @@ SCREW_SHAFT_INNER_R = 1.65 * PX
 SCREW_SHAFT_LEN = 6.5 * PX
 
 
+def hex_to_linear_rgba(hex_color: str) -> tuple[float, float, float, float]:
+    h = hex_color.lstrip("#")
+    srgb = [int(h[i : i + 2], 16) / 255.0 for i in (0, 2, 4)]
+    linear = [
+        c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+        for c in srgb
+    ]
+    return (linear[0], linear[1], linear[2], 1.0)
+
+
 def clear_scene_meshes() -> None:
     for obj in list(bpy.data.objects):
         if obj.type == "MESH":
@@ -90,6 +97,9 @@ def get_or_create_material(
     color: tuple[float, float, float, float],
     roughness: float,
     metallic: float = 0.0,
+    specular: float = 0.5,
+    emission_color: tuple[float, float, float, float] | None = None,
+    emission_strength: float = 0.0,
 ) -> bpy.types.Material:
     mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     if mat.node_tree is None:
@@ -99,6 +109,108 @@ def get_or_create_material(
         bsdf.inputs["Base Color"].default_value = color
         bsdf.inputs["Roughness"].default_value = roughness
         bsdf.inputs["Metallic"].default_value = metallic
+        if "Specular IOR Level" in bsdf.inputs:
+            bsdf.inputs["Specular IOR Level"].default_value = specular
+        if emission_color is not None and "Emission Color" in bsdf.inputs:
+            bsdf.inputs["Emission Color"].default_value = emission_color
+            bsdf.inputs["Emission Strength"].default_value = emission_strength
+    return mat
+
+
+def create_plastic_body_material() -> bpy.types.Material:
+    """Create a realistic #C1D6C8 molded ABS plastic material with subtle micro-grain."""
+    mat = bpy.data.materials.get("Body_Plastic_Mat") or bpy.data.materials.new("Body_Plastic_Mat")
+    if mat.node_tree is None:
+        mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Base Color"].default_value = hex_to_linear_rgba("#C1D6C8")
+    bsdf.inputs["Metallic"].default_value = 0.0
+    bsdf.inputs["IOR"].default_value = 1.49
+    if "Specular IOR Level" in bsdf.inputs:
+        bsdf.inputs["Specular IOR Level"].default_value = 0.56
+    if "Coat Weight" in bsdf.inputs:
+        bsdf.inputs["Coat Weight"].default_value = 0.14
+        bsdf.inputs["Coat Roughness"].default_value = 0.24
+
+    tex_coord = nt.nodes.new("ShaderNodeTexCoord")
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 95.0
+    noise.inputs["Detail"].default_value = 8.0
+    noise.inputs["Roughness"].default_value = 0.6
+
+    map_rough = nt.nodes.new("ShaderNodeMapRange")
+    map_rough.inputs["From Min"].default_value = 0.35
+    map_rough.inputs["From Max"].default_value = 0.65
+    map_rough.inputs["To Min"].default_value = 0.27
+    map_rough.inputs["To Max"].default_value = 0.36
+
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.035
+    bump.inputs["Distance"].default_value = 0.001
+
+    nt.links.new(tex_coord.outputs["Object"], noise.inputs["Vector"])
+    nt.links.new(noise.outputs["Fac"], map_rough.inputs["Value"])
+    nt.links.new(map_rough.outputs["Result"], bsdf.inputs["Roughness"])
+    nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    return mat
+
+
+def create_rubber_button_material() -> bpy.types.Material:
+    """Create a #262626 tactile elastomer rubber material with stippled micro-bump."""
+    mat = bpy.data.materials.get("Button_Rubber_Mat") or bpy.data.materials.new("Button_Rubber_Mat")
+    if mat.node_tree is None:
+        mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Base Color"].default_value = hex_to_linear_rgba("#262626")
+    bsdf.inputs["Metallic"].default_value = 0.0
+    bsdf.inputs["IOR"].default_value = 1.52
+    if "Specular IOR Level" in bsdf.inputs:
+        bsdf.inputs["Specular IOR Level"].default_value = 0.26
+
+    tex_coord = nt.nodes.new("ShaderNodeTexCoord")
+
+    voronoi = nt.nodes.new("ShaderNodeTexVoronoi")
+    voronoi.inputs["Scale"].default_value = 185.0
+    voronoi.inputs["Randomness"].default_value = 0.85
+
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 140.0
+    noise.inputs["Detail"].default_value = 8.0
+    noise.inputs["Roughness"].default_value = 0.65
+
+    mix_height = nt.nodes.new("ShaderNodeMix")
+    mix_height.data_type = "FLOAT"
+    mix_height.inputs["Factor"].default_value = 0.45
+
+    map_rough = nt.nodes.new("ShaderNodeMapRange")
+    map_rough.inputs["From Min"].default_value = 0.2
+    map_rough.inputs["From Max"].default_value = 0.8
+    map_rough.inputs["To Min"].default_value = 0.72
+    map_rough.inputs["To Max"].default_value = 0.86
+
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.16
+    bump.inputs["Distance"].default_value = 0.002
+
+    nt.links.new(tex_coord.outputs["Object"], voronoi.inputs["Vector"])
+    nt.links.new(tex_coord.outputs["Object"], noise.inputs["Vector"])
+    nt.links.new(voronoi.outputs["Distance"], mix_height.inputs["A"])
+    nt.links.new(noise.outputs["Fac"], mix_height.inputs["B"])
+    nt.links.new(mix_height.outputs["Result"], map_rough.inputs["Value"])
+    nt.links.new(map_rough.outputs["Result"], bsdf.inputs["Roughness"])
+    nt.links.new(mix_height.outputs["Result"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
     return mat
 
 
@@ -328,7 +440,6 @@ def create_crease_loop_cutter(name: str) -> bpy.types.Object:
     outer_w = BODY_WIDTH + 2.0 * outer_pad
     outer_h = BODY_HEIGHT + 2.0 * outer_pad
 
-    # Outer XZ-rounded slab at Y = CREASE_Y
     outer_bm = bmesh.new()
     bmesh.ops.create_cube(outer_bm, size=1.0)
     bmesh.ops.scale(outer_bm, vec=(outer_w, CREASE_WIDTH, outer_h), verts=outer_bm.verts)
@@ -341,7 +452,6 @@ def create_crease_loop_cutter(name: str) -> bpy.types.Object:
     bpy.context.scene.collection.objects.link(outer_obj)
     outer_obj.location = (0.0, CREASE_Y, 0.0)
 
-    # Subtract inner core so only a uniform CREASE_DEPTH outer loop remains
     core_w = BODY_WIDTH - 2.0 * CREASE_DEPTH
     core_h = BODY_HEIGHT - 2.0 * CREASE_DEPTH
     core_bevel = max(0.5 * PX, BODY_EDGE_BEVEL - CREASE_DEPTH)
@@ -372,7 +482,6 @@ def create_crease_loop_cutter(name: str) -> bpy.types.Object:
     core_obj.location = (0.0, CREASE_Y, 0.0)
     apply_boolean_difference(outer_obj, core_obj, remove_cutter=True)
 
-    # Trim out the top-face span over the screen so the crease stops close to both screen edges
     screen_left_lip = SCREEN_X - SCREEN_W * 0.5 - SCREEN_LIP_BEVEL
     screen_right_lip = SCREEN_X + SCREEN_W * 0.5 + SCREEN_LIP_BEVEL
     trim_min_x = screen_left_lip - CREASE_SCREEN_GAP
@@ -465,10 +574,7 @@ def create_perforated_screen_mesh(
     bm = bmesh.new()
     z_top = plate_t * 0.5
     z_bot = -plate_t * 0.5
-    # 8-sided circular hole inscribed inside a square cell:
-    # outer 8 ring points on cell boundary match the 8 hole angles
     angles = [i * (math.pi / 4.0) + math.pi / 8.0 for i in range(8)]
-    # Precompute outer boundary points on [-0.5, 0.5] square along each ray
     half_px = pitch_x * 0.5
     half_py = pitch_y * 0.5
     outer_offsets = []
@@ -495,13 +601,9 @@ def create_perforated_screen_mesh(
 
             for i in range(8):
                 j = (i + 1) % 8
-                # Top face ring
                 bm.faces.new((top_out[i], top_out[j], top_in[j], top_in[i]))
-                # Bottom face ring
                 bm.faces.new((bot_in[i], bot_in[j], bot_out[j], bot_out[i]))
-                # Inner hole wall
                 bm.faces.new((top_in[i], top_in[j], bot_in[j], bot_in[i]))
-                # Outer perimeter wall (internal walls removed on merge)
                 if (
                     (c == 0 and i in (3, 4))
                     or (c == cols - 1 and i in (0, 7))
@@ -518,13 +620,11 @@ def create_perforated_screen_mesh(
     bm.free()
     mesh.materials.append(material)
 
-    # Trim outer corners cleanly to match the rounded screen recess
     obj = bpy.data.objects.new("Screen_Mesh", mesh)
     bpy.context.scene.collection.objects.link(obj)
     pocket_floor_z = BODY_HEIGHT * 0.5 - SCREEN_DEPTH
     obj.location = (SCREEN_X, SCREEN_Y, pocket_floor_z + 1.8 * PX + plate_t * 0.5)
 
-    # Intersect with rounded screen boundary so outer corners match Screen_Cutter
     clip_bm = create_rounded_box_bmesh(
         width=plate_w,
         depth=plate_h,
@@ -556,66 +656,286 @@ def create_perforated_screen_mesh(
     return obj
 
 
-def create_lifted_square_button(
-    cap_mat: bpy.types.Material,
-    stem_mat: bpy.types.Material,
+def create_ethernet_port(
+    shield_mat: bpy.types.Material,
+    housing_mat: bpy.types.Material,
+    pin_mat: bpy.types.Material,
+    led_green_mat: bpy.types.Material,
+    led_amber_mat: bpy.types.Material,
     parent: bpy.types.Object,
 ) -> bpy.types.Object:
-    # Raised tactile cap floating above the recorder body
-    bm = create_rounded_box_bmesh(
-        width=SQ_BTN_SIZE,
-        depth=SQ_BTN_SIZE,
-        height=SQ_BTN_CAP_H,
-        corner_radius=SQ_BTN_CORNER_RADIUS,
-        edge_bevel=SQ_BTN_BEVEL,
-        corner_segments=8,
-        edge_segments=4,
-    )
-    mesh = bpy.data.meshes.new("Button_Square_Mesh")
-    bm.to_mesh(mesh)
-    bm.free()
-    mesh.materials.append(cap_mat)
-    mark_sharp_edges_and_smooth(mesh)
-
-    cap_obj = bpy.data.objects.new("Button_Square", mesh)
-    bpy.context.scene.collection.objects.link(cap_obj)
+    """Build a realistic panel-mounted RJ45 Ethernet port with shield, keyhole cavity, gold pins, and LEDs."""
     top_surface_z = BODY_HEIGHT * 0.5
-    cap_obj.location = (
-        SQ_BTN_X,
-        SQ_BTN_Y,
-        top_surface_z + SQ_BTN_GAP + SQ_BTN_CAP_H * 0.5,
-    )
-    cap_obj.parent = parent
-    add_weighted_normal(cap_obj)
 
-    # Recessed dark stem rising out of the body dip into the floating cap
-    stem_h = SQ_BTN_DIP_DEPTH + SQ_BTN_GAP + 1.5 * PX
-    stem_bm = create_rounded_box_bmesh(
-        width=SQ_BTN_SIZE * 0.45,
-        depth=SQ_BTN_SIZE * 0.45,
-        height=stem_h,
-        corner_radius=2.0 * PX,
-        edge_bevel=0.0,
+    # 1. Brushed steel EMI shield housing with hollow keyhole opening
+    shield_total_h = ETH_POCKET_DEPTH + ETH_SHIELD_PROUD
+    shield_bm = create_rounded_box_bmesh(
+        width=ETH_SHIELD_W,
+        depth=ETH_SHIELD_H,
+        height=shield_total_h,
+        corner_radius=1.6 * PX,
+        edge_bevel=0.45 * PX,
         corner_segments=6,
+        edge_segments=3,
+    )
+    shield_mesh = bpy.data.meshes.new("Ethernet_Shield_Mesh")
+    shield_bm.to_mesh(shield_mesh)
+    shield_bm.free()
+    shield_mesh.materials.append(shield_mat)
+
+    shield_obj = bpy.data.objects.new("Ethernet_Port", shield_mesh)
+    bpy.context.scene.collection.objects.link(shield_obj)
+    shield_obj.location = (
+        ETH_X,
+        ETH_Y,
+        top_surface_z - ETH_POCKET_DEPTH + shield_total_h * 0.5,
+    )
+
+    # Cut open the interior cavity out of the shield bezel
+    inner_w = ETH_SHIELD_W - 2.6 * PX
+    inner_h = ETH_SHIELD_H - 2.6 * PX
+    cut_bm = create_rounded_box_bmesh(
+        width=inner_w,
+        depth=inner_h,
+        height=shield_total_h + 4.0 * PX,
+        corner_radius=0.7 * PX,
+        edge_bevel=0.0,
+        corner_segments=4,
         edge_segments=1,
     )
-    stem_mesh = bpy.data.meshes.new("Button_Square_Stem_Mesh")
-    stem_bm.to_mesh(stem_mesh)
-    stem_bm.free()
-    stem_mesh.materials.append(stem_mat)
-    mark_sharp_edges_and_smooth(stem_mesh)
+    cut_mesh = bpy.data.meshes.new("Ethernet_Shield_CutTmp")
+    cut_bm.to_mesh(cut_mesh)
+    cut_bm.free()
+    cut_obj = bpy.data.objects.new("Ethernet_Shield_CutObj", cut_mesh)
+    bpy.context.scene.collection.objects.link(cut_obj)
+    cut_obj.location = (ETH_X, ETH_Y, shield_obj.location.z + 1.5 * PX)
+    apply_boolean_difference(shield_obj, cut_obj, remove_cutter=True)
+    mark_sharp_edges_and_smooth(shield_obj.data, angle_deg=35.0)
+    shield_obj.parent = parent
+    add_weighted_normal(shield_obj)
 
-    stem_obj = bpy.data.objects.new("Button_Square_Stem", stem_mesh)
-    bpy.context.scene.collection.objects.link(stem_obj)
-    stem_world_z = (top_surface_z - SQ_BTN_DIP_DEPTH) + stem_h * 0.5
-    stem_obj.parent = cap_obj
-    stem_obj.location = (0.0, 0.0, stem_world_z - cap_obj.location.z)
-    return cap_obj
+    # 2. Inner dark thermoplastic RJ45 insert with stepped latch keyhole
+    housing_h = ETH_POCKET_DEPTH + 0.3 * PX
+    housing_bm = create_rounded_box_bmesh(
+        width=inner_w + 0.2 * PX,
+        depth=inner_h + 0.2 * PX,
+        height=housing_h,
+        corner_radius=0.6 * PX,
+        edge_bevel=0.2 * PX,
+        corner_segments=4,
+        edge_segments=2,
+    )
+    housing_mesh = bpy.data.meshes.new("Ethernet_Housing_Mesh")
+    housing_bm.to_mesh(housing_mesh)
+    housing_bm.free()
+    housing_mesh.materials.append(housing_mat)
+
+    housing_obj = bpy.data.objects.new("Ethernet_Housing", housing_mesh)
+    bpy.context.scene.collection.objects.link(housing_obj)
+    housing_obj.location = (
+        ETH_X,
+        ETH_Y,
+        top_surface_z - ETH_POCKET_DEPTH + housing_h * 0.5,
+    )
+
+    # Main RJ45 plug opening + 2-step top latch notch
+    cav_depth = ETH_POCKET_DEPTH - 2.0 * PX
+    main_w = 21.0 * PX
+    main_h = 13.5 * PX
+    main_y_off = -1.8 * PX
+
+    def subtract_cavity_box(w: float, d: float, y_off: float, suffix: str) -> None:
+        cbm = bmesh.new()
+        bmesh.ops.create_cube(cbm, size=1.0)
+        bmesh.ops.scale(cbm, vec=(w, d, cav_depth + 3.0 * PX), verts=cbm.verts)
+        bmesh.ops.recalc_face_normals(cbm, faces=cbm.faces)
+        cm = bpy.data.meshes.new(f"Eth_Cav_{suffix}")
+        cbm.to_mesh(cm)
+        cbm.free()
+        co = bpy.data.objects.new(f"Eth_CavObj_{suffix}", cm)
+        bpy.context.scene.collection.objects.link(co)
+        co.location = (
+            ETH_X,
+            ETH_Y + y_off,
+            top_surface_z - cav_depth + (cav_depth + 3.0 * PX) * 0.5,
+        )
+        apply_boolean_difference(housing_obj, co, remove_cutter=True)
+
+    subtract_cavity_box(main_w, main_h, main_y_off, "Main")
+    subtract_cavity_box(11.0 * PX, 2.8 * PX, main_y_off + main_h * 0.5 + 1.1 * PX, "Step1")
+    subtract_cavity_box(6.6 * PX, 2.4 * PX, main_y_off + main_h * 0.5 + 3.3 * PX, "Step2")
+
+    mark_sharp_edges_and_smooth(housing_obj.data, angle_deg=35.0)
+    housing_obj.parent = shield_obj
+    housing_obj.location = (0.0, 0.0, housing_obj.location.z - shield_obj.location.z)
+    add_weighted_normal(housing_obj)
+
+    # 3. 8 Gold-plated RJ45 contact spring pins visible inside the cavity
+    pins_bm = bmesh.new()
+    pin_count = 8
+    pin_pitch = 2.05 * PX
+    pin_w = 0.85 * PX
+    pin_len = 8.5 * PX
+    pin_t = 0.75 * PX
+    pin_y_base = main_y_off - main_h * 0.5 + 2.4 * PX
+    pin_z_base = (top_surface_z - cav_depth + 6.2 * PX) - shield_obj.location.z
+    start_px = -(pin_count - 1) * 0.5 * pin_pitch
+
+    for idx in range(pin_count):
+        px = start_px + idx * pin_pitch
+        res = bmesh.ops.create_cube(pins_bm, size=1.0)
+        verts = res["verts"]
+        for v in verts:
+            v.co.x *= pin_w
+            v.co.y *= pin_t
+            v.co.z *= pin_len
+            # Angle spring pins upward & inward (+Y/+Z) so they catch light inside the jack
+            tilt = 0.42
+            ny = v.co.y * math.cos(tilt) - v.co.z * math.sin(tilt)
+            nz = v.co.y * math.sin(tilt) + v.co.z * math.cos(tilt)
+            v.co.x += px
+            v.co.y = ny + pin_y_base
+            v.co.z = nz + pin_z_base
+
+    bmesh.ops.recalc_face_normals(pins_bm, faces=pins_bm.faces)
+    pins_mesh = bpy.data.meshes.new("Ethernet_Pins_Mesh")
+    pins_bm.to_mesh(pins_mesh)
+    pins_bm.free()
+    pins_mesh.materials.append(pin_mat)
+    mark_sharp_edges_and_smooth(pins_mesh)
+
+    pins_obj = bpy.data.objects.new("Ethernet_Pins", pins_mesh)
+    bpy.context.scene.collection.objects.link(pins_obj)
+    pins_obj.parent = shield_obj
+    pins_obj.location = (0.0, 0.0, 0.0)
+
+    # 4. Corner Link/Activity LED light pipes (green left, amber right)
+    led_w = 3.2 * PX
+    led_h = 2.2 * PX
+    led_t = 1.6 * PX
+    led_local_y = main_y_off + main_h * 0.5 + 2.4 * PX
+    led_local_z = (top_surface_z + 0.1 * PX) - shield_obj.location.z
+    for name, lx, mat in (
+        ("Ethernet_LED_Link", -8.8 * PX, led_green_mat),
+        ("Ethernet_LED_Activity", 8.8 * PX, led_amber_mat),
+    ):
+        lbm = create_rounded_box_bmesh(
+            width=led_w,
+            depth=led_h,
+            height=led_t,
+            corner_radius=0.35 * PX,
+            edge_bevel=0.15 * PX,
+            corner_segments=3,
+            edge_segments=2,
+        )
+        lm = bpy.data.meshes.new(f"{name}_Mesh")
+        lbm.to_mesh(lm)
+        lbm.free()
+        lm.materials.append(mat)
+        mark_sharp_edges_and_smooth(lm)
+        lo = bpy.data.objects.new(name, lm)
+        bpy.context.scene.collection.objects.link(lo)
+        lo.parent = shield_obj
+        lo.location = (lx, led_local_y, led_local_z)
+
+    return shield_obj
+
+
+def create_vayne_eye_emblem(
+    material: bpy.types.Material,
+    parent: bpy.types.Object,
+) -> bpy.types.Object:
+    """Build the #F5F5F5 Vayne Eye emblem (matching public/nav/profile-logo.svg) on top of Button_Round."""
+    # SVG viewBox is 42 x 12 -> scale to 22 px wide on top of the 34 px round button
+    target_w = 22.0 * PX
+    s = target_w / 42.0
+    cx_svg = 21.0
+    cy_svg = 6.0
+    thickness = 0.8 * PX
+
+    def to_local(sx: float, sy: float) -> tuple[float, float]:
+        return ((sx - cx_svg) * s, (cy_svg - sy) * s)
+
+    def build_half_disc(center_x: float, radius: float, steps: int, name_suffix: str) -> bpy.types.Object:
+        pts: list[tuple[float, float]] = []
+        for i in range(steps + 1):
+            ang = math.pi * (i / steps)
+            sx = center_x + radius * math.cos(ang)
+            sy = radius * math.sin(ang)
+            pts.append(to_local(sx, sy))
+
+        bm = bmesh.new()
+        bot_verts = [bm.verts.new((x, y, -thickness * 0.5)) for x, y in pts]
+        top_verts = [bm.verts.new((x, y, thickness * 0.5)) for x, y in pts]
+        bm.faces.new(top_verts)
+        bm.faces.new(list(reversed(bot_verts)))
+        n = len(pts)
+        for i in range(n):
+            j = (i + 1) % n
+            bm.faces.new((bot_verts[i], bot_verts[j], top_verts[j], top_verts[i]))
+        bmesh.ops.triangulate(bm, faces=bm.faces)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+
+        m = bpy.data.meshes.new(f"Vayne_{name_suffix}_Mesh")
+        bm.to_mesh(m)
+        bm.free()
+        m.materials.append(material)
+        o = bpy.data.objects.new(f"Vayne_{name_suffix}", m)
+        bpy.context.scene.collection.objects.link(o)
+        return o
+
+    # Left half-disc (center 12, r=12) and right half-disc (center 33, r=9; tiny overlap avoids tangent vertex)
+    left_obj = build_half_disc(12.0, 12.0, 48, "Left")
+    right_obj = build_half_disc(32.98, 9.02, 40, "Right")
+
+    # Union the two convex lenses into one clean Vayne_Eye object
+    union_mod = left_obj.modifiers.new(name="UnionRight", type="BOOLEAN")
+    union_mod.operation = "UNION"
+    union_mod.solver = "EXACT"
+    union_mod.object = right_obj
+    bpy.context.view_layer.objects.active = left_obj
+    bpy.ops.object.modifier_apply(modifier=union_mod.name)
+    right_mesh = right_obj.data
+    bpy.data.objects.remove(right_obj, do_unlink=True)
+    bpy.data.meshes.remove(right_mesh)
+
+    left_obj.name = "Vayne_Eye"
+    left_obj.data.name = "Vayne_Eye_Mesh"
+
+    # Subtract the two circular cutouts from mask="url(#lens-cutouts)"
+    for idx, (kx, ky, kr) in enumerate(((23.4, 3.7, 2.1), (38.8, 6.8, 2.1)), start=1):
+        lx, ly = to_local(kx, ky)
+        cbm = bmesh.new()
+        bmesh.ops.create_cone(
+            cbm,
+            cap_ends=True,
+            cap_tris=False,
+            segments=32,
+            radius1=kr * s,
+            radius2=kr * s,
+            depth=thickness * 4.0,
+        )
+        bmesh.ops.recalc_face_normals(cbm, faces=cbm.faces)
+        cm = bpy.data.meshes.new(f"Vayne_Cut_{idx}")
+        cbm.to_mesh(cm)
+        cbm.free()
+        co = bpy.data.objects.new(f"Vayne_CutObj_{idx}", cm)
+        bpy.context.scene.collection.objects.link(co)
+        co.location = (lx, ly, 0.0)
+        apply_boolean_difference(left_obj, co, remove_cutter=True)
+
+    mark_sharp_edges_and_smooth(left_obj.data, angle_deg=35.0)
+    left_obj.parent = parent
+    # Sit cleanly embedded 0.35px into Button_Round top with 0.45px proud relief
+    left_obj.location = (0.0, 0.0, RD_BTN_CAP_H * 0.5 + thickness * 0.5 - 0.35 * PX)
+    add_weighted_normal(left_obj)
+    return left_obj
 
 
 def create_lifted_round_button(
     cap_mat: bpy.types.Material,
     stem_mat: bpy.types.Material,
+    eye_mat: bpy.types.Material,
     parent: bpy.types.Object,
 ) -> bpy.types.Object:
     bm = bmesh.new()
@@ -665,7 +985,7 @@ def create_lifted_round_button(
     cap_obj.parent = parent
     add_weighted_normal(cap_obj)
 
-    # Narrow dark stem rising out of the body dip into the floating cap
+    # Dark stem rising out of the body dip into the floating rubber cap
     stem_h = RD_BTN_DIP_DEPTH + RD_BTN_GAP + 1.5 * PX
     stem_bm = bmesh.new()
     bmesh.ops.create_cone(
@@ -689,12 +1009,14 @@ def create_lifted_round_button(
     stem_world_z = (top_surface_z - RD_BTN_DIP_DEPTH) + stem_h * 0.5
     stem_obj.parent = cap_obj
     stem_obj.location = (0.0, 0.0, stem_world_z - cap_obj.location.z)
+
+    # Vayne Eye emblem in #F5F5F5 on top of the round button
+    create_vayne_eye_emblem(eye_mat, cap_obj)
     return cap_obj
 
 
 def build_torx_screw_mesh(name: str, material: bpy.types.Material) -> bpy.types.Mesh:
     """Build a polished cylindrical Torx-socket screw head with a threaded shaft."""
-    # 1. Head cylinder + subtle top/bottom chamfer
     head_bm = bmesh.new()
     bmesh.ops.create_cone(
         head_bm,
@@ -732,7 +1054,6 @@ def build_torx_screw_mesh(name: str, material: bpy.types.Material) -> bpy.types.
     head_obj = bpy.data.objects.new(f"{name}_HeadObj", head_mesh)
     bpy.context.scene.collection.objects.link(head_obj)
 
-    # 2. Carve 6-lobe Torx star socket out of the top face
     star_bm = bmesh.new()
     star_segs = 72
     r_mid = SCREW_HEAD_RADIUS * 0.44
@@ -765,7 +1086,6 @@ def build_torx_screw_mesh(name: str, material: bpy.types.Material) -> bpy.types.
 
     apply_boolean_difference(head_obj, star_obj, remove_cutter=True)
 
-    # 3. Append threaded shaft extending downward (-Z) from the underside of the head
     final_bm = bmesh.new()
     final_bm.from_mesh(head_obj.data)
     bpy.data.objects.remove(head_obj, do_unlink=True)
@@ -776,7 +1096,6 @@ def build_torx_screw_mesh(name: str, material: bpy.types.Material) -> bpy.types.
     seg_count = 32
     z_cursor = -SCREW_HEAD_HEIGHT * 0.5 + 0.1 * PX
 
-    # Profile radii from top to bottom: alternating root and crest rings
     profile_rings: list[tuple[float, float]] = [(z_cursor, SCREW_SHAFT_INNER_R)]
     for t in range(num_threads):
         z0 = z_cursor - t * pitch
@@ -834,14 +1153,40 @@ def create_corner_screws(
 def main() -> None:
     clear_scene_meshes()
 
-    body_mat = get_or_create_material("Body_Mat", (0.76, 0.77, 0.80, 1.0), roughness=0.42)
+    body_mat = create_plastic_body_material()
+    rubber_mat = create_rubber_button_material()
+    vayne_eye_mat = get_or_create_material(
+        "Vayne_Eye_Mat", hex_to_linear_rgba("#F5F5F5"), roughness=0.35, specular=0.4
+    )
     screen_back_mat = get_or_create_material("Screen_Back_Mat", (0.008, 0.009, 0.012, 1.0), roughness=0.80)
     screen_mesh_mat = get_or_create_material("Screen_Mesh_Mat", (0.025, 0.027, 0.032, 1.0), roughness=0.40)
-    vent_mat = get_or_create_material("Vent_Mat", (0.09, 0.095, 0.11, 1.0), roughness=0.75)
-    button_mat = get_or_create_material("Button_Mat", (0.88, 0.89, 0.92, 1.0), roughness=0.35)
-    stem_mat = get_or_create_material("Stem_Mat", (0.14, 0.145, 0.16, 1.0), roughness=0.55)
+    vent_mat = get_or_create_material("Vent_Mat", (0.06, 0.065, 0.072, 1.0), roughness=0.75)
+    stem_mat = get_or_create_material("Stem_Mat", (0.08, 0.082, 0.09, 1.0), roughness=0.55)
     screw_mat = get_or_create_material(
         "Screw_Chrome_Mat", (0.92, 0.93, 0.95, 1.0), roughness=0.10, metallic=1.0
+    )
+    eth_shield_mat = get_or_create_material(
+        "Ethernet_Shield_Mat", (0.68, 0.70, 0.74, 1.0), roughness=0.22, metallic=1.0
+    )
+    eth_housing_mat = get_or_create_material(
+        "Ethernet_Housing_Mat", (0.018, 0.019, 0.022, 1.0), roughness=0.55
+    )
+    eth_pin_mat = get_or_create_material(
+        "Ethernet_Gold_Pin_Mat", hex_to_linear_rgba("#E8B948"), roughness=0.16, metallic=1.0
+    )
+    eth_led_green_mat = get_or_create_material(
+        "Ethernet_LED_Green_Mat",
+        hex_to_linear_rgba("#3CE870"),
+        roughness=0.2,
+        emission_color=hex_to_linear_rgba("#3CE870"),
+        emission_strength=1.8,
+    )
+    eth_led_amber_mat = get_or_create_material(
+        "Ethernet_LED_Amber_Mat",
+        hex_to_linear_rgba("#F5A623"),
+        roughness=0.2,
+        emission_color=hex_to_linear_rgba("#F5A623"),
+        emission_strength=1.4,
     )
 
     body_bm = create_rounded_box_bmesh(
@@ -901,19 +1246,20 @@ def main() -> None:
         )
         apply_boolean_difference(body_obj, bore_cutter)
 
-    # Cut molded dips in the body beneath the square and round button stems
-    sq_dip_cutter = create_cutter_object(
-        name="Button_Square_Dip_Cutter",
-        width=SQ_BTN_DIP_SIZE,
-        depth=SQ_BTN_DIP_SIZE,
-        cut_depth=SQ_BTN_DIP_DEPTH,
-        corner_radius=SQ_BTN_CORNER_RADIUS * 0.85,
-        lip_bevel=1.2 * PX,
-        location_xy=(SQ_BTN_X, SQ_BTN_Y),
+    # Cut pocket for the RJ45 Ethernet port (replacing the square button)
+    eth_pocket_cutter = create_cutter_object(
+        name="Ethernet_Pocket_Cutter",
+        width=ETH_SHIELD_W + 0.3 * PX,
+        depth=ETH_SHIELD_H + 0.3 * PX,
+        cut_depth=ETH_POCKET_DEPTH,
+        corner_radius=1.6 * PX,
+        lip_bevel=0.5 * PX,
+        location_xy=(ETH_X, ETH_Y),
         material=body_mat,
     )
-    apply_boolean_difference(body_obj, sq_dip_cutter)
+    apply_boolean_difference(body_obj, eth_pocket_cutter)
 
+    # Cut molded dip in the body beneath the lifted round button stem
     rd_dip_cutter = create_cylindrical_bore_cutter(
         name="Button_Round_Dip_Cutter",
         radius=RD_BTN_DIP_RADIUS,
@@ -952,13 +1298,22 @@ def main() -> None:
     mark_sharp_edges_and_smooth(body_obj.data, angle_deg=35.0)
     add_weighted_normal(body_obj)
 
-    # Screen backing + perforated black grille mesh (no smiley)
+    # Screen backing + perforated black grille mesh
     create_screen_backing(screen_back_mat, body_obj)
     create_perforated_screen_mesh(screen_mesh_mat, body_obj)
 
-    # Lifted buttons with recessed stems
-    create_lifted_square_button(button_mat, stem_mat, body_obj)
-    create_lifted_round_button(button_mat, stem_mat, body_obj)
+    # RJ45 Ethernet port
+    create_ethernet_port(
+        eth_shield_mat,
+        eth_housing_mat,
+        eth_pin_mat,
+        eth_led_green_mat,
+        eth_led_amber_mat,
+        body_obj,
+    )
+
+    # Lifted #262626 rubber round button with #F5F5F5 Vayne Eye emblem
+    create_lifted_round_button(rubber_mat, stem_mat, vayne_eye_mat, body_obj)
 
     # Futuristic corner Torx screws
     create_corner_screws(screw_mat, body_obj)
