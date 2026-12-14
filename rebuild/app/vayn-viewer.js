@@ -63,6 +63,9 @@ export default function VaynViewer({ panelRef, onClose }) {
     reduced.current = motion.matches;
     let active = true;
     let fallbackStarted = false;
+    let fallbackVisible = false;
+    let rendererReady = false;
+    let rendererFailed = false;
     let loadDeadline;
     let fallbackDeadline;
     function showFallback() {
@@ -72,14 +75,17 @@ export default function VaynViewer({ panelRef, onClose }) {
       const front = new Image();
       front.onload = () => {
         clearTimeout(fallbackDeadline);
-        if (active) setStatus("fallback");
+        if (active && !rendererReady) {
+          fallbackVisible = true;
+          setStatus("fallback");
+        }
       };
       front.onerror = () => {
         clearTimeout(fallbackDeadline);
-        if (active) setStatus("error");
+        if (active && !rendererReady) setStatus("error");
       };
       fallbackDeadline = window.setTimeout(() => {
-        if (active) setStatus("error");
+        if (active && !rendererReady) setStatus("error");
       }, 5000);
       front.src = "/vayn/front-v2.webp";
     }
@@ -106,11 +112,11 @@ export default function VaynViewer({ panelRef, onClose }) {
     camera.position.z = 4.5;
     const pivot = new THREE.Group();
     scene.add(pivot);
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xa5b8b1, 1.22));
-    const key = new THREE.DirectionalLight(0xfff8ec, 1.32);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xa5b8b1, 1.55));
+    const key = new THREE.DirectionalLight(0xfff8ec, 1.75);
     key.position.set(-3, 4, 5);
     scene.add(key);
-    const fill = new THREE.DirectionalLight(0xc8deff, .55);
+    const fill = new THREE.DirectionalLight(0xc8deff, .72);
     fill.position.set(3, -1, 2);
     scene.add(fill);
 
@@ -134,28 +140,31 @@ export default function VaynViewer({ panelRef, onClose }) {
       for (const resource of resources) resource.dispose();
     }
     function fail() {
-      showFallback();
+      rendererFailed = true;
+      rendererReady = false;
+      if (fallbackVisible) setStatus("fallback");
+      else showFallback();
     }
 
     function draw(now) {
-      if (fallbackStarted) return;
+      if (rendererFailed) return;
       frame = requestAnimationFrame(draw);
       if (!model || (enteredAt !== undefined && document.hidden) || now - lastDraw < 30) return;
-      const size = Math.round(canvas.clientWidth);
+      const size = Math.round(overlayRef.current?.clientWidth ?? 0);
       if (!size) return;
       lastDraw = now;
       const firstDraw = enteredAt === undefined;
       enteredAt ??= now;
       const elapsed = now - enteredAt;
-      const entry = reduced.current ? 1 : Math.min(1, elapsed / 1180);
+      const entry = reduced.current || fallbackVisible ? 1 : Math.min(1, elapsed / 1180);
       const rotate = 1 - (1 - entry) ** 3;
       const flip = flipStart.current === null ? 0 : Math.min(1, (now - flipStart.current) / 440);
       const turning = flipStart.current !== null;
       if (flip === 1) flipStart.current = null;
       const target = reduced.current || entry < 1 ? { x: 0, y: 0 } : tilt.current;
       if (!turning) {
-        pivot.rotation.x += (target.x - pivot.rotation.x) * .22;
-        pivot.userData.y += (target.y - pivot.userData.y) * .22;
+        pivot.rotation.x += (target.x - .11 - pivot.rotation.x) * .22;
+        pivot.userData.y += (target.y + .13 - pivot.userData.y) * .22;
       }
       const easeFlip = flip * flip * (3 - 2 * flip);
       pivot.rotation.y = pivot.userData.y - (1 - rotate) * Math.PI * 2 + (reduced.current ? 0 : easeFlip * Math.PI * 2);
@@ -166,10 +175,11 @@ export default function VaynViewer({ panelRef, onClose }) {
       try {
         renderer.render(scene, camera);
       } catch {
-        showFallback();
+        fail();
         return;
       }
       if (firstDraw) {
+        rendererReady = true;
         clearTimeout(loadDeadline);
         setStatus("ready");
       }
@@ -192,7 +202,7 @@ export default function VaynViewer({ panelRef, onClose }) {
       else atlas = result;
     }, fail);
     Promise.all([gltf, texture]).then(([result, image]) => {
-      if (!active) return;
+      if (!active || rendererFailed) return;
       const screen = result.scene.getObjectByName("Vayn_animated_LED_display") ?? result.scene.getObjectByName("Vayn animated LED display");
       if (!screen?.isMesh) throw Error("Missing display mesh");
       image.colorSpace = THREE.SRGBColorSpace;
