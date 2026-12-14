@@ -45,7 +45,7 @@ ETH_SHIELD_H = 25 * PX
 ETH_POCKET_DEPTH = 13 * PX
 ETH_SHIELD_PROUD = 0.9 * PX
 
-# Lifted round rubber button with Vayne Eye emblem (bottom-right)
+# Lifted round rubber button with Vayn asterisk (bottom-right)
 RD_BTN_X = 59 * PX
 RD_BTN_Y = -58 * PX
 RD_BTN_RADIUS = 17 * PX
@@ -841,95 +841,48 @@ def create_ethernet_port(
     return shield_obj
 
 
-def create_vayne_eye_emblem(
-    material: bpy.types.Material,
-    parent: bpy.types.Object,
-) -> bpy.types.Object:
-    """Build the #F5F5F5 Vayne Eye emblem (matching public/nav/profile-logo.svg) on top of Button_Round."""
-    # SVG viewBox is 42 x 12 -> scale to 22 px wide on top of the 34 px round button
-    target_w = 22.0 * PX
-    s = target_w / 42.0
-    cx_svg = 21.0
-    cy_svg = 6.0
+def create_vayn_asterisk_emblem(material, parent):
+    """Raise the supplied Vayn Eye.svg artwork above the rubber cap."""
+    outline = (
+        (41.8192, 6.68852),
+        (48.0, 17.1803),
+        (33.2712, 24.0),
+        (48.0, 30.6885),
+        (41.8192, 41.3115),
+        (28.537, 32.0),
+        (30.1151, 48.0),
+        (19.463, 32.0),
+        (6.18082, 41.3115),
+        (0.0, 30.6885),
+        (14.7288, 24.0),
+        (0.0, 17.1803),
+        (6.18082, 6.68852),
+        (19.463, 16.0),
+        (17.8849, 0.0),
+        (30.1151, 0.0),
+        (28.537, 15.8689),
+    )
+    scale = 22.0 * PX / 48.0
     thickness = 0.8 * PX
-
-    def to_local(sx: float, sy: float) -> tuple[float, float]:
-        return ((sx - cx_svg) * s, (cy_svg - sy) * s)
-
-    def build_half_disc(center_x: float, radius: float, steps: int, name_suffix: str) -> bpy.types.Object:
-        pts: list[tuple[float, float]] = []
-        for i in range(steps + 1):
-            ang = math.pi * (i / steps)
-            sx = center_x + radius * math.cos(ang)
-            sy = radius * math.sin(ang)
-            pts.append(to_local(sx, sy))
-
-        bm = bmesh.new()
-        bot_verts = [bm.verts.new((x, y, -thickness * 0.5)) for x, y in pts]
-        top_verts = [bm.verts.new((x, y, thickness * 0.5)) for x, y in pts]
-        bm.faces.new(top_verts)
-        bm.faces.new(list(reversed(bot_verts)))
-        n = len(pts)
-        for i in range(n):
-            j = (i + 1) % n
-            bm.faces.new((bot_verts[i], bot_verts[j], top_verts[j], top_verts[i]))
-        bmesh.ops.triangulate(bm, faces=bm.faces)
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-
-        m = bpy.data.meshes.new(f"Vayne_{name_suffix}_Mesh")
-        bm.to_mesh(m)
-        bm.free()
-        m.materials.append(material)
-        o = bpy.data.objects.new(f"Vayne_{name_suffix}", m)
-        bpy.context.scene.collection.objects.link(o)
-        return o
-
-    # Left half-disc (center 12, r=12) and right half-disc (center 33, r=9; tiny overlap avoids tangent vertex)
-    left_obj = build_half_disc(12.0, 12.0, 48, "Left")
-    right_obj = build_half_disc(32.98, 9.02, 40, "Right")
-
-    # Union the two convex lenses into one clean Vayne_Eye object
-    union_mod = left_obj.modifiers.new(name="UnionRight", type="BOOLEAN")
-    union_mod.operation = "UNION"
-    union_mod.solver = "EXACT"
-    union_mod.object = right_obj
-    bpy.context.view_layer.objects.active = left_obj
-    bpy.ops.object.modifier_apply(modifier=union_mod.name)
-    right_mesh = right_obj.data
-    bpy.data.objects.remove(right_obj, do_unlink=True)
-    bpy.data.meshes.remove(right_mesh)
-
-    left_obj.name = "Vayne_Eye"
-    left_obj.data.name = "Vayne_Eye_Mesh"
-
-    # Subtract the two circular cutouts from mask="url(#lens-cutouts)"
-    for idx, (kx, ky, kr) in enumerate(((23.4, 3.7, 2.1), (38.8, 6.8, 2.1)), start=1):
-        lx, ly = to_local(kx, ky)
-        cbm = bmesh.new()
-        bmesh.ops.create_cone(
-            cbm,
-            cap_ends=True,
-            cap_tris=False,
-            segments=32,
-            radius1=kr * s,
-            radius2=kr * s,
-            depth=thickness * 4.0,
-        )
-        bmesh.ops.recalc_face_normals(cbm, faces=cbm.faces)
-        cm = bpy.data.meshes.new(f"Vayne_Cut_{idx}")
-        cbm.to_mesh(cm)
-        cbm.free()
-        co = bpy.data.objects.new(f"Vayne_CutObj_{idx}", cm)
-        bpy.context.scene.collection.objects.link(co)
-        co.location = (lx, ly, 0.0)
-        apply_boolean_difference(left_obj, co, remove_cutter=True)
-
-    mark_sharp_edges_and_smooth(left_obj.data, angle_deg=35.0)
-    left_obj.parent = parent
-    # Sit cleanly embedded 0.35px into Button_Round top with 0.45px proud relief
-    left_obj.location = (0.0, 0.0, RD_BTN_CAP_H * 0.5 + thickness * 0.5 - 0.35 * PX)
-    add_weighted_normal(left_obj)
-    return left_obj
+    bm = bmesh.new()
+    bottom, top = [
+        [bm.verts.new(((x - 24) * scale, (24 - y) * scale, z)) for x, y in outline]
+        for z in (-thickness / 2, thickness / 2)
+    ]
+    bm.faces.new(bottom)
+    bm.faces.new(top)
+    for index in range(len(outline)):
+        bm.faces.new((bottom[index - 1], bottom[index], top[index], top[index - 1]))
+    bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+    mesh = bpy.data.meshes.new("Vayn_Asterisk_Mesh")
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.materials.append(material)
+    emblem = bpy.data.objects.new("Vayn_Asterisk", mesh)
+    bpy.context.scene.collection.objects.link(emblem)
+    emblem.parent = parent
+    emblem.location.z = RD_BTN_CAP_H / 2 + thickness / 2 - 0.35 * PX
+    return emblem
 
 
 def create_lifted_round_button(
@@ -1010,8 +963,8 @@ def create_lifted_round_button(
     stem_obj.parent = cap_obj
     stem_obj.location = (0.0, 0.0, stem_world_z - cap_obj.location.z)
 
-    # Vayne Eye emblem in #F5F5F5 on top of the round button
-    create_vayne_eye_emblem(eye_mat, cap_obj)
+    # Vayn asterisk in #F5F5F5 on top of the round button
+    create_vayn_asterisk_emblem(eye_mat, cap_obj)
     return cap_obj
 
 
@@ -1156,7 +1109,7 @@ def main() -> None:
     body_mat = create_plastic_body_material()
     rubber_mat = create_rubber_button_material()
     vayne_eye_mat = get_or_create_material(
-        "Vayne_Eye_Mat", hex_to_linear_rgba("#F5F5F5"), roughness=0.35, specular=0.4
+        "Vayn_Asterisk_Mat", hex_to_linear_rgba("#F5F5F5"), roughness=0.35, specular=0.4
     )
     screen_back_mat = get_or_create_material("Screen_Back_Mat", (0.008, 0.009, 0.012, 1.0), roughness=0.80)
     screen_mesh_mat = get_or_create_material("Screen_Mesh_Mat", (0.025, 0.027, 0.032, 1.0), roughness=0.40)
@@ -1312,7 +1265,7 @@ def main() -> None:
         body_obj,
     )
 
-    # Lifted #262626 rubber round button with #F5F5F5 Vayne Eye emblem
+    # Lifted #262626 rubber round button with #F5F5F5 Vayn asterisk
     create_lifted_round_button(rubber_mat, stem_mat, vayne_eye_mat, body_obj)
 
     # Futuristic corner Torx screws
@@ -1327,7 +1280,7 @@ def main() -> None:
     )
 
     if bpy.app.background:
-        blend_path = Path(__file__).with_suffix(".blend")
+        blend_path = Path(__file__).with_name("cube_192x192x48_vayn.blend")
         bpy.ops.wm.save_as_mainfile(filepath=str(blend_path))
         print(f"Saved {blend_path}")
 
