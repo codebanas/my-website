@@ -1,4 +1,4 @@
-"""Build the 192x192x48 px recorder with #BFF2CF plastic body, #262626 rubber button, #2848C4 metallic screws, and RJ45 Ethernet port."""
+"""Build the 192x192x48 px recorder with #BFF2CF plastic body, #262626 rubber button, #2848C4 matte screws, and RJ45 Ethernet port."""
 
 import math
 from pathlib import Path
@@ -1163,7 +1163,7 @@ def main() -> None:
     vent_mat = get_or_create_material("Vent_Mat", (0.06, 0.065, 0.072, 1.0), roughness=0.75)
     stem_mat = get_or_create_material("Stem_Mat", (0.08, 0.082, 0.09, 1.0), roughness=0.55)
     screw_mat = get_or_create_material(
-        "Screw_Blue_Metal_Mat", hex_to_linear_rgba("#2848C4"), roughness=0.14, metallic=1.0
+        "Screw_Matte_Blue_Mat", hex_to_linear_rgba("#2848C4"), roughness=0.48, metallic=0.0, specular=0.35
     )
     eth_shield_mat = get_or_create_material(
         "Ethernet_Shield_Mat", (0.68, 0.70, 0.74, 1.0), roughness=0.22, metallic=1.0
