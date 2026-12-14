@@ -87,7 +87,7 @@ export default function VaynViewer({ panelRef, onClose }) {
       fallbackDeadline = window.setTimeout(() => {
         if (active && !rendererReady) setStatus("error");
       }, 5000);
-      front.src = "/vayn/front-v2.webp";
+      front.src = "/vayn/front-original-mark.webp";
     }
     let renderer;
     try {
@@ -112,11 +112,11 @@ export default function VaynViewer({ panelRef, onClose }) {
     camera.position.z = 4.5;
     const pivot = new THREE.Group();
     scene.add(pivot);
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xa5b8b1, 1.55));
-    const key = new THREE.DirectionalLight(0xfff8ec, 1.75);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xa5b8b1, 2.2));
+    const key = new THREE.DirectionalLight(0xfff8ec, 2.0);
     key.position.set(-3, 4, 5);
     scene.add(key);
-    const fill = new THREE.DirectionalLight(0xc8deff, .72);
+    const fill = new THREE.DirectionalLight(0xc8deff, 1);
     fill.position.set(3, -1, 2);
     scene.add(fill);
 
@@ -163,8 +163,8 @@ export default function VaynViewer({ panelRef, onClose }) {
       if (flip === 1) flipStart.current = null;
       const target = reduced.current || entry < 1 ? { x: 0, y: 0 } : tilt.current;
       if (!turning) {
-        pivot.rotation.x += (target.x - .11 - pivot.rotation.x) * .22;
-        pivot.userData.y += (target.y + .13 - pivot.userData.y) * .22;
+        pivot.rotation.x += (target.x - pivot.rotation.x) * .22;
+        pivot.userData.y += (target.y - pivot.userData.y) * .22;
       }
       const easeFlip = flip * flip * (3 - 2 * flip);
       pivot.rotation.y = pivot.userData.y - (1 - rotate) * Math.PI * 2 + (reduced.current ? 0 : easeFlip * Math.PI * 2);
@@ -186,7 +186,7 @@ export default function VaynViewer({ panelRef, onClose }) {
     }
     pivot.userData.y = 0;
     const request = new AbortController();
-    const gltf = fetch("/vayn/recorder-v2.glb.gz", { signal: request.signal }).then(async response => {
+    const gltf = fetch("/vayn/recorder-original-mark.glb.gz", { signal: request.signal }).then(async response => {
       if (!response.ok) throw Error("Could not load the recorder");
       const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
       const bytes = await new Response(stream).arrayBuffer();
@@ -297,7 +297,7 @@ export default function VaynViewer({ panelRef, onClose }) {
             <span className={styles.fallbackTilt}>
               <span ref={fallbackRef} className={styles.fallbackBody}>
                 <span className={styles.frontFace}>
-                  <img src="/vayn/front-v2.webp" alt="" />
+                  <img src="/vayn/front-original-mark.webp" alt="" />
                   <picture>
                     <source media="(prefers-reduced-motion: reduce)" srcSet="/vayn/screen-still.webp" />
                     <img src="/vayn/screen-loop.webp" alt="" />

@@ -79,7 +79,7 @@
 }
 
 .fallbackTilt {
-  transform: rotateX(calc(var(--tilt-x, 0rad) - .11rad)) rotateY(calc(var(--tilt-y, 0rad) + .13rad));
+  transform: rotateX(var(--tilt-x, 0rad)) rotateY(var(--tilt-y, 0rad));
 }
 
 .fallbackBody > span {
@@ -98,13 +98,6 @@
 .frontFace,
 .backFace {
   inset: 0;
-}
-
-.frontFace > img,
-.backFace > img,
-.portFace > img,
-.keyFace > img {
-  filter: brightness(1.16);
 }
 
 .frontFace picture {
