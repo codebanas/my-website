@@ -76,6 +76,12 @@
   position: absolute;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .menuIcon img {
+    transition: transform 220ms ease-in-out;
+  }
+}
+
 .menuIcon img:first-child {
   transform: translateY(4.025px);
 }
