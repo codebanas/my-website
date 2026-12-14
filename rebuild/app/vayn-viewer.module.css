@@ -25,7 +25,7 @@
   transform-origin: center bottom;
 }
 
-.overlay[data-status="loading"] .recorder {
+.overlay:is([data-status="loading"], [data-status="error"]) .recorder {
   visibility: hidden;
 }
 
@@ -48,7 +48,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .overlay:is([data-status="ready"], [data-status="fallback"]) .recorder {
-    animation: rise 680ms cubic-bezier(.2,.74,.22,1) both;
+    animation: rise 1180ms cubic-bezier(.35,.12,.22,1) both;
   }
 }
 
@@ -132,7 +132,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .fallbackTilt { transition: transform 110ms ease-out; }
-  .fallbackBody { animation: recorder-turn 680ms cubic-bezier(.2,.74,.22,1); }
+  .fallbackBody { animation: recorder-turn 1180ms cubic-bezier(.35,.12,.22,1); }
 }
 
 @media (prefers-reduced-motion: reduce) {

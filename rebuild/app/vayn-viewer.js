@@ -61,12 +61,29 @@ export default function VaynViewer({ panelRef, onClose }) {
     const canvas = canvasRef.current;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     reduced.current = motion.matches;
+    let active = true;
+    let fallbackStarted = false;
+    function showFallback() {
+      if (!active || fallbackStarted) return;
+      fallbackStarted = true;
+      const display = motion.matches ? "screen-still.webp" : "screen-loop.webp";
+      const images = ["front-v2.webp", "back.webp", "ports.webp", "keys.webp", display];
+      Promise.all(images.map(name => {
+        const image = new Image();
+        image.src = `/vayn/${name}`;
+        return image.decode();
+      })).then(() => {
+        if (active) setStatus("fallback");
+      }).catch(() => {
+        if (active) setStatus("error");
+      });
+    }
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
     } catch {
-      setStatus("fallback");
-      return;
+      showFallback();
+      return () => { active = false; };
     }
 
     function syncMotion() { reduced.current = motion.matches; }
@@ -79,15 +96,14 @@ export default function VaynViewer({ panelRef, onClose }) {
     camera.position.z = 4.5;
     const pivot = new THREE.Group();
     scene.add(pivot);
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xa5b8b1, 2.2));
-    const key = new THREE.DirectionalLight(0xfff8ec, 2.0);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xa5b8b1, 1.22));
+    const key = new THREE.DirectionalLight(0xfff8ec, 1.32);
     key.position.set(-3, 4, 5);
     scene.add(key);
-    const fill = new THREE.DirectionalLight(0xc8deff, 1);
+    const fill = new THREE.DirectionalLight(0xc8deff, .55);
     fill.position.set(3, -1, 2);
     scene.add(fill);
 
-    let active = true;
     let model;
     let atlas;
     let screenMaterial;
@@ -108,18 +124,20 @@ export default function VaynViewer({ panelRef, onClose }) {
       for (const resource of resources) resource.dispose();
     }
     function fail() {
-      if (active) setStatus("fallback");
+      showFallback();
     }
 
     function draw(now) {
+      if (fallbackStarted) return;
       frame = requestAnimationFrame(draw);
       if (!model || document.hidden || now - lastDraw < 30) return;
       const size = Math.round(canvas.clientWidth);
       if (!size) return;
       lastDraw = now;
+      const firstDraw = enteredAt === undefined;
       enteredAt ??= now;
       const elapsed = now - enteredAt;
-      const entry = reduced.current ? 1 : Math.min(1, elapsed / 680);
+      const entry = reduced.current ? 1 : Math.min(1, elapsed / 1180);
       const rotate = 1 - (1 - entry) ** 3;
       const flip = flipStart.current === null ? 0 : Math.min(1, (now - flipStart.current) / 440);
       const turning = flipStart.current !== null;
@@ -136,10 +154,11 @@ export default function VaynViewer({ panelRef, onClose }) {
       const pixels = Math.round(size * renderer.getPixelRatio());
       if (canvas.width !== pixels || canvas.height !== pixels) renderer.setSize(size, size, false);
       renderer.render(scene, camera);
+      if (firstDraw) setStatus("ready");
     }
     pivot.userData.y = 0;
     const request = new AbortController();
-    const gltf = fetch("/vayn/recorder.glb.gz", { signal: request.signal }).then(async response => {
+    const gltf = fetch("/vayn/recorder-v2.glb.gz", { signal: request.signal }).then(async response => {
       if (!response.ok) throw Error("Could not load the recorder");
       const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
       const bytes = await new Response(stream).arrayBuffer();
@@ -173,7 +192,6 @@ export default function VaynViewer({ panelRef, onClose }) {
       const center = bounds.getCenter(new THREE.Vector3());
       front.position.sub(center);
       pivot.add(front);
-      setStatus("ready");
       frame = requestAnimationFrame(draw);
     }).catch(fail);
 
@@ -194,28 +212,42 @@ export default function VaynViewer({ panelRef, onClose }) {
 
   const showingFallback = status === "fallback";
 
-  function setTilt(x, y) {
-    tilt.current = { x, y };
-    overlayRef.current?.style.setProperty("--tilt-x", `${x}rad`);
-    overlayRef.current?.style.setProperty("--tilt-y", `${y}rad`);
-  }
+  useEffect(() => {
+    function setTilt(x, y) {
+      tilt.current = { x, y };
+      overlayRef.current?.style.setProperty("--tilt-x", `${x}rad`);
+      overlayRef.current?.style.setProperty("--tilt-y", `${y}rad`);
+    }
+    function flipping() {
+      return flipStart.current !== null || fallbackFlip.current?.playState === "running";
+    }
+    function track(event) {
+      if (event.pointerType === "touch" || flipping()) return;
+      const x = THREE.MathUtils.clamp(event.clientX / window.innerWidth * 2 - 1, -1, 1);
+      const y = THREE.MathUtils.clamp(event.clientY / window.innerHeight * 2 - 1, -1, 1);
+      setTilt(y * .36, x * .60);
+    }
+    function reset() {
+      if (!flipping()) setTilt(0, 0);
+    }
+    window.addEventListener("pointermove", track, { passive: true });
+    document.documentElement.addEventListener("pointerleave", reset);
+    window.addEventListener("blur", reset);
+    return () => {
+      window.removeEventListener("pointermove", track);
+      document.documentElement.removeEventListener("pointerleave", reset);
+      window.removeEventListener("blur", reset);
+    };
+  }, []);
 
   return createPortal(
     <div ref={overlayRef} id="vayn-recorder" className={styles.overlay} data-status={status} role="region" aria-label="Vayn recorder">
-      {status === "loading" && <p role="status">Loading Vayn…</p>}
+      {status === "error" && <p role="status">The recorder couldn’t load.</p>}
       <button
         className={styles.recorder}
         type="button"
         aria-label="Flip the Vayn recorder"
-        disabled={status === "loading"}
-        onPointerMove={event => {
-          if (event.pointerType === "touch" || flipStart.current !== null || fallbackFlip.current?.playState === "running") return;
-          const box = event.currentTarget.getBoundingClientRect();
-          const x = (event.clientX - box.left) / box.width * 2 - 1;
-          const y = (event.clientY - box.top) / box.height * 2 - 1;
-          setTilt(y * .38, x * .60);
-        }}
-        onPointerLeave={() => { if (flipStart.current === null && fallbackFlip.current?.playState !== "running") setTilt(0, 0); }}
+        disabled={status !== "ready" && !showingFallback}
         onClick={() => {
           if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
           if (showingFallback) {
@@ -235,7 +267,7 @@ export default function VaynViewer({ panelRef, onClose }) {
             <span className={styles.fallbackTilt}>
               <span ref={fallbackRef} className={styles.fallbackBody}>
                 <span className={styles.frontFace}>
-                  <img src="/vayn/front.webp" alt="" />
+                  <img src="/vayn/front-v2.webp" alt="" />
                   <picture>
                     <source media="(prefers-reduced-motion: reduce)" srcSet="/vayn/screen-still.webp" />
                     <img src="/vayn/screen-loop.webp" alt="" />
