@@ -1,4 +1,4 @@
-"""Build the 192x192x48 px rounded handheld/console device in Blender."""
+"""Build the 192x192x48 px rounded device with lifted buttons, Torx screws, and perforated screen mesh."""
 
 import math
 from pathlib import Path
@@ -31,20 +31,39 @@ VENT_H = 5.5 * PX
 VENT_DEPTH = 4.5 * PX
 VENT_LIP_BEVEL = 1.0 * PX
 
-# Square button (middle-right)
+# Lifted square button (middle-right)
 SQ_BTN_X = 59 * PX
 SQ_BTN_Y = -12 * PX
 SQ_BTN_SIZE = 32 * PX
 SQ_BTN_CORNER_RADIUS = 4 * PX
-SQ_BTN_HEIGHT = 8 * PX  # 2px embedded + 6px proud of top surface
-SQ_BTN_BEVEL = 2.0 * PX
+SQ_BTN_GAP = 2.4 * PX
+SQ_BTN_CAP_H = 5.5 * PX
+SQ_BTN_BEVEL = 1.4 * PX
 
-# Round button (bottom-right)
+# Lifted round button (bottom-right)
 RD_BTN_X = 59 * PX
 RD_BTN_Y = -58 * PX
 RD_BTN_RADIUS = 17 * PX
-RD_BTN_HEIGHT = 8.5 * PX  # 2px embedded + 6.5px proud of top surface
-RD_BTN_BEVEL = 2.0 * PX
+RD_BTN_GAP = 2.4 * PX
+RD_BTN_CAP_H = 5.5 * PX
+RD_BTN_BEVEL = 1.4 * PX
+
+# Futuristic Torx screws around corners (threading going in, head proud outside)
+SCREW_OFFSET_XY = 85.5 * PX
+SCREW_POSITIONS = (
+    (-SCREW_OFFSET_XY, SCREW_OFFSET_XY),
+    (SCREW_OFFSET_XY, SCREW_OFFSET_XY),
+    (-SCREW_OFFSET_XY, -SCREW_OFFSET_XY),
+    (SCREW_OFFSET_XY, -SCREW_OFFSET_XY),
+)
+SCREW_HEAD_RADIUS = 3.8 * PX
+SCREW_HEAD_HEIGHT = 2.6 * PX
+SCREW_THREAD_REVEAL = 1.8 * PX
+SCREW_HOLE_RADIUS = 2.65 * PX
+SCREW_HOLE_DEPTH = 6.0 * PX
+SCREW_SHAFT_OUTER_R = 2.15 * PX
+SCREW_SHAFT_INNER_R = 1.65 * PX
+SCREW_SHAFT_LEN = 6.5 * PX
 
 
 def clear_scene_meshes() -> None:
@@ -161,7 +180,6 @@ def create_cutter_object(
     location_xy: tuple[float, float],
     material: bpy.types.Material | None = None,
 ) -> bpy.types.Object:
-    # Build cutter extending above top surface (+Z) so top cap bevels/flares cleanly
     top_pad = 0.04
     total_h = cut_depth + top_pad
     bm = bmesh.new()
@@ -186,7 +204,6 @@ def create_cutter_object(
             clamp_overlap=True,
         )
 
-    # Subtle bottom bevel inside the pocket
     bot_z = -total_h * 0.5
     bot_edges = [
         e
@@ -204,9 +221,7 @@ def create_cutter_object(
         clamp_overlap=True,
     )
 
-    # Create a sloped/beveled upper collar right at the top surface Z = +BODY_HEIGHT/2
     if lip_bevel > 0.0:
-        # Cut a horizontal loop near the surface and flare the upper portion outward
         surface_local_z = total_h * 0.5 - top_pad
         lip_bot_z = surface_local_z - lip_bevel
         bmesh.ops.bisect_plane(
@@ -215,15 +230,9 @@ def create_cutter_object(
             plane_co=(0.0, 0.0, lip_bot_z),
             plane_no=(0.0, 0.0, 1.0),
         )
-        # Scale top portion slightly outward in XY around perimeter normals
         for v in bm.verts:
             if v.co.z > lip_bot_z + 1e-5:
-                # Push outward along XY based on face normals of connected side faces
-                side_normals = [
-                    f.normal
-                    for f in v.link_faces
-                    if abs(f.normal.z) < 0.2
-                ]
+                side_normals = [f.normal for f in v.link_faces if abs(f.normal.z) < 0.2]
                 if side_normals:
                     avg_x = sum(n.x for n in side_normals)
                     avg_y = sum(n.y for n in side_normals)
@@ -251,6 +260,58 @@ def create_cutter_object(
     return obj
 
 
+def create_cylindrical_bore_cutter(
+    name: str,
+    radius: float,
+    depth: float,
+    lip_chamfer: float,
+    location_xy: tuple[float, float],
+) -> bpy.types.Object:
+    top_pad = 0.03
+    total_h = depth + top_pad
+    bm = bmesh.new()
+    bmesh.ops.create_cone(
+        bm,
+        cap_ends=True,
+        cap_tris=False,
+        segments=32,
+        radius1=radius,
+        radius2=radius,
+        depth=total_h,
+    )
+    if lip_chamfer > 0.0:
+        surface_local_z = total_h * 0.5 - top_pad
+        lip_bot_z = surface_local_z - lip_chamfer
+        bmesh.ops.bisect_plane(
+            bm,
+            geom=bm.verts[:] + bm.edges[:] + bm.faces[:],
+            plane_co=(0.0, 0.0, lip_bot_z),
+            plane_no=(0.0, 0.0, 1.0),
+        )
+        for v in bm.verts:
+            if v.co.z > lip_bot_z + 1e-5:
+                r = math.hypot(v.co.x, v.co.y)
+                if r > 1e-5:
+                    scale = (r + lip_chamfer) / r
+                    v.co.x *= scale
+                    v.co.y *= scale
+
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new(f"{name}_Mesh")
+    bm.to_mesh(mesh)
+    bm.free()
+
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    top_surface_z = BODY_HEIGHT * 0.5
+    obj.location = (
+        location_xy[0],
+        location_xy[1],
+        top_surface_z - depth + total_h * 0.5,
+    )
+    return obj
+
+
 def apply_boolean_difference(
     target: bpy.types.Object,
     cutter: bpy.types.Object,
@@ -271,30 +332,30 @@ def apply_boolean_difference(
             bpy.data.meshes.remove(mesh)
 
 
-def create_screen_pane(
+def create_screen_backing(
     material: bpy.types.Material,
     parent: bpy.types.Object,
 ) -> bpy.types.Object:
-    pane_w = SCREEN_W - 2 * PX
-    pane_h = SCREEN_H - 2 * PX
-    pane_t = 1.5 * PX
+    pane_w = SCREEN_W - 1.5 * PX
+    pane_h = SCREEN_H - 1.5 * PX
+    pane_t = 1.0 * PX
 
     bm = create_rounded_box_bmesh(
         width=pane_w,
         depth=pane_h,
         height=pane_t,
         corner_radius=max(1 * PX, SCREEN_CORNER_RADIUS - 1 * PX),
-        edge_bevel=0.4 * PX,
+        edge_bevel=0.0,
         corner_segments=10,
-        edge_segments=2,
+        edge_segments=1,
     )
-    mesh = bpy.data.meshes.new("Screen_Display_Mesh")
+    mesh = bpy.data.meshes.new("Screen_Backing_Mesh")
     bm.to_mesh(mesh)
     bm.free()
     mesh.materials.append(material)
     mark_sharp_edges_and_smooth(mesh)
 
-    obj = bpy.data.objects.new("Screen_Display", mesh)
+    obj = bpy.data.objects.new("Screen_Backing", mesh)
     bpy.context.scene.collection.objects.link(obj)
     pocket_floor_z = BODY_HEIGHT * 0.5 - SCREEN_DEPTH
     obj.location = (SCREEN_X, SCREEN_Y, pocket_floor_z + pane_t * 0.5)
@@ -303,14 +364,124 @@ def create_screen_pane(
     return obj
 
 
-def create_square_button(
+def create_perforated_screen_mesh(
     material: bpy.types.Material,
     parent: bpy.types.Object,
 ) -> bpy.types.Object:
+    """Build a crisp black perforated grille plate inside the screen recess (no smiley)."""
+    plate_w = SCREEN_W - 1.6 * PX
+    plate_h = SCREEN_H - 1.6 * PX
+    plate_t = 1.4 * PX
+    cols = 22
+    rows = 32
+    pitch_x = plate_w / cols
+    pitch_y = plate_h / rows
+    hole_r = min(pitch_x, pitch_y) * 0.31
+
+    bm = bmesh.new()
+    z_top = plate_t * 0.5
+    z_bot = -plate_t * 0.5
+    # 8-sided circular hole inscribed inside a square cell:
+    # outer 8 ring points on cell boundary match the 8 hole angles
+    angles = [i * (math.pi / 4.0) + math.pi / 8.0 for i in range(8)]
+    # Precompute outer boundary points on [-0.5, 0.5] square along each ray
+    half_px = pitch_x * 0.5
+    half_py = pitch_y * 0.5
+    outer_offsets = []
+    inner_offsets = []
+    for a in angles:
+        ca, sa = math.cos(a), math.sin(a)
+        tx = half_px / abs(ca) if abs(ca) > 1e-6 else 1e9
+        ty = half_py / abs(sa) if abs(sa) > 1e-6 else 1e9
+        t_edge = min(tx, ty)
+        outer_offsets.append((ca * t_edge, sa * t_edge))
+        inner_offsets.append((ca * hole_r, sa * hole_r))
+
+    start_x = -plate_w * 0.5 + half_px
+    start_y = -plate_h * 0.5 + half_py
+
+    for r in range(rows):
+        cy = start_y + r * pitch_y
+        for c in range(cols):
+            cx = start_x + c * pitch_x
+            top_out = [bm.verts.new((cx + ox, cy + oy, z_top)) for ox, oy in outer_offsets]
+            top_in = [bm.verts.new((cx + ix, cy + iy, z_top)) for ix, iy in inner_offsets]
+            bot_out = [bm.verts.new((cx + ox, cy + oy, z_bot)) for ox, oy in outer_offsets]
+            bot_in = [bm.verts.new((cx + ix, cy + iy, z_bot)) for ix, iy in inner_offsets]
+
+            for i in range(8):
+                j = (i + 1) % 8
+                # Top face ring
+                bm.faces.new((top_out[i], top_out[j], top_in[j], top_in[i]))
+                # Bottom face ring
+                bm.faces.new((bot_in[i], bot_in[j], bot_out[j], bot_out[i]))
+                # Inner hole wall
+                bm.faces.new((top_in[i], top_in[j], bot_in[j], bot_in[i]))
+                # Outer perimeter wall (internal walls removed on merge)
+                if (
+                    (c == 0 and i in (3, 4))
+                    or (c == cols - 1 and i in (0, 7))
+                    or (r == 0 and i in (5, 6))
+                    or (r == rows - 1 and i in (1, 2))
+                ):
+                    bm.faces.new((bot_out[i], bot_out[j], top_out[j], top_out[i]))
+
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+
+    mesh = bpy.data.meshes.new("Screen_Mesh_Grid")
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.materials.append(material)
+
+    # Trim outer corners cleanly to match the rounded screen recess
+    obj = bpy.data.objects.new("Screen_Mesh", mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    pocket_floor_z = BODY_HEIGHT * 0.5 - SCREEN_DEPTH
+    obj.location = (SCREEN_X, SCREEN_Y, pocket_floor_z + 1.8 * PX + plate_t * 0.5)
+
+    # Intersect with rounded screen boundary so outer corners match Screen_Cutter
+    clip_bm = create_rounded_box_bmesh(
+        width=plate_w,
+        depth=plate_h,
+        height=plate_t * 3.0,
+        corner_radius=max(1 * PX, SCREEN_CORNER_RADIUS - 1 * PX),
+        edge_bevel=0.0,
+        corner_segments=10,
+        edge_segments=1,
+    )
+    clip_mesh = bpy.data.meshes.new("Screen_Mesh_Clip")
+    clip_bm.to_mesh(clip_mesh)
+    clip_bm.free()
+    clip_obj = bpy.data.objects.new("Screen_Mesh_Clip_Obj", clip_mesh)
+    bpy.context.scene.collection.objects.link(clip_obj)
+    clip_obj.location = obj.location
+
+    mod = obj.modifiers.new(name="ClipRounded", type="BOOLEAN")
+    mod.operation = "INTERSECT"
+    mod.solver = "EXACT"
+    mod.object = clip_obj
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    bpy.data.objects.remove(clip_obj, do_unlink=True)
+    bpy.data.meshes.remove(clip_mesh)
+
+    mark_sharp_edges_and_smooth(obj.data, angle_deg=35.0)
+    obj.parent = parent
+    add_weighted_normal(obj)
+    return obj
+
+
+def create_lifted_square_button(
+    cap_mat: bpy.types.Material,
+    stem_mat: bpy.types.Material,
+    parent: bpy.types.Object,
+) -> bpy.types.Object:
+    # Raised tactile cap floating above the recorder body
     bm = create_rounded_box_bmesh(
         width=SQ_BTN_SIZE,
         depth=SQ_BTN_SIZE,
-        height=SQ_BTN_HEIGHT,
+        height=SQ_BTN_CAP_H,
         corner_radius=SQ_BTN_CORNER_RADIUS,
         edge_bevel=SQ_BTN_BEVEL,
         corner_segments=8,
@@ -319,24 +490,48 @@ def create_square_button(
     mesh = bpy.data.meshes.new("Button_Square_Mesh")
     bm.to_mesh(mesh)
     bm.free()
-    mesh.materials.append(material)
+    mesh.materials.append(cap_mat)
     mark_sharp_edges_and_smooth(mesh)
 
-    obj = bpy.data.objects.new("Button_Square", mesh)
-    bpy.context.scene.collection.objects.link(obj)
-    embed_z = 2 * PX
-    obj.location = (
+    cap_obj = bpy.data.objects.new("Button_Square", mesh)
+    bpy.context.scene.collection.objects.link(cap_obj)
+    top_surface_z = BODY_HEIGHT * 0.5
+    cap_obj.location = (
         SQ_BTN_X,
         SQ_BTN_Y,
-        BODY_HEIGHT * 0.5 - embed_z + SQ_BTN_HEIGHT * 0.5,
+        top_surface_z + SQ_BTN_GAP + SQ_BTN_CAP_H * 0.5,
     )
-    obj.parent = parent
-    add_weighted_normal(obj)
-    return obj
+    cap_obj.parent = parent
+    add_weighted_normal(cap_obj)
+
+    # Recessed dark stem beneath the floating cap (local coordinates relative to cap_obj)
+    stem_h = SQ_BTN_GAP + 3.0 * PX
+    stem_bm = create_rounded_box_bmesh(
+        width=SQ_BTN_SIZE * 0.36,
+        depth=SQ_BTN_SIZE * 0.36,
+        height=stem_h,
+        corner_radius=1.5 * PX,
+        edge_bevel=0.0,
+        corner_segments=6,
+        edge_segments=1,
+    )
+    stem_mesh = bpy.data.meshes.new("Button_Square_Stem_Mesh")
+    stem_bm.to_mesh(stem_mesh)
+    stem_bm.free()
+    stem_mesh.materials.append(stem_mat)
+    mark_sharp_edges_and_smooth(stem_mesh)
+
+    stem_obj = bpy.data.objects.new("Button_Square_Stem", stem_mesh)
+    bpy.context.scene.collection.objects.link(stem_obj)
+    stem_world_z = top_surface_z - 1.5 * PX + stem_h * 0.5
+    stem_obj.parent = cap_obj
+    stem_obj.location = (0.0, 0.0, stem_world_z - cap_obj.location.z)
+    return cap_obj
 
 
-def create_round_button(
-    material: bpy.types.Material,
+def create_lifted_round_button(
+    cap_mat: bpy.types.Material,
+    stem_mat: bpy.types.Material,
     parent: bpy.types.Object,
 ) -> bpy.types.Object:
     bm = bmesh.new()
@@ -347,17 +542,19 @@ def create_round_button(
         segments=48,
         radius1=RD_BTN_RADIUS,
         radius2=RD_BTN_RADIUS,
-        depth=RD_BTN_HEIGHT,
+        depth=RD_BTN_CAP_H,
     )
-    top_z = RD_BTN_HEIGHT * 0.5
-    top_edges = [
+    top_z = RD_BTN_CAP_H * 0.5
+    bot_z = -RD_BTN_CAP_H * 0.5
+    rim_edges = [
         e
         for e in bm.edges
-        if abs(e.verts[0].co.z - top_z) < 1e-5 and abs(e.verts[1].co.z - top_z) < 1e-5
+        if (abs(e.verts[0].co.z - top_z) < 1e-5 and abs(e.verts[1].co.z - top_z) < 1e-5)
+        or (abs(e.verts[0].co.z - bot_z) < 1e-5 and abs(e.verts[1].co.z - bot_z) < 1e-5)
     ]
     bmesh.ops.bevel(
         bm,
-        geom=top_edges,
+        geom=rim_edges,
         offset=RD_BTN_BEVEL,
         offset_type="OFFSET",
         segments=4,
@@ -370,29 +567,198 @@ def create_round_button(
     mesh = bpy.data.meshes.new("Button_Round_Mesh")
     bm.to_mesh(mesh)
     bm.free()
-    mesh.materials.append(material)
+    mesh.materials.append(cap_mat)
     mark_sharp_edges_and_smooth(mesh)
 
-    obj = bpy.data.objects.new("Button_Round", mesh)
-    bpy.context.scene.collection.objects.link(obj)
-    embed_z = 2 * PX
-    obj.location = (
+    cap_obj = bpy.data.objects.new("Button_Round", mesh)
+    bpy.context.scene.collection.objects.link(cap_obj)
+    top_surface_z = BODY_HEIGHT * 0.5
+    cap_obj.location = (
         RD_BTN_X,
         RD_BTN_Y,
-        BODY_HEIGHT * 0.5 - embed_z + RD_BTN_HEIGHT * 0.5,
+        top_surface_z + RD_BTN_GAP + RD_BTN_CAP_H * 0.5,
     )
-    obj.parent = parent
-    add_weighted_normal(obj)
-    return obj
+    cap_obj.parent = parent
+    add_weighted_normal(cap_obj)
+
+    # Narrow dark stem beneath the floating cap (local coordinates relative to cap_obj)
+    stem_h = RD_BTN_GAP + 3.0 * PX
+    stem_bm = bmesh.new()
+    bmesh.ops.create_cone(
+        stem_bm,
+        cap_ends=True,
+        cap_tris=False,
+        segments=32,
+        radius1=RD_BTN_RADIUS * 0.36,
+        radius2=RD_BTN_RADIUS * 0.36,
+        depth=stem_h,
+    )
+    bmesh.ops.recalc_face_normals(stem_bm, faces=stem_bm.faces)
+    stem_mesh = bpy.data.meshes.new("Button_Round_Stem_Mesh")
+    stem_bm.to_mesh(stem_mesh)
+    stem_bm.free()
+    stem_mesh.materials.append(stem_mat)
+    mark_sharp_edges_and_smooth(stem_mesh)
+
+    stem_obj = bpy.data.objects.new("Button_Round_Stem", stem_mesh)
+    bpy.context.scene.collection.objects.link(stem_obj)
+    stem_world_z = top_surface_z - 1.5 * PX + stem_h * 0.5
+    stem_obj.parent = cap_obj
+    stem_obj.location = (0.0, 0.0, stem_world_z - cap_obj.location.z)
+    return cap_obj
+
+
+def build_torx_screw_mesh(name: str, material: bpy.types.Material) -> bpy.types.Mesh:
+    """Build a polished cylindrical Torx-socket screw head with a threaded shaft."""
+    # 1. Head cylinder + subtle top/bottom chamfer
+    head_bm = bmesh.new()
+    bmesh.ops.create_cone(
+        head_bm,
+        cap_ends=True,
+        cap_tris=False,
+        segments=48,
+        radius1=SCREW_HEAD_RADIUS,
+        radius2=SCREW_HEAD_RADIUS,
+        depth=SCREW_HEAD_HEIGHT,
+    )
+    top_z = SCREW_HEAD_HEIGHT * 0.5
+    bot_z = -SCREW_HEAD_HEIGHT * 0.5
+    rim_edges = [
+        e
+        for e in head_bm.edges
+        if (abs(e.verts[0].co.z - top_z) < 1e-5 and abs(e.verts[1].co.z - top_z) < 1e-5)
+        or (abs(e.verts[0].co.z - bot_z) < 1e-5 and abs(e.verts[1].co.z - bot_z) < 1e-5)
+    ]
+    bmesh.ops.bevel(
+        head_bm,
+        geom=rim_edges,
+        offset=0.28 * PX,
+        offset_type="OFFSET",
+        segments=2,
+        profile=0.5,
+        affect="EDGES",
+        clamp_overlap=True,
+    )
+    bmesh.ops.recalc_face_normals(head_bm, faces=head_bm.faces)
+    head_mesh = bpy.data.meshes.new(f"{name}_HeadTmp")
+    head_bm.to_mesh(head_mesh)
+    head_bm.free()
+    head_mesh.materials.append(material)
+
+    head_obj = bpy.data.objects.new(f"{name}_HeadObj", head_mesh)
+    bpy.context.scene.collection.objects.link(head_obj)
+
+    # 2. Carve 6-lobe Torx star socket out of the top face
+    star_bm = bmesh.new()
+    star_segs = 72
+    r_mid = SCREW_HEAD_RADIUS * 0.44
+    r_amp = SCREW_HEAD_RADIUS * 0.13
+    star_depth = SCREW_HEAD_HEIGHT * 0.58
+    star_top = top_z + 0.01
+    star_bot = top_z - star_depth
+
+    top_ring = []
+    bot_ring = []
+    for i in range(star_segs):
+        theta = (2.0 * math.pi * i) / star_segs
+        r = r_mid + r_amp * math.cos(6.0 * theta)
+        x = r * math.cos(theta)
+        y = r * math.sin(theta)
+        top_ring.append(star_bm.verts.new((x, y, star_top)))
+        bot_ring.append(star_bm.verts.new((x, y, star_bot)))
+    star_bm.faces.new(top_ring)
+    star_bm.faces.new(list(reversed(bot_ring)))
+    for i in range(star_segs):
+        j = (i + 1) % star_segs
+        star_bm.faces.new((bot_ring[i], bot_ring[j], top_ring[j], top_ring[i]))
+    bmesh.ops.recalc_face_normals(star_bm, faces=star_bm.faces)
+
+    star_mesh = bpy.data.meshes.new(f"{name}_StarTmp")
+    star_bm.to_mesh(star_mesh)
+    star_bm.free()
+    star_obj = bpy.data.objects.new(f"{name}_StarObj", star_mesh)
+    bpy.context.scene.collection.objects.link(star_obj)
+
+    apply_boolean_difference(head_obj, star_obj, remove_cutter=True)
+
+    # 3. Append threaded shaft extending downward (-Z) from the underside of the head
+    final_bm = bmesh.new()
+    final_bm.from_mesh(head_obj.data)
+    bpy.data.objects.remove(head_obj, do_unlink=True)
+    bpy.data.meshes.remove(head_mesh)
+
+    pitch = 0.95 * PX
+    num_threads = int(SCREW_SHAFT_LEN / pitch)
+    seg_count = 32
+    z_cursor = -SCREW_HEAD_HEIGHT * 0.5 + 0.1 * PX
+
+    # Profile radii from top to bottom: alternating root and crest rings
+    profile_rings: list[tuple[float, float]] = [(z_cursor, SCREW_SHAFT_INNER_R)]
+    for t in range(num_threads):
+        z0 = z_cursor - t * pitch
+        profile_rings.append((z0 - pitch * 0.25, SCREW_SHAFT_INNER_R))
+        profile_rings.append((z0 - pitch * 0.50, SCREW_SHAFT_OUTER_R))
+        profile_rings.append((z0 - pitch * 0.75, SCREW_SHAFT_INNER_R))
+    z_end = z_cursor - num_threads * pitch - 0.5 * PX
+    profile_rings.append((z_end, SCREW_SHAFT_INNER_R * 0.85))
+
+    ring_verts: list[list[bmesh.types.BMVert]] = []
+    for z_val, r_val in profile_rings:
+        verts = []
+        for s in range(seg_count):
+            ang = (2.0 * math.pi * s) / seg_count
+            verts.append(final_bm.verts.new((r_val * math.cos(ang), r_val * math.sin(ang), z_val)))
+        ring_verts.append(verts)
+
+    for r_idx in range(len(ring_verts) - 1):
+        upper = ring_verts[r_idx]
+        lower = ring_verts[r_idx + 1]
+        for s in range(seg_count):
+            sn = (s + 1) % seg_count
+            final_bm.faces.new((upper[s], lower[s], lower[sn], upper[sn]))
+    final_bm.faces.new(list(reversed(ring_verts[-1])))
+
+    bmesh.ops.recalc_face_normals(final_bm, faces=final_bm.faces)
+    out_mesh = bpy.data.meshes.new(name)
+    final_bm.to_mesh(out_mesh)
+    final_bm.free()
+    out_mesh.materials.append(material)
+    mark_sharp_edges_and_smooth(out_mesh, angle_deg=42.0)
+    return out_mesh
+
+
+def create_corner_screws(
+    screw_mat: bpy.types.Material,
+    parent: bpy.types.Object,
+) -> list[bpy.types.Object]:
+    screw_mesh = build_torx_screw_mesh("Torx_Screw_Mesh", screw_mat)
+    top_surface_z = BODY_HEIGHT * 0.5
+    head_center_z = top_surface_z + SCREW_THREAD_REVEAL + SCREW_HEAD_HEIGHT * 0.5
+
+    screws = []
+    for idx, (sx, sy) in enumerate(SCREW_POSITIONS, start=1):
+        obj = bpy.data.objects.new(f"Screw_{idx}", screw_mesh)
+        bpy.context.scene.collection.objects.link(obj)
+        obj.location = (sx, sy, head_center_z)
+        obj.rotation_euler = (0.0, 0.0, idx * 0.45)
+        obj.parent = parent
+        add_weighted_normal(obj)
+        screws.append(obj)
+    return screws
 
 
 def main() -> None:
     clear_scene_meshes()
 
     body_mat = get_or_create_material("Body_Mat", (0.76, 0.77, 0.80, 1.0), roughness=0.42)
-    screen_mat = get_or_create_material("Screen_Mat", (0.04, 0.045, 0.06, 1.0), roughness=0.12)
+    screen_back_mat = get_or_create_material("Screen_Back_Mat", (0.008, 0.009, 0.012, 1.0), roughness=0.80)
+    screen_mesh_mat = get_or_create_material("Screen_Mesh_Mat", (0.025, 0.027, 0.032, 1.0), roughness=0.40)
     vent_mat = get_or_create_material("Vent_Mat", (0.09, 0.095, 0.11, 1.0), roughness=0.75)
     button_mat = get_or_create_material("Button_Mat", (0.88, 0.89, 0.92, 1.0), roughness=0.35)
+    stem_mat = get_or_create_material("Stem_Mat", (0.14, 0.145, 0.16, 1.0), roughness=0.55)
+    screw_mat = get_or_create_material(
+        "Screw_Chrome_Mat", (0.92, 0.93, 0.95, 1.0), roughness=0.10, metallic=1.0
+    )
 
     body_bm = create_rounded_box_bmesh(
         width=BODY_WIDTH,
@@ -440,28 +806,52 @@ def main() -> None:
         )
         apply_boolean_difference(body_obj, vent_cutter)
 
-    # Color the recessed interior of each speaker vent dark charcoal
+    # Cut 4 neat chamfered screw bores at the corners
+    for idx, (sx, sy) in enumerate(SCREW_POSITIONS, start=1):
+        bore_cutter = create_cylindrical_bore_cutter(
+            name=f"Screw_Bore_{idx}",
+            radius=SCREW_HOLE_RADIUS,
+            depth=SCREW_HOLE_DEPTH,
+            lip_chamfer=0.55 * PX,
+            location_xy=(sx, sy),
+        )
+        apply_boolean_difference(body_obj, bore_cutter)
+
+    # Assign dark charcoal material to speaker vent interiors and screw bore interiors
     top_z = BODY_HEIGHT * 0.5
     vent_min_x = VENT_X - VENT_W * 0.5 - 0.5 * PX
     vent_max_x = VENT_X + VENT_W * 0.5 + 0.5 * PX
     vent_min_y = min(VENT_Y_LIST) - VENT_H * 0.5 - 0.5 * PX
     vent_max_y = max(VENT_Y_LIST) + VENT_H * 0.5 + 0.5 * PX
+
     for poly in body_obj.data.polygons:
         c = poly.center
-        if (
+        in_vent = (
             vent_min_x <= c.x <= vent_max_x
             and vent_min_y <= c.y <= vent_max_y
             and c.z < top_z - VENT_LIP_BEVEL * 0.6
-        ):
+        )
+        in_bore = any(
+            math.hypot(c.x - sx, c.y - sy) <= SCREW_HOLE_RADIUS + 0.2 * PX
+            and c.z < top_z - 0.35 * PX
+            for sx, sy in SCREW_POSITIONS
+        )
+        if in_vent or in_bore:
             poly.material_index = 1
 
     mark_sharp_edges_and_smooth(body_obj.data, angle_deg=35.0)
     add_weighted_normal(body_obj)
 
-    # Add inner screen display + square and round buttons
-    create_screen_pane(screen_mat, body_obj)
-    create_square_button(button_mat, body_obj)
-    create_round_button(button_mat, body_obj)
+    # Screen backing + perforated black grille mesh (no smiley)
+    create_screen_backing(screen_back_mat, body_obj)
+    create_perforated_screen_mesh(screen_mesh_mat, body_obj)
+
+    # Lifted buttons with recessed stems
+    create_lifted_square_button(button_mat, stem_mat, body_obj)
+    create_lifted_round_button(button_mat, stem_mat, body_obj)
+
+    # Futuristic corner Torx screws
+    create_corner_screws(screw_mat, body_obj)
 
     bpy.context.view_layer.objects.active = body_obj
     body_obj.select_set(True)
