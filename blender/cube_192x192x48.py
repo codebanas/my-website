@@ -42,17 +42,21 @@ SQ_BTN_X = 59 * PX
 SQ_BTN_Y = -12 * PX
 SQ_BTN_SIZE = 32 * PX
 SQ_BTN_CORNER_RADIUS = 4 * PX
-SQ_BTN_GAP = 2.4 * PX
-SQ_BTN_CAP_H = 5.5 * PX
-SQ_BTN_BEVEL = 1.4 * PX
+SQ_BTN_GAP = 4.5 * PX
+SQ_BTN_CAP_H = 11.0 * PX
+SQ_BTN_BEVEL = 1.6 * PX
+SQ_BTN_DIP_SIZE = 23 * PX
+SQ_BTN_DIP_DEPTH = 3.0 * PX
 
 # Lifted round button (bottom-right)
 RD_BTN_X = 59 * PX
 RD_BTN_Y = -58 * PX
 RD_BTN_RADIUS = 17 * PX
-RD_BTN_GAP = 2.4 * PX
-RD_BTN_CAP_H = 5.5 * PX
-RD_BTN_BEVEL = 1.4 * PX
+RD_BTN_GAP = 4.5 * PX
+RD_BTN_CAP_H = 11.0 * PX
+RD_BTN_BEVEL = 1.6 * PX
+RD_BTN_DIP_RADIUS = 12.5 * PX
+RD_BTN_DIP_DEPTH = 3.0 * PX
 
 # Futuristic Torx screws around corners (threading going in, head proud outside)
 SCREW_OFFSET_XY = 85.5 * PX
@@ -584,13 +588,13 @@ def create_lifted_square_button(
     cap_obj.parent = parent
     add_weighted_normal(cap_obj)
 
-    # Recessed dark stem beneath the floating cap (local coordinates relative to cap_obj)
-    stem_h = SQ_BTN_GAP + 3.0 * PX
+    # Recessed dark stem rising out of the body dip into the floating cap
+    stem_h = SQ_BTN_DIP_DEPTH + SQ_BTN_GAP + 1.5 * PX
     stem_bm = create_rounded_box_bmesh(
-        width=SQ_BTN_SIZE * 0.36,
-        depth=SQ_BTN_SIZE * 0.36,
+        width=SQ_BTN_SIZE * 0.45,
+        depth=SQ_BTN_SIZE * 0.45,
         height=stem_h,
-        corner_radius=1.5 * PX,
+        corner_radius=2.0 * PX,
         edge_bevel=0.0,
         corner_segments=6,
         edge_segments=1,
@@ -603,7 +607,7 @@ def create_lifted_square_button(
 
     stem_obj = bpy.data.objects.new("Button_Square_Stem", stem_mesh)
     bpy.context.scene.collection.objects.link(stem_obj)
-    stem_world_z = top_surface_z - 1.5 * PX + stem_h * 0.5
+    stem_world_z = (top_surface_z - SQ_BTN_DIP_DEPTH) + stem_h * 0.5
     stem_obj.parent = cap_obj
     stem_obj.location = (0.0, 0.0, stem_world_z - cap_obj.location.z)
     return cap_obj
@@ -661,16 +665,16 @@ def create_lifted_round_button(
     cap_obj.parent = parent
     add_weighted_normal(cap_obj)
 
-    # Narrow dark stem beneath the floating cap (local coordinates relative to cap_obj)
-    stem_h = RD_BTN_GAP + 3.0 * PX
+    # Narrow dark stem rising out of the body dip into the floating cap
+    stem_h = RD_BTN_DIP_DEPTH + RD_BTN_GAP + 1.5 * PX
     stem_bm = bmesh.new()
     bmesh.ops.create_cone(
         stem_bm,
         cap_ends=True,
         cap_tris=False,
         segments=32,
-        radius1=RD_BTN_RADIUS * 0.36,
-        radius2=RD_BTN_RADIUS * 0.36,
+        radius1=RD_BTN_RADIUS * 0.45,
+        radius2=RD_BTN_RADIUS * 0.45,
         depth=stem_h,
     )
     bmesh.ops.recalc_face_normals(stem_bm, faces=stem_bm.faces)
@@ -682,7 +686,7 @@ def create_lifted_round_button(
 
     stem_obj = bpy.data.objects.new("Button_Round_Stem", stem_mesh)
     bpy.context.scene.collection.objects.link(stem_obj)
-    stem_world_z = top_surface_z - 1.5 * PX + stem_h * 0.5
+    stem_world_z = (top_surface_z - RD_BTN_DIP_DEPTH) + stem_h * 0.5
     stem_obj.parent = cap_obj
     stem_obj.location = (0.0, 0.0, stem_world_z - cap_obj.location.z)
     return cap_obj
@@ -896,6 +900,28 @@ def main() -> None:
             location_xy=(sx, sy),
         )
         apply_boolean_difference(body_obj, bore_cutter)
+
+    # Cut molded dips in the body beneath the square and round button stems
+    sq_dip_cutter = create_cutter_object(
+        name="Button_Square_Dip_Cutter",
+        width=SQ_BTN_DIP_SIZE,
+        depth=SQ_BTN_DIP_SIZE,
+        cut_depth=SQ_BTN_DIP_DEPTH,
+        corner_radius=SQ_BTN_CORNER_RADIUS * 0.85,
+        lip_bevel=1.2 * PX,
+        location_xy=(SQ_BTN_X, SQ_BTN_Y),
+        material=body_mat,
+    )
+    apply_boolean_difference(body_obj, sq_dip_cutter)
+
+    rd_dip_cutter = create_cylindrical_bore_cutter(
+        name="Button_Round_Dip_Cutter",
+        radius=RD_BTN_DIP_RADIUS,
+        depth=RD_BTN_DIP_DEPTH,
+        lip_chamfer=1.2 * PX,
+        location_xy=(RD_BTN_X, RD_BTN_Y),
+    )
+    apply_boolean_difference(body_obj, rd_dip_cutter)
 
     # Cut perimeter parting crease wrapping around X-Z near the screen
     crease_cutter = create_crease_loop_cutter("Perimeter_Crease_Cutter")
