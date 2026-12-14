@@ -1,4 +1,4 @@
-"""Build the 192x192x48 px recorder with #C1D6C8 plastic body, #262626 rubber Vayne-Eye button, and RJ45 Ethernet port."""
+"""Build the 192x192x48 px recorder with #BFF2CF plastic body, #262626 rubber button, #2848C4 metallic screws, and RJ45 Ethernet port."""
 
 import math
 from pathlib import Path
@@ -118,7 +118,7 @@ def get_or_create_material(
 
 
 def create_plastic_body_material() -> bpy.types.Material:
-    """Create a realistic #C1D6C8 molded ABS plastic material with subtle micro-grain."""
+    """Create a realistic #BFF2CF molded ABS plastic material with subtle micro-grain."""
     mat = bpy.data.materials.get("Body_Plastic_Mat") or bpy.data.materials.new("Body_Plastic_Mat")
     if mat.node_tree is None:
         mat.use_nodes = True
@@ -127,7 +127,7 @@ def create_plastic_body_material() -> bpy.types.Material:
 
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    bsdf.inputs["Base Color"].default_value = hex_to_linear_rgba("#C1D6C8")
+    bsdf.inputs["Base Color"].default_value = hex_to_linear_rgba("#BFF2CF")
     bsdf.inputs["Metallic"].default_value = 0.0
     bsdf.inputs["IOR"].default_value = 1.49
     if "Specular IOR Level" in bsdf.inputs:
@@ -1163,7 +1163,7 @@ def main() -> None:
     vent_mat = get_or_create_material("Vent_Mat", (0.06, 0.065, 0.072, 1.0), roughness=0.75)
     stem_mat = get_or_create_material("Stem_Mat", (0.08, 0.082, 0.09, 1.0), roughness=0.55)
     screw_mat = get_or_create_material(
-        "Screw_Chrome_Mat", (0.92, 0.93, 0.95, 1.0), roughness=0.10, metallic=1.0
+        "Screw_Blue_Metal_Mat", hex_to_linear_rgba("#2848C4"), roughness=0.14, metallic=1.0
     )
     eth_shield_mat = get_or_create_material(
         "Ethernet_Shield_Mat", (0.68, 0.70, 0.74, 1.0), roughness=0.22, metallic=1.0
