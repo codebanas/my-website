@@ -63,28 +63,38 @@ export default function VaynViewer({ panelRef, onClose }) {
     reduced.current = motion.matches;
     let active = true;
     let fallbackStarted = false;
+    let loadDeadline;
+    let fallbackDeadline;
     function showFallback() {
       if (!active || fallbackStarted) return;
       fallbackStarted = true;
-      const display = motion.matches ? "screen-still.webp" : "screen-loop.webp";
-      const images = ["front-v2.webp", "back.webp", "ports.webp", "keys.webp", display];
-      Promise.all(images.map(name => {
-        const image = new Image();
-        image.src = `/vayn/${name}`;
-        return image.decode();
-      })).then(() => {
+      clearTimeout(loadDeadline);
+      const front = new Image();
+      front.onload = () => {
+        clearTimeout(fallbackDeadline);
         if (active) setStatus("fallback");
-      }).catch(() => {
+      };
+      front.onerror = () => {
+        clearTimeout(fallbackDeadline);
         if (active) setStatus("error");
-      });
+      };
+      fallbackDeadline = window.setTimeout(() => {
+        if (active) setStatus("error");
+      }, 5000);
+      front.src = "/vayn/front-v2.webp";
     }
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
     } catch {
       showFallback();
-      return () => { active = false; };
+      return () => {
+        active = false;
+        clearTimeout(fallbackDeadline);
+      };
     }
+
+    loadDeadline = window.setTimeout(showFallback, 3200);
 
     function syncMotion() { reduced.current = motion.matches; }
     motion.addEventListener("change", syncMotion);
@@ -130,7 +140,7 @@ export default function VaynViewer({ panelRef, onClose }) {
     function draw(now) {
       if (fallbackStarted) return;
       frame = requestAnimationFrame(draw);
-      if (!model || document.hidden || now - lastDraw < 30) return;
+      if (!model || (enteredAt !== undefined && document.hidden) || now - lastDraw < 30) return;
       const size = Math.round(canvas.clientWidth);
       if (!size) return;
       lastDraw = now;
@@ -153,8 +163,16 @@ export default function VaynViewer({ panelRef, onClose }) {
       atlas.offset.set((tile % 10 + 1 / 256) / 10, (Math.floor(tile / 10) + 1 - 1 / 352) / 12);
       const pixels = Math.round(size * renderer.getPixelRatio());
       if (canvas.width !== pixels || canvas.height !== pixels) renderer.setSize(size, size, false);
-      renderer.render(scene, camera);
-      if (firstDraw) setStatus("ready");
+      try {
+        renderer.render(scene, camera);
+      } catch {
+        showFallback();
+        return;
+      }
+      if (firstDraw) {
+        clearTimeout(loadDeadline);
+        setStatus("ready");
+      }
     }
     pivot.userData.y = 0;
     const request = new AbortController();
@@ -198,6 +216,8 @@ export default function VaynViewer({ panelRef, onClose }) {
     canvas.addEventListener("webglcontextlost", fail);
     return () => {
       active = false;
+      clearTimeout(loadDeadline);
+      clearTimeout(fallbackDeadline);
       cancelAnimationFrame(frame);
       request.abort();
       canvas.removeEventListener("webglcontextlost", fail);
