@@ -1,4 +1,5 @@
 .dock {
+  --composer-icon-button-size: 32px;
   --command-blue: #2848c4;
   --command-blue-hover: #203aa3;
   --muted-text: color-mix(in srgb, var(--color-text) 75%, transparent);
@@ -152,9 +153,13 @@
 }
 
 .appsButton {
+  /* Align the visible artwork with the prompt despite the icon’s inset. */
+  margin-inline-start: -6px;
   border: 0;
-  min-width: 32px;
-  border-radius: 8px;
+  width: var(--composer-icon-button-size);
+  height: var(--composer-icon-button-size);
+  flex: none;
+  border-radius: 50%;
   padding: 0;
   background: none;
 }
@@ -275,8 +280,8 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: var(--composer-icon-button-size);
+  height: var(--composer-icon-button-size);
   padding: 0;
   border: 0;
   border-radius: 50%;
