@@ -1,9 +1,12 @@
 "use client";
 
 import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { gsap } from "gsap";
 import Navigation from "./navigation";
 import styles from "./command.module.css";
+
+const VaynViewer = dynamic(() => import("./vayn-viewer"), { ssr: false });
 
 const menuItems = ["CLI Pricing", "What’s a CLI?", "Contact", "Legal"];
 const welcomeMessage = "Hello, what's for today?";
@@ -973,8 +976,8 @@ export default function HomePage() {
   const [menuView, setMenuView] = useState(null);
   const menuOpen = menuView !== null;
   const voiceUpgradeOpen = menuView === "voice";
-  const aiUpgradeOpen = menuView === "ai";
-  const upgradeOpen = voiceUpgradeOpen || aiUpgradeOpen;
+  const [vaynOpen, setVaynOpen] = useState(false);
+  const upgradeOpen = voiceUpgradeOpen;
   const aiButtonRef = useRef(null);
   const voiceButtonRef = useRef(null);
   const [command, setCommand] = useState("");
@@ -1080,13 +1083,13 @@ export default function HomePage() {
     function closeOnEscape(event) {
       if (event.key === "Escape") {
         setMenuView(null);
-        (aiUpgradeOpen ? aiButtonRef : voiceUpgradeOpen ? voiceButtonRef : menuButtonRef).current?.focus({ preventScroll: true });
+        (voiceUpgradeOpen ? voiceButtonRef : menuButtonRef).current?.focus({ preventScroll: true });
       }
     }
 
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [menuOpen, voiceUpgradeOpen, aiUpgradeOpen]);
+  }, [menuOpen, voiceUpgradeOpen]);
 
   useEffect(() => () => clearTimeout(typingTimer.current), []);
 
@@ -1121,6 +1124,7 @@ export default function HomePage() {
     setResults([]);
     setActiveResultId(null);
     setPendingCommand("");
+    setVaynOpen(false);
     setMenuView(null);
   }
 
@@ -1328,14 +1332,23 @@ export default function HomePage() {
         menuOpen={menuOpen}
         menuButtonRef={menuButtonRef}
         onMenuToggle={() => {
+          setVaynOpen(false);
           setMenuView(menuOpen ? null : "menu");
-          if (aiUpgradeOpen) aiButtonRef.current?.focus({ preventScroll: true });
           if (voiceUpgradeOpen) voiceButtonRef.current?.focus({ preventScroll: true });
         }}
       />
+      {vaynOpen && !menuOpen && (
+        <VaynViewer
+          panelRef={commandPanelRef}
+          onClose={() => {
+            setVaynOpen(false);
+            aiButtonRef.current?.focus({ preventScroll: true });
+          }}
+        />
+      )}
       <main ref={dockRef} className={styles.dock} data-welcome={!showResults && !menuOpen}>
         <section id="cli-menu" className={styles.menu} aria-labelledby={upgradeOpen ? "voice-upgrade-heading" : "cli-menu-heading"} hidden={!menuOpen}>
-          {upgradeOpen ? <FeatureUpgrade feature={aiUpgradeOpen ? "AI Mode" : "voice commands"} /> : <>
+          {upgradeOpen ? <FeatureUpgrade feature="voice commands" /> : <>
             <h2 id="cli-menu-heading">Menu</h2>
             <ul>
               {menuItems.map(label => (
@@ -1448,6 +1461,7 @@ export default function HomePage() {
                   aria-controls="cli-menu"
                   aria-expanded={menuView === "menu"}
                   onClick={() => {
+                    setVaynOpen(false);
                     setMenuView(menuView === "menu" ? null : "menu");
                     menuButtonRef.current?.focus({ preventScroll: true });
                   }}
@@ -1459,11 +1473,11 @@ export default function HomePage() {
                     ref={aiButtonRef}
                     className={styles.aiButton}
                     type="button"
-                    aria-controls="cli-menu"
-                    aria-expanded={aiUpgradeOpen}
+                    aria-controls={vaynOpen ? "vayn-recorder" : undefined}
+                    aria-expanded={vaynOpen}
                     onClick={() => {
-                      setMenuView("ai");
-                      menuButtonRef.current?.focus({ preventScroll: true });
+                      setMenuView(null);
+                      setVaynOpen(open => !open);
                     }}
                   >
                     <span className={styles.aiModeIcon}>
@@ -1485,6 +1499,7 @@ export default function HomePage() {
                       aria-controls="cli-menu"
                       aria-expanded={voiceUpgradeOpen}
                       onClick={() => {
+                        setVaynOpen(false);
                         setMenuView("voice");
                         menuButtonRef.current?.focus({ preventScroll: true });
                       }}

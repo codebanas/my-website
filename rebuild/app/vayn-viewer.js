@@ -1,0 +1,213 @@
+"use client";
+
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import styles from "./vayn-viewer.module.css";
+
+export default function VaynViewer({ panelRef, onClose }) {
+  const canvasRef = useRef(null);
+  const overlayRef = useRef(null);
+  const tilt = useRef({ x: 0, y: 0 });
+  const flipStart = useRef(null);
+  const reduced = useRef(false);
+  const [status, setStatus] = useState("loading");
+
+  useLayoutEffect(() => {
+    const form = panelRef.current?.querySelector("form");
+    if (!form) return;
+    function place() {
+      const rect = form.getBoundingClientRect();
+      const viewportTop = window.visualViewport?.offsetTop ?? 0;
+      const room = rect.top - viewportTop - 56;
+      const overlay = overlayRef.current;
+      if (!overlay) return;
+      overlay.style.left = `${rect.left + rect.width / 2}px`;
+      overlay.style.bottom = `${window.innerHeight - rect.top + 48}px`;
+      overlay.style.width = `${Math.max(0, Math.min(264, rect.width - 20, room))}px`;
+      overlay.style.setProperty("--entry-distance", `${rect.height / 2 + 48}px`);
+    }
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(form);
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    window.visualViewport?.addEventListener("resize", place);
+    window.visualViewport?.addEventListener("scroll", place);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+      window.visualViewport?.removeEventListener("resize", place);
+      window.visualViewport?.removeEventListener("scroll", place);
+    };
+  }, [panelRef]);
+
+  useEffect(() => {
+    function escape(event) {
+      if (event.key === "Escape" && !event.defaultPrevented) onClose();
+    }
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [onClose]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
+    } catch {
+      setStatus("error");
+      return;
+    }
+
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    reduced.current = motion.matches;
+    function syncMotion() { reduced.current = motion.matches; }
+    motion.addEventListener("change", syncMotion);
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.setClearColor(0, 0);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(31, 1, .1, 30);
+    camera.position.z = 4.5;
+    const pivot = new THREE.Group();
+    scene.add(pivot);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xa5b8b1, 2.2));
+    const key = new THREE.DirectionalLight(0xfff8ec, 2.0);
+    key.position.set(-3, 4, 5);
+    scene.add(key);
+    const fill = new THREE.DirectionalLight(0xc8deff, 1);
+    fill.position.set(3, -1, 2);
+    scene.add(fill);
+
+    let active = true;
+    let model;
+    let atlas;
+    let screenMaterial;
+    let frame;
+    let enteredAt;
+    let lastDraw = -Infinity;
+    function free(object) {
+      const resources = new Set();
+      object?.traverse(node => {
+        if (node.geometry) resources.add(node.geometry);
+        if (node.material) {
+          for (const mat of [].concat(node.material)) {
+            resources.add(mat);
+            for (const value of Object.values(mat)) if (value?.isTexture) resources.add(value);
+          }
+        }
+      });
+      for (const resource of resources) resource.dispose();
+    }
+    function fail() {
+      if (active) setStatus("error");
+    }
+
+    function draw(now) {
+      frame = requestAnimationFrame(draw);
+      if (!model || document.hidden || now - lastDraw < 30) return;
+      const size = Math.round(canvas.clientWidth);
+      if (!size) return;
+      lastDraw = now;
+      enteredAt ??= now;
+      const elapsed = now - enteredAt;
+      const entry = reduced.current ? 1 : Math.min(1, elapsed / 680);
+      const rotate = 1 - (1 - entry) ** 3;
+      const flip = flipStart.current === null ? 0 : Math.min(1, (now - flipStart.current) / 440);
+      const turning = flipStart.current !== null;
+      if (flip === 1) flipStart.current = null;
+      const target = reduced.current || entry < 1 ? { x: 0, y: 0 } : tilt.current;
+      if (!turning) {
+        pivot.rotation.x += (target.x - pivot.rotation.x) * .22;
+        pivot.userData.y += (target.y - pivot.userData.y) * .22;
+      }
+      const easeFlip = flip * flip * (3 - 2 * flip);
+      pivot.rotation.y = pivot.userData.y - (1 - rotate) * Math.PI * 2 + (reduced.current ? 0 : easeFlip * Math.PI * 2);
+      const tile = reduced.current ? 0 : Math.floor(elapsed / 50) % 120;
+      atlas.offset.set((tile % 10 + 1 / 256) / 10, (Math.floor(tile / 10) + 1 - 1 / 352) / 12);
+      const pixels = Math.round(size * renderer.getPixelRatio());
+      if (canvas.width !== pixels || canvas.height !== pixels) renderer.setSize(size, size, false);
+      renderer.render(scene, camera);
+    }
+    pivot.userData.y = 0;
+    const request = new AbortController();
+    const gltf = fetch("/vayn/recorder.glb.gz", { signal: request.signal }).then(async response => {
+      if (!response.ok) throw Error("Could not load the recorder");
+      const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
+      const bytes = await new Response(stream).arrayBuffer();
+      return new GLTFLoader().parseAsync(bytes, "/vayn/");
+    });
+    const texture = new THREE.TextureLoader().loadAsync("/vayn/display.webp");
+    gltf.then(result => {
+      if (!active) free(result.scene);
+      else model = result.scene;
+    }, fail);
+    texture.then(result => {
+      if (!active) result.dispose();
+      else atlas = result;
+    }, fail);
+    Promise.all([gltf, texture]).then(([result, image]) => {
+      if (!active) return;
+      const screen = result.scene.getObjectByName("Vayn_animated_LED_display") ?? result.scene.getObjectByName("Vayn animated LED display");
+      if (!screen?.isMesh) throw Error("Missing display mesh");
+      image.colorSpace = THREE.SRGBColorSpace;
+      image.flipY = true;
+      image.generateMipmaps = false;
+      image.minFilter = THREE.LinearFilter;
+      image.repeat.set(254 / 256 / 10, -350 / 352 / 12);
+      image.needsUpdate = true;
+      screenMaterial = screen.material;
+      screen.material = new THREE.MeshBasicMaterial({ map: image, toneMapped: false });
+      const front = new THREE.Group();
+      front.rotation.x = Math.PI / 2;
+      front.add(result.scene);
+      const bounds = new THREE.Box3().setFromObject(front);
+      const center = bounds.getCenter(new THREE.Vector3());
+      front.position.sub(center);
+      pivot.add(front);
+      setStatus("ready");
+      frame = requestAnimationFrame(draw);
+    }).catch(fail);
+
+    canvas.addEventListener("webglcontextlost", fail);
+    return () => {
+      active = false;
+      cancelAnimationFrame(frame);
+      request.abort();
+      canvas.removeEventListener("webglcontextlost", fail);
+      motion.removeEventListener("change", syncMotion);
+      free(model);
+      screenMaterial?.dispose();
+      atlas?.dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
+    };
+  }, []);
+
+  return createPortal(
+    <div ref={overlayRef} id="vayn-recorder" className={styles.overlay} data-status={status} role="region" aria-label="Vayn recorder">
+      {status !== "ready" && <p role="status">{status === "loading" ? "Loading Vayn…" : "The 3D view is unavailable."}</p>}
+      <button
+        className={styles.recorder}
+        type="button"
+        aria-label="Flip the Vayn recorder"
+        disabled={status !== "ready"}
+        onPointerMove={event => {
+          if (event.pointerType === "touch" || flipStart.current !== null) return;
+          const box = event.currentTarget.getBoundingClientRect();
+          const x = (event.clientX - box.left) / box.width * 2 - 1;
+          const y = (event.clientY - box.top) / box.height * 2 - 1;
+          tilt.current = { x: y * .38, y: x * .60 };
+        }}
+        onPointerLeave={() => { if (flipStart.current === null) tilt.current = { x: 0, y: 0 }; }}
+        onClick={() => {
+          if (!reduced.current && flipStart.current === null) flipStart.current = performance.now();
+        }}
+      ><canvas ref={canvasRef} aria-hidden="true" /></button>
+    </div>,
+    document.body,
+  );
+}
