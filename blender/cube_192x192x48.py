@@ -31,6 +31,12 @@ VENT_H = 5.5 * PX
 VENT_DEPTH = 4.5 * PX
 VENT_LIP_BEVEL = 1.0 * PX
 
+# Perimeter parting crease wrapping around X-Z at Y = +25 px (between vents and square button)
+CREASE_Y = 25 * PX
+CREASE_WIDTH = 1.4 * PX
+CREASE_DEPTH = 1.4 * PX
+CREASE_SCREEN_GAP = 2.5 * PX
+
 # Lifted square button (middle-right)
 SQ_BTN_X = 59 * PX
 SQ_BTN_Y = -12 * PX
@@ -310,6 +316,80 @@ def create_cylindrical_bore_cutter(
         top_surface_z - depth + total_h * 0.5,
     )
     return obj
+
+
+def create_crease_loop_cutter(name: str) -> bpy.types.Object:
+    """Build a C-shaped crease cutter wrapping X-Z around the body and stopping short of the screen."""
+    outer_pad = 1.0 * PX
+    outer_w = BODY_WIDTH + 2.0 * outer_pad
+    outer_h = BODY_HEIGHT + 2.0 * outer_pad
+
+    # Outer XZ-rounded slab at Y = CREASE_Y
+    outer_bm = bmesh.new()
+    bmesh.ops.create_cube(outer_bm, size=1.0)
+    bmesh.ops.scale(outer_bm, vec=(outer_w, CREASE_WIDTH, outer_h), verts=outer_bm.verts)
+    bmesh.ops.recalc_face_normals(outer_bm, faces=outer_bm.faces)
+
+    outer_mesh = bpy.data.meshes.new(f"{name}_OuterTmp")
+    outer_bm.to_mesh(outer_mesh)
+    outer_bm.free()
+    outer_obj = bpy.data.objects.new(name, outer_mesh)
+    bpy.context.scene.collection.objects.link(outer_obj)
+    outer_obj.location = (0.0, CREASE_Y, 0.0)
+
+    # Subtract inner core so only a uniform CREASE_DEPTH outer loop remains
+    core_w = BODY_WIDTH - 2.0 * CREASE_DEPTH
+    core_h = BODY_HEIGHT - 2.0 * CREASE_DEPTH
+    core_bevel = max(0.5 * PX, BODY_EDGE_BEVEL - CREASE_DEPTH)
+    core_bm = bmesh.new()
+    bmesh.ops.create_cube(core_bm, size=1.0)
+    bmesh.ops.scale(core_bm, vec=(core_w, CREASE_WIDTH * 3.0, core_h), verts=core_bm.verts)
+    xz_edges = [
+        e
+        for e in core_bm.edges
+        if abs(e.verts[0].co.y - e.verts[1].co.y) > 1e-5
+    ]
+    bmesh.ops.bevel(
+        core_bm,
+        geom=xz_edges,
+        offset=core_bevel,
+        offset_type="OFFSET",
+        segments=5,
+        profile=0.5,
+        affect="EDGES",
+        clamp_overlap=True,
+    )
+    bmesh.ops.recalc_face_normals(core_bm, faces=core_bm.faces)
+    core_mesh = bpy.data.meshes.new(f"{name}_CoreTmp")
+    core_bm.to_mesh(core_mesh)
+    core_bm.free()
+    core_obj = bpy.data.objects.new(f"{name}_CoreObj", core_mesh)
+    bpy.context.scene.collection.objects.link(core_obj)
+    core_obj.location = (0.0, CREASE_Y, 0.0)
+    apply_boolean_difference(outer_obj, core_obj, remove_cutter=True)
+
+    # Trim out the top-face span over the screen so the crease stops close to both screen edges
+    screen_left_lip = SCREEN_X - SCREEN_W * 0.5 - SCREEN_LIP_BEVEL
+    screen_right_lip = SCREEN_X + SCREEN_W * 0.5 + SCREEN_LIP_BEVEL
+    trim_min_x = screen_left_lip - CREASE_SCREEN_GAP
+    trim_max_x = screen_right_lip + CREASE_SCREEN_GAP
+    trim_w = trim_max_x - trim_min_x
+    trim_center_x = 0.5 * (trim_min_x + trim_max_x)
+    trim_h = 8.0 * PX
+
+    trim_bm = bmesh.new()
+    bmesh.ops.create_cube(trim_bm, size=1.0)
+    bmesh.ops.scale(trim_bm, vec=(trim_w, CREASE_WIDTH * 3.0, trim_h), verts=trim_bm.verts)
+    bmesh.ops.recalc_face_normals(trim_bm, faces=trim_bm.faces)
+    trim_mesh = bpy.data.meshes.new(f"{name}_TrimTmp")
+    trim_bm.to_mesh(trim_mesh)
+    trim_bm.free()
+    trim_obj = bpy.data.objects.new(f"{name}_TrimObj", trim_mesh)
+    bpy.context.scene.collection.objects.link(trim_obj)
+    trim_obj.location = (trim_center_x, CREASE_Y, BODY_HEIGHT * 0.5)
+    apply_boolean_difference(outer_obj, trim_obj, remove_cutter=True)
+
+    return outer_obj
 
 
 def apply_boolean_difference(
@@ -816,6 +896,10 @@ def main() -> None:
             location_xy=(sx, sy),
         )
         apply_boolean_difference(body_obj, bore_cutter)
+
+    # Cut perimeter parting crease wrapping around X-Z near the screen
+    crease_cutter = create_crease_loop_cutter("Perimeter_Crease_Cutter")
+    apply_boolean_difference(body_obj, crease_cutter)
 
     # Assign dark charcoal material to speaker vent interiors and screw bore interiors
     top_z = BODY_HEIGHT * 0.5
