@@ -9,6 +9,8 @@ import styles from "./vayn-viewer.module.css";
 export default function VaynViewer({ panelRef, onClose }) {
   const canvasRef = useRef(null);
   const overlayRef = useRef(null);
+  const fallbackRef = useRef(null);
+  const fallbackFlip = useRef(null);
   const tilt = useRef({ x: 0, y: 0 });
   const flipStart = useRef(null);
   const reduced = useRef(false);
@@ -25,7 +27,10 @@ export default function VaynViewer({ panelRef, onClose }) {
       if (!overlay) return;
       overlay.style.left = `${rect.left + rect.width / 2}px`;
       overlay.style.bottom = `${window.innerHeight - rect.top + 48}px`;
-      overlay.style.width = `${Math.max(0, Math.min(264, rect.width - 20, room))}px`;
+      const size = Math.max(0, Math.min(264, rect.width - 20, room));
+      overlay.style.width = `${size}px`;
+      overlay.style.setProperty("--half-depth", `${size * .12}px`);
+      overlay.style.setProperty("--face-radius", `${size * .46}px`);
       overlay.style.setProperty("--entry-distance", `${rect.height / 2 + 48}px`);
     }
     place();
@@ -54,16 +59,16 @@ export default function VaynViewer({ panelRef, onClose }) {
 
   useEffect(() => {
     const canvas = canvasRef.current;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    reduced.current = motion.matches;
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
     } catch {
-      setStatus("error");
+      setStatus("fallback");
       return;
     }
 
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    reduced.current = motion.matches;
     function syncMotion() { reduced.current = motion.matches; }
     motion.addEventListener("change", syncMotion);
 
@@ -103,7 +108,7 @@ export default function VaynViewer({ panelRef, onClose }) {
       for (const resource of resources) resource.dispose();
     }
     function fail() {
-      if (active) setStatus("error");
+      if (active) setStatus("fallback");
     }
 
     function draw(now) {
@@ -187,26 +192,65 @@ export default function VaynViewer({ panelRef, onClose }) {
     };
   }, []);
 
+  const showingFallback = status === "fallback";
+
+  function setTilt(x, y) {
+    tilt.current = { x, y };
+    overlayRef.current?.style.setProperty("--tilt-x", `${x}rad`);
+    overlayRef.current?.style.setProperty("--tilt-y", `${y}rad`);
+  }
+
   return createPortal(
     <div ref={overlayRef} id="vayn-recorder" className={styles.overlay} data-status={status} role="region" aria-label="Vayn recorder">
-      {status !== "ready" && <p role="status">{status === "loading" ? "Loading Vayn…" : "The 3D view is unavailable."}</p>}
+      {status === "loading" && <p role="status">Loading Vayn…</p>}
       <button
         className={styles.recorder}
         type="button"
         aria-label="Flip the Vayn recorder"
-        disabled={status !== "ready"}
+        disabled={status === "loading"}
         onPointerMove={event => {
-          if (event.pointerType === "touch" || flipStart.current !== null) return;
+          if (event.pointerType === "touch" || flipStart.current !== null || fallbackFlip.current?.playState === "running") return;
           const box = event.currentTarget.getBoundingClientRect();
           const x = (event.clientX - box.left) / box.width * 2 - 1;
           const y = (event.clientY - box.top) / box.height * 2 - 1;
-          tilt.current = { x: y * .38, y: x * .60 };
+          setTilt(y * .38, x * .60);
         }}
-        onPointerLeave={() => { if (flipStart.current === null) tilt.current = { x: 0, y: 0 }; }}
+        onPointerLeave={() => { if (flipStart.current === null && fallbackFlip.current?.playState !== "running") setTilt(0, 0); }}
         onClick={() => {
-          if (!reduced.current && flipStart.current === null) flipStart.current = performance.now();
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          if (showingFallback) {
+            if (fallbackFlip.current?.playState === "running") return;
+            fallbackFlip.current = fallbackRef.current.animate(
+              [{ transform: "rotateY(0turn)" }, { transform: "rotateY(1turn)" }],
+              { duration: 440, easing: "ease-in-out" },
+            );
+          } else if (flipStart.current === null) {
+            flipStart.current = performance.now();
+          }
         }}
-      ><canvas ref={canvasRef} aria-hidden="true" /></button>
+      >
+        <canvas ref={canvasRef} aria-hidden="true" hidden={showingFallback} />
+        {showingFallback && (
+          <span className={styles.fallbackPerspective} aria-hidden="true">
+            <span className={styles.fallbackTilt}>
+              <span ref={fallbackRef} className={styles.fallbackBody}>
+                <span className={styles.frontFace}>
+                  <img src="/vayn/front.webp" alt="" />
+                  <picture>
+                    <source media="(prefers-reduced-motion: reduce)" srcSet="/vayn/screen-still.webp" />
+                    <img src="/vayn/screen-loop.webp" alt="" />
+                  </picture>
+                </span>
+                <span className={styles.backFace}><img src="/vayn/back.webp" alt="" /></span>
+                <span className={styles.portFace}><img src="/vayn/ports.webp" alt="" /></span>
+                <span className={styles.keyFace}><img src="/vayn/keys.webp" alt="" /></span>
+                <span className={styles.topFace} />
+                <span className={styles.bottomFace} />
+              </span>
+            </span>
+          </span>
+        )}
+      </button>
     </div>,
     document.body,
   );

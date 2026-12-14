@@ -25,11 +25,11 @@
   transform-origin: center bottom;
 }
 
-.overlay:not([data-status="ready"]) .recorder {
+.overlay[data-status="loading"] .recorder {
   visibility: hidden;
 }
 
-.overlay[data-status="ready"] .recorder {
+.overlay:is([data-status="ready"], [data-status="fallback"]) .recorder {
   pointer-events: auto;
   cursor: pointer;
 }
@@ -47,7 +47,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .overlay[data-status="ready"] .recorder {
+  .overlay:is([data-status="ready"], [data-status="fallback"]) .recorder {
     animation: rise 680ms cubic-bezier(.2,.74,.22,1) both;
   }
 }
@@ -59,4 +59,87 @@
   }
   16% { opacity: 1; }
   to { transform: translateY(0) scale(1); }
+}
+
+.recorder canvas[hidden] {
+  display: none;
+}
+
+.fallbackPerspective,
+.fallbackTilt,
+.fallbackBody {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-style: preserve-3d;
+}
+
+.fallbackPerspective {
+  perspective: 700px;
+}
+
+.fallbackTilt {
+  transform: rotateX(var(--tilt-x, 0rad)) rotateY(var(--tilt-y, 0rad));
+}
+
+.fallbackBody > span {
+  position: absolute;
+  display: block;
+  backface-visibility: hidden;
+}
+
+.fallbackBody img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.frontFace,
+.backFace {
+  inset: 0;
+}
+
+.frontFace picture {
+  position: absolute;
+  inset: 0;
+}
+
+.frontFace { transform: translateZ(var(--half-depth)); }
+.backFace { transform: rotateY(180deg) translateZ(var(--half-depth)); }
+
+.portFace,
+.keyFace {
+  inset: 0 auto 0 calc(50% - var(--half-depth));
+  width: calc(var(--half-depth) * 2);
+}
+
+.portFace { transform: rotateY(90deg) translateZ(var(--face-radius)); }
+.keyFace { transform: rotateY(-90deg) translateZ(var(--face-radius)); }
+
+.topFace,
+.bottomFace {
+  left: 4%;
+  right: 4%;
+  top: calc(50% - var(--half-depth));
+  height: calc(var(--half-depth) * 2);
+  border-radius: 3px;
+  background: #72867b;
+}
+
+.topFace { transform: rotateX(90deg) translateZ(var(--face-radius)); }
+.bottomFace { transform: rotateX(-90deg) translateZ(var(--face-radius)); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .fallbackTilt { transition: transform 110ms ease-out; }
+  .fallbackBody { animation: recorder-turn 680ms cubic-bezier(.2,.74,.22,1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fallbackTilt { transform: none; }
+}
+
+@keyframes recorder-turn {
+  from { transform: rotateY(-1turn); }
+  to { transform: rotateY(0turn); }
 }
