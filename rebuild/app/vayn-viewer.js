@@ -29,8 +29,6 @@ export default function VaynViewer({ panelRef, onClose }) {
       overlay.style.bottom = `${window.innerHeight - rect.top + 48}px`;
       const size = Math.max(0, Math.min(264, rect.width - 20, room));
       overlay.style.width = `${size}px`;
-      overlay.style.setProperty("--half-depth", `${size * .12}px`);
-      overlay.style.setProperty("--face-radius", `${size * .46}px`);
       overlay.style.setProperty("--entry-distance", `${rect.height / 2 + 48}px`);
     }
     place();
@@ -100,7 +98,7 @@ export default function VaynViewer({ panelRef, onClose }) {
       };
     }
 
-    loadDeadline = window.setTimeout(showFallback, 3200);
+    loadDeadline = window.setTimeout(showFallback, 6500);
 
     function syncMotion() { reduced.current = motion.matches; }
     motion.addEventListener("change", syncMotion);
@@ -276,14 +274,14 @@ export default function VaynViewer({ panelRef, onClose }) {
       <button
         className={styles.recorder}
         type="button"
-        aria-label="Flip the Vayn recorder"
+        aria-label={showingFallback ? "Tilt the Vayn preview" : "Flip the Vayn recorder"}
         disabled={status !== "ready" && !showingFallback}
         onClick={() => {
           if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
           if (showingFallback) {
             if (fallbackFlip.current?.playState === "running") return;
             fallbackFlip.current = fallbackRef.current.animate(
-              [{ transform: "rotateY(0turn)" }, { transform: "rotateY(1turn)" }],
+              [{ transform: "rotateY(0deg)" }, { transform: "rotateY(18deg)" }, { transform: "rotateY(0deg)" }],
               { duration: 440, easing: "ease-in-out" },
             );
           } else if (flipStart.current === null) {
@@ -303,11 +301,6 @@ export default function VaynViewer({ panelRef, onClose }) {
                     <img src="/vayn/screen-loop.webp" alt="" />
                   </picture>
                 </span>
-                <span className={styles.backFace}><img src="/vayn/back.webp" alt="" /></span>
-                <span className={styles.portFace}><img src="/vayn/ports.webp" alt="" /></span>
-                <span className={styles.keyFace}><img src="/vayn/keys.webp" alt="" /></span>
-                <span className={styles.topFace} />
-                <span className={styles.bottomFace} />
               </span>
             </span>
           </span>
