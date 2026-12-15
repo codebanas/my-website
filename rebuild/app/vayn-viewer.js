@@ -17,7 +17,7 @@ function FallbackScreen() {
     return () => motion.removeEventListener("change", update);
   }, []);
 
-  return animate && <video className={styles.fallbackScreen} src="/vayn/phone-screen.mp4" autoPlay loop muted playsInline />;
+  return animate && <video className={styles.fallbackScreen} src="/vayn/phone-soft-screen.mp4" autoPlay loop muted playsInline />;
 }
 
 export default function VaynViewer({ panelRef, canRise, onClose }) {
@@ -133,7 +133,7 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
       frontImage = new Image();
       frontImage.onload = () => { if (active) setStatus("fallback"); };
       frontImage.onerror = () => { if (active) setStatus("error"); };
-      frontImage.src = "/vayn/phone-matte.webp";
+      frontImage.src = "/vayn/phone-soft.webp";
     }
     const deadline = window.setTimeout(showFallback, 8000);
 
@@ -166,7 +166,7 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
         try {
           const material = viewer.model?.materials.find(item => item.name === "Vayn video screen");
           if (!material) throw Error("The phone display material is missing");
-          const texture = viewer.createVideoTexture("/vayn/phone-screen-glb.mp4");
+          const texture = viewer.createVideoTexture("/vayn/phone-soft-screen-glb.mp4");
           video = texture.source.element;
           video.muted = true;
           video.loop = true;
@@ -190,7 +190,7 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
 
     viewer.addEventListener("load", loaded);
     viewer.addEventListener("error", showFallback);
-    const model = fetch("/vayn/phone-matte.glb.gz", { signal: request.signal })
+    const model = fetch("/vayn/phone-soft.glb.gz", { signal: request.signal })
       .then(response => {
         if (!response.ok || !response.body) throw Error("Could not load the phone");
         const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
@@ -261,7 +261,7 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
         >
           <span className={styles.frontFace}>
             <img
-              src="/vayn/phone-matte.webp"
+              src="/vayn/phone-soft.webp"
               alt=""
               onLoad={() => setPosterReady(true)}
               onError={() => setPosterDone(true)}
@@ -306,7 +306,7 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
             <span className={styles.fallbackTilt}>
               <span ref={fallbackRef} className={styles.fallbackBody}>
                 <span className={styles.frontFace}>
-                  <img src="/vayn/phone-matte.webp" alt="" />
+                  <img src="/vayn/phone-soft.webp" alt="" />
                   <FallbackScreen />
                 </span>
               </span>
