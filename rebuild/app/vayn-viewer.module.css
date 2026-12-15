@@ -44,7 +44,11 @@
   transform-style: preserve-3d;
 }
 
-.part[data-eye-blink],
+.part[data-eye-blink] {
+  /* Center the axle through the 4px eye, recessed from Z = -32px to -36px. */
+  transform-origin: var(--eye-origin) -34px;
+}
+
 .part[data-eye-spin] {
   transform-origin: var(--eye-origin);
 }
