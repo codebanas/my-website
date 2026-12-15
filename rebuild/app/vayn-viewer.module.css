@@ -25,11 +25,11 @@
   transform-origin: center bottom;
 }
 
-.overlay:is([data-status="loading"], [data-status="error"]) .recorder {
+.overlay[data-revealed="false"] .recorder {
   visibility: hidden;
 }
 
-.overlay:is([data-status="ready"], [data-status="fallback"]) .recorder {
+.overlay[data-revealed="true"] .recorder {
   pointer-events: auto;
   cursor: pointer;
 }
@@ -48,17 +48,15 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .overlay:is([data-status="ready"], [data-status="fallback"]) .recorder {
+  .overlay[data-revealed="true"] .recorder {
     animation: rise 1180ms cubic-bezier(.35,.12,.22,1) both;
   }
 }
 
 @keyframes rise {
   from {
-    transform: translateY(var(--entry-distance, 100px)) scale(.2);
-    opacity: 0;
+    transform: translateY(48px) scale(.58);
   }
-  16% { opacity: 1; }
   to { transform: translateY(0) scale(1); }
 }
 
@@ -97,4 +95,37 @@
 
 @media (prefers-reduced-motion: reduce) {
   .fallbackTilt { transform: none; }
+}
+
+.loadingPoster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  transform-origin: center bottom;
+  transform: translateY(48px) scale(.58);
+  visibility: hidden;
+}
+
+.loadingPoster[data-ready="true"] {
+  visibility: visible;
+  animation: posterSlide 420ms cubic-bezier(.2,.7,.2,1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loadingPoster[data-ready="true"] {
+    animation-duration: 1ms;
+  }
+}
+
+@keyframes posterSlide {
+  from {
+    transform: translateY(var(--entry-distance, 100px)) scale(.58);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(48px) scale(.58);
+    opacity: 1;
+  }
 }

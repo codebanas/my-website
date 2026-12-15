@@ -12,6 +12,14 @@ export default function VaynViewer({ panelRef, onClose }) {
   const tilt = useRef({ x: 0, y: 0 });
   const flipStart = useRef(null);
   const [status, setStatus] = useState("loading");
+  const [posterReady, setPosterReady] = useState(false);
+  const [posterDone, setPosterDone] = useState(false);
+  const revealStart = useRef(null);
+  const revealed = posterDone && (status === "ready" || status === "fallback");
+
+  useLayoutEffect(() => {
+    if (revealed && revealStart.current === null) revealStart.current = performance.now();
+  }, [revealed]);
 
   useLayoutEffect(() => {
     const form = panelRef.current?.querySelector("form");
@@ -63,7 +71,6 @@ export default function VaynViewer({ panelRef, onClose }) {
     let video;
     let frame;
     let videoDeadline;
-    let enteredAt;
     let lastOrbit;
     let frontImage;
 
@@ -83,8 +90,11 @@ export default function VaynViewer({ panelRef, onClose }) {
 
     function draw(now) {
       if (!active || fallback) return;
-      enteredAt ??= now;
-      const entry = motion.matches ? 1 : Math.min(1, (now - enteredAt) / 1180);
+      if (revealStart.current === null) {
+        frame = requestAnimationFrame(draw);
+        return;
+      }
+      const entry = motion.matches ? 1 : Math.max(0, Math.min(1, (now - revealStart.current) / 1180));
       const flipping = flipStart.current !== null;
       const flip = flipping ? Math.min(1, (now - flipStart.current) / 440) : 0;
       const pose = motion.matches || entry < 1 ? { x: 0, y: 0 } : tilt.current;
@@ -191,13 +201,24 @@ export default function VaynViewer({ panelRef, onClose }) {
   }, []);
 
   return createPortal(
-    <div ref={overlayRef} id="vayn-recorder" className={styles.overlay} data-status={status} role="region" aria-label="Vayn recorder">
+    <div ref={overlayRef} id="vayn-recorder" className={styles.overlay} data-status={status} data-revealed={revealed} role="region" aria-label="Vayn recorder">
       {status === "error" && <p role="status">The recorder couldn’t load.</p>}
+      {!revealed && status !== "error" && (
+        <img
+          className={styles.loadingPoster}
+          data-ready={posterReady}
+          src="/vayn/model-viewer-front.webp"
+          alt=""
+          onLoad={() => setPosterReady(true)}
+          onError={() => setPosterDone(true)}
+          onAnimationEnd={() => setPosterDone(true)}
+        />
+      )}
       <button
         className={styles.recorder}
         type="button"
         aria-label={showingFallback ? "Tilt the Vayn preview" : "Flip the Vayn recorder"}
-        disabled={status !== "ready" && !showingFallback}
+        disabled={!revealed}
         onClick={() => {
           if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
           if (showingFallback) {
