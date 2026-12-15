@@ -3,132 +3,55 @@
   z-index: 2;
   aspect-ratio: 1;
   translate: -50% 0;
-  clip-path: inset(-32px -32px calc(-1 * var(--box-bottom, 0px)) -32px);
   pointer-events: none;
 }
 
-.overlay > p {
-  position: absolute;
-  inset: auto 0 0;
-  margin: 0;
-  text-align: center;
-  font-size: 12px;
-}
-
-.recorder {
+.avatar {
   position: relative;
   display: block;
   width: 100%;
   height: 100%;
-  border: 0;
   padding: 0;
-  border-radius: 20px;
+  border: 0;
   background: transparent;
-  transform-origin: center bottom;
-}
-
-.overlay[data-revealed="false"] .recorder {
+  perspective: 680px;
   visibility: hidden;
 }
 
-.overlay[data-revealed="true"] .recorder {
+.avatar[data-shown="true"] {
+  visibility: visible;
+  animation: appear 560ms cubic-bezier(.2,.65,.25,1) both;
+}
+
+.avatar[data-shown="true"]:enabled {
   pointer-events: auto;
   cursor: pointer;
 }
 
-.recorder:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 4px;
-}
-
-.recorder model-viewer {
-  display: block;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  --progress-bar-height: 0px;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .overlay[data-revealed="true"] .recorder {
-    animation: rise 1180ms cubic-bezier(.35,.12,.22,1) both;
-  }
-}
-
-@keyframes rise {
-  from {
-    transform: translateY(var(--peek-distance, 0px)) rotate(-14deg) scale(.58);
-  }
-  to { transform: translateY(0) scale(1); }
-}
-
-.recorder model-viewer[hidden] {
-  display: none;
-}
-
-.fallbackPerspective,
-.fallbackTilt,
-.fallbackBody,
-.frontFace {
+.face,
+.face img {
   position: absolute;
   inset: 0;
-  display: block;
-}
-
-.fallbackPerspective {
-  perspective: 700px;
-}
-
-.fallbackTilt {
-  transform: rotateX(calc(var(--tilt-x, 0rad) * .35)) rotateY(calc(var(--tilt-y, 0rad) * .35));
-}
-
-.frontFace img {
   display: block;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .fallbackTilt { transition: transform 110ms ease-out; }
+.face img {
+  object-fit: contain;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .fallbackTilt { transform: none; }
-}
-
-.loadingPoster {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  transform-origin: center bottom;
-  transform: translateY(var(--peek-distance, 0px)) rotate(-14deg) scale(.58);
+.animated {
   visibility: hidden;
 }
 
-.loadingPoster[data-ready="true"] {
+.animated[data-ready="true"] {
   visibility: visible;
-  animation: posterSlide 420ms cubic-bezier(.2,.7,.2,1) both;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .loadingPoster[data-ready="true"] {
-    animation-duration: 1ms;
-  }
-}
-
-@keyframes posterSlide {
-  from {
-    transform: translateY(calc(var(--peek-distance, 0px) + 44px)) rotate(-14deg) scale(.58);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(var(--peek-distance, 0px)) rotate(-14deg) scale(.58);
-    opacity: 1;
-  }
+.face:has(.animated[data-ready="true"]) img:first-child {
+  visibility: hidden;
 }
 
 .greeting {
@@ -137,18 +60,18 @@
   left: 50%;
   translate: -50% 0;
   margin: 0;
+  color: #f5f5f5;
   font-size: var(--heading-size);
   font-weight: var(--weight-regular);
   line-height: 1;
   white-space: nowrap;
 }
 
-.fallbackScreen {
-  position: absolute;
-  top: 17.34%;
-  left: 29.21%;
-  width: 41.58%;
-  height: 53.61%;
-  border-radius: 9.45% / 7.33%;
-  pointer-events: none;
+@keyframes appear {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar[data-shown="true"] { animation: none; }
 }
