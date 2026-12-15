@@ -68,7 +68,10 @@
   font-size: var(--heading-size);
   font-weight: var(--weight-regular);
   line-height: 1;
-  white-space: nowrap;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  text-align: center;
+  text-wrap: balance;
 }
 
 @keyframes appear {
