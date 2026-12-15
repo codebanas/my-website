@@ -29,7 +29,8 @@
 }
 
 .face,
-.face img {
+.part,
+.plane {
   position: absolute;
   inset: 0;
   display: block;
@@ -38,20 +39,21 @@
   pointer-events: none;
 }
 
-.face img {
-  object-fit: contain;
+.face,
+.part {
+  transform-style: preserve-3d;
 }
 
-.animated {
-  visibility: hidden;
+.part {
+  transform: translate(
+    calc(var(--eye-x, 0px) * var(--movement)),
+    calc(var(--eye-y, 0px) * var(--movement))
+  );
 }
 
-.animated[data-ready="true"] {
-  visibility: visible;
-}
-
-.face:has(.animated[data-ready="true"]) img:first-child {
-  visibility: hidden;
+.plane {
+  overflow: visible;
+  transform: translateZ(var(--depth));
 }
 
 .greeting {

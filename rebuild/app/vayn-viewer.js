@@ -5,14 +5,37 @@ import { createPortal } from "react-dom";
 import styles from "./vayn-viewer.module.css";
 
 const greeting = "Hi, I’m Vayn.";
+const layers = [0, 1, 2, 3, 4];
+const faceParts = [
+  { depth: 0, movement: 0.45, path: "M0,102L0,0L464,0L464,102L425,102L425,47L39,47L39,102Z" },
+  { depth: 8, movement: 1, path: "M144,207L184.27,187.79L167.77,159.21L131,184.48L134.5,140L101.5,140L105,184.48L68.23,159.21L51.73,187.79L92,207L51.73,226.21L68.23,254.79L105,229.52L101.5,274L134.5,274L131,229.52L167.77,254.79L184.27,226.21Z" },
+  { depth: 16, movement: 1.15, path: "M373,207L413.27,187.79L396.77,159.21L360,184.48L363.5,140L330.5,140L334,184.48L297.23,159.21L280.73,187.79L321,207L280.73,226.21L297.23,254.79L334,229.52L330.5,274L363.5,274L360,229.52L396.77,254.79L413.27,226.21Z" },
+  { depth: 0, movement: 0.6, path: "M32,295L0,295L0.17,306.12L0.69,316.5L1.59,326.14L2.88,335.07L4.57,343.29L6.7,350.81L9.28,357.66L12.33,363.84L15.88,369.37L19.92,374.27L24.5,378.53L29.63,382.19L35.32,385.24L41.61,387.71L48.5,389.61L56.01,390.95L64.17,391.74L73,392L180,392L183.36,392.22L186.46,392.85L189.3,393.87L191.9,395.26L194.26,396.98L196.41,399L198.34,401.3L200.08,403.85L201.63,406.62L203,409.59L204.2,412.73L205.26,416L206.17,419.38L206.95,422.85L207.62,426.37L208.17,429.93L208.63,433.48L209,437L255,437L255.37,433.48L255.83,429.93L256.38,426.37L257.05,422.85L257.83,419.38L258.74,416L259.8,412.73L261,409.59L262.37,406.62L263.92,403.85L265.66,401.3L267.59,399L269.74,396.98L272.1,395.26L274.7,393.87L277.54,392.85L280.64,392.22L284,392L391,392L399.83,391.74L407.99,390.95L415.5,389.61L422.39,387.71L428.68,385.24L434.37,382.19L439.5,378.53L444.08,374.27L448.12,369.37L451.67,363.84L454.72,357.66L457.3,350.81L459.43,343.29L461.12,335.07L462.41,326.14L463.31,316.5L463.83,306.12L464,295L432,295L431.77,299.43L431.4,303.72L430.9,307.86L430.25,311.83L429.46,315.62L428.52,319.22L427.42,322.62L426.17,325.8L424.75,328.75L423.17,331.46L421.41,333.92L419.48,336.11L417.37,338.03L415.08,339.65L412.6,340.97L409.93,341.98L407.07,342.66L404,343L397.55,343.48L390.89,343.93L384.06,344.34L377.07,344.73L369.97,345.08L362.78,345.41L355.53,345.71L348.26,345.99L341,346.25L333.77,346.49L326.62,346.72L319.56,346.93L312.63,347.12L305.86,347.31L299.28,347.49L292.92,347.66L286.82,347.83L281,348L275.98,348.64L271.26,349.56L266.83,350.76L262.69,352.24L258.85,354.02L255.3,356.07L252.03,358.42L249.06,361.06L246.37,364L243.98,367.23L241.86,370.76L240.04,374.59L238.49,378.73L237.23,383.16L236.25,387.91L235.56,392.96L235.14,398.32L235,404L232,404L229,404L228.86,398.32L228.44,392.96L227.75,387.91L226.77,383.16L225.51,378.73L223.96,374.59L222.14,370.76L220.02,367.23L217.63,364L214.94,361.06L211.97,358.42L208.7,356.07L205.15,354.02L201.31,352.24L197.17,350.76L192.74,349.56L188.02,348.64L183,348L177.18,347.83L171.08,347.66L164.72,347.49L158.14,347.31L151.37,347.12L144.44,346.93L137.38,346.72L130.23,346.49L123,346.25L115.74,345.99L108.47,345.71L101.22,345.41L94.03,345.08L86.93,344.73L79.94,344.34L73.11,343.93L66.45,343.48L60,343L56.93,342.66L54.07,341.98L51.4,340.97L48.92,339.65L46.63,338.03L44.52,336.11L42.59,333.92L40.83,331.46L39.25,328.75L37.83,325.8L36.58,322.62L35.48,319.22L34.54,315.62L33.75,311.83L33.1,307.86L32.6,303.72L32.23,299.43Z" },
+];
+
+function VaynGeometry() {
+  return faceParts.map(({ depth, movement, path }, index) => (
+    <span key={index} className={styles.part} style={{ "--movement": movement }}>
+      {layers.map(layer => (
+        <svg
+          key={layer}
+          viewBox="0 -13.5 464 464"
+          className={styles.plane}
+          style={{ "--depth": `${-(depth + layer)}px` }}
+          fill={layer === 0 || layer === 4 ? "#f5f5f5" : "#bcbcbc"}
+        >
+          <path d={path} />
+        </svg>
+      ))}
+    </span>
+  ));
+}
 
 export default function VaynViewer({ panelRef, canRise, onClose }) {
   const overlayRef = useRef(null);
-  const buttonRef = useRef(null);
   const faceRef = useRef(null);
-  const interaction = useRef({ lastInput: -Infinity, hoverFace: false, hoverInput: false, x: 0, y: 0, flip: null });
+  const interaction = useRef({ lastInput: -Infinity, hoverInput: false, lastPointer: -Infinity, x: 0, y: 0, flip: null });
   const [reducedMotion, setReducedMotion] = useState(null);
-  const [animatedReady, setAnimatedReady] = useState(false);
   const [landed, setLanded] = useState(false);
   const [heading, setHeading] = useState("");
 
@@ -103,19 +126,21 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
   useEffect(() => {
     const form = panelRef.current?.querySelector("form");
     const input = form?.querySelector("textarea");
-    const button = buttonRef.current;
     const face = faceRef.current;
     const state = interaction.current;
     if (!landed || reducedMotion || !face) return;
 
     let yaw = 0;
     let pitch = 0;
+    let eyeX = 0;
+    let eyeY = 0;
     let previous = performance.now();
     let idleSince = previous;
     let frame;
 
     function track(event) {
       if (event.pointerType === "touch") return;
+      state.lastPointer = performance.now();
       state.x = 2 * event.clientX / window.innerWidth - 1;
       state.y = 2 * event.clientY / window.innerHeight - 1;
     }
@@ -123,25 +148,31 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
     const type = () => { state.lastInput = performance.now(); };
     const enterInput = event => { state.hoverInput = event.pointerType !== "touch"; };
     const leaveInput = () => { state.hoverInput = false; };
-    const enterFace = event => { state.hoverFace = event.pointerType !== "touch"; };
-    const leaveFace = () => { state.hoverFace = false; };
 
     function draw(now) {
       const elapsed = Math.min(50, now - previous);
       previous = now;
       const typing = state.hoverInput || now - state.lastInput < 600;
-      const engaged = typing || state.hoverFace || state.flip !== null;
+      const pointerActive = now - state.lastPointer < 400;
+      const engaged = typing || pointerActive || state.flip !== null;
       if (engaged) idleSince = now;
-      const turning = !engaged && now - idleSince >= 2500;
+      const idle = now - idleSince;
+      const turning = !engaged && idle >= 2500;
       const ease = 1 - Math.exp(-elapsed / 240);
+      const phase = 2 * Math.PI * idle / 6000;
+      const lookX = typing ? 0 : pointerActive ? state.x : Math.sin(phase) * .82;
+      const lookY = typing ? 0 : pointerActive ? state.y : Math.sin(phase * 2) * .55;
       if (turning) {
         yaw = (yaw + elapsed * .024) % 360;
       } else {
         const front = 360 * Math.round(yaw / 360);
-        const targetYaw = typing || state.flip !== null ? 0 : state.x * 12;
-        yaw += (front + targetYaw - yaw) * ease;
+        yaw += (front + lookX * 12 - yaw) * ease;
       }
-      pitch += ((typing || turning ? 0 : -state.y * 10) - pitch) * ease;
+      pitch += (-lookY * 10 - pitch) * ease;
+      eyeX += (lookX * 11 - eyeX) * ease;
+      eyeY += (lookY * 8 - eyeY) * ease;
+      face.style.setProperty("--eye-x", `${eyeX.toFixed(2)}px`);
+      face.style.setProperty("--eye-y", `${eyeY.toFixed(2)}px`);
       const progress = state.flip === null ? 0 : Math.min(1, (now - state.flip) / 500);
       const flip = 360 * progress * progress * (3 - 2 * progress);
       face.style.transform = `rotateX(${pitch.toFixed(2)}deg) rotateY(${(yaw + flip).toFixed(2)}deg)`;
@@ -154,8 +185,6 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
     form?.addEventListener("input", type);
     input?.addEventListener("pointerenter", enterInput);
     input?.addEventListener("pointerleave", leaveInput);
-    button.addEventListener("pointerenter", enterFace);
-    button.addEventListener("pointerleave", leaveFace);
     frame = requestAnimationFrame(draw);
     return () => {
       cancelAnimationFrame(frame);
@@ -165,15 +194,12 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
       form?.removeEventListener("input", type);
       input?.removeEventListener("pointerenter", enterInput);
       input?.removeEventListener("pointerleave", leaveInput);
-      button.removeEventListener("pointerenter", enterFace);
-      button.removeEventListener("pointerleave", leaveFace);
     };
   }, [landed, panelRef, reducedMotion]);
 
   return createPortal(
     <div ref={overlayRef} id="vayn-recorder" className={styles.overlay} role="region" aria-label="Vayn">
       <button
-        ref={buttonRef}
         type="button"
         className={styles.avatar}
         data-shown={canRise}
@@ -189,17 +215,7 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
         }}
       >
         <span ref={faceRef} className={styles.face} aria-hidden="true">
-          <img src="/vayn/vayn-face-still.webp" alt="" />
-          {reducedMotion === false && (
-            <img
-              className={styles.animated}
-              data-ready={animatedReady && landed}
-              src="/vayn/vayn-face-loop.webp"
-              alt=""
-              onLoad={() => setAnimatedReady(true)}
-              onError={() => setAnimatedReady(false)}
-            />
-          )}
+          <VaynGeometry />
         </span>
       </button>
       {landed && <h2 className={styles.greeting} aria-label={greeting}>{heading}</h2>}
