@@ -166,7 +166,7 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
         try {
           const material = viewer.model?.materials.find(item => item.name === "Vayn video screen");
           if (!material) throw Error("The phone display material is missing");
-          const texture = viewer.createVideoTexture("/vayn/phone-screen.mp4");
+          const texture = viewer.createVideoTexture("/vayn/phone-screen-glb.mp4");
           video = texture.source.element;
           video.muted = true;
           video.loop = true;
