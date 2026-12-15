@@ -69,8 +69,7 @@
 .fallbackPerspective,
 .fallbackTilt,
 .fallbackBody,
-.frontFace,
-.frontFace picture {
+.frontFace {
   position: absolute;
   inset: 0;
   display: block;
@@ -144,6 +143,12 @@
   white-space: nowrap;
 }
 
-.fallbackPerspective {
-  inset: 12%;
+.fallbackScreen {
+  position: absolute;
+  top: 25.64%;
+  left: 31.5%;
+  width: 37%;
+  height: 37%;
+  pointer-events: none;
+  mix-blend-mode: lighten;
 }

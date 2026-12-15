@@ -6,6 +6,20 @@ import styles from "./vayn-viewer.module.css";
 
 const greeting = "Hi, I’m Vayn.";
 
+function FallbackScreen() {
+  const [animate, setAnimate] = useState(false);
+
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setAnimate(!motion.matches);
+    update();
+    motion.addEventListener("change", update);
+    return () => motion.removeEventListener("change", update);
+  }, []);
+
+  return animate && <video className={styles.fallbackScreen} src="/vayn/phone-screen.mp4" autoPlay loop muted playsInline />;
+}
+
 export default function VaynViewer({ panelRef, canRise, onClose }) {
   const viewerRef = useRef(null);
   const overlayRef = useRef(null);
@@ -69,7 +83,7 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
       const boxBottom = rect.height + canvasBottom;
       const peekHeight = Math.min(64, size * .32, rect.height * .6);
       overlay.style.setProperty("--box-bottom", `${boxBottom}px`);
-      overlay.style.setProperty("--peek-distance", `${boxBottom + size * .58 - peekHeight}px`);
+      overlay.style.setProperty("--peek-distance", `${boxBottom + size * .58 * .84 - peekHeight}px`);
     }
     place();
     const observer = new ResizeObserver(place);
@@ -119,7 +133,7 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
       frontImage = new Image();
       frontImage.onload = () => { if (active) setStatus("fallback"); };
       frontImage.onerror = () => { if (active) setStatus("error"); };
-      frontImage.src = "/vayn/model-viewer-front.webp";
+      frontImage.src = "/vayn/phone-front.webp";
     }
     const deadline = window.setTimeout(showFallback, 8000);
 
@@ -151,20 +165,20 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
       if (!motion.matches) {
         try {
           const material = viewer.model?.materials.find(item => item.name === "Vayn video screen");
-          if (!material) throw Error("The recorder display material is missing");
-          const texture = viewer.createVideoTexture("/vayn/model-viewer-screen.mp4");
+          if (!material) throw Error("The phone display material is missing");
+          const texture = viewer.createVideoTexture("/vayn/phone-screen.mp4");
           video = texture.source.element;
           video.muted = true;
           video.loop = true;
           video.playsInline = true;
-          material.emissiveTexture.setTexture(texture);
           await Promise.race([
-            video.play(),
+            video.play().then(() => {
+              if (active && !fallback) material.emissiveTexture.setTexture(texture);
+            }),
             new Promise(resolve => { videoDeadline = window.setTimeout(resolve, 1800); }),
           ]);
         } catch {
-          if (active) showFallback();
-          return;
+          // The embedded still stays on the screen if playback is unavailable.
         } finally {
           clearTimeout(videoDeadline);
         }
@@ -176,9 +190,9 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
 
     viewer.addEventListener("load", loaded);
     viewer.addEventListener("error", showFallback);
-    const model = fetch("/vayn/model-viewer-recorder.glb.gz", { signal: request.signal })
+    const model = fetch("/vayn/phone.glb.gz", { signal: request.signal })
       .then(response => {
-        if (!response.ok || !response.body) throw Error("Could not load the recorder");
+        if (!response.ok || !response.body) throw Error("Could not load the phone");
         const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
         return new Response(stream).blob();
       });
@@ -236,8 +250,8 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
   }, []);
 
   return createPortal(
-    <div ref={overlayRef} id="vayn-recorder" className={styles.overlay} data-status={status} data-revealed={revealed} role="region" aria-label="Vayn recorder">
-      {status === "error" && <p role="status">The recorder couldn’t load.</p>}
+    <div ref={overlayRef} id="vayn-recorder" className={styles.overlay} data-status={status} data-revealed={revealed} role="region" aria-label="Vayn phone">
+      {status === "error" && <p role="status">The phone couldn’t load.</p>}
       {!revealed && status !== "error" && (
         <span
           className={styles.loadingPoster}
@@ -247,12 +261,11 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
         >
           <span className={styles.frontFace}>
             <img
-              src="/vayn/model-viewer-front.webp"
+              src="/vayn/phone-front.webp"
               alt=""
               onLoad={() => setPosterReady(true)}
               onError={() => setPosterDone(true)}
             />
-            <picture><img src="/vayn/screen-still.webp" alt="" /></picture>
           </span>
         </span>
       )}
@@ -261,7 +274,7 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
         onAnimationEnd={event => { if (event.target === event.currentTarget) setLanded(true); }}
         className={styles.recorder}
         type="button"
-        aria-label={showingFallback ? "Tilt the Vayn preview" : "Flip the Vayn recorder"}
+        aria-label={showingFallback ? "Tilt the Vayn preview" : "Flip the Vayn phone"}
         disabled={!revealed}
         onClick={() => {
           if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -278,13 +291,12 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
       >
         <model-viewer
           ref={viewerRef}
-          alt="Vayn recorder"
+          alt="Vayn phone"
           aria-hidden="true"
           tabIndex={-1}
           loading="eager"
           interaction-prompt="none"
           camera-orbit="0deg 90deg auto"
-          orientation="0deg 90deg 0deg"
           field-of-view="28deg"
           exposure="1.12"
           hidden={showingFallback}
@@ -294,11 +306,8 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
             <span className={styles.fallbackTilt}>
               <span ref={fallbackRef} className={styles.fallbackBody}>
                 <span className={styles.frontFace}>
-                  <img src="/vayn/model-viewer-front.webp" alt="" />
-                  <picture>
-                    <source media="(prefers-reduced-motion: reduce)" srcSet="/vayn/screen-still.webp" />
-                    <img src="/vayn/screen-loop.webp" alt="" />
-                  </picture>
+                  <img src="/vayn/phone-front.webp" alt="" />
+                  <FallbackScreen />
                 </span>
               </span>
             </span>
