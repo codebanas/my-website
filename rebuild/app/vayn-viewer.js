@@ -4,7 +4,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import styles from "./vayn-viewer.module.css";
 
-export default function VaynViewer({ panelRef, onClose }) {
+const greeting = "Hi, I’m Vayn.";
+
+export default function VaynViewer({ panelRef, canRise, onClose }) {
   const viewerRef = useRef(null);
   const overlayRef = useRef(null);
   const fallbackRef = useRef(null);
@@ -15,11 +17,32 @@ export default function VaynViewer({ panelRef, onClose }) {
   const [posterReady, setPosterReady] = useState(false);
   const [posterDone, setPosterDone] = useState(false);
   const revealStart = useRef(null);
-  const revealed = posterDone && (status === "ready" || status === "fallback");
+  const [landed, setLanded] = useState(false);
+  const [heading, setHeading] = useState("");
+  const revealed = canRise && posterDone && (status === "ready" || status === "fallback");
 
   useLayoutEffect(() => {
     if (revealed && revealStart.current === null) revealStart.current = performance.now();
   }, [revealed]);
+
+  useEffect(() => {
+    if (!revealed) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setLanded(true);
+  }, [revealed]);
+
+  useEffect(() => {
+    if (!landed) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setHeading(greeting);
+      return;
+    }
+    let length = 0;
+    const timer = window.setInterval(() => {
+      setHeading(greeting.slice(0, ++length));
+      if (length === greeting.length) clearInterval(timer);
+    }, 48);
+    return () => clearInterval(timer);
+  }, [landed]);
 
   useLayoutEffect(() => {
     const form = panelRef.current?.querySelector("form");
@@ -27,14 +50,23 @@ export default function VaynViewer({ panelRef, onClose }) {
     function place() {
       const rect = form.getBoundingClientRect();
       const viewportTop = window.visualViewport?.offsetTop ?? 0;
-      const room = rect.top - viewportTop - 56;
+      const room = Math.max(0, rect.top - viewportTop);
       const overlay = overlayRef.current;
       if (!overlay) return;
+      const headingSize = window.innerWidth <= 640 ? 26 : 30;
+      const headingGap = Math.min(48, room * .13);
+      const modelGap = Math.min(96, room * .21);
+      const stackHeight = headingGap + headingSize + modelGap;
+      const topSpace = Math.min(256, Math.max(0, room - stackHeight - 144));
+      // The front of the model occupies about 68% of its viewer canvas.
+      const size = Math.max(0, Math.min(rect.width - 20, (room - stackHeight - topSpace) / .68));
+      const canvasBottom = stackHeight - size * .16;
       overlay.style.left = `${rect.left + rect.width / 2}px`;
-      overlay.style.bottom = `${window.innerHeight - rect.top + 48}px`;
-      const size = Math.max(0, Math.min(264, rect.width - 20, room));
+      overlay.style.bottom = `${window.innerHeight - rect.top + canvasBottom}px`;
       overlay.style.width = `${size}px`;
-      const boxBottom = rect.height + 48;
+      overlay.style.setProperty("--heading-size", `${headingSize}px`);
+      overlay.style.setProperty("--heading-offset", `${headingGap - canvasBottom}px`);
+      const boxBottom = rect.height + canvasBottom;
       const peekHeight = Math.min(64, size * .32, rect.height * .6);
       overlay.style.setProperty("--box-bottom", `${boxBottom}px`);
       overlay.style.setProperty("--peek-distance", `${boxBottom + size * .58 - peekHeight}px`);
@@ -224,7 +256,9 @@ export default function VaynViewer({ panelRef, onClose }) {
           </span>
         </span>
       )}
+      {landed && <h2 className={styles.greeting} aria-label={greeting}>{heading}</h2>}
       <button
+        onAnimationEnd={event => { if (event.target === event.currentTarget) setLanded(true); }}
         className={styles.recorder}
         type="button"
         aria-label={showingFallback ? "Tilt the Vayn preview" : "Flip the Vayn recorder"}

@@ -34,9 +34,10 @@ function capitalizeFirstLetter(event) {
   }
 }
 
-function WelcomeHeading({ commandActive, isTyping }) {
+function WelcomeHeading({ commandActive, isTyping, vaynOpen, onWelcomeErased }) {
   const textRef = useRef(null);
   const animationRef = useRef(null);
+  const eraseRef = useRef(null);
 
   useLayoutEffect(() => {
     const text = textRef.current;
@@ -81,11 +82,32 @@ function WelcomeHeading({ commandActive, isTyping }) {
 
   const headingMessage = commandActive ? readyMessage : welcomeMessage;
 
+  useLayoutEffect(() => {
+    if (!vaynOpen) return;
+    const target = eraseRef.current;
+    const message = isTyping ? typingMessage : textRef.current.textContent;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      onWelcomeErased(true);
+      return;
+    }
+    target.textContent = message;
+    const position = { length: message.length };
+    const erase = gsap.to(position, {
+      length: 0,
+      duration: .32,
+      ease: "none",
+      onUpdate: () => { target.textContent = message.slice(0, Math.round(position.length)); },
+      onComplete: () => onWelcomeErased(true),
+    });
+    return () => erase.kill();
+  }, [vaynOpen, onWelcomeErased]); // Capture the visible heading when Vayn opens.
+
   return (
-    <h1 id="welcome-heading" aria-label={isTyping ? typingMessage : headingMessage}>
+    <h1 id="welcome-heading" aria-hidden={vaynOpen} aria-label={isTyping ? typingMessage : headingMessage}>
       <span className={styles.headingPlaceholder} aria-hidden="true">{welcomeMessage}</span>
-      <span className={styles.headingText} ref={textRef} aria-hidden="true" hidden={isTyping}>{welcomeMessage}</span>
-      {isTyping && (
+      <span className={styles.headingText} ref={textRef} aria-hidden="true" hidden={isTyping || vaynOpen}>{welcomeMessage}</span>
+      {vaynOpen && <span className={styles.headingText} ref={eraseRef} aria-hidden="true" />}
+      {isTyping && !vaynOpen && (
         <span className={styles.headingText} aria-hidden="true">
           Typing<span className={styles.typingDots}>...</span>
         </span>
@@ -94,10 +116,10 @@ function WelcomeHeading({ commandActive, isTyping }) {
   );
 }
 
-function Welcome({ commandActive, isTyping }) {
+function Welcome({ commandActive, isTyping, vaynOpen, onWelcomeErased }) {
   return (
     <section className={styles.welcome} aria-labelledby="welcome-heading">
-      <WelcomeHeading commandActive={commandActive} isTyping={isTyping} />
+      <WelcomeHeading commandActive={commandActive} isTyping={isTyping} vaynOpen={vaynOpen} onWelcomeErased={onWelcomeErased} />
     </section>
   );
 }
@@ -977,6 +999,7 @@ export default function HomePage() {
   const menuOpen = menuView !== null;
   const voiceUpgradeOpen = menuView === "voice";
   const [vaynOpen, setVaynOpen] = useState(false);
+  const [welcomeErased, setWelcomeErased] = useState(false);
   const upgradeOpen = voiceUpgradeOpen;
   const aiButtonRef = useRef(null);
   const voiceButtonRef = useRef(null);
@@ -1340,6 +1363,7 @@ export default function HomePage() {
       {vaynOpen && !menuOpen && (
         <VaynViewer
           panelRef={commandPanelRef}
+          canRise={showResults || welcomeErased}
           onClose={() => {
             setVaynOpen(false);
             aiButtonRef.current?.focus({ preventScroll: true });
@@ -1404,7 +1428,7 @@ export default function HomePage() {
               </section>
             )}
           </div>
-        ) : <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} />}
+        ) : <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} vaynOpen={vaynOpen} onWelcomeErased={setWelcomeErased} />}
           <section ref={commandPanelRef} className={styles.composer} aria-label="Codebanas CLI">
             <form className={styles.panel} onSubmit={runCommand}>
               <div className={styles.composerTopRow}>
@@ -1477,6 +1501,7 @@ export default function HomePage() {
                     aria-expanded={vaynOpen}
                     onClick={() => {
                       setMenuView(null);
+                      setWelcomeErased(false);
                       setVaynOpen(open => !open);
                     }}
                   >
