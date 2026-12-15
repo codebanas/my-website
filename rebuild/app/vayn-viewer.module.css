@@ -44,8 +44,8 @@
   transform-style: preserve-3d;
 }
 
-[data-eye-blink],
-[data-eye-spin] {
+.part[data-eye-blink],
+.part[data-eye-spin] {
   transform-origin: var(--eye-origin);
 }
 
