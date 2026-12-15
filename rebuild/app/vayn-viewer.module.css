@@ -44,13 +44,6 @@
   transform-style: preserve-3d;
 }
 
-.part {
-  transform: translate(
-    calc(var(--eye-x, 0px) * var(--movement)),
-    calc(var(--eye-y, 0px) * var(--movement))
-  );
-}
-
 .plane {
   overflow: visible;
   transform: translateZ(var(--depth));
