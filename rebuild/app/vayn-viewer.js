@@ -34,7 +34,10 @@ export default function VaynViewer({ panelRef, onClose }) {
       overlay.style.bottom = `${window.innerHeight - rect.top + 48}px`;
       const size = Math.max(0, Math.min(264, rect.width - 20, room));
       overlay.style.width = `${size}px`;
-      overlay.style.setProperty("--entry-distance", `${rect.height / 2 + 48}px`);
+      const boxBottom = rect.height + 48;
+      const peekHeight = Math.min(64, size * .32, rect.height * .6);
+      overlay.style.setProperty("--box-bottom", `${boxBottom}px`);
+      overlay.style.setProperty("--peek-distance", `${boxBottom + size * .58 - peekHeight}px`);
     }
     place();
     const observer = new ResizeObserver(place);
@@ -204,15 +207,22 @@ export default function VaynViewer({ panelRef, onClose }) {
     <div ref={overlayRef} id="vayn-recorder" className={styles.overlay} data-status={status} data-revealed={revealed} role="region" aria-label="Vayn recorder">
       {status === "error" && <p role="status">The recorder couldn’t load.</p>}
       {!revealed && status !== "error" && (
-        <img
+        <span
           className={styles.loadingPoster}
           data-ready={posterReady}
-          src="/vayn/model-viewer-front.webp"
-          alt=""
-          onLoad={() => setPosterReady(true)}
-          onError={() => setPosterDone(true)}
+          aria-hidden="true"
           onAnimationEnd={() => setPosterDone(true)}
-        />
+        >
+          <span className={styles.frontFace}>
+            <img
+              src="/vayn/model-viewer-front.webp"
+              alt=""
+              onLoad={() => setPosterReady(true)}
+              onError={() => setPosterDone(true)}
+            />
+            <picture><img src="/vayn/screen-still.webp" alt="" /></picture>
+          </span>
+        </span>
       )}
       <button
         className={styles.recorder}
