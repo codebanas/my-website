@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import styles from "./vayn-viewer.module.css";
 
-const greeting = "Hi, I’m Vayn.";
+const greeting = "Hi, I’m Vayn, your AI assistant.";
 const clickable = "a[href], button, input[type=button], input[type=submit], input[type=reset], input[type=checkbox], input[type=radio], select, summary, [role=button], [role=link], [role=menuitem], [role=tab], [role=switch], label[for]";
 const idleLooks = [
   [0, 0],
