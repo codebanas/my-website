@@ -5,6 +5,28 @@ import { createPortal } from "react-dom";
 import styles from "./vayn-viewer.module.css";
 
 const greeting = "Hi, I’m Vayn.";
+const idleLooks = [
+  [0, 0],
+  [-.9, -.3],
+  [-.38, .72],
+  [.84, .25],
+  [.55, -.66],
+  [0, 0],
+];
+const lookStepMs = 1300;
+
+function getIdleLook(elapsed) {
+  const step = (elapsed / lookStepMs) % idleLooks.length;
+  const index = Math.floor(step);
+  const from = idleLooks[index];
+  const to = idleLooks[(index + 1) % idleLooks.length];
+  const progress = Math.min(1, (step - index) / .72);
+  const eased = progress * progress * (3 - 2 * progress);
+  return [
+    from[0] + (to[0] - from[0]) * eased,
+    from[1] + (to[1] - from[1]) * eased,
+  ];
+}
 const layers = [0, 1, 2, 3, 4];
 const faceParts = [
   { depth: 0, movement: 0.45, path: "M0,102L0,0L464,0L464,102L425,102L425,47L39,47L39,102Z" },
@@ -83,9 +105,9 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
       const compact = viewportWidth <= 640 || room < 420;
       const headingSize = compact ? Math.min(26, Math.max(16, room * .13)) : 30;
       const headingGap = Math.min(48, room * .13);
-      const faceGap = Math.min(72, room * .17);
+      const faceGap = Math.min(40, room * .12);
       const faceBottom = headingGap + headingSize + faceGap;
-      const size = Math.max(0, Math.min(260, visibleRight - visibleLeft, room - faceBottom - Math.min(72, room * .16)));
+      const size = Math.max(0, Math.min(192, visibleRight - visibleLeft, room - faceBottom - Math.min(72, room * .16)));
       overlay.style.left = `${(visibleLeft + visibleRight) / 2}px`;
       overlay.style.visibility = size > 0 ? "" : "hidden";
       overlay.style.bottom = `${window.innerHeight - rect.top + faceBottom}px`;
@@ -156,19 +178,12 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
       const pointerActive = now - state.lastPointer < 400;
       const engaged = typing || pointerActive || state.flip !== null;
       if (engaged) idleSince = now;
-      const idle = now - idleSince;
-      const turning = !engaged && idle >= 2500;
+      const [idleX, idleY] = getIdleLook(now - idleSince);
+      const lookX = typing ? 0 : pointerActive ? state.x : idleX;
+      const lookY = typing ? 0 : pointerActive ? state.y : idleY;
       const ease = 1 - Math.exp(-elapsed / 240);
-      const phase = 2 * Math.PI * idle / 6000;
-      const lookX = typing ? 0 : pointerActive ? state.x : Math.sin(phase) * .82;
-      const lookY = typing ? 0 : pointerActive ? state.y : Math.sin(phase * 2) * .55;
-      if (turning) {
-        yaw = (yaw + elapsed * .024) % 360;
-      } else {
-        const front = 360 * Math.round(yaw / 360);
-        yaw += (front + lookX * 12 - yaw) * ease;
-      }
-      pitch += (-lookY * 10 - pitch) * ease;
+      yaw += (lookX * 32 - yaw) * ease;
+      pitch += (-lookY * 19 - pitch) * ease;
       eyeX += (lookX * 11 - eyeX) * ease;
       eyeY += (lookY * 8 - eyeY) * ease;
       face.style.setProperty("--eye-x", `${eyeX.toFixed(2)}px`);
