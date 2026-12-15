@@ -27,6 +27,7 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
   const fallbackFlip = useRef(null);
   const tilt = useRef({ x: 0, y: 0 });
   const flipStart = useRef(null);
+  const touchActivation = useRef(false);
   const [status, setStatus] = useState("loading");
   const [posterReady, setPosterReady] = useState(false);
   const [posterDone, setPosterDone] = useState(false);
@@ -61,21 +62,32 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
   useLayoutEffect(() => {
     const form = panelRef.current?.querySelector("form");
     if (!form) return;
+    const viewport = window.visualViewport;
+    let layoutFrame;
     function place() {
       const rect = form.getBoundingClientRect();
-      const viewportTop = window.visualViewport?.offsetTop ?? 0;
+      const viewportTop = viewport?.offsetTop ?? 0;
+      const viewportLeft = viewport?.offsetLeft ?? 0;
+      const viewportWidth = viewport?.width ?? window.innerWidth;
+      const visibleLeft = Math.max(rect.left, viewportLeft + 10);
+      const visibleRight = Math.min(rect.right, viewportLeft + viewportWidth - 10);
       const room = Math.max(0, rect.top - viewportTop);
       const overlay = overlayRef.current;
       if (!overlay) return;
-      const headingSize = window.innerWidth <= 640 ? 26 : 30;
+      const compact = viewportWidth <= 640 || room < 420;
+      const headingSize = compact ? Math.min(26, Math.max(16, room * .13)) : 30;
       const headingGap = Math.min(48, room * .13);
       const modelGap = Math.min(96, room * .21);
       const stackHeight = headingGap + headingSize + modelGap;
-      const topSpace = Math.min(256, Math.max(0, room - stackHeight - 144));
+      const available = Math.max(0, room - stackHeight);
+      const topSpace = compact
+        ? Math.min(76, available * .26)
+        : Math.min(256, Math.max(0, available - 144));
       // The front of the model occupies about 68% of its viewer canvas.
-      const size = Math.max(0, Math.min(rect.width - 20, (room - stackHeight - topSpace) / .68));
+      const size = Math.max(0, Math.min(visibleRight - visibleLeft, (available - topSpace) / .68));
       const canvasBottom = stackHeight - size * .16;
-      overlay.style.left = `${rect.left + rect.width / 2}px`;
+      overlay.style.left = `${(visibleLeft + visibleRight) / 2}px`;
+      overlay.style.visibility = size > 0 ? "" : "hidden";
       overlay.style.bottom = `${window.innerHeight - rect.top + canvasBottom}px`;
       overlay.style.width = `${size}px`;
       overlay.style.setProperty("--heading-size", `${headingSize}px`);
@@ -85,19 +97,25 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
       overlay.style.setProperty("--box-bottom", `${boxBottom}px`);
       overlay.style.setProperty("--peek-distance", `${boxBottom + size * .58 * .84 - peekHeight}px`);
     }
+    function schedulePlacement() {
+      cancelAnimationFrame(layoutFrame);
+      layoutFrame = requestAnimationFrame(place);
+    }
     place();
-    const observer = new ResizeObserver(place);
+    const observer = new ResizeObserver(schedulePlacement);
     observer.observe(form);
-    window.addEventListener("resize", place);
-    window.addEventListener("scroll", place, true);
-    window.visualViewport?.addEventListener("resize", place);
-    window.visualViewport?.addEventListener("scroll", place);
+    observer.observe(panelRef.current);
+    window.addEventListener("resize", schedulePlacement);
+    window.addEventListener("scroll", schedulePlacement, true);
+    viewport?.addEventListener("resize", schedulePlacement);
+    viewport?.addEventListener("scroll", schedulePlacement);
     return () => {
+      cancelAnimationFrame(layoutFrame);
       observer.disconnect();
-      window.removeEventListener("resize", place);
-      window.removeEventListener("scroll", place, true);
-      window.visualViewport?.removeEventListener("resize", place);
-      window.visualViewport?.removeEventListener("scroll", place);
+      window.removeEventListener("resize", schedulePlacement);
+      window.removeEventListener("scroll", schedulePlacement, true);
+      viewport?.removeEventListener("resize", schedulePlacement);
+      viewport?.removeEventListener("scroll", schedulePlacement);
     };
   }, [panelRef]);
 
@@ -130,11 +148,16 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
     const form = panelRef.current?.querySelector("form");
     const input = form?.querySelector("textarea");
     const phone = viewer.closest("button");
-    const enterPhone = () => { hoveringPhone = true; };
+    const enterPhone = event => { hoveringPhone = event.pointerType !== "touch"; };
     const leavePhone = () => { hoveringPhone = false; };
-    const enterComposer = () => { hoveringComposer = true; };
+    const enterComposer = event => { hoveringComposer = event.pointerType !== "touch"; };
     const leaveComposer = () => { hoveringComposer = false; };
     const type = () => { lastInput = performance.now(); };
+    const pointerDown = event => {
+      touchActivation.current = event.pointerType === "touch";
+      if (touchActivation.current) type();
+    };
+    phone.addEventListener("pointerdown", pointerDown);
     phone.addEventListener("pointerenter", enterPhone);
     phone.addEventListener("pointerleave", leavePhone);
     input?.addEventListener("pointerenter", enterComposer);
@@ -245,6 +268,7 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
       clearTimeout(deadline);
       clearTimeout(videoDeadline);
       cancelAnimationFrame(frame);
+      phone.removeEventListener("pointerdown", pointerDown);
       phone.removeEventListener("pointerenter", enterPhone);
       phone.removeEventListener("pointerleave", leavePhone);
       input?.removeEventListener("pointerenter", enterComposer);
@@ -318,7 +342,8 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
         type="button"
         aria-label={showingFallback ? "Tilt the Vayn preview" : "Flip the Vayn phone"}
         disabled={!revealed}
-        onClick={() => {
+        onClick={event => {
+          if (event.detail > 0 && touchActivation.current && !showingFallback) return;
           if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
           if (showingFallback) {
             if (fallbackFlip.current?.playState === "running") return;
