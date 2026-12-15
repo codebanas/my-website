@@ -17,7 +17,7 @@ function FallbackScreen() {
     return () => motion.removeEventListener("change", update);
   }, []);
 
-  return animate && <video className={styles.fallbackScreen} src="/vayn/phone-soft-screen.mp4" autoPlay loop muted playsInline />;
+  return animate && <video className={styles.fallbackScreen} src="/vayn/phone-full-screen.mp4" autoPlay loop muted playsInline />;
 }
 
 export default function VaynViewer({ panelRef, canRise, onClose }) {
@@ -121,6 +121,25 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
     let frame;
     let videoDeadline;
     let lastOrbit;
+    let yaw = 0;
+    let lastFrame = null;
+    let idleSince = null;
+    let lastInput = -Infinity;
+    let hoveringPhone = false;
+    let hoveringComposer = false;
+    const form = panelRef.current?.querySelector("form");
+    const input = form?.querySelector("textarea");
+    const phone = viewer.closest("button");
+    const enterPhone = () => { hoveringPhone = true; };
+    const leavePhone = () => { hoveringPhone = false; };
+    const enterComposer = () => { hoveringComposer = true; };
+    const leaveComposer = () => { hoveringComposer = false; };
+    const type = () => { lastInput = performance.now(); };
+    phone.addEventListener("pointerenter", enterPhone);
+    phone.addEventListener("pointerleave", leavePhone);
+    input?.addEventListener("pointerenter", enterComposer);
+    input?.addEventListener("pointerleave", leaveComposer);
+    form?.addEventListener("input", type);
     let frontImage;
 
     function showFallback() {
@@ -133,7 +152,7 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
       frontImage = new Image();
       frontImage.onload = () => { if (active) setStatus("fallback"); };
       frontImage.onerror = () => { if (active) setStatus("error"); };
-      frontImage.src = "/vayn/phone-soft.webp";
+      frontImage.src = "/vayn/phone-full.webp";
     }
     const deadline = window.setTimeout(showFallback, 8000);
 
@@ -146,9 +165,27 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
       const entry = motion.matches ? 1 : Math.max(0, Math.min(1, (now - revealStart.current) / 1180));
       const flipping = flipStart.current !== null;
       const flip = flipping ? Math.min(1, (now - flipStart.current) / 440) : 0;
-      const pose = motion.matches || entry < 1 ? { x: 0, y: 0 } : tilt.current;
+      const elapsed = lastFrame === null ? 0 : Math.min(50, now - lastFrame);
+      lastFrame = now;
+      const engaged = hoveringPhone || hoveringComposer || now - lastInput < 500;
+      const returnToFront = () => {
+        const nearestFront = 360 * Math.round(yaw / 360);
+        yaw += (nearestFront - yaw) * (1 - Math.exp(-elapsed / 300));
+        if (Math.abs(nearestFront - yaw) < .05) yaw = nearestFront;
+      };
+      if (motion.matches || entry < 1) {
+        idleSince = null;
+        yaw = 0;
+      } else if (engaged || flipping) {
+        idleSince = null;
+        if (!flipping) returnToFront();
+      } else {
+        idleSince ??= now;
+        if (now - idleSince >= 2500) yaw = (yaw + elapsed * .024) % 360;
+        else returnToFront();
+      }
       const spin = -360 * (1 - entry) ** 3 + 360 * flip * flip * (3 - 2 * flip);
-      const orbit = `${(pose.y * 180 / Math.PI + spin).toFixed(2)}deg ${(90 + pose.x * 180 / Math.PI).toFixed(2)}deg auto`;
+      const orbit = `${(yaw + spin).toFixed(2)}deg 90deg auto`;
       if (orbit !== lastOrbit) {
         viewer.cameraOrbit = orbit;
         viewer.jumpCameraToGoal();
@@ -166,7 +203,7 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
         try {
           const material = viewer.model?.materials.find(item => item.name === "Vayn video screen");
           if (!material) throw Error("The phone display material is missing");
-          const texture = viewer.createVideoTexture("/vayn/phone-soft-screen-glb.mp4");
+          const texture = viewer.createVideoTexture("/vayn/phone-full-screen-glb.mp4");
           video = texture.source.element;
           video.muted = true;
           video.loop = true;
@@ -190,7 +227,7 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
 
     viewer.addEventListener("load", loaded);
     viewer.addEventListener("error", showFallback);
-    const model = fetch("/vayn/phone-soft.glb.gz", { signal: request.signal })
+    const model = fetch("/vayn/phone-full.glb.gz", { signal: request.signal })
       .then(response => {
         if (!response.ok || !response.body) throw Error("Could not load the phone");
         const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
@@ -208,6 +245,11 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
       clearTimeout(deadline);
       clearTimeout(videoDeadline);
       cancelAnimationFrame(frame);
+      phone.removeEventListener("pointerenter", enterPhone);
+      phone.removeEventListener("pointerleave", leavePhone);
+      input?.removeEventListener("pointerenter", enterComposer);
+      input?.removeEventListener("pointerleave", leaveComposer);
+      form?.removeEventListener("input", type);
       viewer.removeEventListener("load", loaded);
       viewer.removeEventListener("error", showFallback);
       if (video) {
@@ -217,7 +259,7 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
       }
       if (url) URL.revokeObjectURL(url);
     };
-  }, []);
+  }, [panelRef]);
 
   const showingFallback = status === "fallback";
 
@@ -261,7 +303,7 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
         >
           <span className={styles.frontFace}>
             <img
-              src="/vayn/phone-soft.webp"
+              src="/vayn/phone-full.webp"
               alt=""
               onLoad={() => setPosterReady(true)}
               onError={() => setPosterDone(true)}
@@ -306,7 +348,7 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
             <span className={styles.fallbackTilt}>
               <span ref={fallbackRef} className={styles.fallbackBody}>
                 <span className={styles.frontFace}>
-                  <img src="/vayn/phone-soft.webp" alt="" />
+                  <img src="/vayn/phone-full.webp" alt="" />
                   <FallbackScreen />
                 </span>
               </span>
