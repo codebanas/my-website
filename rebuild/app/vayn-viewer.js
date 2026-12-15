@@ -133,7 +133,7 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
       frontImage = new Image();
       frontImage.onload = () => { if (active) setStatus("fallback"); };
       frontImage.onerror = () => { if (active) setStatus("error"); };
-      frontImage.src = "/vayn/phone-front.webp";
+      frontImage.src = "/vayn/phone-matte.webp";
     }
     const deadline = window.setTimeout(showFallback, 8000);
 
@@ -190,7 +190,7 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
 
     viewer.addEventListener("load", loaded);
     viewer.addEventListener("error", showFallback);
-    const model = fetch("/vayn/phone.glb.gz", { signal: request.signal })
+    const model = fetch("/vayn/phone-matte.glb.gz", { signal: request.signal })
       .then(response => {
         if (!response.ok || !response.body) throw Error("Could not load the phone");
         const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
@@ -261,7 +261,7 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
         >
           <span className={styles.frontFace}>
             <img
-              src="/vayn/phone-front.webp"
+              src="/vayn/phone-matte.webp"
               alt=""
               onLoad={() => setPosterReady(true)}
               onError={() => setPosterDone(true)}
@@ -306,7 +306,7 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
             <span className={styles.fallbackTilt}>
               <span ref={fallbackRef} className={styles.fallbackBody}>
                 <span className={styles.frontFace}>
-                  <img src="/vayn/phone-front.webp" alt="" />
+                  <img src="/vayn/phone-matte.webp" alt="" />
                   <FallbackScreen />
                 </span>
               </span>
