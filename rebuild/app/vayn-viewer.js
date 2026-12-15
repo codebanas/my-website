@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import styles from "./vayn-viewer.module.css";
 
 const greeting = "Hi, I’m Vayn.";
+const clickable = "a[href], button, input[type=button], input[type=submit], input[type=reset], input[type=checkbox], input[type=radio], select, summary, [role=button], [role=link], [role=menuitem], [role=tab], [role=switch], label[for]";
 const idleLooks = [
   [0, 0],
   [-.9, -.3],
@@ -38,8 +39,9 @@ const faceParts = [
 
 function VaynGeometry() {
   return faceParts.map(({ depth, path }, index) => (
-    <span key={index} className={styles.part}>
-      {layers.map(layer => (
+    <span key={index} className={styles.part} data-eye-blink={depth > 0 ? "" : undefined} style={{ "--eye-origin": index === 1 ? "25.43% 47.52%" : "74.78% 47.52%" }}>
+      <span className={styles.part} data-eye-spin={depth > 0 ? "" : undefined}>
+        {layers.map(layer => (
         <svg
           key={layer}
           viewBox="0 -13.5 464 464"
@@ -49,7 +51,8 @@ function VaynGeometry() {
         >
           <path d={path} />
         </svg>
-      ))}
+        ))}
+      </span>
     </span>
   ));
 }
@@ -105,10 +108,10 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
       if (!overlay) return;
       const compact = viewportWidth <= 640 || room < 420;
       const headingSize = compact ? Math.min(26, Math.max(16, room * .13)) : 30;
-      const headingGap = Math.min(48, room * .13);
-      const faceGap = Math.min(64, room * .15);
+      const headingGap = Math.min(96, room * .18);
+      const faceGap = Math.min(128, room * .24);
       const stackBottom = headingGap + headingSize + faceGap;
-      const size = Math.max(0, Math.min(260, visibleRight - visibleLeft, room - stackBottom - Math.min(72, room * .16)));
+      const size = Math.max(0, Math.min(232, visibleRight - visibleLeft, room - stackBottom - Math.min(72, room * .16)));
       const faceBottom = stackBottom - size * 13.5 / 464;
       overlay.style.left = `${(visibleLeft + visibleRight) / 2}px`;
       overlay.style.visibility = size > 0 ? "" : "hidden";
@@ -154,6 +157,37 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
     const state = interaction.current;
     if (!landed || reducedMotion || !face) return;
 
+    const blinkEyes = [...face.querySelectorAll("[data-eye-blink]")];
+    const spinEyes = [...face.querySelectorAll("[data-eye-spin]")];
+
+    function blink() {
+      if (document.hidden) return;
+      for (const eye of blinkEyes) {
+        eye.animate([{ transform: "rotateX(0deg)" }, { transform: "rotateX(360deg)" }], {
+          duration: 460,
+          easing: "cubic-bezier(.4,0,.6,1)",
+        });
+      }
+    }
+
+    function spinOnHover(event) {
+      if (event.pointerType === "touch" || !(event.target instanceof Element)) return;
+      const control = event.target.closest(clickable);
+      if (!control || control.closest(":disabled, [aria-disabled=true], [inert]")) return;
+      if (event.relatedTarget instanceof Node && control.contains(event.relatedTarget)) return;
+      const available = spinEyes.filter(eye => eye.getAnimations().length === 0);
+      const eye = available[Math.floor(Math.random() * available.length)];
+      if (!eye) return;
+      const direction = eye === spinEyes[0] ? 360 : -360;
+      eye.animate([{ transform: "rotateZ(0deg)" }, { transform: `rotateZ(${direction}deg)` }], {
+        duration: 480,
+        easing: "cubic-bezier(.2,.65,.3,1)",
+      });
+    }
+
+    const blinkTimer = window.setInterval(blink, 4600);
+    document.addEventListener("pointerover", spinOnHover);
+
     let yaw = 0;
     let pitch = 0;
     let previous = performance.now();
@@ -196,6 +230,11 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
     frame = requestAnimationFrame(draw);
     return () => {
       cancelAnimationFrame(frame);
+      clearInterval(blinkTimer);
+      document.removeEventListener("pointerover", spinOnHover);
+      for (const eye of [...blinkEyes, ...spinEyes]) {
+        for (const animation of eye.getAnimations()) animation.cancel();
+      }
       face.style.removeProperty("transform");
       window.removeEventListener("pointermove", track);
       input?.removeEventListener("input", type);

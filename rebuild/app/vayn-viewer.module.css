@@ -44,6 +44,11 @@
   transform-style: preserve-3d;
 }
 
+[data-eye-blink],
+[data-eye-spin] {
+  transform-origin: var(--eye-origin);
+}
+
 .plane {
   overflow: visible;
   transform: translateZ(var(--depth));
