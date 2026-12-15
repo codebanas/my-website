@@ -14,6 +14,7 @@ const idleLooks = [
   [0, 0],
 ];
 const lookStepMs = 1300;
+const inactivityDelay = 2500;
 
 function getIdleLook(elapsed) {
   const step = (elapsed / lookStepMs) % idleLooks.length;
@@ -56,7 +57,7 @@ function VaynGeometry() {
 export default function VaynViewer({ panelRef, canRise, onClose }) {
   const overlayRef = useRef(null);
   const faceRef = useRef(null);
-  const interaction = useRef({ lastInput: -Infinity, hoverInput: false, lastPointer: -Infinity, x: 0, y: 0, flip: null });
+  const interaction = useRef({ lastInput: -Infinity, lastPointer: -Infinity, x: 0, y: 0, flip: null });
   const [reducedMotion, setReducedMotion] = useState(null);
   const [landed, setLanded] = useState(false);
   const [heading, setHeading] = useState("");
@@ -156,30 +157,30 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
     let yaw = 0;
     let pitch = 0;
     let previous = performance.now();
-    let idleSince = previous;
+    let activeSince = previous;
     let frame;
 
     function track(event) {
       if (event.pointerType === "touch") return;
+      const x = 2 * event.clientX / window.innerWidth - 1;
+      const y = 2 * event.clientY / window.innerHeight - 1;
+      if (x === state.x && y === state.y) return;
       state.lastPointer = performance.now();
-      state.x = 2 * event.clientX / window.innerWidth - 1;
-      state.y = 2 * event.clientY / window.innerHeight - 1;
+      state.x = x;
+      state.y = y;
     }
-    const reset = () => { state.x = 0; state.y = 0; };
     const type = () => { state.lastInput = performance.now(); };
-    const enterInput = event => { state.hoverInput = event.pointerType !== "touch"; };
-    const leaveInput = () => { state.hoverInput = false; };
 
     function draw(now) {
       const elapsed = Math.min(50, now - previous);
       previous = now;
-      const typing = state.hoverInput || now - state.lastInput < 600;
-      const pointerActive = now - state.lastPointer < 400;
-      const engaged = typing || pointerActive || state.flip !== null;
-      if (engaged) idleSince = now;
-      const [idleX, idleY] = getIdleLook(now - idleSince);
-      const lookX = typing ? 0 : pointerActive ? state.x : idleX;
-      const lookY = typing ? 0 : pointerActive ? state.y : idleY;
+      if (state.flip !== null) activeSince = now;
+      const lastActivity = Math.max(activeSince, state.lastPointer, state.lastInput);
+      const idleElapsed = now - lastActivity - inactivityDelay;
+      const pointerWasLast = state.lastPointer > state.lastInput && state.lastPointer >= activeSince;
+      let lookX = pointerWasLast ? state.x : 0;
+      let lookY = pointerWasLast ? state.y : 0;
+      if (idleElapsed >= 0) [lookX, lookY] = getIdleLook(idleElapsed);
       const ease = 1 - Math.exp(-elapsed / 240);
       yaw += (lookX * 32 - yaw) * ease;
       pitch += (-lookY * 19 - pitch) * ease;
@@ -191,19 +192,13 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
     }
 
     window.addEventListener("pointermove", track, { passive: true });
-    document.documentElement.addEventListener("pointerleave", reset);
-    form?.addEventListener("input", type);
-    input?.addEventListener("pointerenter", enterInput);
-    input?.addEventListener("pointerleave", leaveInput);
+    input?.addEventListener("input", type);
     frame = requestAnimationFrame(draw);
     return () => {
       cancelAnimationFrame(frame);
       face.style.removeProperty("transform");
       window.removeEventListener("pointermove", track);
-      document.documentElement.removeEventListener("pointerleave", reset);
-      form?.removeEventListener("input", type);
-      input?.removeEventListener("pointerenter", enterInput);
-      input?.removeEventListener("pointerleave", leaveInput);
+      input?.removeEventListener("input", type);
     };
   }, [landed, panelRef, reducedMotion]);
 
