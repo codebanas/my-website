@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import BrandMark from "./brand-mark";
 import styles from "./account-sheet.module.css";
 
 const authUrl = "https://mzfeyfnshuvtscfqwtud.supabase.co/auth/v1";
@@ -482,7 +483,16 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
             event.clientY < box.top || event.clientY > box.bottom) dismiss();
       } }}>
       <div className={styles.layout}>
-        <div className={styles.art} aria-hidden="true" />
+        <aside className={styles.art} aria-label="Getting started with Codebanas">
+          <div className={styles.artBrand}>
+            <BrandMark />
+            <span>Codebanas™</span>
+          </div>
+          <div className={styles.artGuide}>
+            <h2>Get started with Codebanas</h2>
+            <p>Type <code>/getstarted</code> in the CLI or ask Vayn to walk you through setup.</p>
+          </div>
+        </aside>
         <button type="button" className={styles.close} autoFocus onClick={dismiss} aria-label="Close account window">×</button>
         <section className={styles.body}>
           {passwordReset ? <>

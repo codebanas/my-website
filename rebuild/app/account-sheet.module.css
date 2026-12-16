@@ -53,10 +53,48 @@
 }
 
 .art {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(20px, 2.5vw, 32px);
   border-radius: 16px;
   background:
-    url("/cli/account-outline.svg?v=1a25cc0e64") center / 128px auto no-repeat,
+    linear-gradient(to bottom, rgb(5 5 5 / 35%), transparent 25%, transparent 55%, rgb(5 5 5 / 65%)),
     #171717 url("/cli/signup-gradient.webp?v=cf307f6ddc") center / cover no-repeat;
+  color: var(--color-text);
+}
+
+.artBrand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: var(--weight-medium) 14px / 24px var(--font-geist-sans);
+}
+
+.artGuide {
+  max-width: 36ch;
+}
+
+.artGuide h2 {
+  margin: 0;
+  font-size: var(--heading-size);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -.025em;
+  line-height: 1.2;
+}
+
+.artGuide p {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.artGuide code {
+  white-space: nowrap;
+  font-size: .95em;
+  font-weight: var(--weight-medium);
 }
 
 .body h2 { margin: 0; font-size: var(--heading-size); font-weight: var(--weight-semibold); letter-spacing: -.025em; }
