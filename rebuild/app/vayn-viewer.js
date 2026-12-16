@@ -38,12 +38,12 @@ const faceParts = [
 ];
 
 const lightingDefaults = {
-  face: "#ededed", edge: "#bcbcbc", key: "#ffffff", shade: "#161616",
+  face: "#ededed", edge: "#ededed", key: "#ffffff", shade: "#161616",
   rim: "#ffffff", glow: "#ffffff", backdrop: "#b8c8ff",
-  brightness: 100, edgeBrightness: 100, opacity: 100,
-  keyStrength: 0, shadeStrength: 0, angle: 135, spread: 100,
-  rimStrength: 0, rimWidth: 1, glowStrength: 0, glowRadius: 12,
-  glowX: 0, glowY: 0, backdropStrength: 0, backdropSize: 70,
+  brightness: 100, edgeBrightness: 150, opacity: 100,
+  keyStrength: 0, shadeStrength: 50, angle: 180, spread: 140,
+  rimStrength: 0, rimWidth: 1, glowStrength: 0, glowRadius: 0,
+  glowX: 0, glowY: 0, backdropStrength: 0, backdropSize: 20,
 };
 
 const lightingGroups = [
