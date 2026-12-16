@@ -384,9 +384,31 @@
   line-height: 16px;
 }
 .passwordHint:empty { display: none; }
-.body .passwordHint[data-met="true"], .successCheck { color: #99eab2; }
+.body .passwordHint[data-met="true"] { color: #99eab2; }
 .passwordHint + label { margin-top: 10px; }
-.successCheck { font-size: 24px; line-height: 1; }
 
 .plainPasswordControl { display: contents; }
 .form .plainPasswordControl + label { margin-top: 10px; }
+
+.sheet[data-recovery-status="true"] { --sheet-surface: #141518; }
+
+.body .recoveryStatus {
+  --status-color: #99eab2;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.body .recoveryStatus[data-tone="error"] { --status-color: #f28b82; }
+.recoveryFace { justify-self: center; color: var(--status-color); }
+
+.recoveryBubble {
+  display: grid;
+  gap: 8px;
+  padding: 20px 16px;
+  border: 1px solid var(--status-color);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--status-color) 20%, transparent);
+}
+
+.body .recoveryBubble h2 { font-weight: var(--weight-bold, 700); }
+.body .recoveryBubble p { color: #e0e0e0; }
