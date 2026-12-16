@@ -8,23 +8,27 @@ const publicKey = "sb_publishable_E7jf_ZXQvNl7ul_kPgsooQ_jo2EpEpK";
 const verifierKey = "codebanas-auth-verifier";
 const sessionKey = "codebanas-auth-session";
 
-async function authRequest(path, body) {
+async function authRequest(path, { method = "GET", body, token } = {}) {
   const response = await fetch(authUrl + path, {
-    headers: { apikey: publicKey, "Content-Type": "application/json" },
-    ...(body && { method: "POST", body: JSON.stringify(body) }),
+    method,
+    headers: {
+      apikey: publicKey,
+      "Content-Type": "application/json",
+      ...(token && { Authorization: "Bearer " + token }),
+    },
+    body: body ? JSON.stringify(body) : undefined,
   });
   const result = await response.json();
-  if (!response.ok) throw new Error(result.msg || result.message || result.error_description || "Account request failed. Try again.");
+  if (!response.ok) {
+    const error = new Error(result.msg || result.message || result.error_description || "Account request failed. Try again.");
+    error.code = result.error_code || result.code;
+    error.status = response.status;
+    throw error;
+  }
   return result;
 }
 
-async function startAuth(provider, email) {
-  if (provider) {
-    const settings = await authRequest("/settings");
-    if (!settings.external?.[provider]) {
-      throw new Error(`${provider === "google" ? "Google" : "Apple"} sign-in isn’t available yet. You can continue with email.`);
-    }
-  }
+async function createAccount(email, password) {
   const verifier = Array.from(crypto.getRandomValues(new Uint8Array(32)),
     byte => byte.toString(16).padStart(2, "0")).join("");
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
@@ -32,30 +36,57 @@ async function startAuth(provider, email) {
     .replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
   const redirect = new URL("/", window.location.origin);
   localStorage.setItem(verifierKey, verifier);
-  if (provider) {
-    const params = new URLSearchParams({
-      provider, redirect_to: redirect.href, code_challenge: challenge, code_challenge_method: "s256",
-    });
-    window.location.assign(authUrl + "/authorize?" + params);
-    return;
-  }
-  await authRequest("/otp?redirect_to=" + encodeURIComponent(redirect.href), {
-    email, create_user: true, code_challenge: challenge, code_challenge_method: "s256",
+  return authRequest("/signup?redirect_to=" + encodeURIComponent(redirect.href), {
+    method: "POST",
+    body: { email, password, code_challenge: challenge, code_challenge_method: "s256" },
   });
 }
 
 function rememberSession(session) {
-  localStorage.setItem(sessionKey, JSON.stringify({
+  const saved = {
     access_token: session.access_token,
     refresh_token: session.refresh_token,
     expires_at: Date.now() + session.expires_in * 1000,
-  }));
+  };
+  localStorage.setItem(sessionKey, JSON.stringify(saved));
+  return saved;
+}
+
+async function currentSession(stored) {
+  if (stored.expires_at > Date.now() + 30000) return stored;
+  const session = await authRequest("/token?grant_type=refresh_token", {
+    method: "POST", body: { refresh_token: stored.refresh_token },
+  });
+  return rememberSession(session);
 }
 
 export function useAccount() {
-  const [signedIn, setSignedIn] = useState(false);
+  const [user, setUser] = useState(null);
   const [authError, setAuthError] = useState("");
   const started = useRef(false);
+
+  async function acceptSession(session) {
+    const stored = rememberSession(session);
+    setUser(session.user || await authRequest("/user", { token: stored.access_token }));
+    setAuthError("");
+  }
+
+  async function verifyPhone(phone, code) {
+    const saved = JSON.parse(localStorage.getItem(sessionKey));
+    if (!saved) throw new Error("Your session expired. Reopen Codebanas and sign in again.");
+    const stored = await currentSession(saved);
+    const result = await authRequest("/verify", {
+      method: "POST", token: stored.access_token,
+      body: { phone, token: code, type: "phone_change" },
+    });
+    if (result.access_token) rememberSession(result);
+    const verified = await authRequest("/user", { token: result.access_token || stored.access_token });
+    if (!verified.phone_confirmed_at || verified.phone?.replace(/^\+/, "") !== phone.slice(1)) {
+      throw new Error("Your number hasn’t been verified. Request a new code and try again.");
+    }
+    setUser(verified);
+    setAuthError("");
+  }
 
   useEffect(() => {
     if (started.current) return;
@@ -70,36 +101,57 @@ export function useAccount() {
         if (failure) url.hash = "";
         history.replaceState(history.state, "", url);
         localStorage.removeItem(verifierKey);
-        if (failure) throw new Error("Sign-in couldn’t finish. Please try again.");
-        const session = await authRequest("/token?grant_type=pkce", { auth_code: code, code_verifier: verifier });
-        rememberSession(session);
-        setSignedIn(true);
+        if (failure) throw new Error("This confirmation link couldn’t be used. Try signing in after confirming your email.");
+        const session = await authRequest("/token?grant_type=pkce", {
+          method: "POST", body: { auth_code: code, code_verifier: verifier },
+        });
+        await acceptSession(session);
         return;
       }
-      const stored = JSON.parse(localStorage.getItem(sessionKey) || "null");
-      if (!stored?.refresh_token) return;
-      if (stored.expires_at <= Date.now()) {
-        const session = await authRequest("/token?grant_type=refresh_token", { refresh_token: stored.refresh_token });
-        rememberSession(session);
-      }
-      setSignedIn(true);
+      const saved = JSON.parse(localStorage.getItem(sessionKey) || "null");
+      if (!saved?.refresh_token) return;
+      const session = await currentSession(saved);
+      setUser(await authRequest("/user", { token: session.access_token }));
     }
     restore().catch(error => {
-      localStorage.removeItem(sessionKey);
+      if (error.status === 401 || error.status === 400) localStorage.removeItem(sessionKey);
       setAuthError(error.message || "Sign-in couldn’t finish. Please try again.");
     });
   }, []);
 
-  return { signedIn, authError };
+  return { signedIn: Boolean(user?.email_confirmed_at && user?.phone_confirmed_at), user, authError, acceptSession, verifyPhone };
 }
 
-export default function AccountSheet({ composerRef, serverError, onClose }) {
+const titles = {
+  email: "Create your account",
+  password: "Set your password",
+  confirmation: "Check your email",
+  phone: "Verify your mobile number",
+  code: "Enter your verification code",
+  signin: "Sign in to Codebanas",
+};
+const descriptions = {
+  email: "Enter your email address to get started.",
+  password: "Use at least 8 characters.",
+  phone: "We’ll text you a six-digit code.",
+  signin: "Use the email and password for your account.",
+};
+
+export default function AccountSheet({ composerRef, account, serverError, onClose }) {
   const dialog = useRef(null);
+  const title = useRef(null);
+  const lastStep = useRef(null);
   const [closing, setClosing] = useState(false);
+  const [step, setStep] = useState("email");
   const [email, setEmail] = useState("");
-  const [pending, setPending] = useState("");
-  const [message, setMessage] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmation, setConfirmation] = useState("");
+  const [number, setNumber] = useState("");
+  const [code, setCode] = useState("");
+  const [pending, setPending] = useState(false);
   const [error, setError] = useState(serverError);
+  const activeStep = account.user && step !== "code" ? "phone" : step;
+  const stepIndex = { email: 0, password: 1, confirmation: 2, phone: 3, code: 3 }[activeStep];
 
   useEffect(() => {
     const sheet = dialog.current;
@@ -122,17 +174,82 @@ export default function AccountSheet({ composerRef, serverError, onClose }) {
     else setClosing(true);
   }
 
-  async function submit(provider) {
-    setPending(provider || "email");
-    setMessage("");
+  useEffect(() => {
+    if (lastStep.current && lastStep.current !== activeStep) title.current?.focus({ preventScroll: true });
+    lastStep.current = activeStep;
+  }, [activeStep]);
+
+  function goTo(next) {
     setError("");
+    if (next !== "password" && next !== "signin") {
+      setPassword("");
+      setConfirmation("");
+    }
+    setStep(next);
+  }
+
+  async function sendCode() {
+    const phone = number.replace(/[\s().-]/g, "");
+    if (!/^\+[1-9]\d{7,14}$/.test(phone)) throw new Error("Enter a mobile number with its country code, such as +1 for the US.");
+    const saved = JSON.parse(localStorage.getItem(sessionKey));
+    if (!saved) throw new Error("Your session expired. Reopen Codebanas and sign in again.");
+    const session = await currentSession(saved);
     try {
-      await startAuth(provider, email.trim());
-      if (!provider) setMessage("Check your inbox for a link to continue. Open it in this browser.");
+      await authRequest("/user", { method: "PUT", token: session.access_token, body: { phone, channel: "sms" } });
     } catch (failure) {
-      setError(failure.message || "Something went wrong. Try again.");
+      if (failure.code === "phone_provider_disabled" || failure.code === "sms_send_failed" || /SMS provider/i.test(failure.message)) {
+        throw new Error("Codebanas couldn’t send a text right now. Please try again later.");
+      }
+      throw failure;
+    }
+    setNumber(phone);
+    setCode("");
+    goTo("code");
+  }
+
+  async function submit(event) {
+    event.preventDefault();
+    if (pending || closing) return;
+    setError("");
+    if (activeStep === "email") {
+      setEmail(email.trim());
+      goTo("password");
+      return;
+    }
+    if (activeStep === "password" && password !== confirmation) {
+      setError("The passwords don’t match.");
+      return;
+    }
+    setPending(true);
+    try {
+      switch (activeStep) {
+        case "password": {
+          const result = await createAccount(email, password);
+          if (result.access_token) await account.acceptSession(result);
+          goTo(result.access_token ? "phone" : "confirmation");
+          break;
+        }
+        case "signin": {
+          const result = await authRequest("/token?grant_type=password", {
+            method: "POST", body: { email: email.trim(), password },
+          });
+          await account.acceptSession(result);
+          goTo("phone");
+          break;
+        }
+        case "phone":
+          await sendCode();
+          break;
+        case "code":
+          await account.verifyPhone(number, code);
+          break;
+      }
+    } catch (failure) {
+      setError(failure.code === "email_not_confirmed"
+        ? "Confirm your email from the link we sent, then sign in again."
+        : failure.message || "Something went wrong. Try again.");
     } finally {
-      setPending("");
+      setPending(false);
     }
   }
 
@@ -150,39 +267,75 @@ export default function AccountSheet({ composerRef, serverError, onClose }) {
         <button type="button" className={styles.close} autoFocus onClick={dismiss} aria-label="Close account window">×</button>
         <section className={styles.body}>
           <header>
-            <h2 id="account-title">Welcome to Codebanas</h2>
-            <p>Create an account to get started.</p>
+            {stepIndex !== undefined && <ol className={styles.progress} aria-label="Account setup progress">
+              {["Email", "Password", "Confirm", "Phone"].map((label, index) => (
+                <li key={label} aria-current={index === stepIndex ? "step" : undefined}
+                  data-complete={index < stepIndex}>{label}</li>
+              ))}
+            </ol>}
+            <h2 id="account-title" ref={title} tabIndex={-1}>{titles[activeStep]}</h2>
+            {descriptions[activeStep] && <p>{descriptions[activeStep]}</p>}
+            {activeStep === "confirmation" && <p>Open the confirmation link sent to <strong>{email}</strong> in this browser to continue.</p>}
+            {activeStep === "code" && <p>Enter the code sent to <strong>{number}</strong>.</p>}
           </header>
-          <div className={styles.providers}>
-            <button type="button" disabled={Boolean(pending)} onClick={() => submit("google")}>
-              <svg viewBox="0 0 48 48" width="16" height="16" aria-hidden="true">
-                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.2 3.6l6.85-6.85C35.89 2.38 30.46 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.2C12.43 13.72 17.74 9.5 24 9.5Z"/>
-                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.22 5.48-4.73 7.18l7.8 6.06c4.56-4.22 6.97-10.43 6.97-17.71Z"/>
-                <path fill="#FBBC05" d="M10.53 28.58a14.4 14.4 0 0 1 0-9.16l-7.97-6.2a24 24 0 0 0 0 21.56Z"/>
-                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.74l-7.8-6.06c-2.17 1.45-4.94 2.3-8.11 2.3-6.26 0-11.57-4.22-13.47-9.92l-7.97 6.2C6.51 42.62 14.62 48 24 48Z"/>
-              </svg>
-              Continue with Google
+          {activeStep !== "confirmation" && <form className={styles.form} onSubmit={submit} aria-busy={pending}>
+            {(activeStep === "email" || activeStep === "signin") && <>
+              <label htmlFor="account-email">Email</label>
+              <input id="account-email" name="email" type="email" autoComplete="email" placeholder="you@example.com"
+                required maxLength={254} value={email} onChange={event => setEmail(event.target.value)} />
+            </>}
+            {(activeStep === "password" || activeStep === "signin") && <>
+              {activeStep === "password" && <p className={styles.accountEmail}>{email}</p>}
+              <label htmlFor="account-password">Password</label>
+              <input id="account-password" name="password" type="password"
+                autoComplete={activeStep === "signin" ? "current-password" : "new-password"}
+                required minLength={activeStep === "password" ? 8 : undefined}
+                value={password} onChange={event => setPassword(event.target.value)} />
+            </>}
+            {activeStep === "password" && <>
+              <label htmlFor="account-confirm">Confirm password</label>
+              <input id="account-confirm" name="confirm-password" type="password" autoComplete="new-password"
+                required minLength={8} value={confirmation} onChange={event => setConfirmation(event.target.value)} />
+            </>}
+            {activeStep === "phone" && <>
+              <label htmlFor="account-phone">Mobile number</label>
+              <input id="account-phone" name="phone" type="tel" autoComplete="tel" placeholder="+1 555 123 4567"
+                required maxLength={24} value={number} onChange={event => setNumber(event.target.value)} />
+              <p className={styles.hint}>Include your country code.</p>
+            </>}
+            {activeStep === "code" && <>
+              <label htmlFor="account-code">SMS code</label>
+              <input id="account-code" name="code" type="text" inputMode="numeric" autoComplete="one-time-code"
+                required pattern="[0-9]{6}" maxLength={6} value={code}
+                onChange={event => setCode(event.target.value.replace(/[^0-9]/g, ""))} />
+            </>}
+            {error && <p className={styles.error} role="alert">{error}</p>}
+            <button className={styles.primary} disabled={pending || closing}>
+              {pending ? "Please wait…" : {
+                email: "Continue", password: "Create an account", signin: "Sign in", phone: "Send code", code: "Verify number",
+              }[activeStep]}
             </button>
-            <button type="button" disabled={Boolean(pending)} onClick={() => submit("apple")}>
-              <svg width="20" height="20" viewBox="3 1 18 22" fill="currentColor" aria-hidden="true">
-                <path d="M17.1 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.7 0-1.9-.9-3.1-.8-1.6 0-3.1.9-3.9 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.2-.8s2 .8 3.2.8c1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.7-1.1-2.7-3.9ZM14.8 5.4c.7-.9 1.2-2.1 1.1-3.3-1.1.1-2.4.8-3.1 1.7-.7.8-1.3 2-1.1 3.2 1.2.1 2.4-.6 3.1-1.6Z"/>
-              </svg>
-              Continue with Apple
-            </button>
+          </form>}
+          <div className={styles.secondary}>
+            {activeStep === "email" && <button type="button" onClick={() => goTo("signin")}>Already have an account? <strong>Sign in</strong></button>}
+            {activeStep === "signin" && <button type="button" disabled={pending} onClick={() => goTo("email")}>Create an account</button>}
+            {activeStep === "password" && <button type="button" disabled={pending} onClick={() => goTo("email")}>Change email</button>}
+            {activeStep === "confirmation" && <button type="button" onClick={() => goTo("signin")}>Already confirmed? <strong>Sign in</strong></button>}
+            {activeStep === "code" && <>
+              <button type="button" disabled={pending} onClick={() => goTo("phone")}>Change number</button>
+              <button type="button" disabled={pending} onClick={async () => {
+                setError("");
+                setPending(true);
+                try { await sendCode(); }
+                catch (failure) { setError(failure.message); }
+                finally { setPending(false); }
+              }}>Resend code</button>
+            </>}
           </div>
-          <div className={styles.divider}>or</div>
-          <form className={styles.form} onSubmit={event => { event.preventDefault(); submit(); }}>
-            <label htmlFor="account-email">Email</label>
-            <input id="account-email" name="email" type="email" autoComplete="email" placeholder="Enter your email" maxLength={254}
-              required value={email} onChange={event => setEmail(event.target.value)} />
-            <button className={styles.primary} disabled={Boolean(pending)}>{pending === "email" ? "Sending link…" : "Create an account"}</button>
-          </form>
-          {error && <p className={styles.error} role="alert">{error}</p>}
-          {message && <p className={styles.confirmation} role="status">{message}</p>}
-          <footer className={styles.note}>
+          {(activeStep === "email" || activeStep === "password") && <footer className={styles.note}>
             By using the Codebanas CLI, you agree to the <strong>Terms of Use</strong>.
             {" "}Our <strong>Privacy Policy</strong> explains how we handle your information.
-          </footer>
+          </footer>}
         </section>
       </div>
     </dialog>

@@ -996,9 +996,13 @@ function FeatureUpgrade({ feature }) {
 }
 
 export default function HomePage() {
-  const { signedIn, authError } = useAccount();
+  const account = useAccount();
+  const { signedIn, authError, user } = account;
   const [accountOpen, setAccountOpen] = useState(false);
   const [dismissedAuthError, setDismissedAuthError] = useState(false);
+  useEffect(() => {
+    if (user && !signedIn) setAccountOpen(true);
+  }, [signedIn, user]);
   const [menuView, setMenuView] = useState(null);
   const menuOpen = menuView !== null;
   const voiceUpgradeOpen = menuView === "voice";
@@ -1558,7 +1562,7 @@ export default function HomePage() {
           </section>
       </main>
       {!signedIn && (accountOpen || (authError && !dismissedAuthError)) && (
-        <AccountSheet composerRef={commandPanelRef} serverError={dismissedAuthError ? "" : authError}
+        <AccountSheet composerRef={commandPanelRef} account={account} serverError={dismissedAuthError ? "" : authError}
           onClose={() => { setAccountOpen(false); if (authError) setDismissedAuthError(true); }} />
       )}
     </>
