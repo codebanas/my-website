@@ -216,7 +216,7 @@ export default function AccountSheet({ composerRef, initialSignIn = false, serve
     try {
       await startAuth(undefined, emailConfirmation.email, undefined, true);
       waitForConfirmation(emailConfirmation.email);
-      setMessage("Link sent. Open the newest email in this browser.");
+      setMessage("If your email still needs confirmation, a new link is on its way. If you already confirmed it, sign in below.");
     } catch (failure) {
       setError(failure.message || "We couldn’t resend the link. Try again in a moment.");
     } finally {
@@ -309,6 +309,17 @@ export default function AccountSheet({ composerRef, initialSignIn = false, serve
             </p>
             <p className={styles.accountSwitch}>
               <button type="button" disabled={Boolean(pending)} onClick={changeEmail}>Change email</button>
+            </p>
+            <p className={styles.accountSwitch}>
+              Already confirmed?{" "}
+              <button type="button" disabled={Boolean(pending)} onClick={() => {
+                setEmail(emailConfirmation.email);
+                setEmailConfirmation(null);
+                setPasswordStep(false);
+                setSignIn(true);
+                setError("");
+                setMessage("");
+              }}>Sign in</button>
             </p>
             {error && <p className={styles.error} role="alert">{error}</p>}
             {message && <p className={styles.confirmation} role="status">{message}</p>}
