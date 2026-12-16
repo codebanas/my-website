@@ -407,11 +407,9 @@ export default function AccountSheet({ composerRef, initialSignIn = false, serve
           </> : <>
           <header>
             <h2 id="account-title">{recoverySession ? "Reset your password" : passwordStep ? (signIn ? "Enter your password" : "Set your password") : signIn ? "Sign in to Codebanas" : "Welcome to Codebanas"}</h2>
-            {signIn && passwordStep ? (
-              <p className={styles.signInIdentity}>Signing in as <strong>{email}</strong>{" "}
-                <button type="button" className={styles.textAction} disabled={Boolean(pending)} onClick={editEmail}>Edit</button>
-              </p>
-            ) : <p>{passwordStep ? "Use at least 8 characters to secure your account." : signIn ? "Enter your email address to continue." : "Create an account to get started."}</p>}
+            <p>{passwordStep
+              ? (signIn ? "Use the password you set for this account." : "Use at least 8 characters to secure your account.")
+              : signIn ? "Enter your email address to continue." : "Create an account to get started."}</p>
           </header>
           {!passwordStep && <>
           <div className={styles.providers}>
@@ -434,12 +432,11 @@ export default function AccountSheet({ composerRef, initialSignIn = false, serve
           <div className={styles.divider}>or</div>
           </>}
           <form className={styles.form} onSubmit={event => { event.preventDefault(); submit(); }}>
-            {!recoverySession && !(signIn && passwordStep) && <>
+            {!recoverySession && <>
             <label htmlFor="account-email">Email</label>
-            <input ref={emailField} id="account-email" name="email" type="email" autoComplete="email" placeholder="Enter your email" maxLength={254}
+            <input ref={emailField} id="account-email" name="email" type="email" autoComplete={signIn ? "username" : "email"} readOnly={signIn && passwordStep} placeholder="Enter your email" maxLength={254}
               required value={email} onChange={event => setEmail(event.target.value)} />
             </>}
-            {signIn && passwordStep && <input type="hidden" name="email" autoComplete="username" value={email} />}
             {passwordStep && <>
               <div className={styles.passwordLabel}>
                 <label htmlFor="account-password">{recoverySession ? "New password" : "Password"}</label>
@@ -461,6 +458,12 @@ export default function AccountSheet({ composerRef, initialSignIn = false, serve
           </form>
           {error && <p className={styles.error} role="alert">{error}</p>}
           {message && <p className={styles.confirmation} role="status">{message}</p>}
+          {signIn && passwordStep && <p className={styles.accountSwitch}>
+            <button type="button" disabled={Boolean(pending)} onClick={() => {
+              editEmail();
+              emailField.current?.focus({ preventScroll: true });
+            }}>Change email</button>
+          </p>}
           {!recoverySession && !signIn && passwordStep && <p className={styles.accountSwitch}>
             <button type="button" disabled={Boolean(pending)} onClick={() => {
               setPasswordStep(false);
