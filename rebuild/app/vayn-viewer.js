@@ -115,11 +115,13 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
       const headingTop = headingBottom - headingElement.getBoundingClientRect().height;
       const navBottom = Math.max(viewportTop, nav?.getBoundingClientRect().bottom ?? viewportTop);
       const available = Math.max(0, headingTop - navBottom);
-      const width = compact ? 128 : 224;
-      const height = compact ? 128 : 244;
-      const scale = Math.max(0, Math.min(1, (visibleRight - visibleLeft) / width, (available - 24) / height));
+      const width = compact ? 96 : 192;
+      const height = compact ? 96 : 212;
+      const preferredGap = compact ? 32 : 48;
+      const faceGap = Math.min(preferredGap, Math.max(0, (available - 16) / 4));
+      const scale = Math.max(0, Math.min(1, (visibleRight - visibleLeft) / width, (available - faceGap - 16) / height));
       const faceHeight = height * scale;
-      const faceBottom = (navBottom + headingTop + faceHeight) / 2;
+      const faceBottom = headingTop - faceGap;
       overlay.style.left = `${(visibleLeft + visibleRight) / 2}px`;
       overlay.style.bottom = `${window.innerHeight - faceBottom}px`;
       overlay.style.width = `${width * scale}px`;
