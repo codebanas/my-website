@@ -1603,10 +1603,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                     <span className={styles.aiModeIcon} aria-hidden="true">
                       {vaynOpen ? "/" : <img src="/cli/vayn-toolbar-face.svg" alt="" width="14" height="13" />}
                     </span>
-                    <span className={styles.aiModeLabel}>
-                      <span hidden={vaynOpen}>Vayn</span>
-                      <span hidden={!vaynOpen}>CLI</span>
-                    </span>
+                    <span>{vaynOpen ? "CLI Mode" : "AI Mode"}</span>
                   </button>
                   {command.trim() || running ? (
                     <button className={styles.submit} type="submit" aria-label={running ? "Loading command" : "Run command"} aria-busy={running} disabled={running}>
