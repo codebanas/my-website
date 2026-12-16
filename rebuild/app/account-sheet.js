@@ -298,7 +298,7 @@ export default function AccountSheet({ composerRef, initialSignIn = false, serve
           {emailConfirmation ? <>
             <header>
               <h2 id="account-title" ref={confirmationTitle} tabIndex={-1}>Check your email</h2>
-              <p>We sent a confirmation link to <strong className={styles.confirmationAddress}>{emailConfirmation.email}</strong>. Open it in this browser to continue setting up your account.</p>
+              <p>We sent a confirmation link to <strong className={styles.confirmationAddress}>{emailConfirmation.email}</strong>. Click it to finish setting up your account.</p>
             </header>
             <button type="button" className={styles.primary} onClick={openInbox}>Open email</button>
             <p className={styles.accountSwitch}>
