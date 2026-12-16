@@ -93,55 +93,12 @@ function VaynGeometry() {
   ));
 }
 
-function glassEnvironment(renderer) {
-  const map = document.createElement("canvas");
-  map.width = 1024;
-  map.height = 512;
-  const ctx = map.getContext("2d");
-  ctx.fillStyle = "#05070a";
-  ctx.fillRect(0, 0, map.width, map.height);
-  const panels = [
-    [24, 45, 42, 370, "#00b8ff", "#ffffff"],
-    [105, 75, 82, 320, "#253dff", "#81e8ff"],
-    [246, 20, 30, 440, "#ffffff", "#e3eeff"],
-    [350, 100, 55, 270, "#ff9a25", "#fff4c6"],
-    [465, 62, 34, 330, "#fc36b7", "#b9a4ff"],
-    [580, 24, 90, 390, "#435dff", "#f1fcff"],
-    [760, 65, 26, 380, "#27ffc5", "#e5ffff"],
-    [880, 18, 42, 440, "#ffad52", "#ffffff"],
-  ];
-  for (const [x, y, w, h, tint, highlight] of panels) {
-    const gradient = ctx.createLinearGradient(x, y, x + w, y);
-    gradient.addColorStop(0, "transparent");
-    gradient.addColorStop(.16, tint);
-    gradient.addColorStop(.48, highlight);
-    gradient.addColorStop(.72, tint);
-    gradient.addColorStop(1, "transparent");
-    ctx.fillStyle = gradient;
-    ctx.fillRect(x, y, w, h);
-  }
-  const softbox = ctx.createLinearGradient(0, 0, 0, 100);
-  softbox.addColorStop(0, "#f5f9ff");
-  softbox.addColorStop(.18, "#b7d8f8");
-  softbox.addColorStop(1, "transparent");
-  ctx.fillStyle = softbox;
-  ctx.fillRect(0, 0, 1024, 100);
-  const texture = new THREE.CanvasTexture(map);
-  texture.mapping = THREE.EquirectangularReflectionMapping;
-  texture.colorSpace = THREE.SRGBColorSpace;
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const environment = pmrem.fromEquirectangular(texture);
-  texture.dispose();
-  pmrem.dispose();
-  return environment;
-}
-
 function usePrismaticGlass(canvasRef, faceRef, pose) {
   useEffect(() => {
     const canvas = canvasRef.current;
     const fallback = faceRef.current;
     if (!canvas || !fallback) return;
-    let renderer, environment, material, frame, observer;
+    let renderer, material, frame, observer;
     const geometries = [];
     let stopped = false;
     const showFallback = () => {
@@ -154,7 +111,6 @@ function usePrismaticGlass(canvasRef, faceRef, pose) {
       observer?.disconnect();
       for (const geometry of geometries) geometry.dispose();
       material?.dispose();
-      environment?.dispose();
       renderer?.dispose();
       showFallback();
     }
@@ -165,18 +121,60 @@ function usePrismaticGlass(canvasRef, faceRef, pose) {
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.35;
       const scene = new THREE.Scene();
-      environment = glassEnvironment(renderer);
-      scene.environment = environment.texture;
-      scene.environmentIntensity = 2.2;
-      scene.environmentRotation.y = .42;
-      material = new THREE.MeshPhysicalMaterial({
-        color: 0xf4fbff, metalness: 0, roughness: .075,
-        transmission: .98, thickness: .18, ior: 1.52,
-        dispersion: 1.8, iridescence: .65, iridescenceIOR: 1.45,
-        iridescenceThicknessRange: [160, 490],
-        clearcoat: 1, clearcoatRoughness: .055,
-        attenuationColor: 0xe3efff, attenuationDistance: 2,
-        envMapIntensity: 2,
+      material = new THREE.ShaderMaterial({
+        vertexShader: `
+          varying vec3 vNormal;
+          varying vec3 vWorld;
+          void main() {
+            vNormal = normalize(mat3(modelMatrix) * normal);
+            vec4 world = modelMatrix * vec4(position, 1.0);
+            vWorld = world.xyz;
+            gl_Position = projectionMatrix * viewMatrix * world;
+          }
+        `,
+        fragmentShader: `
+          varying vec3 vNormal;
+          varying vec3 vWorld;
+          vec3 studio(vec3 d) {
+            d = normalize(d);
+            vec3 c = vec3(0.005, 0.008, 0.017);
+            float a = pow(max(0.0, dot(d, normalize(vec3(-0.75, 0.6, 0.35)))), 34.0);
+            float b = pow(max(0.0, dot(d, normalize(vec3(0.72, -0.35, 0.45)))), 40.0);
+            float e = pow(max(0.0, dot(d, normalize(vec3(0.25, 0.95, 0.15)))), 22.0);
+            float f = pow(max(0.0, dot(d, normalize(vec3(-0.25, -0.45, -0.85)))), 15.0);
+            float g = pow(max(0.0, dot(d, normalize(vec3(0.9, 0.1, -0.3)))), 20.0);
+            c += a * vec3(0.03, 1.45, 2.4);
+            c += b * vec3(2.3, 0.48, 0.045);
+            c += e * vec3(2.0, 2.15, 2.4);
+            c += f * vec3(0.45, 0.08, 1.25);
+            c += g * vec3(1.5, 0.12, 0.48);
+            return c;
+          }
+          void main() {
+            vec3 n = normalize(vNormal);
+            vec3 view = normalize(cameraPosition - vWorld);
+            float nv = clamp(dot(n, view), 0.0, 1.0);
+            float rim = pow(1.0 - nv, 0.72);
+            float fresnel = 0.04 + 0.96 * pow(1.0 - nv, 3.0);
+            vec3 reflected = reflect(-view, n);
+            vec3 redRay = refract(-view, n, 1.0 / 1.47);
+            vec3 greenRay = refract(-view, n, 1.0 / 1.52);
+            vec3 blueRay = refract(-view, n, 1.0 / 1.60);
+            vec3 dispersed = vec3(studio(redRay).r, studio(greenRay).g, studio(blueRay).b);
+            float angle = atan(n.y, n.x);
+            vec3 spectrum = 0.5 + 0.5 * cos(angle * 1.5 + vec3(0.0, 2.1, 4.2) + vWorld.z * 4.0);
+            float bevel = smoothstep(0.035, 0.72, 1.0 - abs(n.z));
+            float caustic = pow(max(0.0, sin(angle * 3.0 + vWorld.y * 2.8 + vWorld.x * 1.7)), 5.0);
+            vec3 center = vec3(0.004, 0.006, 0.010) + dispersed * 0.09;
+            vec3 glossy = studio(reflected) * (fresnel * 0.95 + bevel * 0.42);
+            vec3 prism = spectrum * (rim * 0.37 + bevel * 0.32) + dispersed * (rim * 0.3 + bevel * 0.21);
+            vec3 glint = vec3(0.84, 0.94, 1.0) * caustic * (rim * 0.8 + bevel * 0.38);
+            vec3 color = center + glossy + prism + glint;
+            color = color / (1.0 + color * 0.38);
+            gl_FragColor = vec4(color, 1.0);
+            #include <colorspace_fragment>
+          }
+        `,
       });
       const camera = new THREE.PerspectiveCamera(29, 1, .1, 30);
       camera.position.z = 4.8;
@@ -189,7 +187,7 @@ function usePrismaticGlass(canvasRef, faceRef, pose) {
         const shapes = parsed.paths.flatMap(item => item.toShapes(true));
         const geometry = new THREE.ExtrudeGeometry(shapes, {
           depth: 13, steps: 1, bevelEnabled: true,
-          bevelThickness: 6, bevelSize: 5, bevelSegments: 5, curveSegments: 12,
+          bevelThickness: 7, bevelSize: 6, bevelSegments: 7, curveSegments: 12,
         });
         geometry.computeBoundingBox();
         const center = geometry.boundingBox.getCenter(new THREE.Vector3());
