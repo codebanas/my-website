@@ -1380,6 +1380,11 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   const commandActive = commandFocused || command.length > 0;
   const hasCommandOutput = results.length > 0;
   const showResults = hasCommandOutput || running;
+  const showVayn = vaynOpen && !menuOpen && !showResults;
+
+  useEffect(() => {
+    if (showResults) setWelcomeErased(false);
+  }, [showResults]);
 
   useLayoutEffect(() => {
     if (!hasCommandOutput) return;
@@ -1414,10 +1419,10 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
           if (voiceUpgradeOpen) voiceButtonRef.current?.focus({ preventScroll: true });
         }}
       />
-      {vaynOpen && !menuOpen && (
+      {showVayn && (
         <VaynViewer
           panelRef={commandPanelRef}
-          canRise={showResults || welcomeErased}
+          canRise={welcomeErased}
           onClose={() => {
             setVaynOpen(false);
             aiButtonRef.current?.focus({ preventScroll: true });
@@ -1488,7 +1493,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
               </section>
             )}
           </div>
-        ) : <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} vaynOpen={vaynOpen} onWelcomeErased={setWelcomeErased} />}
+        ) : <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} vaynOpen={showVayn} onWelcomeErased={setWelcomeErased} />}
           <section ref={commandPanelRef} className={styles.composer} aria-label="Codebanas CLI"
             onClickCapture={event => {
               if (signedIn || !typeboxTrigger || accountButtonRef.current?.contains(event.target) || event.target.closest("[data-composer-toggle]")) return;
@@ -1592,7 +1597,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                     className={styles.aiButton}
                     data-composer-toggle
                     type="button"
-                    aria-controls={vaynOpen ? "vayn-recorder" : undefined}
+                    aria-controls={showVayn ? "vayn-recorder" : undefined}
                     aria-expanded={vaynOpen}
                     onClick={() => {
                       setMenuView(null);
