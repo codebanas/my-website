@@ -94,6 +94,7 @@
 
 .divider::before, .divider::after { content: ""; height: 1px; flex: 1; background: var(--color-control-border); }
 
+.form input + label { margin-top: 4px; }
 .form label { font-size: 12px; font-weight: var(--weight-medium); }
 .form input { min-width: 0; height: 44px; padding: 0 12px; background: var(--color-panel); color: var(--color-text); }
 .form input::placeholder { color: color-mix(in srgb, var(--color-text) 62%, transparent); }

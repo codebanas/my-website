@@ -18,7 +18,7 @@ async function authRequest(path, body) {
   return result;
 }
 
-async function startAuth(provider, email, signIn) {
+async function startAuth(provider, email, password) {
   if (provider) {
     const settings = await authRequest("/settings");
     if (!settings.external?.[provider]) {
@@ -39,9 +39,11 @@ async function startAuth(provider, email, signIn) {
     window.location.assign(authUrl + "/authorize?" + params);
     return;
   }
-  await authRequest("/otp?redirect_to=" + encodeURIComponent(redirect.href), {
-    email, create_user: !signIn, code_challenge: challenge, code_challenge_method: "s256",
-  });
+  const challengeFields = { code_challenge: challenge, code_challenge_method: "s256" };
+  const redirectQuery = "?redirect_to=" + encodeURIComponent(redirect.href);
+  return password
+    ? authRequest("/signup" + redirectQuery, { email, password, ...challengeFields })
+    : authRequest("/otp" + redirectQuery, { email, create_user: false, ...challengeFields });
 }
 
 function rememberSession(session) {
@@ -98,7 +100,15 @@ export default function AccountSheet({ composerRef, serverError, onClose }) {
   const [closing, setClosing] = useState(false);
   const [email, setEmail] = useState("");
   const [signIn, setSignIn] = useState(false);
+  const [passwordStep, setPasswordStep] = useState(false);
+  const [password, setPassword] = useState("");
+  const [confirmation, setConfirmation] = useState("");
   const emailField = useRef(null);
+  const passwordField = useRef(null);
+
+  useEffect(() => {
+    if (passwordStep) passwordField.current?.focus({ preventScroll: true });
+  }, [passwordStep]);
   const [pending, setPending] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState(serverError);
@@ -125,12 +135,34 @@ export default function AccountSheet({ composerRef, serverError, onClose }) {
   }
 
   async function submit(provider) {
+    if (pending) return;
+    if (!provider && !signIn && !passwordStep) {
+      setError("");
+      setMessage("");
+      setPasswordStep(true);
+      return;
+    }
+    if (passwordStep && password !== confirmation) {
+      setError("The passwords don’t match.");
+      return;
+    }
     setPending(provider || "email");
     setMessage("");
     setError("");
     try {
-      await startAuth(provider, email.trim(), signIn);
-      if (!provider) setMessage("Check your inbox for a link to continue. Open it in this browser.");
+      const result = await startAuth(provider, email.trim(), passwordStep ? password : undefined);
+      if (result?.access_token) {
+        rememberSession(result);
+        window.location.reload();
+        return;
+      }
+      if (passwordStep) {
+        setPassword("");
+        setConfirmation("");
+        setMessage("Check your inbox for a confirmation link. Open it in this browser to finish creating your account.");
+      } else if (!provider) {
+        setMessage("Check your inbox for a sign-in link. Open it in this browser.");
+      }
     } catch (failure) {
       setError(failure.message || "Something went wrong. Try again.");
     } finally {
@@ -152,9 +184,10 @@ export default function AccountSheet({ composerRef, serverError, onClose }) {
         <button type="button" className={styles.close} autoFocus onClick={dismiss} aria-label="Close account window">×</button>
         <section className={styles.body}>
           <header>
-            <h2 id="account-title">{signIn ? "Sign in to Codebanas" : "Welcome to Codebanas"}</h2>
-            <p>{signIn ? "Enter your email to receive a sign-in link." : "Create an account to get started."}</p>
+            <h2 id="account-title">{passwordStep ? "Set your password" : signIn ? "Sign in to Codebanas" : "Welcome to Codebanas"}</h2>
+            <p>{passwordStep ? "Use at least 8 characters to secure your account." : signIn ? "Enter your email to receive a sign-in link." : "Create an account to get started."}</p>
           </header>
+          {!passwordStep && <>
           <div className={styles.providers}>
             <button type="button" disabled={Boolean(pending)} onClick={() => submit("google")}>
               <svg viewBox="0 0 48 48" width="16" height="16" aria-hidden="true">
@@ -173,14 +206,36 @@ export default function AccountSheet({ composerRef, serverError, onClose }) {
             </button>
           </div>
           <div className={styles.divider}>or</div>
+          </>}
           <form className={styles.form} onSubmit={event => { event.preventDefault(); submit(); }}>
             <label htmlFor="account-email">Email</label>
             <input ref={emailField} id="account-email" name="email" type="email" autoComplete="email" placeholder="Enter your email" maxLength={254}
               required value={email} onChange={event => setEmail(event.target.value)} />
-            <button className={styles.primary} disabled={Boolean(pending)}>{pending === "email" ? "Sending link…" : signIn ? "Send sign-in link" : "Create an account"}</button>
+            {passwordStep && <>
+              <label htmlFor="account-password">Password</label>
+              <input ref={passwordField} id="account-password" name="password" type="password" autoComplete="new-password"
+                required minLength={8} value={password} onChange={event => setPassword(event.target.value)} />
+              <label htmlFor="account-confirm-password">Confirm password</label>
+              <input id="account-confirm-password" name="confirm-password" type="password" autoComplete="new-password"
+                required minLength={8} value={confirmation} onChange={event => setConfirmation(event.target.value)} />
+            </>}
+            <button className={styles.primary} disabled={Boolean(pending)}>
+              {pending === "email" ? (passwordStep ? "Creating account…" : "Sending link…")
+                : signIn ? "Send sign-in link" : passwordStep ? "Create an account" : "Continue"}
+            </button>
           </form>
           {error && <p className={styles.error} role="alert">{error}</p>}
           {message && <p className={styles.confirmation} role="status">{message}</p>}
+          {passwordStep ? <p className={styles.accountSwitch}>
+            <button type="button" disabled={Boolean(pending)} onClick={() => {
+              setPasswordStep(false);
+              setPassword("");
+              setConfirmation("");
+              setError("");
+              setMessage("");
+              emailField.current?.focus({ preventScroll: true });
+            }}>Go back</button>
+          </p> : <>
           <p className={styles.accountSwitch}>
             {signIn ? "New to Codebanas?" : "Already have an account?"}{" "}
             <button type="button" disabled={Boolean(pending)} onClick={() => {
@@ -194,6 +249,7 @@ export default function AccountSheet({ composerRef, serverError, onClose }) {
             By using the Codebanas CLI, you agree to the <strong>Terms of Use</strong>.
             {" "}Our <strong>Privacy Policy</strong> explains how we handle your information.
           </footer>
+          </>}
         </section>
       </div>
     </dialog>
