@@ -37,7 +37,11 @@ async function authRequest(path, body, token, method = "POST") {
     ...(body && { method, body: JSON.stringify(body) }),
   });
   const result = await response.json();
-  if (!response.ok) throw new Error(result.msg || result.message || result.error_description || "Account request failed. Try again.");
+  if (!response.ok) {
+    const error = new Error(result.msg || result.message || result.error_description || "Account request failed. Try again.");
+    error.code = result.error_code || result.code;
+    throw error;
+  }
   return result;
 }
 
@@ -192,6 +196,7 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
   const [pending, setPending] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState(serverError);
+  const [fieldErrors, setFieldErrors] = useState({});
 
   useEffect(() => {
     const sheet = dialog.current;
@@ -228,6 +233,7 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
   useEffect(() => {
     if (previousMode.current === signIn) return;
     previousMode.current = signIn;
+    setFieldErrors({});
     setPasswordStep(false);
     setPassword("");
     setConfirmation("");
@@ -282,6 +288,7 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
   }
 
   function changeEmail() {
+    setFieldErrors({});
     localStorage.removeItem(confirmationKey);
     setEmailConfirmation(null);
     setPasswordStep(false);
@@ -304,6 +311,7 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
   }
 
   function editEmail() {
+    setFieldErrors({});
     setPasswordStep(false);
     setPassword("");
     setConfirmation("");
@@ -326,17 +334,58 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
     }
   }
 
+  function reportFields(errors) {
+    setFieldErrors(errors);
+    const first = Object.keys(errors)[0];
+    if (first) dialog.current?.querySelector(`#account-${first}`)?.focus();
+  }
+
+  function clearFieldError(field) {
+    setFieldErrors(current => {
+      if (!current[field] && (field !== "password" || !current["confirm-password"])) return current;
+      const next = { ...current };
+      delete next[field];
+      if (field === "password") delete next["confirm-password"];
+      return next;
+    });
+  }
+
+  function fieldProps(field) {
+    return {
+      "aria-invalid": Boolean(fieldErrors[field]),
+      "aria-describedby": fieldErrors[field] ? `account-${field}-error` : undefined,
+    };
+  }
+
+  function fieldMessage(field) {
+    if (!fieldErrors[field]) return null;
+    return <p id={`account-${field}-error`} className={styles.fieldError} role="alert">{fieldErrors[field]}</p>;
+  }
+
   async function submit(provider) {
     if (pending) return;
     setMessage("");
     setError("");
+    if (!provider) {
+      const errors = {};
+      if (!recoverySession) {
+        if (!email.trim()) errors.email = "Enter your email address.";
+        else if (emailField.current?.validity.typeMismatch) errors.email = "Enter a valid email address, like you@example.com.";
+      }
+      if (passwordStep) {
+        if (!password) errors.password = recoverySession ? "Enter a new password." : "Enter your password.";
+        else if (!signIn && password.length < 8) errors.password = "Use at least 8 characters.";
+        if (!signIn) {
+          if (!confirmation) errors["confirm-password"] = "Confirm your password.";
+          else if (confirmation !== password) errors["confirm-password"] = "The passwords don’t match.";
+        }
+      }
+      reportFields(errors);
+      if (Object.keys(errors).length) return;
+    }
     if (!provider && !passwordStep) {
       setEmail(email.trim());
       setPasswordStep(true);
-      return;
-    }
-    if ((!signIn || recoverySession) && passwordStep && password !== confirmation) {
-      setError("The passwords don’t match.");
       return;
     }
     setPending(provider || "email");
@@ -366,7 +415,34 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
         waitForConfirmation(email.trim());
       }
     } catch (failure) {
-      setError(failure.message || "Something went wrong. Try again.");
+      switch (failure.code) {
+        case "email_address_invalid":
+        case "validation_failed":
+          if (failure.code === "email_address_invalid" || /email/i.test(failure.message)) {
+            reportFields({ email: "Enter a valid email address." });
+          } else {
+            setError(failure.message);
+          }
+          break;
+        case "weak_password":
+          reportFields({ password: failure.message || "Choose a stronger password." });
+          break;
+        case "same_password":
+          reportFields({ password: "Choose a password different from your current one." });
+          break;
+        case "invalid_credentials":
+          reportFields({ password: "The email or password is incorrect." });
+          break;
+        case "user_already_exists":
+        case "email_exists":
+          reportFields({ email: "An account already uses this email. Try signing in." });
+          break;
+        case "email_not_confirmed":
+          reportFields({ email: "Confirm your email address before signing in." });
+          break;
+        default:
+          setError(failure.message || "Something went wrong. Try again.");
+      }
     } finally {
       setPending("");
     }
@@ -451,11 +527,12 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
           </div>
           <div className={styles.divider}>or</div>
           </>}
-          <form className={styles.form} onSubmit={event => { event.preventDefault(); submit(); }}>
+          <form noValidate className={styles.form} onSubmit={event => { event.preventDefault(); submit(); }}>
             {!recoverySession && <>
             <label htmlFor="account-email">Email</label>
             <input ref={emailField} id="account-email" name="email" type="email" autoComplete={signIn ? "username" : "email"} readOnly={signIn && passwordStep} placeholder="Enter your email" maxLength={254}
-              required value={email} onChange={event => setEmail(event.target.value)} />
+              required {...fieldProps("email")} value={email} onChange={event => { setEmail(event.target.value); clearFieldError("email"); }} />
+            {fieldMessage("email")}
             </>}
             {passwordStep && <>
               <div className={styles.passwordLabel}>
@@ -464,11 +541,15 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
                   onClick={requestPasswordReset}>{pending === "recovery" ? "Sending…" : "Forgot password?"}</button>}
               </div>
               <input ref={passwordField} id="account-password" name="password" type="password" autoComplete={signIn ? "current-password" : "new-password"}
-                required minLength={signIn ? undefined : 8} value={password} onChange={event => setPassword(event.target.value)} />
+                required minLength={signIn ? undefined : 8} {...fieldProps("password")} value={password}
+                onChange={event => { setPassword(event.target.value); clearFieldError("password"); }} />
+              {fieldMessage("password")}
               {!signIn && <>
               <label htmlFor="account-confirm-password">Confirm password</label>
               <input id="account-confirm-password" name="confirm-password" type="password" autoComplete="new-password"
-                required minLength={8} value={confirmation} onChange={event => setConfirmation(event.target.value)} />
+                required minLength={8} {...fieldProps("confirm-password")} value={confirmation}
+                onChange={event => { setConfirmation(event.target.value); clearFieldError("confirm-password"); }} />
+              {fieldMessage("confirm-password")}
               </>}
             </>}
             <button className={styles.primary} disabled={Boolean(pending)}>
@@ -487,6 +568,7 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
           {!recoverySession && !signIn && passwordStep && <p className={styles.accountSwitch}>
             <button type="button" disabled={Boolean(pending)} onClick={() => {
               setPasswordStep(false);
+              setFieldErrors({});
               setPassword("");
               setConfirmation("");
               setError("");

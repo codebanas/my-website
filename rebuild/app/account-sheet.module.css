@@ -243,3 +243,23 @@
   text-underline-offset: 2px;
 }
 .textAction:hover { color: var(--color-interactive-hover); }
+
+.form input[aria-invalid="true"] {
+  border-color: #f87171;
+}
+
+.form input[aria-invalid="true"]:focus-visible {
+  outline-color: #f87171;
+}
+
+.body .fieldError {
+  margin: 0;
+  color: #fca5a5;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.form .fieldError + label,
+.form .fieldError + .passwordLabel {
+  margin-top: 10px;
+}
