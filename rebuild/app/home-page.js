@@ -4,7 +4,7 @@ import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState } from "r
 import dynamic from "next/dynamic";
 import { gsap } from "gsap";
 import Navigation from "./navigation";
-import AccountSheet, { signOutAccount, useAccount } from "./account-sheet";
+import AccountSheet, { AccountPreviewControls, signOutAccount, useAccount } from "./account-sheet";
 import styles from "./command.module.css";
 
 const VaynViewer = dynamic(() => import("./vayn-viewer"), { ssr: false });
@@ -997,6 +997,13 @@ function FeatureUpgrade({ feature }) {
 
 export default function HomePage({ startInSignIn = false, startInSignUp = false }) {
   const { signedIn, authError, verificationLinkUnavailable, verificationNotice, recoverySession } = useAccount();
+  const [previewTools, setPreviewTools] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewScreen, setPreviewScreen] = useState("signup-email");
+  const [typeboxTrigger, setTypeboxTrigger] = useState(true);
+  useEffect(() => {
+    setPreviewTools(new URLSearchParams(window.location.search).get("onboardingPreview") === "1");
+  }, []);
   const [signingOut, setSigningOut] = useState(false);
   const [accountOpen, setAccountOpen] = useState(startInSignIn || startInSignUp);
   const [accountMode, setAccountMode] = useState(startInSignIn ? "login" : "signup");
@@ -1484,13 +1491,13 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
         ) : <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} vaynOpen={vaynOpen} onWelcomeErased={setWelcomeErased} />}
           <section ref={commandPanelRef} className={styles.composer} aria-label="Codebanas CLI"
             onClickCapture={event => {
-              if (signedIn || accountButtonRef.current?.contains(event.target)) return;
+              if (signedIn || !typeboxTrigger || accountButtonRef.current?.contains(event.target)) return;
               event.preventDefault();
               event.stopPropagation();
               setAccountOpen(true);
             }}
             onKeyDownCapture={event => {
-              if (signedIn || accountButtonRef.current?.contains(event.target) || event.key === "Tab" || event.key === "Escape" ||
+              if (!typeboxTrigger || signedIn || accountButtonRef.current?.contains(event.target) || event.key === "Tab" || event.key === "Escape" ||
                   event.ctrlKey || event.metaKey || event.altKey ||
                   (event.key.length !== 1 && event.key !== "Enter")) return;
               event.preventDefault();
@@ -1624,7 +1631,11 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
           </section>
       </main>
       {verificationNotice && <p className={styles.verificationNotice} role="status">{verificationNotice}</p>}
-      {!signedIn && (recoverySession || accountOpen || ((authError || verificationLinkUnavailable) && !dismissedAuthError)) && (
+      {previewTools && <AccountPreviewControls screen={previewScreen} onScreenChange={setPreviewScreen}
+        onShow={() => setPreviewOpen(true)} triggerEnabled={typeboxTrigger} onTriggerChange={setTypeboxTrigger} />}
+      {previewOpen && <AccountSheet composerRef={commandPanelRef} previewScreen={previewScreen}
+        onPreviewScreenChange={setPreviewScreen} onClose={() => setPreviewOpen(false)} />}
+      {!previewOpen && !signedIn && (recoverySession || accountOpen || ((authError || verificationLinkUnavailable) && !dismissedAuthError)) && (
         <AccountSheet composerRef={commandPanelRef} initialSignIn={accountMode === "login"} onModeChange={openAccountMode} recoverySession={recoverySession} unavailableLink={verificationLinkUnavailable && !dismissedAuthError} serverError={dismissedAuthError ? "" : authError}
           onClose={closeAccount} />
       )}
