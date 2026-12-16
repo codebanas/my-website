@@ -11,7 +11,7 @@
   border: 1px solid var(--color-control-border);
   border-bottom: 0;
   border-radius: 24px 24px 0 0;
-  background: color-mix(in srgb, var(--color-panel) 75%, var(--dark));
+  background: color-mix(in srgb, var(--color-panel) 60%, var(--dark));
   color: var(--color-text);
   box-shadow: 0 -12px 72px #0008;
   overflow: auto;
@@ -95,10 +95,10 @@
 .divider::before, .divider::after { content: ""; height: 1px; flex: 1; background: var(--color-control-border); }
 
 .form label { font-size: 12px; font-weight: var(--weight-medium); }
-.form input { min-width: 0; height: 44px; padding: 0 12px; background: var(--command-blue); color: var(--color-text); }
-.form input::placeholder { color: color-mix(in srgb, var(--color-text) 85%, transparent); }
-.primary { background: color-mix(in srgb, var(--color-panel) 60%, var(--dark)); color: var(--color-text); font-weight: var(--weight-semibold); }
-.primary:hover { background: var(--color-panel); }
+.form input { min-width: 0; height: 44px; padding: 0 12px; background: color-mix(in srgb, var(--color-panel) 75%, var(--dark)); color: var(--color-text); }
+.form input::placeholder { color: color-mix(in srgb, var(--color-text) 62%, transparent); }
+.primary { background: var(--command-blue); color: var(--color-text); font-weight: var(--weight-semibold); }
+.primary:hover { background: var(--command-blue-hover); }
 
 .close {
   position: absolute;
