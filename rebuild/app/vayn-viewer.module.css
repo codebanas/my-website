@@ -1,7 +1,6 @@
 .overlay {
   position: fixed;
   z-index: 2;
-  aspect-ratio: 1;
   translate: -50% 0;
   pointer-events: none;
 }
@@ -69,9 +68,19 @@
   font-weight: var(--weight-regular);
   line-height: 1;
   width: max-content;
-  max-width: calc(100vw - 32px);
+  max-width: var(--heading-width, calc(100vw - 32px));
   text-align: center;
   text-wrap: balance;
+}
+
+.greetingMeasure {
+  display: block;
+  visibility: hidden;
+}
+
+.greetingText {
+  position: absolute;
+  inset: 0;
 }
 
 @keyframes appear {

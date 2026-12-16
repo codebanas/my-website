@@ -60,6 +60,7 @@ function VaynGeometry() {
 export default function VaynViewer({ panelRef, canRise, onClose }) {
   const overlayRef = useRef(null);
   const faceRef = useRef(null);
+  const headingRef = useRef(null);
   const interaction = useRef({ lastInput: -Infinity, lastPointer: -Infinity, x: 0, y: 0, flip: null });
   const [reducedMotion, setReducedMotion] = useState(null);
   const [landed, setLanded] = useState(false);
@@ -87,7 +88,7 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
     const timer = window.setInterval(() => {
       setHeading(greeting.slice(0, ++length));
       if (length === greeting.length) clearInterval(timer);
-    }, 48);
+    }, 24);
     return () => clearInterval(timer);
   }, [landed]);
 
@@ -95,6 +96,8 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
     const form = panelRef.current?.querySelector("form");
     if (!form) return;
     const viewport = window.visualViewport;
+    const nav = document.querySelector('nav[aria-label="Main navigation"]');
+    const headingElement = headingRef.current;
     let layoutFrame;
     function place() {
       const rect = form.getBoundingClientRect();
@@ -103,22 +106,29 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
       const viewportWidth = viewport?.width ?? window.innerWidth;
       const visibleLeft = Math.max(rect.left, viewportLeft + 10);
       const visibleRight = Math.min(rect.right, viewportLeft + viewportWidth - 10);
-      const room = Math.max(0, rect.top - viewportTop);
       const overlay = overlayRef.current;
-      if (!overlay) return;
-      const compact = viewportWidth <= 640 || room < 420;
+      if (!overlay || !headingElement) return;
+      const compact = viewportWidth <= 640;
+      const room = Math.max(0, rect.top - viewportTop);
       const headingSize = compact ? Math.min(26, Math.max(16, room * .13)) : 30;
-      const headingGap = Math.min(96, room * .18);
-      const faceGap = Math.min(128, room * .24);
-      const stackBottom = headingGap + headingSize + faceGap;
-      const size = Math.max(0, Math.min(232, visibleRight - visibleLeft, room - stackBottom - Math.min(72, room * .16)));
-      const faceBottom = stackBottom - size * 13.5 / 464;
-      overlay.style.left = `${(visibleLeft + visibleRight) / 2}px`;
-      overlay.style.visibility = size > 0 ? "" : "hidden";
-      overlay.style.bottom = `${window.innerHeight - rect.top + faceBottom}px`;
-      overlay.style.width = `${size}px`;
       overlay.style.setProperty("--heading-size", `${headingSize}px`);
-      overlay.style.setProperty("--heading-offset", `${headingGap - faceBottom}px`);
+      overlay.style.setProperty("--heading-width", `${Math.max(0, viewportWidth - 32)}px`);
+
+      const headingBottom = rect.top - 32;
+      const headingTop = headingBottom - headingElement.getBoundingClientRect().height;
+      const navBottom = Math.max(viewportTop, nav?.getBoundingClientRect().bottom ?? viewportTop);
+      const available = Math.max(0, headingTop - navBottom);
+      const width = compact ? 128 : 224;
+      const height = compact ? 128 : 244;
+      const scale = Math.max(0, Math.min(1, (visibleRight - visibleLeft) / width, (available - 24) / height));
+      const faceHeight = height * scale;
+      const faceBottom = (navBottom + headingTop + faceHeight) / 2;
+      overlay.style.left = `${(visibleLeft + visibleRight) / 2}px`;
+      overlay.style.bottom = `${window.innerHeight - faceBottom}px`;
+      overlay.style.width = `${width * scale}px`;
+      overlay.style.height = `${faceHeight}px`;
+      overlay.style.setProperty("--heading-offset", `${faceBottom - headingBottom}px`);
+      if (faceRef.current) faceRef.current.parentElement.style.visibility = scale > 0 ? "" : "hidden";
     }
     function schedulePlacement() {
       cancelAnimationFrame(layoutFrame);
@@ -128,6 +138,8 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
     const observer = new ResizeObserver(schedulePlacement);
     observer.observe(form);
     observer.observe(panelRef.current);
+    if (headingElement) observer.observe(headingElement);
+    if (nav) observer.observe(nav);
     window.addEventListener("resize", schedulePlacement);
     window.addEventListener("scroll", schedulePlacement, true);
     viewport?.addEventListener("resize", schedulePlacement);
@@ -262,7 +274,10 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
           <VaynGeometry />
         </span>
       </button>
-      {landed && <h2 className={styles.greeting} aria-label={greeting}>{heading}</h2>}
+      <h2 ref={headingRef} className={styles.greeting} aria-label={greeting} aria-hidden={!landed}>
+        <span className={styles.greetingMeasure} aria-hidden="true">{greeting}</span>
+        {landed && <span className={styles.greetingText} aria-hidden="true">{heading}</span>}
+      </h2>
     </div>,
     document.body,
   );

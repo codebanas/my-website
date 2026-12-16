@@ -51,7 +51,7 @@ function WelcomeHeading({ commandActive, isTyping, vaynOpen, onWelcomeErased }) 
     const animation = gsap.to(position, {
       paused: true,
       frame: frames.length - 1,
-      duration: 0.46,
+      duration: 0.28,
       ease: "none",
       onStart: () => {
         scrambleFrames.forEach((frame, index) => {
@@ -94,7 +94,7 @@ function WelcomeHeading({ commandActive, isTyping, vaynOpen, onWelcomeErased }) 
     const position = { length: message.length };
     const erase = gsap.to(position, {
       length: 0,
-      duration: .32,
+      duration: .18,
       ease: "none",
       onUpdate: () => { target.textContent = message.slice(0, Math.round(position.length)); },
       onComplete: () => onWelcomeErased(true),
@@ -138,7 +138,7 @@ function useTypedLength(length, replayKey) {
     function type(now) {
       start ??= now;
       const elapsed = now - start;
-      const count = Math.min(length, 1 + Math.floor(elapsed / 10));
+      const count = Math.min(length, 1 + Math.floor(elapsed / 6));
       setVisibleCharacters(count);
       if (count < length) frame = requestAnimationFrame(type);
     }
