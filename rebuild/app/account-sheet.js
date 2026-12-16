@@ -490,7 +490,7 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
           </div>
           <div className={styles.artGuide}>
             <h2>Get started with Codebanas</h2>
-            <p>Type <code>/getstarted</code> in the CLI or ask Vayn to walk you through setup.</p>
+            <p>Type <strong><code>/getstarted</code></strong> in the CLI, or ask Vayn, your AI assistant, to show you how it works.</p>
           </div>
         </aside>
         <button type="button" className={styles.close} autoFocus onClick={dismiss} aria-label="Close account window">×</button>
