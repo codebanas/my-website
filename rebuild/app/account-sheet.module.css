@@ -1,5 +1,11 @@
 .sheet {
   --sheet-bottom: var(--visual-viewport-bottom, 0px);
+  --sheet-surface: #171717;
+  --sheet-border: #2e2e2e;
+  --control-surface: #1e1e1e;
+  --control-hover: #262626;
+  --control-border: #333333;
+  --control-focus-border: #525252;
   --focus-ring: color-mix(in srgb, var(--color-text) 38%, transparent);
   position: fixed;
   inset: auto 0 0;
@@ -9,12 +15,12 @@
   max-height: calc(100dvh - 24px - var(--sheet-bottom));
   margin: 0 auto var(--sheet-bottom);
   padding: 0;
-  border: 1px solid var(--color-control-border);
+  border: 1px solid var(--sheet-border);
   border-bottom: 0;
   border-radius: 24px 24px 0 0;
-  background: color-mix(in srgb, var(--color-panel) 60%, var(--dark));
+  background: var(--sheet-surface);
   color: var(--color-text);
-  box-shadow: 0 -12px 72px #0008;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 85%);
   overflow: auto;
   overscroll-behavior: contain;
 }
@@ -32,7 +38,11 @@
   animation: fade-backdrop 280ms ease-in both;
 }
 
-.sheet::backdrop { background: #0009; }
+.sheet::backdrop {
+  background: rgb(5 5 5 / 78%);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
 
 .layout {
   position: relative;
@@ -76,11 +86,13 @@
   align-items: center;
   justify-content: center;
   gap: 9px;
-  background: var(--color-panel);
+  background: var(--control-surface);
   color: var(--color-text);
 }
 
-.providers button:hover { background: var(--background-interactive-hover); }
+.providers button, .form input { border-color: var(--control-border); }
+.providers button:enabled:hover, .form input:hover { background: var(--control-hover); }
+.providers button:focus-visible, .form input:focus { border-color: var(--control-focus-border); }
 .sheet button { cursor: pointer; }
 .sheet button:disabled { cursor: wait; opacity: .65; }
 .sheet :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
@@ -99,7 +111,7 @@
 .form input + label { margin-top: 10px; }
 .form .primary { margin-top: 14px; }
 .form label { font-size: 12px; line-height: 16px; font-weight: var(--weight-medium); }
-.form input { min-width: 0; height: 44px; padding: 0 12px; background: var(--color-panel); color: var(--color-text); }
+.form input { min-width: 0; height: 44px; padding: 0 12px; background: var(--control-surface); color: var(--color-text); }
 .form input::placeholder { color: color-mix(in srgb, var(--color-text) 62%, transparent); }
 .primary { background: var(--command-blue); color: var(--color-text); font-weight: var(--weight-semibold); }
 .primary:hover { background: var(--command-blue-hover); }
@@ -121,7 +133,7 @@
   line-height: 1;
 }
 
-.close:hover { background: var(--background-interactive-hover); color: var(--color-interactive-hover); }
+.close:hover { background: #2f2f2f; color: var(--color-interactive-hover); }
 .body .accountSwitch {
   margin: 16px 0 0;
   text-align: center;
@@ -172,7 +184,7 @@
 @media (min-width: 761px) {
   .sheet {
     --sheet-bottom: var(--composer-bottom, 48px);
-    border-bottom: 1px solid var(--color-control-border);
+    border-bottom: 1px solid var(--sheet-border);
     border-radius: 24px;
   }
 }
