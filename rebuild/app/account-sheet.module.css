@@ -384,15 +384,8 @@
   color: var(--color-muted-text);
 }
 .eyeButton:hover { color: var(--color-text); }
-.body .passwordHint {
-  margin: 0;
-  color: var(--color-muted-text);
-  font-size: 12px;
-  line-height: 16px;
-}
-.passwordHint:empty { display: none; }
-.body .passwordHint[data-met="true"] { color: #99eab2; }
-.passwordHint + label { margin-top: 10px; }
+.form .passwordControl + label { margin-top: 10px; }
+.passwordControl input::-ms-reveal { display: none; }
 
 .plainPasswordControl { display: contents; }
 .form .plainPasswordControl + label { margin-top: 10px; }
