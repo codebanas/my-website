@@ -169,11 +169,12 @@ export function useAccount() {
   return { signedIn, authError, verificationLinkUnavailable, verificationNotice, recoverySession };
 }
 
-export default function AccountSheet({ composerRef, initialSignIn = false, serverError, unavailableLink = false, recoverySession, onClose }) {
+export default function AccountSheet({ composerRef, initialSignIn = false, onModeChange, serverError, unavailableLink = false, recoverySession, onClose }) {
   const dialog = useRef(null);
   const [closing, setClosing] = useState(false);
   const [email, setEmail] = useState("");
   const signIn = initialSignIn;
+  const previousMode = useRef(signIn);
   const [passwordStep, setPasswordStep] = useState(Boolean(recoverySession));
   const [passwordReset, setPasswordReset] = useState(false);
   const [password, setPassword] = useState("");
@@ -219,10 +220,29 @@ export default function AccountSheet({ composerRef, initialSignIn = false, serve
   useEffect(() => {
     const saved = recoverySession ? null : readConfirmation();
     if (saved) {
-      setEmail(saved.email);
+      setEmail(current => current || saved.email);
       if (!initialSignIn) setEmailConfirmation(saved);
     }
   }, [initialSignIn, recoverySession]);
+
+  useEffect(() => {
+    if (previousMode.current === signIn) return;
+    previousMode.current = signIn;
+    setPasswordStep(false);
+    setPassword("");
+    setConfirmation("");
+    setShowUnavailableLink(false);
+    setEmailConfirmation(null);
+    setError("");
+    setMessage("");
+  }, [signIn]);
+
+  function switchMode(event, mode) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (pending || closing) return;
+    onModeChange(mode);
+  }
 
   useEffect(() => {
     if (!emailConfirmation) return;
@@ -373,7 +393,7 @@ export default function AccountSheet({ composerRef, initialSignIn = false, serve
               <h2 id="account-title">Link already used or expired</h2>
               <p>This verification link can’t be used again. Sign in to access your account.</p>
             </header>
-            <a className={styles.loginLink} href="/login">Log in</a>
+            <a className={styles.loginLink} href="/login" onClick={event => switchMode(event, "login")}>Log in</a>
             {emailConfirmation && <p className={styles.accountSwitch}>
               Need a new link?{" "}
               <button type="button" disabled={Boolean(pending) || resendSeconds > 0} onClick={() => {
@@ -400,7 +420,7 @@ export default function AccountSheet({ composerRef, initialSignIn = false, serve
             </p>
             <p className={styles.accountSwitch}>
               Already confirmed?{" "}
-              <a href="/login">Sign in</a>
+              <a href="/login" onClick={event => switchMode(event, "login")}>Sign in</a>
             </p>
             {error && <p className={styles.error} role="alert">{error}</p>}
             {message && <p className={styles.confirmation} role="status">{message}</p>}
@@ -477,7 +497,7 @@ export default function AccountSheet({ composerRef, initialSignIn = false, serve
           {!passwordStep && <>
           <p className={styles.accountSwitch}>
             {signIn ? "New to Codebanas?" : "Already have an account?"}{" "}
-            <a href={signIn ? "/signup" : "/login"}>{signIn ? "Create an account" : "Sign in"}</a>
+            <a href={signIn ? "/signup" : "/login"} onClick={event => switchMode(event, signIn ? "signup" : "login")}>{signIn ? "Create an account" : "Sign in"}</a>
           </p>
           <footer className={styles.note}>
             By using the Codebanas CLI, you agree to the <strong>Terms of Use</strong>.

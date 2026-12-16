@@ -998,10 +998,28 @@ function FeatureUpgrade({ feature }) {
 export default function HomePage({ startInSignIn = false, startInSignUp = false }) {
   const { signedIn, authError, verificationLinkUnavailable, verificationNotice, recoverySession } = useAccount();
   const [accountOpen, setAccountOpen] = useState(startInSignIn || startInSignUp);
+  const [accountMode, setAccountMode] = useState(startInSignIn ? "login" : "signup");
   const accountButtonRef = useRef(null);
   useEffect(() => {
-    if (signedIn && (startInSignIn || startInSignUp)) window.location.replace("/");
-  }, [signedIn, startInSignIn, startInSignUp]);
+    function syncAccountRoute() {
+      const path = window.location.pathname;
+      if (path === "/login" || path === "/signup") {
+        setAccountMode(path.slice(1));
+        setAccountOpen(true);
+      } else {
+        setAccountOpen(false);
+      }
+    }
+    window.addEventListener("popstate", syncAccountRoute);
+    return () => window.removeEventListener("popstate", syncAccountRoute);
+  }, []);
+
+  useEffect(() => {
+    if (signedIn && (window.location.pathname === "/login" || window.location.pathname === "/signup")) {
+      window.history.replaceState(null, "", "/");
+      setAccountOpen(false);
+    }
+  }, [signedIn]);
   const [dismissedAuthError, setDismissedAuthError] = useState(false);
   const [menuView, setMenuView] = useState(null);
   const menuOpen = menuView !== null;
@@ -1032,6 +1050,26 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   const menuButtonRef = useRef(null);
   const clearLabelRef = useRef(null);
   const dockRef = useRef(null);
+
+  function openAccountMode(mode) {
+    const path = "/" + mode;
+    if (window.location.pathname !== path) window.history.pushState(null, "", path);
+    setAccountMode(mode);
+    setAccountOpen(true);
+  }
+
+  function closeAccount() {
+    if (recoverySession) {
+      window.location.replace("/login");
+      return;
+    }
+    if (window.location.pathname === "/login" || window.location.pathname === "/signup") {
+      window.history.replaceState(null, "", "/");
+    }
+    setAccountMode("signup");
+    setAccountOpen(false);
+    if (authError || verificationLinkUnavailable) setDismissedAuthError(true);
+  }
 
   useLayoutEffect(() => {
     const viewport = window.visualViewport;
@@ -1528,7 +1566,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                         setVaynOpen(false);
                         submitCommand("/p-e");
                       } else {
-                        window.location.assign("/login");
+                        openAccountMode("login");
                       }
                     }}
                   >{signedIn ? "Profile" : "Sign In"}</button>
@@ -1580,8 +1618,8 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
       </main>
       {verificationNotice && <p className={styles.verificationNotice} role="status">{verificationNotice}</p>}
       {!signedIn && (recoverySession || accountOpen || ((authError || verificationLinkUnavailable) && !dismissedAuthError)) && (
-        <AccountSheet composerRef={commandPanelRef} initialSignIn={startInSignIn} recoverySession={recoverySession} unavailableLink={verificationLinkUnavailable && !dismissedAuthError} serverError={dismissedAuthError ? "" : authError}
-          onClose={() => { if (recoverySession) { window.location.replace("/login"); return; } if (startInSignIn || startInSignUp) { window.location.replace("/"); return; } setAccountOpen(false); if (authError || verificationLinkUnavailable) setDismissedAuthError(true); }} />
+        <AccountSheet composerRef={commandPanelRef} initialSignIn={accountMode === "login"} onModeChange={openAccountMode} recoverySession={recoverySession} unavailableLink={verificationLinkUnavailable && !dismissedAuthError} serverError={dismissedAuthError ? "" : authError}
+          onClose={closeAccount} />
       )}
     </>
   );
