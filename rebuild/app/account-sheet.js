@@ -231,6 +231,7 @@ const previewConfirmation = { email: "you@example.com", resendAt: 0 };
 
 export default function AccountSheet({ composerRef, initialSignIn = false, onModeChange, serverError, unavailableLink = false, recoverySession: liveRecoverySession, onClose, previewScreen, onPreviewScreenChange }) {
   const dialog = useRef(null);
+  const previewPicker = useRef(null);
   const [closing, setClosing] = useState(false);
   const [email, setEmail] = useState("");
   const isPreview = Boolean(previewScreen);
@@ -253,8 +254,8 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
   const passwordField = useRef(null);
 
   useEffect(() => {
-    if (passwordStep) passwordField.current?.focus({ preventScroll: true });
-  }, [passwordStep]);
+    if (!isPreview && passwordStep) passwordField.current?.focus({ preventScroll: true });
+  }, [isPreview, passwordStep]);
   const [pending, setPending] = useState("");
   const [liveMessage, setMessage] = useState("");
   const message = isPreview ? (previewScreen === "recovery-sent" ? "If an account exists for this email, a password reset link is on its way. Open it in this browser." : "") : liveMessage;
@@ -277,10 +278,13 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
     window.addEventListener("resize", resize);
     viewport?.addEventListener("resize", resize);
     sheet.showModal();
+    const picker = previewPicker.current;
+    picker?.showPopover();
     return () => {
       observer.disconnect();
       window.removeEventListener("resize", resize);
       viewport?.removeEventListener("resize", resize);
+      picker?.hidePopover();
       if (sheet.open) sheet.close();
     };
   }, [composerRef]);
@@ -325,8 +329,8 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
   }, [emailConfirmation]);
 
   useEffect(() => {
-    if (emailConfirmation) confirmationTitle.current?.focus({ preventScroll: true });
-  }, [emailConfirmation?.email]);
+    if (!isPreview && emailConfirmation) confirmationTitle.current?.focus({ preventScroll: true });
+  }, [isPreview, emailConfirmation?.email]);
 
   function waitForConfirmation(address) {
     const saved = { email: address, resendAt: Date.now() + resendDelay };
@@ -521,6 +525,9 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
         if (event.clientX < box.left || event.clientX > box.right ||
             event.clientY < box.top || event.clientY > box.bottom) dismiss();
       } }}>
+      {isPreview && <div ref={previewPicker} popover="manual" className={styles.previewPicker}>
+        <AccountPreviewControls screen={previewScreen} onScreenChange={onPreviewScreenChange} />
+      </div>}
       <div className={styles.layout}>
         <aside className={styles.art} aria-label="Getting started with Codebanas">
           <div className={styles.artBrand}>
@@ -539,9 +546,6 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
             event.preventDefault();
             event.stopPropagation();
           } : undefined}>
-          {isPreview && <div className={styles.previewPicker}>
-            <AccountPreviewControls screen={previewScreen} onScreenChange={onPreviewScreenChange} />
-          </div>}
           {passwordReset ? <>
             <header><h2 id="account-title">Password updated</h2><p>Sign in with your new password.</p></header>
             <a className={styles.loginLink} href="/login">Sign in</a>
