@@ -30,9 +30,9 @@ function readConfirmation() {
   }
 }
 
-async function authRequest(path, body) {
+async function authRequest(path, body, token) {
   const response = await fetch(authUrl + path, {
-    headers: { apikey: publicKey, "Content-Type": "application/json" },
+    headers: { apikey: publicKey, "Content-Type": "application/json", ...(token && { Authorization: "Bearer " + token }) },
     ...(body && { method: "POST", body: JSON.stringify(body) }),
   });
   const result = await response.json();
@@ -84,6 +84,8 @@ function rememberSession(session) {
 export function useAccount() {
   const [signedIn, setSignedIn] = useState(false);
   const [authError, setAuthError] = useState("");
+  const [verificationLinkUnavailable, setVerificationLinkUnavailable] = useState(false);
+  const [verificationNotice, setVerificationNotice] = useState("");
   const started = useRef(false);
 
   useEffect(() => {
@@ -96,34 +98,57 @@ export function useAccount() {
       const hash = new URLSearchParams(url.hash.slice(1));
       const failure = url.searchParams.get("error_code") || hash.get("error_code") ||
         url.searchParams.get("error") || hash.get("error");
-      const confirmation = readConfirmation();
-      if ((verifier && code) || (failure && (verifier || confirmation))) {
+      const unavailableLink = failure === "otp_expired" || Boolean(code && !verifier);
+      if (code || unavailableLink || (failure && verifier)) {
         for (const key of ["code", "error", "error_code", "error_description"]) url.searchParams.delete(key);
         if (failure) url.hash = "";
         history.replaceState(history.state, "", url);
-        localStorage.removeItem(verifierKey);
-        if (failure) {
-          if (confirmation) {
-            localStorage.setItem(confirmationKey, JSON.stringify({ ...confirmation, resendAt: 0 }));
-            setAuthError(failure === "otp_expired"
-              ? "This confirmation link expired. Send a new link to continue."
-              : "This confirmation link couldn’t be used. Send a new link to continue.");
-            return;
-          }
-          throw new Error("Sign-in couldn’t finish. Please try again.");
+      }
+      if (code && verifier && !failure) {
+        try {
+          const session = await authRequest("/token?grant_type=pkce", { auth_code: code, code_verifier: verifier });
+          localStorage.removeItem(verifierKey);
+          rememberSession(session);
+          setSignedIn(true);
+          return;
+        } catch {
+          await recoverUnavailableLink();
+          return;
         }
-        const session = await authRequest("/token?grant_type=pkce", { auth_code: code, code_verifier: verifier });
-        rememberSession(session);
-        setSignedIn(true);
+      }
+      if (unavailableLink) {
+        await recoverUnavailableLink();
         return;
       }
+      if (failure && verifier) throw new Error("Sign-in couldn’t finish. Please try again.");
+      if (await restoreSession()) setSignedIn(true);
+    }
+
+    async function restoreSession() {
       const stored = JSON.parse(localStorage.getItem(sessionKey) || "null");
-      if (!stored?.refresh_token) return;
-      if (stored.expires_at <= Date.now()) {
-        const session = await authRequest("/token?grant_type=refresh_token", { refresh_token: stored.refresh_token });
-        rememberSession(session);
+      if (!stored?.refresh_token) return null;
+      if (stored.expires_at > Date.now()) return stored;
+      const session = await authRequest("/token?grant_type=refresh_token", { refresh_token: stored.refresh_token });
+      rememberSession(session);
+      return session;
+    }
+
+    async function recoverUnavailableLink() {
+      try {
+        const session = await restoreSession();
+        if (session) {
+          const user = await authRequest("/user", undefined, session.access_token);
+          if (user.email_confirmed_at) {
+            localStorage.removeItem(confirmationKey);
+            setSignedIn(true);
+            setVerificationNotice("Your email is already verified.");
+            return;
+          }
+        }
+      } catch {
+        // Offer the sign-in route when the saved session no longer works.
       }
-      setSignedIn(true);
+      setVerificationLinkUnavailable(true);
     }
     restore().catch(error => {
       localStorage.removeItem(sessionKey);
@@ -131,10 +156,10 @@ export function useAccount() {
     });
   }, []);
 
-  return { signedIn, authError };
+  return { signedIn, authError, verificationLinkUnavailable, verificationNotice };
 }
 
-export default function AccountSheet({ composerRef, initialSignIn = false, serverError, onClose }) {
+export default function AccountSheet({ composerRef, initialSignIn = false, serverError, unavailableLink = false, onClose }) {
   const dialog = useRef(null);
   const [closing, setClosing] = useState(false);
   const [email, setEmail] = useState("");
@@ -143,6 +168,7 @@ export default function AccountSheet({ composerRef, initialSignIn = false, serve
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [emailConfirmation, setEmailConfirmation] = useState(null);
+  const [showUnavailableLink, setShowUnavailableLink] = useState(unavailableLink);
   const [resendSeconds, setResendSeconds] = useState(0);
   const confirmationTitle = useRef(null);
   const emailField = useRef(null);
@@ -295,7 +321,22 @@ export default function AccountSheet({ composerRef, initialSignIn = false, serve
         <div className={styles.art} aria-hidden="true" />
         <button type="button" className={styles.close} autoFocus onClick={dismiss} aria-label="Close account window">×</button>
         <section className={styles.body}>
-          {emailConfirmation ? <>
+          {showUnavailableLink ? <>
+            <header>
+              <h2 id="account-title">Link already used or expired</h2>
+              <p>This verification link can’t be used again. Sign in to access your account.</p>
+            </header>
+            <a className={styles.loginLink} href="/login">Log in</a>
+            {emailConfirmation && <p className={styles.accountSwitch}>
+              Need a new link?{" "}
+              <button type="button" disabled={Boolean(pending) || resendSeconds > 0} onClick={() => {
+                setShowUnavailableLink(false);
+                resendConfirmation();
+              }}>
+                {resendSeconds > 0 ? `Resend in ${resendSeconds}s` : "Resend verification"}
+              </button>
+            </p>}
+          </> : emailConfirmation ? <>
             <header>
               <h2 id="account-title" ref={confirmationTitle} tabIndex={-1}>Check your email</h2>
               <p>We sent a confirmation link to <strong className={styles.confirmationAddress}>{emailConfirmation.email}</strong>. Click it to finish setting up your account.</p>

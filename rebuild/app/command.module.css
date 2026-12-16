@@ -862,3 +862,18 @@
     transform: rotate(1turn);
   }
 }
+
+.verificationNotice {
+  position: fixed;
+  z-index: 30;
+  inset: 72px 16px auto;
+  width: fit-content;
+  max-width: calc(100% - 64px);
+  margin: 0 auto;
+  padding: 8px 14px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 12px;
+  background: var(--color-panel);
+  color: var(--color-text);
+  font-size: 14px;
+}

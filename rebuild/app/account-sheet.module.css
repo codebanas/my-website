@@ -197,3 +197,16 @@
 @media (prefers-reduced-motion: reduce) {
   .sheet[open] { animation: none; }
 }
+
+.loginLink {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border-radius: 8px;
+  background: var(--command-blue);
+  color: var(--color-text);
+  text-decoration: none;
+  font-weight: var(--weight-semibold);
+}
+.loginLink:hover { background: var(--command-blue-hover); }
