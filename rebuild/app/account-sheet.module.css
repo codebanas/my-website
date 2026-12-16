@@ -348,4 +348,16 @@
   font: inherit;
 }
 
-.previewPicker { margin-bottom: 20px; }
+.previewPicker {
+  position: fixed;
+  inset: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) auto auto;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+}
+
+.sheet[data-closing="true"] .previewPicker { visibility: hidden; }
