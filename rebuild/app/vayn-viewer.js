@@ -111,7 +111,7 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
       const compact = viewportWidth <= 640;
       overlay.style.setProperty("--heading-width", `${Math.max(0, viewportWidth - 32)}px`);
 
-      const headingBottom = rect.top - 32;
+      const headingBottom = rect.top - 64;
       const headingTop = headingBottom - headingElement.getBoundingClientRect().height;
       const navBottom = Math.max(viewportTop, nav?.getBoundingClientRect().bottom ?? viewportTop);
       const available = Math.max(0, headingTop - navBottom);
