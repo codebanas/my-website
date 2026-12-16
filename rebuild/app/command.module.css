@@ -138,7 +138,7 @@
 .composerAccountActions {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 8px;
 }
 
 .accountButton {
@@ -190,9 +190,9 @@
   margin-inline-start: -7px;
   border: 0;
   width: var(--composer-icon-button-size);
-  height: var(--composer-icon-button-size);
+  height: var(--composer-pill-height);
   flex: none;
-  border-radius: 50%;
+  border-radius: var(--composer-pill-radius);
   padding: 0;
   background: none;
 }
@@ -815,7 +815,7 @@
   font-weight: var(--weight-regular);
 }
 
-.appsButton:is(:hover, :focus-visible),
+.appsButton:is(:hover, :focus-visible, :active, [aria-expanded="true"]),
 .continueCommand:enabled:is(:hover, :focus-visible),
 .planTabs button:enabled:is(:hover, :focus-visible) {
   color: var(--color-interactive-hover);
@@ -823,6 +823,22 @@
 }
 
 .clearButton:is(:hover, :focus-visible),
+.aiModeIcon img { filter: brightness(0); }
+
+.aiButton[aria-expanded="true"] .aiModeIcon {
+  background: var(--color-text);
+  color: color-mix(in srgb, var(--dark) 58%, transparent);
+  font: var(--weight-semibold) 14px / 1 var(--font-geist-sans);
+}
+
+.aiModeLabel {
+  display: grid;
+  justify-items: start;
+}
+
+.aiModeLabel > span { grid-area: 1 / 1; }
+.aiModeLabel > [hidden] { display: block; visibility: hidden; }
+
 .aiButton:is(:hover, :focus-visible) {
   color: var(--color-interactive-hover);
 }
