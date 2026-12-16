@@ -139,13 +139,7 @@ export default function AccountSheet({ composerRef, serverError, onClose }) {
             event.clientY < box.top || event.clientY > box.bottom) onClose();
       } }}>
       <div className={styles.layout}>
-        <div className={styles.art}>
-          <span className={styles.wordmark}>Codebanas™</span>
-          <div className={styles.artText}>
-            <h2>Get started with Codebanas.</h2>
-            <p>Create one account to use the CLI and work with Vayn, your AI assistant.</p>
-          </div>
-        </div>
+        <div className={styles.art} aria-hidden="true" />
         <button type="button" className={styles.close} autoFocus onClick={onClose} aria-label="Close account window">×</button>
         <section className={styles.body}>
           <header>

@@ -32,27 +32,12 @@
 }
 
 .art {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: clamp(20px, 4vw, 42px);
   border-radius: 16px;
   background: #99eab2 url("/cli/signup-gradient.webp") center 44% / cover no-repeat;
-  color: #141817;
 }
 
-.wordmark { font-size: 15px; font-weight: 650; }
-
-.artText {
-  align-self: start;
-  max-width: 320px;
-  padding: 16px 18px;
-  border-radius: 12px;
-  background: #edf5f0e8;
-}
-
-.artText h2, .body h2 { margin: 0; font-size: 22px; letter-spacing: -.025em; }
-.artText p, .body p { margin: 6px 0 0; line-height: 1.5; }
+.body h2 { margin: 0; font-size: 22px; letter-spacing: -.025em; }
+.body p { margin: 6px 0 0; line-height: 1.5; }
 
 .body {
   width: min(100%, 340px);
@@ -68,7 +53,7 @@
 .providers button, .form input, .primary {
   box-sizing: border-box;
   width: 100%;
-  min-height: 43px;
+  min-height: 44px;
   border: 1px solid #393939;
   border-radius: 8px;
   font: inherit;
@@ -100,7 +85,7 @@
 .divider::before, .divider::after { content: ""; height: 1px; flex: 1; background: #343434; }
 
 .form label { font-size: 12px; font-weight: 600; }
-.form input { padding: 10px 12px; background: #191919; color: #f5f5f5; font-size: 16px; }
+.form input { min-width: 0; height: 44px; padding: 0 12px; background: #191919; color: #f5f5f5; font-size: 16px; }
 .form input::placeholder { color: #a3a3a3; }
 .primary { background: #99eab2; color: #102018; font-weight: 650; }
 .primary:hover { background: #85dca0; }
@@ -123,7 +108,7 @@
 }
 
 .close:hover { background: #282828; color: #fff; }
-.note { margin-top: 16px; text-align: center; font-size: 12px; line-height: 1.5; }
+.note { margin-top: 12px; text-align: center; font-size: 12px; line-height: 1.5; }
 .error { color: #ffb5ac; }
 .confirmation { color: #99eab2; }
 
