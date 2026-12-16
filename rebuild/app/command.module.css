@@ -1,8 +1,6 @@
 .dock {
   --composer-icon-button-size: 32px;
-  --command-blue: #2848c4;
-  --command-blue-hover: #203aa3;
-  --muted-text: color-mix(in srgb, var(--color-text) 75%, transparent);
+  --muted-text: var(--color-muted-text);
   --dock-top: calc(72px + var(--visual-viewport-top, 0px));
   --dock-bottom: calc(max(24px, env(safe-area-inset-bottom)) + var(--visual-viewport-bottom, 0px));
   --dock-height: calc(100dvh - var(--dock-top) - var(--dock-bottom));
@@ -110,9 +108,9 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 20px;
-  border: 1px solid rgb(245 245 245 / 10%);
+  border: 1px solid var(--color-control-border);
   border-radius: 20px;
-  background: rgb(36 36 36 / 75%);
+  background: color-mix(in srgb, var(--color-panel) 75%, transparent);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
 }

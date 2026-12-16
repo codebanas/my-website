@@ -157,7 +157,7 @@ export default function AccountSheet({ composerRef, serverError, onClose }) {
               Continue with Google
             </button>
             <button type="button" disabled={Boolean(pending)} onClick={() => submit("apple")}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <svg width="20" height="20" viewBox="3 1 18 22" fill="currentColor" aria-hidden="true">
                 <path d="M17.1 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.7 0-1.9-.9-3.1-.8-1.6 0-3.1.9-3.9 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.2-.8s2 .8 3.2.8c1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.7-1.1-2.7-3.9ZM14.8 5.4c.7-.9 1.2-2.1 1.1-3.3-1.1.1-2.4.8-3.1 1.7-.7.8-1.3 2-1.1 3.2 1.2.1 2.4-.6 3.1-1.6Z"/>
               </svg>
               Continue with Apple
@@ -172,7 +172,10 @@ export default function AccountSheet({ composerRef, serverError, onClose }) {
           </form>
           {error && <p className={styles.error} role="alert">{error}</p>}
           {message && <p className={styles.confirmation} role="status">{message}</p>}
-          <footer className={styles.note}>We use your email to send a sign-in link and help you access your account.</footer>
+          <footer className={styles.note}>
+            By using the Codebanas CLI, you agree to the <strong>Terms of Use</strong>.
+            {" "}Our <strong>Privacy Policy</strong> explains how we handle your information.
+          </footer>
         </section>
       </div>
     </dialog>

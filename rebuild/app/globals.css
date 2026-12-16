@@ -6,6 +6,11 @@
   --background-interactive-hover: rgb(255 255 255 / 8%);
   --heading-size: 22px;
   --dark: #080808;
+  --command-blue: #2848c4;
+  --command-blue-hover: #203aa3;
+  --color-panel: #242424;
+  --color-muted-text: color-mix(in srgb, var(--color-text) 75%, transparent);
+  --color-control-border: color-mix(in srgb, var(--color-text) 10%, transparent);
   --color-feedback: #EADB99;
   --page-gutter: 32px;
   --weight-thin: 100;
