@@ -117,14 +117,22 @@ export default function AccountSheet({ composerRef, serverError, onClose }) {
     const sheet = dialog.current;
     const panel = composerRef.current?.querySelector("form");
     const resize = () => {
-      if (panel) sheet.style.setProperty("--composer-width", panel.getBoundingClientRect().width + "px");
+      if (!panel) return;
+      const bounds = panel.getBoundingClientRect();
+      sheet.style.setProperty("--composer-width", `${bounds.width}px`);
+      sheet.style.setProperty("--composer-bottom", `${Math.max(0, window.innerHeight - bounds.bottom)}px`);
     };
     resize();
     const observer = new ResizeObserver(resize);
     if (panel) observer.observe(panel);
+    const viewport = window.visualViewport;
+    window.addEventListener("resize", resize);
+    viewport?.addEventListener("resize", resize);
     sheet.showModal();
     return () => {
       observer.disconnect();
+      window.removeEventListener("resize", resize);
+      viewport?.removeEventListener("resize", resize);
       if (sheet.open) sheet.close();
     };
   }, [composerRef]);

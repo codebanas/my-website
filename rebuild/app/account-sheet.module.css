@@ -1,12 +1,13 @@
 .sheet {
+  --sheet-bottom: var(--visual-viewport-bottom, 0px);
   --focus-ring: color-mix(in srgb, var(--color-text) 38%, transparent);
   position: fixed;
   inset: auto 0 0;
   width: min(calc(var(--composer-width, 960px) + 128px), calc(100% - 32px));
   max-width: none;
   max-height: calc(100dvh - 24px);
-  max-height: calc(100dvh - 24px - var(--visual-viewport-bottom, 0px));
-  margin: 0 auto var(--visual-viewport-bottom, 0px);
+  max-height: calc(100dvh - 24px - var(--sheet-bottom));
+  margin: 0 auto var(--sheet-bottom);
   padding: 0;
   border: 1px solid var(--color-control-border);
   border-bottom: 0;
@@ -149,16 +150,24 @@
 .confirmation { color: var(--color-text); }
 
 @keyframes slide-up {
-  from { transform: translateY(100%); }
+  from { transform: translateY(calc(100% + var(--sheet-bottom))); }
   to { transform: translateY(0); }
 }
 
 @keyframes slide-down {
-  to { transform: translateY(100%); }
+  to { transform: translateY(calc(100% + var(--sheet-bottom))); }
 }
 
 @keyframes fade-backdrop {
   to { opacity: 0; }
+}
+
+@media (min-width: 761px) {
+  .sheet {
+    --sheet-bottom: var(--composer-bottom, 48px);
+    border-bottom: 1px solid var(--color-control-border);
+    border-radius: 24px;
+  }
 }
 
 @media (max-width: 760px) {
