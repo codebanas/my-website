@@ -137,6 +137,22 @@ function usePrismaticGlass(canvasRef, faceRef, pose) {
         fragmentShader: `
           varying vec3 vNormal;
           varying vec3 vWorld;
+          const vec3 vaynGold = vec3(0.82279, 0.70838, 0.31855); // #eadb99
+          const vec3 vaynMint = vec3(0.31855, 0.82279, 0.44520); // #99eab2
+          const vec3 vaynBlue = vec3(0.02122, 0.06480, 0.55201); // #2848c4
+          const vec3 vaynPeriwinkle = vec3(0.31855, 0.39157, 0.82279); // #99a8ea
+          const vec3 vaynWhite = vec3(0.91310, 0.91310, 0.91310); // #f5f5f5
+          vec3 tint(vec3 hue) {
+            return mix(vaynWhite, hue, 0.36);
+          }
+          vec3 rainbow(float phase) {
+            float band = fract(phase) * 4.0;
+            float blend = smoothstep(0.0, 1.0, fract(band));
+            if (band < 1.0) return tint(mix(vaynGold, vaynMint, blend));
+            if (band < 2.0) return tint(mix(vaynMint, vaynBlue, blend));
+            if (band < 3.0) return tint(mix(vaynBlue, vaynPeriwinkle, blend));
+            return tint(mix(vaynPeriwinkle, vaynGold, blend));
+          }
           vec3 studio(vec3 d) {
             d = normalize(d);
             vec3 c = vec3(0.005, 0.008, 0.017);
@@ -145,11 +161,11 @@ function usePrismaticGlass(canvasRef, faceRef, pose) {
             float e = pow(max(0.0, dot(d, normalize(vec3(0.25, 0.95, 0.15)))), 22.0);
             float f = pow(max(0.0, dot(d, normalize(vec3(-0.25, -0.45, -0.85)))), 15.0);
             float g = pow(max(0.0, dot(d, normalize(vec3(0.9, 0.1, -0.3)))), 20.0);
-            c += a * vec3(0.03, 1.45, 2.4);
-            c += b * vec3(2.3, 0.48, 0.045);
-            c += e * vec3(2.0, 2.15, 2.4);
-            c += f * vec3(0.45, 0.08, 1.25);
-            c += g * vec3(1.5, 0.12, 0.48);
+            c += a * tint(vaynMint) * 1.8;
+            c += b * tint(vaynGold) * 1.6;
+            c += e * vaynWhite * 2.4;
+            c += f * tint(vaynBlue) * 1.0;
+            c += g * tint(vaynPeriwinkle) * 1.2;
             return c;
           }
           void main() {
@@ -164,12 +180,12 @@ function usePrismaticGlass(canvasRef, faceRef, pose) {
             vec3 blueRay = refract(-view, n, 1.0 / 1.60);
             vec3 dispersed = vec3(studio(redRay).r, studio(greenRay).g, studio(blueRay).b);
             float angle = atan(n.y, n.x + 0.00001);
-            vec3 spectrum = 0.5 + 0.5 * cos(angle * 1.5 + vec3(0.0, 2.1, 4.2) + vWorld.z * 4.0);
+            vec3 spectrum = rainbow(angle / 6.283185 + vWorld.z * 0.6);
             float bevel = smoothstep(0.035, 0.72, 1.0 - abs(n.z));
             float caustic = pow(max(0.0, sin(angle * 3.0 + vWorld.y * 2.8 + vWorld.x * 1.7)), 5.0);
             vec3 center = vec3(0.004, 0.006, 0.010) + dispersed * 0.20 + studio(reflected) * 0.08;
             vec3 glossy = studio(reflected) * (fresnel * 0.95 + bevel * 0.42);
-            vec3 prism = spectrum * (rim * 0.37 + bevel * 0.32) + dispersed * (rim * 0.3 + bevel * 0.21);
+            vec3 prism = spectrum * (rim * 0.37 + bevel * 0.32) + mix(vec3(dot(dispersed, vec3(0.2126, 0.7152, 0.0722))), dispersed, 0.35) * (rim * 0.3 + bevel * 0.21);
             vec3 glint = vec3(0.84, 0.94, 1.0) * caustic * (rim * 0.8 + bevel * 0.38);
             vec3 color = center + glossy * 1.2 + prism * 1.9 + glint * 1.45 + bevel * vec3(0.13, 0.15, 0.19);
             color = color / (1.0 + color * 0.38);
