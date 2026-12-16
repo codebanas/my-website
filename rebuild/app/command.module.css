@@ -33,7 +33,6 @@
 }
 
 .dock[data-welcome="true"]:has(.menu[hidden]) {
-  --welcome-heading-size: 30px;
   --welcome-bottom-gap: 48px;
   box-sizing: border-box;
   justify-content: safe center;
@@ -45,7 +44,7 @@
 
 .dock[data-welcome="true"]:has(.menu[hidden]) .composer {
   /* Keep the greeting in the centered layout and move only the composer. */
-  translate: 0 max(0px, calc((var(--dock-height) - var(--welcome-heading-size) - 4px) / 2 - 50% - (var(--welcome-bottom-gap) - 24px)));
+  translate: 0 max(0px, calc((var(--dock-height) - var(--heading-size) - 4px) / 2 - 50% - (var(--welcome-bottom-gap) - 24px)));
 }
 
 .welcome {
@@ -71,19 +70,14 @@
   margin: 0;
   color: var(--color-text);
   font-family: inherit;
-  font-size: 30px;
+  font-size: var(--heading-size);
   font-weight: var(--weight-regular);
   line-height: 1;
 }
 
 @media (max-width: 640px) {
   .dock[data-welcome="true"]:has(.menu[hidden]) {
-    --welcome-heading-size: clamp(18px, 5.5vw, 22px);
     --welcome-bottom-gap: 24px;
-  }
-
-  .welcome h1 {
-    font-size: var(--welcome-heading-size);
   }
 }
 

@@ -4,7 +4,7 @@
   --color-text: #f5f5f5;
   --color-interactive-hover: #fff;
   --background-interactive-hover: rgb(255 255 255 / 8%);
-  --heading-size: 16px;
+  --heading-size: 22px;
   --dark: #080808;
   --color-feedback: #EADB99;
   --page-gutter: 32px;
@@ -47,4 +47,8 @@ body {
   font-synthesis: none;
   font-weight: var(--weight-regular);
   line-height: var(--body-line-height);
+}
+
+:where(h1, h2, h3, h4, h5, h6) {
+  font-size: var(--heading-size);
 }
