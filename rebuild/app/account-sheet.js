@@ -616,7 +616,7 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
             <a href={signIn ? "/signup" : "/login"} onClick={event => switchMode(event, signIn ? "signup" : "login")}>{signIn ? "Create an account" : "Sign in"}</a>
           </p>
           <footer className={styles.note}>
-            By using the Codebanas CLI, you agree to the <strong>Terms of Use</strong>.
+            By continuing, you agree to Codebanas’s <strong>Terms of Use</strong>.
             {" "}Our <strong>Privacy Policy</strong> explains how we handle your information.
           </footer>
           </>}
