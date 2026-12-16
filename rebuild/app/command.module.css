@@ -831,14 +831,6 @@
   font: var(--weight-semibold) 14px / 1 var(--font-geist-sans);
 }
 
-.aiModeLabel {
-  display: grid;
-  justify-items: start;
-}
-
-.aiModeLabel > span { grid-area: 1 / 1; }
-.aiModeLabel > [hidden] { display: block; visibility: hidden; }
-
 .aiButton:is(:hover, :focus-visible) {
   color: var(--color-interactive-hover);
 }
