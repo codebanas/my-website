@@ -361,3 +361,32 @@
 }
 
 .sheet[data-closing="true"] .previewPicker { visibility: hidden; }
+
+.passwordControl { position: relative; }
+.passwordControl input { padding-inline-end: 48px; }
+.eyeButton {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-muted-text);
+}
+.eyeButton:hover { color: var(--color-text); }
+.body .passwordHint {
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: 12px;
+  line-height: 16px;
+}
+.passwordHint:empty { display: none; }
+.body .passwordHint[data-met="true"], .successCheck { color: #99eab2; }
+.passwordHint + label { margin-top: 10px; }
+.successCheck { font-size: 24px; line-height: 1; }
+
+.plainPasswordControl { display: contents; }
+.form .plainPasswordControl + label { margin-top: 10px; }
