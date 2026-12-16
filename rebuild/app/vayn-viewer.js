@@ -41,17 +41,51 @@ function VaynGeometry() {
   return faceParts.map(({ depth, path }, index) => (
     <span key={index} className={styles.part} data-eye-blink={depth > 0 ? "" : undefined} style={{ "--eye-origin": index === 1 ? "25.43% 47.52%" : "74.78% 47.52%" }}>
       <span className={styles.part} data-eye-spin={depth > 0 ? "" : undefined}>
-        {layers.map(layer => (
-        <svg
-          key={layer}
-          viewBox="0 -13.5 464 464"
-          className={styles.plane}
-          style={{ "--depth": `${-(depth + layer)}px` }}
-          fill={layer === 0 || layer === 4 ? "#f5f5f5" : "#bcbcbc"}
-        >
-          <path d={path} />
-        </svg>
-        ))}
+        {layers.map(layer => {
+          const surface = layer === 0 || layer === layers.length - 1;
+          const id = `vayn-glass-${index}-${layer}`;
+          return (
+            <svg
+              key={layer}
+              viewBox="0 -13.5 464 464"
+              className={styles.plane}
+              style={{ "--depth": `${-(depth + layer)}px` }}
+            >
+              {surface ? (
+                <>
+                  <defs>
+                    <linearGradient id={`${id}-body`} x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#effaff" stopOpacity=".63" />
+                      <stop offset="29%" stopColor="#b8d2e5" stopOpacity=".32" />
+                      <stop offset="50%" stopColor="#73889c" stopOpacity=".13" />
+                      <stop offset="76%" stopColor="#bacbd9" stopOpacity=".22" />
+                      <stop offset="100%" stopColor="#e8f6ff" stopOpacity=".48" />
+                    </linearGradient>
+                    <linearGradient id={`${id}-edge`} x1="0%" y1="0%" x2="75%" y2="100%">
+                      <stop offset="0%" stopColor="#ffffff" stopOpacity=".95" />
+                      <stop offset="24%" stopColor="#e1f4ff" stopOpacity=".78" />
+                      <stop offset="48%" stopColor="#8096ab" stopOpacity=".28" />
+                      <stop offset="74%" stopColor="#d2e0eb" stopOpacity=".52" />
+                      <stop offset="100%" stopColor="#ffffff" stopOpacity=".82" />
+                    </linearGradient>
+                    <linearGradient id={`${id}-reflection`} x1="0%" y1="100%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#fff" stopOpacity="0" />
+                      <stop offset="34%" stopColor="#fff" stopOpacity="0" />
+                      <stop offset="44%" stopColor="#e0f2ff" stopOpacity=".16" />
+                      <stop offset="51%" stopColor="#fff" stopOpacity=".28" />
+                      <stop offset="55%" stopColor="#fff" stopOpacity=".04" />
+                      <stop offset="100%" stopColor="#fff" stopOpacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <path d={path} fill={`url(#${id}-body)`} stroke={`url(#${id}-edge)`} strokeWidth="3.2" strokeLinejoin="round" />
+                  <path d={path} fill={`url(#${id}-reflection)`} />
+                </>
+              ) : (
+                <path d={path} fill="#9db6ca" fillOpacity=".045" stroke="#e5f4ff" strokeOpacity=".22" strokeWidth="1.15" strokeLinejoin="round" />
+              )}
+            </svg>
+          );
+        })}
       </span>
     </span>
   ));
