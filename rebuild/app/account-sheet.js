@@ -95,6 +95,7 @@ export function useAccount() {
 
 export default function AccountSheet({ composerRef, serverError, onClose }) {
   const dialog = useRef(null);
+  const [closing, setClosing] = useState(false);
   const [email, setEmail] = useState("");
   const [pending, setPending] = useState("");
   const [message, setMessage] = useState("");
@@ -116,6 +117,11 @@ export default function AccountSheet({ composerRef, serverError, onClose }) {
     };
   }, [composerRef]);
 
+  function dismiss() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) onClose();
+    else setClosing(true);
+  }
+
   async function submit(provider) {
     setPending(provider || "email");
     setMessage("");
@@ -131,16 +137,17 @@ export default function AccountSheet({ composerRef, serverError, onClose }) {
   }
 
   return (
-    <dialog ref={dialog} className={styles.sheet} aria-labelledby="account-title"
-      onCancel={event => { event.preventDefault(); onClose(); }}
+    <dialog ref={dialog} className={styles.sheet} aria-labelledby="account-title" data-closing={closing}
+      onAnimationEnd={event => { if (closing && event.target === event.currentTarget) onClose(); }}
+      onCancel={event => { event.preventDefault(); dismiss(); }}
       onClick={event => { if (event.target === event.currentTarget) {
         const box = event.currentTarget.getBoundingClientRect();
         if (event.clientX < box.left || event.clientX > box.right ||
-            event.clientY < box.top || event.clientY > box.bottom) onClose();
+            event.clientY < box.top || event.clientY > box.bottom) dismiss();
       } }}>
       <div className={styles.layout}>
         <div className={styles.art} aria-hidden="true" />
-        <button type="button" className={styles.close} autoFocus onClick={onClose} aria-label="Close account window">×</button>
+        <button type="button" className={styles.close} autoFocus onClick={dismiss} aria-label="Close account window">×</button>
         <section className={styles.body}>
           <header>
             <h2 id="account-title">Welcome to Codebanas</h2>

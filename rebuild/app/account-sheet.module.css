@@ -22,6 +22,15 @@
   animation: slide-up 420ms cubic-bezier(.22, .75, .24, 1) both;
 }
 
+.sheet[data-closing="true"] {
+  animation: slide-down 280ms cubic-bezier(.4, 0, .7, .3) both;
+  pointer-events: none;
+}
+
+.sheet[data-closing="true"]::backdrop {
+  animation: fade-backdrop 280ms ease-in both;
+}
+
 .sheet::backdrop { background: #0009; }
 
 .layout {
@@ -37,7 +46,7 @@
   background: #99eab2 url("/cli/signup-gradient.webp") center 44% / cover no-repeat;
 }
 
-.body h2 { margin: 0; font-size: 22px; letter-spacing: -.025em; }
+.body h2 { margin: 0; font-size: var(--heading-size); font-weight: var(--weight-semibold); letter-spacing: -.025em; }
 .body p { margin: 6px 0 0; line-height: 1.5; }
 
 .body {
@@ -48,7 +57,7 @@
 }
 
 .body header { text-align: center; margin-bottom: 22px; }
-.body header p, .note { color: var(--color-muted-text); }
+.body header p, .note { color: var(--color-muted-text); font-weight: var(--weight-regular); }
 .providers, .form { display: grid; gap: 9px; }
 
 .providers button, .form input, .primary {
@@ -85,11 +94,11 @@
 
 .divider::before, .divider::after { content: ""; height: 1px; flex: 1; background: var(--color-control-border); }
 
-.form label { font-size: 12px; font-weight: 600; }
-.form input { min-width: 0; height: 44px; padding: 0 12px; background: color-mix(in srgb, var(--color-panel) 60%, var(--dark)); color: var(--color-text); font-size: 16px; }
-.form input::placeholder { color: color-mix(in srgb, var(--color-text) 62%, transparent); }
-.primary { background: var(--command-blue); color: var(--color-text); font-weight: 650; }
-.primary:hover { background: var(--command-blue-hover); }
+.form label { font-size: 12px; font-weight: var(--weight-medium); }
+.form input { min-width: 0; height: 44px; padding: 0 12px; background: var(--command-blue); color: var(--color-text); }
+.form input::placeholder { color: color-mix(in srgb, var(--color-text) 85%, transparent); }
+.primary { background: color-mix(in srgb, var(--color-panel) 60%, var(--dark)); color: var(--color-text); font-weight: var(--weight-semibold); }
+.primary:hover { background: var(--color-panel); }
 
 .close {
   position: absolute;
@@ -110,7 +119,7 @@
 
 .close:hover { background: var(--background-interactive-hover); color: var(--color-interactive-hover); }
 .note { margin-top: 12px; text-align: center; font-size: 12px; line-height: 1.5; }
-.note strong { color: var(--color-text); text-decoration: underline; }
+.note strong { font-weight: var(--weight-semibold); color: var(--color-text); text-decoration: underline; }
 .error { color: var(--color-feedback); }
 .confirmation { color: var(--color-text); }
 
@@ -119,7 +128,23 @@
   to { transform: translateY(0); }
 }
 
+@keyframes slide-down {
+  to { transform: translateY(100%); }
+}
+
+@keyframes fade-backdrop {
+  to { opacity: 0; }
+}
+
 @media (max-width: 760px) {
+  .close {
+    border-radius: 4px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .close:hover, .close:active { background: transparent; }
+  .close:focus-visible { outline: none; text-decoration: underline; }
+
   .sheet { width: 100%; border-inline: 0; }
   .layout { grid-template-columns: 1fr; min-height: 0; padding: 16px 24px env(safe-area-inset-bottom); }
   .art { display: none; }
