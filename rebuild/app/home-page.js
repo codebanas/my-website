@@ -1497,7 +1497,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
               setAccountOpen(true);
             }}
             onKeyDownCapture={event => {
-              if (!typeboxTrigger || signedIn || accountButtonRef.current?.contains(event.target) || event.key === "Tab" || event.key === "Escape" ||
+              if (!typeboxTrigger || signedIn || accountButtonRef.current?.contains(event.target) || event.target.closest('[data-composer-toggle]') || event.key === "Tab" || event.key === "Escape" ||
                   event.ctrlKey || event.metaKey || event.altKey ||
                   (event.key.length !== 1 && event.key !== "Enter")) return;
               event.preventDefault();
@@ -1557,6 +1557,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                 <div className={styles.composerAccountActions}>
                   <button
                     className={styles.appsButton}
+                    data-composer-toggle
                     type="button"
                     aria-label="Apps menu"
                     aria-controls="cli-menu"
@@ -1589,6 +1590,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                   <button
                     ref={aiButtonRef}
                     className={styles.aiButton}
+                    data-composer-toggle
                     type="button"
                     aria-controls={vaynOpen ? "vayn-recorder" : undefined}
                     aria-expanded={vaynOpen}
@@ -1598,10 +1600,13 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                       setVaynOpen(open => !open);
                     }}
                   >
-                    <span className={styles.aiModeIcon}>
-                      <img src="/cli/ai-mode-mark.svg" alt="" />
+                    <span className={styles.aiModeIcon} aria-hidden="true">
+                      {vaynOpen ? "/" : <img src="/cli/vayn-toolbar-face.svg" alt="" width="14" height="13" />}
                     </span>
-                    Vayn
+                    <span className={styles.aiModeLabel}>
+                      <span hidden={vaynOpen}>Vayn</span>
+                      <span hidden={!vaynOpen}>CLI</span>
+                    </span>
                   </button>
                   {command.trim() || running ? (
                     <button className={styles.submit} type="submit" aria-label={running ? "Loading command" : "Run command"} aria-busy={running} disabled={running}>
