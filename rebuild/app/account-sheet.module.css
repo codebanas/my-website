@@ -41,11 +41,14 @@
 }
 
 .layout {
-  position: relative;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  --art-inset: 10px;
+  --art-padding: var(--art-padding);
+  --close-size: 36px;
+  position: relative;
+  grid-template-columns: minmax(0, calc((100% - var(--art-inset)) / 2)) minmax(0, 1fr);
   min-height: min(620px, calc(100dvh - 24px));
-  padding: 10px;
+  padding: var(--art-inset) 0 var(--art-inset) var(--art-inset);
 }
 
 .art {
@@ -162,12 +165,13 @@
 
 .close {
   position: absolute;
-  top: 14px;
-  right: 14px;
+  inset-block-start: calc(var(--art-inset) + var(--art-padding) + 12px - var(--close-size) / 2);
+  inset-inline-end: calc(var(--art-inset) + var(--art-padding) - var(--close-size) / 2);
+  z-index: 1;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: var(--close-size);
+  height: var(--close-size);
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -234,12 +238,13 @@
 
 @media (max-width: 760px) {
   .close {
+    inset-block-start: 14px;
+    inset-inline-end: 14px;
     border-radius: 4px;
     -webkit-tap-highlight-color: transparent;
   }
 
   .close:hover, .close:active { background: transparent; }
-  .close:focus-visible { outline: none; text-decoration: underline; }
 
   .sheet { width: 100%; }
   .layout { grid-template-columns: 1fr; min-height: 0; padding: 0 0 env(safe-area-inset-bottom); }
