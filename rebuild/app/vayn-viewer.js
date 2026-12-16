@@ -122,6 +122,8 @@ function usePrismaticGlass(canvasRef, faceRef, pose) {
       renderer.toneMappingExposure = 1.35;
       const scene = new THREE.Scene();
       material = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: true,
         vertexShader: `
           varying vec3 vNormal;
           varying vec3 vWorld;
@@ -161,7 +163,7 @@ function usePrismaticGlass(canvasRef, faceRef, pose) {
             vec3 greenRay = refract(-view, n, 1.0 / 1.52);
             vec3 blueRay = refract(-view, n, 1.0 / 1.60);
             vec3 dispersed = vec3(studio(redRay).r, studio(greenRay).g, studio(blueRay).b);
-            float angle = atan(n.y, n.x);
+            float angle = atan(n.y, n.x + 0.00001);
             vec3 spectrum = 0.5 + 0.5 * cos(angle * 1.5 + vec3(0.0, 2.1, 4.2) + vWorld.z * 4.0);
             float bevel = smoothstep(0.035, 0.72, 1.0 - abs(n.z));
             float caustic = pow(max(0.0, sin(angle * 3.0 + vWorld.y * 2.8 + vWorld.x * 1.7)), 5.0);
@@ -171,7 +173,8 @@ function usePrismaticGlass(canvasRef, faceRef, pose) {
             vec3 glint = vec3(0.84, 0.94, 1.0) * caustic * (rim * 0.8 + bevel * 0.38);
             vec3 color = center + glossy + prism + glint;
             color = color / (1.0 + color * 0.38);
-            gl_FragColor = vec4(color, 1.0);
+            float alpha = clamp(0.12 + rim * 0.8 + bevel * 0.78 + caustic * bevel * 0.18, 0.12, 0.98);
+            gl_FragColor = vec4(color, alpha);
             #include <colorspace_fragment>
           }
         `,
