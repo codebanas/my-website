@@ -59,6 +59,7 @@ async function startAuth(provider, email, password, resend = false, recover = fa
   const challenge = btoa(String.fromCharCode(...new Uint8Array(digest)))
     .replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
   const redirect = new URL("/", window.location.origin);
+  if (recover) redirect.searchParams.set("recovery", "1");
   if (provider) {
     localStorage.setItem(verifierKey, verifier);
     const params = new URLSearchParams({
@@ -119,6 +120,7 @@ export function useAccount() {
   const [authError, setAuthError] = useState("");
   const [verificationLinkUnavailable, setVerificationLinkUnavailable] = useState(false);
   const [verificationNotice, setVerificationNotice] = useState("");
+  const [resetLinkUnavailable, setResetLinkUnavailable] = useState(false);
   const [recoverySession, setRecoverySession] = useState(null);
   const started = useRef(false);
 
@@ -129,14 +131,22 @@ export function useAccount() {
       const url = new URL(window.location.href);
       const code = url.searchParams.get("code");
       const verifier = localStorage.getItem(verifierKey);
+      const recoveryVerifier = localStorage.getItem(recoveryVerifierKey);
+      const markedRecovery = url.searchParams.get("recovery") === "1";
+      const isRecovery = markedRecovery || Boolean(verifier && recoveryVerifier === verifier);
       const hash = new URLSearchParams(url.hash.slice(1));
       const failure = url.searchParams.get("error_code") || hash.get("error_code") ||
         url.searchParams.get("error") || hash.get("error");
       const unavailableLink = failure === "otp_expired" || Boolean(code && !verifier);
-      if (code || unavailableLink || (failure && verifier)) {
-        for (const key of ["code", "error", "error_code", "error_description"]) url.searchParams.delete(key);
+      if (code || unavailableLink || markedRecovery || (failure && verifier)) {
+        for (const key of ["code", "error", "error_code", "error_description", "recovery"]) url.searchParams.delete(key);
         if (failure) url.hash = "";
         history.replaceState(history.state, "", url);
+      }
+      if (isRecovery && (markedRecovery || code || failure) &&
+          (failure || !code || !verifier || verifier !== recoveryVerifier)) {
+        setResetLinkUnavailable(true);
+        return;
       }
       if (code && verifier && !failure) {
         try {
@@ -151,7 +161,8 @@ export function useAccount() {
           setSignedIn(true);
           return;
         } catch {
-          await recoverUnavailableLink();
+          if (isRecovery) setResetLinkUnavailable(true);
+          else await recoverUnavailableLink();
           return;
         }
       }
@@ -195,7 +206,7 @@ export function useAccount() {
     });
   }, []);
 
-  return { signedIn, authError, verificationLinkUnavailable, verificationNotice, recoverySession };
+  return { signedIn, authError, verificationLinkUnavailable, verificationNotice, recoverySession, resetLinkUnavailable };
 }
 
 const previewScreens = {
@@ -208,6 +219,7 @@ const previewScreens = {
   "forgot-password": "Sign in · Forgot password",
   "recovery-sent": "Sign in · Reset link sent",
   "reset-password": "Sign in · Reset password",
+  "expired-reset": "Sign in · Reset link expired",
   "password-updated": "Sign in · Password updated",
 };
 
@@ -230,7 +242,21 @@ export function AccountPreviewControls({ screen, onScreenChange, onShow, trigger
 
 const previewConfirmation = { email: "you@example.com", resendAt: 0 };
 
-export default function AccountSheet({ composerRef, initialSignIn = false, onModeChange, serverError, unavailableLink = false, recoverySession: liveRecoverySession, onClose, previewScreen, onPreviewScreenChange }) {
+function PasswordVisibility({ id, visible, onToggle }) {
+  const fieldName = id === "account-password" ? "new password" : "confirm password";
+  return (
+    <button type="button" className={styles.eyeButton} data-preview-interactive
+      aria-controls={id} aria-label={`${visible ? "Hide" : "Show"} ${fieldName}`} onClick={onToggle}>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+        <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z" />
+        <circle cx="12" cy="12" r="2.5" />
+        {visible && <path d="m3 3 18 18" />}
+      </svg>
+    </button>
+  );
+}
+
+export default function AccountSheet({ composerRef, initialSignIn = false, onModeChange, serverError, unavailableLink = false, recoverySession: liveRecoverySession, resetLinkUnavailable = false, onClose, previewScreen, onPreviewScreenChange }) {
   const dialog = useRef(null);
   const previewPicker = useRef(null);
   const [closing, setClosing] = useState(false);
@@ -256,13 +282,15 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
 
   const [pending, setPending] = useState("");
   const [message, setMessage] = useState("");
-  const [liveRecoveryView, setRecoveryView] = useState(null);
+  const [liveRecoveryView, setRecoveryView] = useState(resetLinkUnavailable ? "expired" : null);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [resetEmail, setResetEmail] = useState("");
   const [resetRequest, setResetRequest] = useState(null);
   const [resetSeconds, setResetSeconds] = useState(0);
   const resetTitle = useRef(null);
   const recoveryView = isPreview
-    ? { "forgot-password": "request", "recovery-sent": "sent" }[previewScreen]
+    ? { "forgot-password": "request", "recovery-sent": "sent", "expired-reset": "expired" }[previewScreen]
     : liveRecoveryView;
   const [error, setError] = useState(serverError);
   const [fieldErrors, setFieldErrors] = useState({});
@@ -336,6 +364,10 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
     const timer = window.setInterval(tick, 1000);
     return () => window.clearInterval(timer);
   }, [recoveryView, resetRequest]);
+
+  useEffect(() => {
+    if (resetLinkUnavailable) setRecoveryView("expired");
+  }, [resetLinkUnavailable]);
 
   function switchMode(event, mode) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -517,6 +549,10 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
     setPending(provider || "email");
     try {
       if (recoverySession) {
+        if (recoverySession.expires_at && recoverySession.expires_at <= Date.now() / 1000) {
+          showRecoveryView("expired");
+          return;
+        }
         await authRequest("/user", { password }, recoverySession.access_token, "PUT");
         setPassword("");
         setConfirmation("");
@@ -541,6 +577,10 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
         waitForConfirmation(email.trim());
       }
     } catch (failure) {
+      if (recoverySession && ["bad_jwt", "session_expired", "session_not_found", "otp_expired"].includes(failure.code)) {
+        showRecoveryView("expired");
+        return;
+      }
       switch (failure.code) {
         case "email_address_invalid":
         case "validation_failed":
@@ -600,11 +640,23 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
         <button type="button" className={styles.close} autoFocus onClick={dismiss} aria-label="Close account window">×</button>
         <section className={styles.body}
           onClickCapture={isPreview ? event => {
-            if (!event.target.closest("button, a")) return;
+            if (!event.target.closest("button, a") || event.target.closest("[data-preview-interactive]")) return;
             event.preventDefault();
             event.stopPropagation();
           } : undefined}>
-          {recoveryView ? <>
+          {recoveryView === "expired" ? <>
+            <header>
+              <h2 id="account-title">Reset link expired</h2>
+              <p>This link can’t be used. Request a new one and open it in the browser where you requested it.</p>
+            </header>
+            <button type="button" className={styles.primary} onClick={() => {
+              setResetEmail(liveRecoverySession?.user?.email || resetEmail);
+              setPassword("");
+              setConfirmation("");
+              showRecoveryView("request");
+            }}>Request a new link</button>
+            <p className={styles.accountSwitch}><a href="/login">Back to sign in</a></p>
+          </> : recoveryView ? <>
             <header>
               <h2 id="account-title" ref={resetTitle} tabIndex={-1}>
                 {recoveryView === "sent" ? "Check your email" : "Forgot your password?"}
@@ -637,11 +689,22 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
             )}
             {error && <p className={styles.error} role="alert">{error}</p>}
             <p className={styles.accountSwitch}>
-              <button type="button" disabled={Boolean(pending)} onClick={() => showRecoveryView(null)}>Back to sign in</button>
+              <button type="button" disabled={Boolean(pending)} onClick={() => {
+                if (recoverySession || resetLinkUnavailable) window.location.assign("/login");
+                else showRecoveryView(null);
+              }}>Back to sign in</button>
             </p>
           </> : passwordReset ? <>
-            <header><h2 id="account-title">Password updated</h2><p>Sign in with your new password.</p></header>
-            <a className={styles.loginLink} href="/login">Sign in</a>
+            <header>
+              <span className={styles.successCheck} aria-hidden="true">✓</span>
+              <h2 id="account-title">Password updated</h2>
+              <p>Your new password is ready to use.</p>
+            </header>
+            <button type="button" className={styles.primary} onClick={() => {
+              if (isPreview || !liveRecoverySession) return;
+              rememberSession(liveRecoverySession);
+              window.location.replace("/");
+            }}>Continue to Codebanas</button>
           </> : showUnavailableLink ? <>
             <header>
               <h2 id="account-title">Link already used or expired</h2>
@@ -722,16 +785,30 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
                     showRecoveryView("request");
                   }}>Forgot password?</button>}
               </div>
-              <input ref={passwordField} id="account-password" name="password" type="password" autoComplete={signIn ? "current-password" : "new-password"}
-                required minLength={signIn ? undefined : 8} {...fieldProps("password")} value={password}
+              <div className={recoverySession ? styles.passwordControl : styles.plainPasswordControl}>
+              <input ref={passwordField} id="account-password" name="password" type={recoverySession && showNewPassword ? "text" : "password"} autoComplete={signIn ? "current-password" : "new-password"}
+                required minLength={signIn ? undefined : 8} {...fieldProps("password")} aria-describedby={[recoverySession && "reset-password-length", fieldErrors.password && "account-password-error"].filter(Boolean).join(" ") || undefined} value={password}
                 onChange={event => { setPassword(event.target.value); clearFieldError("password"); }} />
+              {recoverySession && <PasswordVisibility id="account-password" visible={showNewPassword}
+                onToggle={() => setShowNewPassword(value => !value)} />}
+              </div>
               {fieldMessage("password")}
+              {recoverySession && <p id="reset-password-length" className={styles.passwordHint} data-met={password.length >= 8} aria-live="polite">
+                {password.length >= 8 ? "✓ 8-character minimum met" : "At least 8 characters"}
+              </p>}
               {!signIn && <>
               <label htmlFor="account-confirm-password">Confirm password</label>
-              <input id="account-confirm-password" name="confirm-password" type="password" autoComplete="new-password"
-                required minLength={8} {...fieldProps("confirm-password")} value={confirmation}
+              <div className={recoverySession ? styles.passwordControl : styles.plainPasswordControl}>
+              <input id="account-confirm-password" name="confirm-password" type={recoverySession && showConfirmPassword ? "text" : "password"} autoComplete="new-password"
+                required minLength={8} {...fieldProps("confirm-password")} aria-describedby={[recoverySession && "reset-password-match", fieldErrors["confirm-password"] && "account-confirm-password-error"].filter(Boolean).join(" ") || undefined} value={confirmation}
                 onChange={event => { setConfirmation(event.target.value); clearFieldError("confirm-password"); }} />
+              {recoverySession && <PasswordVisibility id="account-confirm-password" visible={showConfirmPassword}
+                onToggle={() => setShowConfirmPassword(value => !value)} />}
+              </div>
               {fieldMessage("confirm-password")}
+              {recoverySession && <p id="reset-password-match" className={styles.passwordHint} data-met={Boolean(confirmation) && password === confirmation} aria-live="polite">
+                {confirmation && (password === confirmation ? "✓ Passwords match" : "Passwords don’t match yet")}
+              </p>}
               </>}
             </>}
             <button className={styles.primary} disabled={Boolean(pending)}>
@@ -741,6 +818,7 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
           </form>
           {error && <p className={styles.error} role="alert">{error}</p>}
           {message && <p className={styles.confirmation} role="status">{message}</p>}
+          {recoverySession && <p className={styles.accountSwitch}><a href="/login">Back to sign in</a></p>}
           {signIn && passwordStep && <p className={styles.accountSwitch}>
             <button type="button" disabled={Boolean(pending)} onClick={() => {
               editEmail();
