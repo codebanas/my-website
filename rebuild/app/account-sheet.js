@@ -7,6 +7,28 @@ const authUrl = "https://mzfeyfnshuvtscfqwtud.supabase.co/auth/v1";
 const publicKey = "sb_publishable_E7jf_ZXQvNl7ul_kPgsooQ_jo2EpEpK";
 const verifierKey = "codebanas-auth-verifier";
 const sessionKey = "codebanas-auth-session";
+const confirmationKey = "codebanas-pending-confirmation";
+const resendDelay = 60000;
+const inboxes = {
+  "gmail.com": "https://mail.google.com/",
+  "googlemail.com": "https://mail.google.com/",
+  "outlook.com": "https://outlook.live.com/mail/",
+  "hotmail.com": "https://outlook.live.com/mail/",
+  "live.com": "https://outlook.live.com/mail/",
+  "yahoo.com": "https://mail.yahoo.com/",
+  "icloud.com": "https://www.icloud.com/mail/",
+  "proton.me": "https://mail.proton.me/",
+  "protonmail.com": "https://mail.proton.me/",
+};
+
+function readConfirmation() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(confirmationKey));
+    return typeof saved?.email === "string" && Number.isFinite(saved.resendAt) ? saved : null;
+  } catch {
+    return null;
+  }
+}
 
 async function authRequest(path, body) {
   const response = await fetch(authUrl + path, {
@@ -18,7 +40,7 @@ async function authRequest(path, body) {
   return result;
 }
 
-async function startAuth(provider, email, password) {
+async function startAuth(provider, email, password, resend = false) {
   if (provider) {
     const settings = await authRequest("/settings");
     if (!settings.external?.[provider]) {
@@ -31,8 +53,8 @@ async function startAuth(provider, email, password) {
   const challenge = btoa(String.fromCharCode(...new Uint8Array(digest)))
     .replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
   const redirect = new URL("/", window.location.origin);
-  localStorage.setItem(verifierKey, verifier);
   if (provider) {
+    localStorage.setItem(verifierKey, verifier);
     const params = new URLSearchParams({
       provider, redirect_to: redirect.href, code_challenge: challenge, code_challenge_method: "s256",
     });
@@ -41,12 +63,17 @@ async function startAuth(provider, email, password) {
   }
   const challengeFields = { code_challenge: challenge, code_challenge_method: "s256" };
   const redirectQuery = "?redirect_to=" + encodeURIComponent(redirect.href);
-  return password
-    ? authRequest("/signup" + redirectQuery, { email, password, ...challengeFields })
-    : authRequest("/otp" + redirectQuery, { email, create_user: false, ...challengeFields });
+  const result = resend
+    ? await authRequest("/resend" + redirectQuery, { type: "signup", email, ...challengeFields })
+    : password
+      ? await authRequest("/signup" + redirectQuery, { email, password, ...challengeFields })
+      : await authRequest("/otp" + redirectQuery, { email, create_user: false, ...challengeFields });
+  localStorage.setItem(verifierKey, verifier);
+  return result;
 }
 
 function rememberSession(session) {
+  localStorage.removeItem(confirmationKey);
   localStorage.setItem(sessionKey, JSON.stringify({
     access_token: session.access_token,
     refresh_token: session.refresh_token,
@@ -66,13 +93,25 @@ export function useAccount() {
       const url = new URL(window.location.href);
       const code = url.searchParams.get("code");
       const verifier = localStorage.getItem(verifierKey);
-      const failure = url.searchParams.get("error") || new URLSearchParams(url.hash.slice(1)).get("error");
-      if (verifier && (code || failure)) {
+      const hash = new URLSearchParams(url.hash.slice(1));
+      const failure = url.searchParams.get("error_code") || hash.get("error_code") ||
+        url.searchParams.get("error") || hash.get("error");
+      const confirmation = readConfirmation();
+      if ((verifier && code) || (failure && (verifier || confirmation))) {
         for (const key of ["code", "error", "error_code", "error_description"]) url.searchParams.delete(key);
         if (failure) url.hash = "";
         history.replaceState(history.state, "", url);
         localStorage.removeItem(verifierKey);
-        if (failure) throw new Error("Sign-in couldn’t finish. Please try again.");
+        if (failure) {
+          if (confirmation) {
+            localStorage.setItem(confirmationKey, JSON.stringify({ ...confirmation, resendAt: 0 }));
+            setAuthError(failure === "otp_expired"
+              ? "This confirmation link expired. Send a new link to continue."
+              : "This confirmation link couldn’t be used. Send a new link to continue.");
+            return;
+          }
+          throw new Error("Sign-in couldn’t finish. Please try again.");
+        }
         const session = await authRequest("/token?grant_type=pkce", { auth_code: code, code_verifier: verifier });
         rememberSession(session);
         setSignedIn(true);
@@ -103,6 +142,9 @@ export default function AccountSheet({ composerRef, serverError, onClose }) {
   const [passwordStep, setPasswordStep] = useState(false);
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
+  const [emailConfirmation, setEmailConfirmation] = useState(null);
+  const [resendSeconds, setResendSeconds] = useState(0);
+  const confirmationTitle = useRef(null);
   const emailField = useRef(null);
   const passwordField = useRef(null);
 
@@ -137,6 +179,68 @@ export default function AccountSheet({ composerRef, serverError, onClose }) {
     };
   }, [composerRef]);
 
+  useEffect(() => {
+    const saved = readConfirmation();
+    if (saved) {
+      setEmail(saved.email);
+      setEmailConfirmation(saved);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!emailConfirmation) return;
+    function tick() {
+      setResendSeconds(Math.max(0, Math.ceil((emailConfirmation.resendAt - Date.now()) / 1000)));
+    }
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [emailConfirmation]);
+
+  useEffect(() => {
+    if (emailConfirmation) confirmationTitle.current?.focus({ preventScroll: true });
+  }, [emailConfirmation?.email]);
+
+  function waitForConfirmation(address) {
+    const saved = { email: address, resendAt: Date.now() + resendDelay };
+    localStorage.setItem(confirmationKey, JSON.stringify(saved));
+    setResendSeconds(resendDelay / 1000);
+    setEmailConfirmation(saved);
+  }
+
+  async function resendConfirmation() {
+    if (pending || !emailConfirmation || Date.now() < emailConfirmation.resendAt) return;
+    setPending("resend");
+    setMessage("");
+    setError("");
+    try {
+      await startAuth(undefined, emailConfirmation.email, undefined, true);
+      waitForConfirmation(emailConfirmation.email);
+      setMessage("Link sent. Open the newest email in this browser.");
+    } catch (failure) {
+      setError(failure.message || "We couldn’t resend the link. Try again in a moment.");
+    } finally {
+      setPending("");
+    }
+  }
+
+  function changeEmail() {
+    localStorage.removeItem(confirmationKey);
+    setEmailConfirmation(null);
+    setPasswordStep(false);
+    setError("");
+    setMessage("");
+  }
+
+  function openInbox() {
+    const domain = emailConfirmation.email.split("@").at(-1)?.toLowerCase();
+    if (domain && Object.hasOwn(inboxes, domain)) {
+      window.open(inboxes[domain], "_blank", "noopener,noreferrer");
+      return;
+    }
+    setMessage("Open your usual email app or website and look for a message from Codebanas.");
+  }
+
   function dismiss() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) onClose();
     else setClosing(true);
@@ -167,7 +271,7 @@ export default function AccountSheet({ composerRef, serverError, onClose }) {
       if (passwordStep) {
         setPassword("");
         setConfirmation("");
-        setMessage("Check your inbox for a confirmation link. Open it in this browser to finish creating your account.");
+        waitForConfirmation(email.trim());
       } else if (!provider) {
         setMessage("Check your inbox for a sign-in link. Open it in this browser.");
       }
@@ -191,6 +295,24 @@ export default function AccountSheet({ composerRef, serverError, onClose }) {
         <div className={styles.art} aria-hidden="true" />
         <button type="button" className={styles.close} autoFocus onClick={dismiss} aria-label="Close account window">×</button>
         <section className={styles.body}>
+          {emailConfirmation ? <>
+            <header>
+              <h2 id="account-title" ref={confirmationTitle} tabIndex={-1}>Check your email</h2>
+              <p>We sent a confirmation link to <strong className={styles.confirmationAddress}>{emailConfirmation.email}</strong>. Open it in this browser to continue setting up your account.</p>
+            </header>
+            <button type="button" className={styles.primary} onClick={openInbox}>Open email</button>
+            <p className={styles.accountSwitch}>
+              Didn’t get it?{" "}
+              <button type="button" disabled={Boolean(pending) || resendSeconds > 0} onClick={resendConfirmation}>
+                {pending === "resend" ? "Sending…" : resendSeconds > 0 ? `Resend in ${resendSeconds}s` : error ? "Send a new link" : "Resend link"}
+              </button>
+            </p>
+            <p className={styles.accountSwitch}>
+              <button type="button" disabled={Boolean(pending)} onClick={changeEmail}>Change email</button>
+            </p>
+            {error && <p className={styles.error} role="alert">{error}</p>}
+            {message && <p className={styles.confirmation} role="status">{message}</p>}
+          </> : <>
           <header>
             <h2 id="account-title">{passwordStep ? "Set your password" : signIn ? "Sign in to Codebanas" : "Welcome to Codebanas"}</h2>
             <p>{passwordStep ? "Use at least 8 characters to secure your account." : signIn ? "Enter your email to receive a sign-in link." : "Create an account to get started."}</p>
@@ -257,6 +379,7 @@ export default function AccountSheet({ composerRef, serverError, onClose }) {
             By using the Codebanas CLI, you agree to the <strong>Terms of Use</strong>.
             {" "}Our <strong>Privacy Policy</strong> explains how we handle your information.
           </footer>
+          </>}
           </>}
         </section>
       </div>

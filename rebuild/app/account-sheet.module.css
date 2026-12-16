@@ -147,6 +147,11 @@
 .note { margin-top: 20px; text-align: center; font-size: 12px; line-height: 1.5; }
 .note strong { font-weight: var(--weight-semibold); color: var(--color-text); text-decoration: underline; }
 .error { color: var(--color-feedback); }
+.confirmationAddress { overflow-wrap: anywhere; font-weight: var(--weight-semibold); color: var(--color-text); }
+.body h2[tabindex]:focus-visible { outline: none; }
+.body .accountSwitch + .accountSwitch { margin-top: 4px; }
+.accountSwitch button:disabled { cursor: default; }
+
 .confirmation { color: var(--color-text); }
 
 @keyframes slide-up {
