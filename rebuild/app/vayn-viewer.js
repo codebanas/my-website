@@ -167,13 +167,13 @@ function usePrismaticGlass(canvasRef, faceRef, pose) {
             vec3 spectrum = 0.5 + 0.5 * cos(angle * 1.5 + vec3(0.0, 2.1, 4.2) + vWorld.z * 4.0);
             float bevel = smoothstep(0.035, 0.72, 1.0 - abs(n.z));
             float caustic = pow(max(0.0, sin(angle * 3.0 + vWorld.y * 2.8 + vWorld.x * 1.7)), 5.0);
-            vec3 center = vec3(0.004, 0.006, 0.010) + dispersed * 0.09;
+            vec3 center = vec3(0.004, 0.006, 0.010) + dispersed * 0.20 + studio(reflected) * 0.08;
             vec3 glossy = studio(reflected) * (fresnel * 0.95 + bevel * 0.42);
             vec3 prism = spectrum * (rim * 0.37 + bevel * 0.32) + dispersed * (rim * 0.3 + bevel * 0.21);
             vec3 glint = vec3(0.84, 0.94, 1.0) * caustic * (rim * 0.8 + bevel * 0.38);
-            vec3 color = center + glossy + prism + glint;
+            vec3 color = center + glossy * 1.2 + prism * 1.9 + glint * 1.45 + bevel * vec3(0.13, 0.15, 0.19);
             color = color / (1.0 + color * 0.38);
-            float alpha = clamp(0.12 + rim * 0.8 + bevel * 0.78 + caustic * bevel * 0.18, 0.12, 0.98);
+            float alpha = clamp(0.15 + rim * 1.1 + bevel * 1.15 + caustic * bevel * 0.24, 0.12, 0.98);
             gl_FragColor = vec4(color, alpha);
             #include <colorspace_fragment>
           }
@@ -190,7 +190,7 @@ function usePrismaticGlass(canvasRef, faceRef, pose) {
         const shapes = parsed.paths.flatMap(item => item.toShapes(true));
         const geometry = new THREE.ExtrudeGeometry(shapes, {
           depth: 13, steps: 1, bevelEnabled: true,
-          bevelThickness: 7, bevelSize: 6, bevelSegments: 7, curveSegments: 12,
+          bevelThickness: 11, bevelSize: 10, bevelSegments: 9, curveSegments: 12,
         });
         geometry.computeBoundingBox();
         const center = geometry.boundingBox.getCenter(new THREE.Vector3());
@@ -210,7 +210,7 @@ function usePrismaticGlass(canvasRef, faceRef, pose) {
         if (!width || !height) return;
         renderer.setSize(width, height, false);
         camera.aspect = width / height;
-        camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(2.42 / camera.aspect / (2 * camera.position.z)));
+        camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(2.48 / camera.aspect / (2 * camera.position.z)));
         camera.updateProjectionMatrix();
       }
       function draw(now) {
