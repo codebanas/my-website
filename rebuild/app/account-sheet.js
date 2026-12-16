@@ -205,6 +205,7 @@ const previewScreens = {
   "unavailable-link": "Sign up · Link used or expired",
   "login-email": "Sign in · Email",
   "login-password": "Sign in · Password",
+  "forgot-password": "Sign in · Forgot password",
   "recovery-sent": "Sign in · Reset link sent",
   "reset-password": "Sign in · Reset password",
   "password-updated": "Sign in · Password updated",
@@ -236,10 +237,10 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
   const [email, setEmail] = useState("");
   const isPreview = Boolean(previewScreen);
   const recoverySession = isPreview ? previewScreen === "reset-password" : liveRecoverySession;
-  const signIn = isPreview ? previewScreen.startsWith("login-") || previewScreen === "recovery-sent" : initialSignIn;
+  const signIn = isPreview ? previewScreen.startsWith("login-") : initialSignIn;
   const previousMode = useRef(signIn);
   const [livePasswordStep, setPasswordStep] = useState(Boolean(recoverySession));
-  const passwordStep = isPreview ? (["signup-password", "login-password", "recovery-sent", "reset-password"].includes(previewScreen)) : livePasswordStep;
+  const passwordStep = isPreview ? (["signup-password", "login-password", "reset-password"].includes(previewScreen)) : livePasswordStep;
   const [livePasswordReset, setPasswordReset] = useState(false);
   const passwordReset = isPreview ? (previewScreen === "password-updated") : livePasswordReset;
   const [password, setPassword] = useState("");
@@ -253,14 +254,22 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
   const emailField = useRef(null);
   const passwordField = useRef(null);
 
-  useEffect(() => {
-    if (!isPreview && passwordStep) passwordField.current?.focus({ preventScroll: true });
-  }, [isPreview, passwordStep]);
   const [pending, setPending] = useState("");
-  const [liveMessage, setMessage] = useState("");
-  const message = isPreview ? (previewScreen === "recovery-sent" ? "If an account exists for this email, a password reset link is on its way. Open it in this browser." : "") : liveMessage;
+  const [message, setMessage] = useState("");
+  const [liveRecoveryView, setRecoveryView] = useState(null);
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetRequest, setResetRequest] = useState(null);
+  const [resetSeconds, setResetSeconds] = useState(0);
+  const resetTitle = useRef(null);
+  const recoveryView = isPreview
+    ? { "forgot-password": "request", "recovery-sent": "sent" }[previewScreen]
+    : liveRecoveryView;
   const [error, setError] = useState(serverError);
   const [fieldErrors, setFieldErrors] = useState({});
+
+  useEffect(() => {
+    if (!isPreview && passwordStep && !recoveryView) passwordField.current?.focus({ preventScroll: true });
+  }, [isPreview, passwordStep, recoveryView]);
 
   useEffect(() => {
     const sheet = dialog.current;
@@ -301,6 +310,7 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
   useEffect(() => {
     if (isPreview || previousMode.current === signIn) return;
     previousMode.current = signIn;
+    setRecoveryView(null);
     setFieldErrors({});
     setPasswordStep(false);
     setPassword("");
@@ -310,6 +320,22 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
     setError("");
     setMessage("");
   }, [signIn, isPreview]);
+
+  useEffect(() => {
+    if (isPreview) return;
+    if (recoveryView === "request") emailField.current?.focus({ preventScroll: true });
+    if (recoveryView === "sent") resetTitle.current?.focus({ preventScroll: true });
+  }, [isPreview, recoveryView]);
+
+  useEffect(() => {
+    if (recoveryView !== "sent" || !resetRequest) return;
+    function tick() {
+      setResetSeconds(Math.max(0, Math.ceil((resetRequest.resendAt - Date.now()) / 1000)));
+    }
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [recoveryView, resetRequest]);
 
   function switchMode(event, mode) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -387,18 +413,50 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
     setMessage("");
   }
 
-  async function requestPasswordReset() {
-    if (pending) return;
-    setPending("recovery");
+  function showRecoveryView(view) {
+    setFieldErrors({});
     setError("");
     setMessage("");
+    setRecoveryView(view);
+  }
+
+  async function requestPasswordReset() {
+    if (isPreview || pending) return;
+    const address = resetEmail.trim();
+    if (recoveryView === "request") {
+      if (!address) return reportFields({ email: "Enter your email address." });
+      if (emailField.current?.validity.typeMismatch) {
+        return reportFields({ email: "Enter a valid email address, like you@example.com." });
+      }
+    }
+    if (resetRequest?.email.toLowerCase() === address.toLowerCase() && Date.now() < resetRequest.resendAt) {
+      setResetEmail(resetRequest.email);
+      showRecoveryView("sent");
+      return;
+    }
+    setPending("recovery");
+    setError("");
+    setFieldErrors({});
     try {
-      await startAuth(undefined, email.trim(), undefined, false, true);
-      setMessage("If an account exists for this email, a password reset link is on its way. Open it in this browser.");
+      await startAuth(undefined, address, undefined, false, true);
+      showResetSent();
     } catch (failure) {
-      setError(failure.message || "Couldn’t request a password reset. Try again.");
+      if (failure.code === "user_not_found" || failure.code === "email_not_confirmed") {
+        showResetSent();
+      } else if (failure.code === "over_email_send_rate_limit" || failure.code === "over_request_rate_limit") {
+        setError("Please wait a minute before requesting another reset link.");
+      } else {
+        setError("We couldn’t request a reset link. Try again in a moment.");
+      }
     } finally {
       setPending("");
+    }
+
+    function showResetSent() {
+      setResetEmail(address);
+      setResetRequest({ email: address, resendAt: Date.now() + resendDelay });
+      setResetSeconds(resendDelay / 1000);
+      showRecoveryView("sent");
     }
   }
 
@@ -546,7 +604,42 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
             event.preventDefault();
             event.stopPropagation();
           } : undefined}>
-          {passwordReset ? <>
+          {recoveryView ? <>
+            <header>
+              <h2 id="account-title" ref={resetTitle} tabIndex={-1}>
+                {recoveryView === "sent" ? "Check your email" : "Forgot your password?"}
+              </h2>
+              {recoveryView === "sent" ? (
+                <p role="status">If an account exists for <strong className={styles.confirmationAddress}>{isPreview ? previewConfirmation.email : resetEmail}</strong>, a password reset link is on its way. Open it in this browser and check your spam folder if you don’t see it.</p>
+              ) : (
+                <p>Enter the email address associated with your account and we’ll send you a reset link.</p>
+              )}
+            </header>
+            {recoveryView === "sent" ? <>
+              <button type="button" className={styles.primary} disabled={Boolean(pending) || resetSeconds > 0} onClick={requestPasswordReset}>
+                {pending === "recovery" ? "Sending…" : resetSeconds > 0 ? `Resend in ${resetSeconds}s` : "Resend link"}
+              </button>
+              <p className={styles.accountSwitch}>
+                <button type="button" disabled={Boolean(pending)} onClick={() => showRecoveryView("request")}>Use a different email</button>
+              </p>
+            </> : (
+              <form noValidate className={styles.form} onSubmit={event => { event.preventDefault(); requestPasswordReset(); }}>
+                <label htmlFor="account-email">Email</label>
+                <input ref={emailField} id="account-email" name="email" type="email" autoComplete="email" required
+                  placeholder="Enter your email" maxLength={254} readOnly={Boolean(pending)}
+                  {...fieldProps("email")} value={isPreview ? previewConfirmation.email : resetEmail}
+                  onChange={event => { setResetEmail(event.target.value); clearFieldError("email"); }} />
+                {fieldMessage("email")}
+                <button className={styles.primary} disabled={Boolean(pending)} aria-busy={pending === "recovery"}>
+                  {pending === "recovery" ? "Sending…" : "Send reset link"}
+                </button>
+              </form>
+            )}
+            {error && <p className={styles.error} role="alert">{error}</p>}
+            <p className={styles.accountSwitch}>
+              <button type="button" disabled={Boolean(pending)} onClick={() => showRecoveryView(null)}>Back to sign in</button>
+            </p>
+          </> : passwordReset ? <>
             <header><h2 id="account-title">Password updated</h2><p>Sign in with your new password.</p></header>
             <a className={styles.loginLink} href="/login">Sign in</a>
           </> : showUnavailableLink ? <>
@@ -623,7 +716,11 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
               <div className={styles.passwordLabel}>
                 <label htmlFor="account-password">{recoverySession ? "New password" : "Password"}</label>
                 {signIn && <button type="button" className={styles.textAction} disabled={Boolean(pending)}
-                  onClick={requestPasswordReset}>{pending === "recovery" ? "Sending…" : "Forgot password?"}</button>}
+                  onClick={() => {
+                    setResetEmail(email);
+                    setPassword("");
+                    showRecoveryView("request");
+                  }}>Forgot password?</button>}
               </div>
               <input ref={passwordField} id="account-password" name="password" type="password" autoComplete={signIn ? "current-password" : "new-password"}
                 required minLength={signIn ? undefined : 8} {...fieldProps("password")} value={password}
