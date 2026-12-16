@@ -66,6 +66,7 @@
 .providers, .form { display: grid; gap: 9px; }
 
 .providers button, .form input, .primary {
+  box-sizing: border-box;
   width: 100%;
   min-height: 43px;
   border: 1px solid #393939;
