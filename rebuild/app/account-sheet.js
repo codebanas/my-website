@@ -1,0 +1,186 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import styles from "./account-sheet.module.css";
+
+const authUrl = "https://mzfeyfnshuvtscfqwtud.supabase.co/auth/v1";
+const publicKey = "sb_publishable_E7jf_ZXQvNl7ul_kPgsooQ_jo2EpEpK";
+const verifierKey = "codebanas-auth-verifier";
+const sessionKey = "codebanas-auth-session";
+
+async function authRequest(path, body) {
+  const response = await fetch(authUrl + path, {
+    headers: { apikey: publicKey, "Content-Type": "application/json" },
+    ...(body && { method: "POST", body: JSON.stringify(body) }),
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.msg || result.message || result.error_description || "Account request failed. Try again.");
+  return result;
+}
+
+async function startAuth(provider, email) {
+  if (provider) {
+    const settings = await authRequest("/settings");
+    if (!settings.external?.[provider]) {
+      throw new Error(`${provider === "google" ? "Google" : "Apple"} sign-in isn’t available yet. You can continue with email.`);
+    }
+  }
+  const verifier = Array.from(crypto.getRandomValues(new Uint8Array(32)),
+    byte => byte.toString(16).padStart(2, "0")).join("");
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+  const challenge = btoa(String.fromCharCode(...new Uint8Array(digest)))
+    .replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+  const redirect = new URL("/", window.location.origin);
+  localStorage.setItem(verifierKey, verifier);
+  if (provider) {
+    const params = new URLSearchParams({
+      provider, redirect_to: redirect.href, code_challenge: challenge, code_challenge_method: "s256",
+    });
+    window.location.assign(authUrl + "/authorize?" + params);
+    return;
+  }
+  await authRequest("/otp?redirect_to=" + encodeURIComponent(redirect.href), {
+    email, create_user: true, code_challenge: challenge, code_challenge_method: "s256",
+  });
+}
+
+function rememberSession(session) {
+  localStorage.setItem(sessionKey, JSON.stringify({
+    access_token: session.access_token,
+    refresh_token: session.refresh_token,
+    expires_at: Date.now() + session.expires_in * 1000,
+  }));
+}
+
+export function useAccount() {
+  const [signedIn, setSignedIn] = useState(false);
+  const [authError, setAuthError] = useState("");
+  const started = useRef(false);
+
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    async function restore() {
+      const url = new URL(window.location.href);
+      const code = url.searchParams.get("code");
+      const verifier = localStorage.getItem(verifierKey);
+      const failure = url.searchParams.get("error") || new URLSearchParams(url.hash.slice(1)).get("error");
+      if (verifier && (code || failure)) {
+        for (const key of ["code", "error", "error_code", "error_description"]) url.searchParams.delete(key);
+        if (failure) url.hash = "";
+        history.replaceState(history.state, "", url);
+        localStorage.removeItem(verifierKey);
+        if (failure) throw new Error("Sign-in couldn’t finish. Please try again.");
+        const session = await authRequest("/token?grant_type=pkce", { auth_code: code, code_verifier: verifier });
+        rememberSession(session);
+        setSignedIn(true);
+        return;
+      }
+      const stored = JSON.parse(localStorage.getItem(sessionKey) || "null");
+      if (!stored?.refresh_token) return;
+      if (stored.expires_at <= Date.now()) {
+        const session = await authRequest("/token?grant_type=refresh_token", { refresh_token: stored.refresh_token });
+        rememberSession(session);
+      }
+      setSignedIn(true);
+    }
+    restore().catch(error => {
+      localStorage.removeItem(sessionKey);
+      setAuthError(error.message || "Sign-in couldn’t finish. Please try again.");
+    });
+  }, []);
+
+  return { signedIn, authError };
+}
+
+export default function AccountSheet({ composerRef, serverError, onClose }) {
+  const dialog = useRef(null);
+  const [email, setEmail] = useState("");
+  const [pending, setPending] = useState("");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState(serverError);
+
+  useEffect(() => {
+    const sheet = dialog.current;
+    const panel = composerRef.current?.querySelector("form");
+    const resize = () => {
+      if (panel) sheet.style.setProperty("--composer-width", panel.getBoundingClientRect().width + "px");
+    };
+    resize();
+    const observer = new ResizeObserver(resize);
+    if (panel) observer.observe(panel);
+    sheet.showModal();
+    return () => {
+      observer.disconnect();
+      if (sheet.open) sheet.close();
+    };
+  }, [composerRef]);
+
+  async function submit(provider) {
+    setPending(provider || "email");
+    setMessage("");
+    setError("");
+    try {
+      await startAuth(provider, email.trim());
+      if (!provider) setMessage("Check your inbox for a link to continue. Open it in this browser.");
+    } catch (failure) {
+      setError(failure.message || "Something went wrong. Try again.");
+    } finally {
+      setPending("");
+    }
+  }
+
+  return (
+    <dialog ref={dialog} className={styles.sheet} aria-labelledby="account-title"
+      onCancel={event => { event.preventDefault(); onClose(); }}
+      onClick={event => { if (event.target === event.currentTarget) {
+        const box = event.currentTarget.getBoundingClientRect();
+        if (event.clientX < box.left || event.clientX > box.right ||
+            event.clientY < box.top || event.clientY > box.bottom) onClose();
+      } }}>
+      <div className={styles.layout}>
+        <div className={styles.art}>
+          <span className={styles.wordmark}>Codebanas™</span>
+          <div className={styles.artText}>
+            <h2>Get started with Codebanas.</h2>
+            <p>Create one account to use the CLI and work with Vayn, your AI assistant.</p>
+          </div>
+        </div>
+        <button type="button" className={styles.close} autoFocus onClick={onClose} aria-label="Close account window">×</button>
+        <section className={styles.body}>
+          <header>
+            <h2 id="account-title">Welcome to Codebanas</h2>
+            <p>Create an account to get started.</p>
+          </header>
+          <div className={styles.providers}>
+            <button type="button" disabled={Boolean(pending)} onClick={() => submit("google")}>
+              <svg viewBox="0 0 48 48" width="16" height="16" aria-hidden="true">
+                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.2 3.6l6.85-6.85C35.89 2.38 30.46 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.2C12.43 13.72 17.74 9.5 24 9.5Z"/>
+                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.22 5.48-4.73 7.18l7.8 6.06c4.56-4.22 6.97-10.43 6.97-17.71Z"/>
+                <path fill="#FBBC05" d="M10.53 28.58a14.4 14.4 0 0 1 0-9.16l-7.97-6.2a24 24 0 0 0 0 21.56Z"/>
+                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.74l-7.8-6.06c-2.17 1.45-4.94 2.3-8.11 2.3-6.26 0-11.57-4.22-13.47-9.92l-7.97 6.2C6.51 42.62 14.62 48 24 48Z"/>
+              </svg>
+              Continue with Google
+            </button>
+            <button type="button" disabled={Boolean(pending)} onClick={() => submit("apple")}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M17.1 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.7 0-1.9-.9-3.1-.8-1.6 0-3.1.9-3.9 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.2-.8s2 .8 3.2.8c1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.7-1.1-2.7-3.9ZM14.8 5.4c.7-.9 1.2-2.1 1.1-3.3-1.1.1-2.4.8-3.1 1.7-.7.8-1.3 2-1.1 3.2 1.2.1 2.4-.6 3.1-1.6Z"/>
+              </svg>
+              Continue with Apple
+            </button>
+          </div>
+          <div className={styles.divider}>or</div>
+          <form className={styles.form} onSubmit={event => { event.preventDefault(); submit(); }}>
+            <label htmlFor="account-email">Email</label>
+            <input id="account-email" name="email" type="email" autoComplete="email" placeholder="Enter your email" maxLength={254}
+              required value={email} onChange={event => setEmail(event.target.value)} />
+            <button className={styles.primary} disabled={Boolean(pending)}>{pending === "email" ? "Sending link…" : "Create an account"}</button>
+          </form>
+          {error && <p className={styles.error} role="alert">{error}</p>}
+          {message && <p className={styles.confirmation} role="status">{message}</p>}
+          <footer className={styles.note}>We use your email to send a sign-in link and help you access your account.</footer>
+        </section>
+      </div>
+    </dialog>
+  );
+}

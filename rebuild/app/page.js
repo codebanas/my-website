@@ -4,6 +4,7 @@ import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState } from "r
 import dynamic from "next/dynamic";
 import { gsap } from "gsap";
 import Navigation from "./navigation";
+import AccountSheet, { useAccount } from "./account-sheet";
 import styles from "./command.module.css";
 
 const VaynViewer = dynamic(() => import("./vayn-viewer"), { ssr: false });
@@ -995,6 +996,9 @@ function FeatureUpgrade({ feature }) {
 }
 
 export default function HomePage() {
+  const { signedIn, authError } = useAccount();
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [dismissedAuthError, setDismissedAuthError] = useState(false);
   const [menuView, setMenuView] = useState(null);
   const menuOpen = menuView !== null;
   const voiceUpgradeOpen = menuView === "voice";
@@ -1429,7 +1433,22 @@ export default function HomePage() {
             )}
           </div>
         ) : <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} vaynOpen={vaynOpen} onWelcomeErased={setWelcomeErased} />}
-          <section ref={commandPanelRef} className={styles.composer} aria-label="Codebanas CLI">
+          <section ref={commandPanelRef} className={styles.composer} aria-label="Codebanas CLI"
+            onClickCapture={event => {
+              if (signedIn) return;
+              event.preventDefault();
+              event.stopPropagation();
+              setAccountOpen(true);
+            }}
+            onKeyDownCapture={event => {
+              if (signedIn || event.key === "Tab" || event.key === "Escape" ||
+                  event.ctrlKey || event.metaKey || event.altKey ||
+                  (event.key.length !== 1 && event.key !== "Enter")) return;
+              event.preventDefault();
+              event.stopPropagation();
+              setAccountOpen(true);
+            }}>
+
             <form className={styles.panel} onSubmit={runCommand}>
               <div className={styles.composerTopRow}>
                 <div ref={commandEntryRef} className={styles.commandEntry}>
@@ -1438,6 +1457,7 @@ export default function HomePage() {
                     <textarea
                       className={styles.input}
                       aria-label="Type command"
+                      readOnly={!signedIn}
                       placeholder="Type Command"
                       rows={1}
                       value={command}
@@ -1535,14 +1555,12 @@ export default function HomePage() {
                 </div>
               </div>
             </form>
-            {!showResults && <footer className={styles.footer}>
-              <p>
-                By using the Codebanas CLI, you agree to the <strong>Terms of Use</strong>.
-                {" "}Our <strong>Privacy Policy</strong> explains how we handle your information.
-              </p>
-            </footer>}
           </section>
       </main>
+      {!signedIn && (accountOpen || (authError && !dismissedAuthError)) && (
+        <AccountSheet composerRef={commandPanelRef} serverError={dismissedAuthError ? "" : authError}
+          onClose={() => { setAccountOpen(false); if (authError) setDismissedAuthError(true); }} />
+      )}
     </>
   );
 }
