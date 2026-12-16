@@ -996,7 +996,7 @@ function FeatureUpgrade({ feature }) {
 }
 
 export default function HomePage({ startInSignIn = false, startInSignUp = false }) {
-  const { signedIn, authError, verificationLinkUnavailable, verificationNotice, recoverySession } = useAccount();
+  const { signedIn, authError, verificationLinkUnavailable, verificationNotice, recoverySession, resetLinkUnavailable } = useAccount();
   const [previewTools, setPreviewTools] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewScreen, setPreviewScreen] = useState("signup-email");
@@ -1076,7 +1076,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     }
     setAccountMode("signup");
     setAccountOpen(false);
-    if (authError || verificationLinkUnavailable) setDismissedAuthError(true);
+    if (authError || verificationLinkUnavailable || resetLinkUnavailable) setDismissedAuthError(true);
   }
 
   useLayoutEffect(() => {
@@ -1635,8 +1635,8 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
         onShow={() => setPreviewOpen(true)} triggerEnabled={typeboxTrigger} onTriggerChange={setTypeboxTrigger} />}
       {previewOpen && <AccountSheet composerRef={commandPanelRef} previewScreen={previewScreen}
         onPreviewScreenChange={setPreviewScreen} onClose={() => setPreviewOpen(false)} />}
-      {!previewOpen && !signedIn && (recoverySession || accountOpen || ((authError || verificationLinkUnavailable) && !dismissedAuthError)) && (
-        <AccountSheet composerRef={commandPanelRef} initialSignIn={accountMode === "login"} onModeChange={openAccountMode} recoverySession={recoverySession} unavailableLink={verificationLinkUnavailable && !dismissedAuthError} serverError={dismissedAuthError ? "" : authError}
+      {!previewOpen && !signedIn && (recoverySession || accountOpen || ((authError || verificationLinkUnavailable || resetLinkUnavailable) && !dismissedAuthError)) && (
+        <AccountSheet composerRef={commandPanelRef} initialSignIn={accountMode === "login"} onModeChange={openAccountMode} recoverySession={recoverySession} resetLinkUnavailable={resetLinkUnavailable && !dismissedAuthError} unavailableLink={verificationLinkUnavailable && !dismissedAuthError} serverError={dismissedAuthError ? "" : authError}
           onClose={closeAccount} />
       )}
     </>
