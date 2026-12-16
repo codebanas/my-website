@@ -110,7 +110,9 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
       if (!overlay || !headingElement) return;
       const compact = viewportWidth <= 640;
       const room = Math.max(0, rect.top - viewportTop);
-      const headingSize = compact ? Math.min(26, Math.max(16, room * .13)) : 30;
+      const headingSize = compact
+        ? Math.min(22, Math.max(18, viewportWidth * .055), Math.max(16, room * .13))
+        : 30;
       overlay.style.setProperty("--heading-size", `${headingSize}px`);
       overlay.style.setProperty("--heading-width", `${Math.max(0, viewportWidth - 32)}px`);
 
