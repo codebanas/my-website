@@ -312,7 +312,7 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
   useEffect(() => {
     setShowNewPassword(false);
     setShowConfirmPassword(false);
-  }, [previewScreen]);
+  }, [previewScreen, passwordStep, signIn]);
   const [resetEmail, setResetEmail] = useState("");
   const [resetRequest, setResetRequest] = useState(null);
   const [resetSeconds, setResetSeconds] = useState(0);
@@ -822,22 +822,22 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
                     showRecoveryView("request");
                   }}>Forgot password?</button>}
               </div>
-              <div className={recoverySession ? styles.passwordControl : styles.plainPasswordControl}>
-              <input ref={passwordField} id="account-password" name="password" type={recoverySession && showNewPassword ? "text" : "password"} autoComplete={signIn ? "current-password" : "new-password"}
+              <div className={signIn ? styles.plainPasswordControl : styles.passwordControl}>
+              <input ref={passwordField} id="account-password" name="password" type={!signIn && showNewPassword ? "text" : "password"} autoComplete={signIn ? "current-password" : "new-password"}
                 required minLength={signIn ? undefined : 8} {...fieldProps("password")} value={password}
                 onChange={event => { setPassword(event.target.value); clearFieldError("password"); }} />
-              {recoverySession && <PasswordVisibility id="account-password" visible={showNewPassword}
+              {!signIn && <PasswordVisibility id="account-password" visible={showNewPassword}
                 onToggle={() => setShowNewPassword(value => !value)} />}
               </div>
               {fieldMessage("password")}
               {!signIn && <>
               <label htmlFor="account-confirm-password">Confirm password</label>
-              <div className={recoverySession ? styles.passwordControl : styles.plainPasswordControl}>
-              <input id="account-confirm-password" name="confirm-password" type={recoverySession && showConfirmPassword ? "text" : "password"} autoComplete="new-password"
+              <div className={styles.passwordControl}>
+              <input id="account-confirm-password" name="confirm-password" type={showConfirmPassword ? "text" : "password"} autoComplete="new-password"
                 required minLength={8} {...fieldProps("confirm-password")} value={confirmation}
                 onChange={event => { setConfirmation(event.target.value); clearFieldError("confirm-password"); }} />
-              {recoverySession && <PasswordVisibility id="account-confirm-password" visible={showConfirmPassword}
-                onToggle={() => setShowConfirmPassword(value => !value)} />}
+              <PasswordVisibility id="account-confirm-password" visible={showConfirmPassword}
+                onToggle={() => setShowConfirmPassword(value => !value)} />
               </div>
               {fieldMessage("confirm-password")}
               </>}
