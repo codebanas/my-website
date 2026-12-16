@@ -1491,13 +1491,13 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
         ) : <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} vaynOpen={vaynOpen} onWelcomeErased={setWelcomeErased} />}
           <section ref={commandPanelRef} className={styles.composer} aria-label="Codebanas CLI"
             onClickCapture={event => {
-              if (signedIn || !typeboxTrigger || accountButtonRef.current?.contains(event.target)) return;
+              if (signedIn || !typeboxTrigger || accountButtonRef.current?.contains(event.target) || event.target.closest("[data-composer-toggle]")) return;
               event.preventDefault();
               event.stopPropagation();
               setAccountOpen(true);
             }}
             onKeyDownCapture={event => {
-              if (!typeboxTrigger || signedIn || accountButtonRef.current?.contains(event.target) || event.target.closest('[data-composer-toggle]') || event.key === "Tab" || event.key === "Escape" ||
+              if (!typeboxTrigger || signedIn || accountButtonRef.current?.contains(event.target) || event.target.closest("[data-composer-toggle]") || event.key === "Tab" || event.key === "Escape" ||
                   event.ctrlKey || event.metaKey || event.altKey ||
                   (event.key.length !== 1 && event.key !== "Enter")) return;
               event.preventDefault();
