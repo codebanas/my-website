@@ -779,7 +779,7 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
             {error && <p className={styles.error} role="alert">{error}</p>}
             {message && <p className={styles.confirmation} role="status">{message}</p>}
           </> : <>
-          <header>
+          <header style={passwordStep && !signIn && !recoverySession ? { textAlign: "start" } : undefined}>
             <h2 id="account-title">{recoverySession ? "Reset your password" : passwordStep ? (signIn ? "Enter your password" : "Set your password") : signIn ? "Sign in to Codebanas" : "Welcome to Codebanas"}</h2>
             <p>{passwordStep
               ? (signIn ? "Use the password you set for this account." : "Use at least 8 characters to secure your account.")
