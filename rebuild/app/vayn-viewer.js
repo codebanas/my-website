@@ -2,8 +2,6 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import * as THREE from "three";
-import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
 import styles from "./vayn-viewer.module.css";
 
 const greeting = "Hi, I’m Vayn, your AI assistant.";
@@ -43,232 +41,25 @@ function VaynGeometry() {
   return faceParts.map(({ depth, path }, index) => (
     <span key={index} className={styles.part} data-eye-blink={depth > 0 ? "" : undefined} style={{ "--eye-origin": index === 1 ? "25.43% 47.52%" : "74.78% 47.52%" }}>
       <span className={styles.part} data-eye-spin={depth > 0 ? "" : undefined}>
-        {layers.map(layer => {
-          const surface = layer === 0 || layer === layers.length - 1;
-          const id = `vayn-glass-${index}-${layer}`;
-          return (
-            <svg
-              key={layer}
-              viewBox="0 -13.5 464 464"
-              className={styles.plane}
-              style={{ "--depth": `${-(depth + layer)}px` }}
-            >
-              {surface ? (
-                <>
-                  <defs>
-                    <linearGradient id={`${id}-body`} x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#effaff" stopOpacity=".63" />
-                      <stop offset="29%" stopColor="#b8d2e5" stopOpacity=".32" />
-                      <stop offset="50%" stopColor="#73889c" stopOpacity=".13" />
-                      <stop offset="76%" stopColor="#bacbd9" stopOpacity=".22" />
-                      <stop offset="100%" stopColor="#e8f6ff" stopOpacity=".48" />
-                    </linearGradient>
-                    <linearGradient id={`${id}-edge`} x1="0%" y1="0%" x2="75%" y2="100%">
-                      <stop offset="0%" stopColor="#ffffff" stopOpacity=".95" />
-                      <stop offset="24%" stopColor="#e1f4ff" stopOpacity=".78" />
-                      <stop offset="48%" stopColor="#8096ab" stopOpacity=".28" />
-                      <stop offset="74%" stopColor="#d2e0eb" stopOpacity=".52" />
-                      <stop offset="100%" stopColor="#ffffff" stopOpacity=".82" />
-                    </linearGradient>
-                    <linearGradient id={`${id}-reflection`} x1="0%" y1="100%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#fff" stopOpacity="0" />
-                      <stop offset="34%" stopColor="#fff" stopOpacity="0" />
-                      <stop offset="44%" stopColor="#e0f2ff" stopOpacity=".16" />
-                      <stop offset="51%" stopColor="#fff" stopOpacity=".28" />
-                      <stop offset="55%" stopColor="#fff" stopOpacity=".04" />
-                      <stop offset="100%" stopColor="#fff" stopOpacity="0" />
-                    </linearGradient>
-                  </defs>
-                  <path d={path} fill={`url(#${id}-body)`} stroke={`url(#${id}-edge)`} strokeWidth="3.2" strokeLinejoin="round" />
-                  <path d={path} fill={`url(#${id}-reflection)`} />
-                </>
-              ) : (
-                <path d={path} fill="#9db6ca" fillOpacity=".045" stroke="#e5f4ff" strokeOpacity=".22" strokeWidth="1.15" strokeLinejoin="round" />
-              )}
-            </svg>
-          );
-        })}
+        {layers.map(layer => (
+        <svg
+          key={layer}
+          viewBox="0 -13.5 464 464"
+          className={styles.plane}
+          style={{ "--depth": `${-(depth + layer)}px` }}
+          fill={layer === 0 || layer === 4 ? "#ededed" : "#bcbcbc"}
+        >
+          <path d={path} />
+        </svg>
+        ))}
       </span>
     </span>
   ));
 }
 
-function usePrismaticGlass(canvasRef, faceRef, pose) {
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const fallback = faceRef.current;
-    if (!canvas || !fallback) return;
-    let renderer, material, frame, observer;
-    const geometries = [];
-    let stopped = false;
-    const showFallback = () => {
-      fallback.style.opacity = "";
-      canvas.style.opacity = "0";
-    };
-    function dispose() {
-      stopped = true;
-      cancelAnimationFrame(frame);
-      observer?.disconnect();
-      for (const geometry of geometries) geometry.dispose();
-      material?.dispose();
-      renderer?.dispose();
-      showFallback();
-    }
-    try {
-      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setClearColor(0x080808, 0);
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.35;
-      const scene = new THREE.Scene();
-      material = new THREE.ShaderMaterial({
-        transparent: true,
-        depthWrite: true,
-        vertexShader: `
-          varying vec3 vNormal;
-          varying vec3 vWorld;
-          void main() {
-            vNormal = normalize(mat3(modelMatrix) * normal);
-            vec4 world = modelMatrix * vec4(position, 1.0);
-            vWorld = world.xyz;
-            gl_Position = projectionMatrix * viewMatrix * world;
-          }
-        `,
-        fragmentShader: `
-          varying vec3 vNormal;
-          varying vec3 vWorld;
-          const vec3 vaynGold = vec3(0.82279, 0.70838, 0.31855); // #eadb99
-          const vec3 vaynMint = vec3(0.31855, 0.82279, 0.44520); // #99eab2
-          const vec3 vaynBlue = vec3(0.02122, 0.06480, 0.55201); // #2848c4
-          const vec3 vaynPeriwinkle = vec3(0.31855, 0.39157, 0.82279); // #99a8ea
-          const vec3 vaynWhite = vec3(0.91310, 0.91310, 0.91310); // #f5f5f5
-          vec3 tint(vec3 hue) {
-            return mix(vaynWhite, hue, 0.36);
-          }
-          vec3 rainbow(float phase) {
-            float band = fract(phase) * 4.0;
-            float blend = smoothstep(0.0, 1.0, fract(band));
-            if (band < 1.0) return tint(mix(vaynGold, vaynMint, blend));
-            if (band < 2.0) return tint(mix(vaynMint, vaynBlue, blend));
-            if (band < 3.0) return tint(mix(vaynBlue, vaynPeriwinkle, blend));
-            return tint(mix(vaynPeriwinkle, vaynGold, blend));
-          }
-          vec3 studio(vec3 d) {
-            d = normalize(d);
-            vec3 c = vec3(0.005, 0.008, 0.017);
-            float a = pow(max(0.0, dot(d, normalize(vec3(-0.75, 0.6, 0.35)))), 34.0);
-            float b = pow(max(0.0, dot(d, normalize(vec3(0.72, -0.35, 0.45)))), 40.0);
-            float e = pow(max(0.0, dot(d, normalize(vec3(0.25, 0.95, 0.15)))), 22.0);
-            float f = pow(max(0.0, dot(d, normalize(vec3(-0.25, -0.45, -0.85)))), 15.0);
-            float g = pow(max(0.0, dot(d, normalize(vec3(0.9, 0.1, -0.3)))), 20.0);
-            c += a * tint(vaynMint) * 1.8;
-            c += b * tint(vaynGold) * 1.6;
-            c += e * vaynWhite * 2.4;
-            c += f * tint(vaynBlue) * 1.0;
-            c += g * tint(vaynPeriwinkle) * 1.2;
-            return c;
-          }
-          void main() {
-            vec3 n = normalize(vNormal);
-            vec3 view = normalize(cameraPosition - vWorld);
-            float nv = clamp(dot(n, view), 0.0, 1.0);
-            float rim = pow(1.0 - nv, 0.72);
-            float fresnel = 0.04 + 0.96 * pow(1.0 - nv, 3.0);
-            vec3 reflected = reflect(-view, n);
-            vec3 redRay = refract(-view, n, 1.0 / 1.47);
-            vec3 greenRay = refract(-view, n, 1.0 / 1.52);
-            vec3 blueRay = refract(-view, n, 1.0 / 1.60);
-            vec3 dispersed = vec3(studio(redRay).r, studio(greenRay).g, studio(blueRay).b);
-            float angle = atan(n.y, n.x + 0.00001);
-            vec3 spectrum = rainbow(angle / 6.283185 + vWorld.z * 0.6);
-            float bevel = smoothstep(0.035, 0.72, 1.0 - abs(n.z));
-            float caustic = pow(max(0.0, sin(angle * 3.0 + vWorld.y * 2.8 + vWorld.x * 1.7)), 5.0);
-            vec3 center = vec3(0.004, 0.006, 0.010) + dispersed * 0.20 + studio(reflected) * 0.08;
-            vec3 glossy = studio(reflected) * (fresnel * 0.95 + bevel * 0.42);
-            vec3 prism = spectrum * (rim * 0.37 + bevel * 0.32) + mix(vec3(dot(dispersed, vec3(0.2126, 0.7152, 0.0722))), dispersed, 0.35) * (rim * 0.3 + bevel * 0.21);
-            vec3 glint = vec3(0.84, 0.94, 1.0) * caustic * (rim * 0.8 + bevel * 0.38);
-            vec3 color = center + glossy * 1.2 + prism * 1.9 + glint * 1.45 + bevel * vec3(0.13, 0.15, 0.19);
-            color = color / (1.0 + color * 0.38);
-            float alpha = clamp(0.15 + rim * 1.1 + bevel * 1.15 + caustic * bevel * 0.24, 0.12, 0.98);
-            gl_FragColor = vec4(color, alpha);
-            #include <colorspace_fragment>
-          }
-        `,
-      });
-      const camera = new THREE.PerspectiveCamera(29, 1, .1, 30);
-      camera.position.z = 4.8;
-      const root = new THREE.Group();
-      scene.add(root);
-      const eyes = [];
-      const loader = new SVGLoader();
-      for (const { depth, path } of faceParts) {
-        const parsed = loader.parse('<svg xmlns="http://www.w3.org/2000/svg"><path d="' + path + '"/></svg>');
-        const shapes = parsed.paths.flatMap(item => item.toShapes(true));
-        const geometry = new THREE.ExtrudeGeometry(shapes, {
-          depth: 13, steps: 1, bevelEnabled: true,
-          bevelThickness: 11, bevelSize: 10, bevelSegments: 9, curveSegments: 12,
-        });
-        geometry.computeBoundingBox();
-        const center = geometry.boundingBox.getCenter(new THREE.Vector3());
-        geometry.translate(-center.x, -center.y, -center.z);
-        geometry.rotateX(Math.PI);
-        geometry.scale(1 / 232, 1 / 232, 1 / 232);
-        geometries.push(geometry);
-        const mesh = new THREE.Mesh(geometry, material);
-        mesh.position.set((center.x - 232) / 232, (218.5 - center.y) / 232, -depth / 232);
-        root.add(mesh);
-        if (depth > 0) eyes.push(mesh);
-      }
-      const ease = t => t * t * (3 - 2 * t);
-      function resize() {
-        const width = canvas.clientWidth;
-        const height = canvas.clientHeight;
-        if (!width || !height) return;
-        renderer.setSize(width, height, false);
-        camera.aspect = width / height;
-        camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(2.48 / camera.aspect / (2 * camera.position.z)));
-        camera.updateProjectionMatrix();
-      }
-      function draw(now) {
-        if (stopped) return;
-        const state = pose.current;
-        root.rotation.set(THREE.MathUtils.degToRad(-state.pitch), THREE.MathUtils.degToRad(state.yaw), 0);
-        eyes.forEach((eye, index) => {
-          const blink = Math.min(1, Math.max(0, (now - state.blink) / 460));
-          const spin = Math.min(1, Math.max(0, (now - state.spins[index]) / 480));
-          eye.rotation.x = Math.PI * 2 * ease(blink);
-          eye.rotation.z = (index === 0 ? -1 : 1) * Math.PI * 2 * ease(spin);
-        });
-        if (canvas.clientWidth && canvas.clientHeight && !document.hidden) {
-          renderer.render(scene, camera);
-          canvas.style.opacity = "1";
-          fallback.style.opacity = "0";
-        }
-        frame = requestAnimationFrame(draw);
-      }
-      observer = new ResizeObserver(resize);
-      observer.observe(canvas);
-      resize();
-      const onLost = event => { event.preventDefault(); dispose(); };
-      canvas.addEventListener("webglcontextlost", onLost, { once: true });
-      frame = requestAnimationFrame(draw);
-      return () => {
-        canvas.removeEventListener("webglcontextlost", onLost);
-        dispose();
-      };
-    } catch (error) {
-      dispose();
-      console.warn("Vayn glass renderer unavailable", error);
-    }
-  }, [canvasRef, faceRef, pose]);
-}
-
 export default function VaynViewer({ panelRef, canRise, onClose }) {
   const overlayRef = useRef(null);
   const faceRef = useRef(null);
-  const canvasRef = useRef(null);
-  const pose = useRef({ pitch: 0, yaw: 0, blink: -Infinity, spins: [-Infinity, -Infinity] });
-  usePrismaticGlass(canvasRef, faceRef, pose);
   const headingRef = useRef(null);
   const interaction = useRef({ lastInput: -Infinity, lastPointer: -Infinity, x: 0, y: 0, flip: null });
   const [reducedMotion, setReducedMotion] = useState(null);
@@ -382,7 +173,6 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
 
     function blink() {
       if (document.hidden) return;
-      pose.current.blink = performance.now();
       for (const eye of blinkEyes) {
         eye.animate([{ transform: "rotateX(0deg)" }, { transform: "rotateX(360deg)" }], {
           duration: 460,
@@ -400,7 +190,6 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
       const eye = available[Math.floor(Math.random() * available.length)];
       if (!eye) return;
       const direction = eye === spinEyes[0] ? 360 : -360;
-      pose.current.spins[spinEyes.indexOf(eye)] = performance.now();
       eye.animate([{ transform: "rotateZ(0deg)" }, { transform: `rotateZ(${direction}deg)` }], {
         duration: 480,
         easing: "cubic-bezier(.2,.65,.3,1)",
@@ -442,8 +231,6 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
       pitch += (-lookY * 19 - pitch) * ease;
       const progress = state.flip === null ? 0 : Math.min(1, (now - state.flip) / 500);
       const flip = 360 * progress * progress * (3 - 2 * progress);
-      pose.current.pitch = pitch;
-      pose.current.yaw = yaw + flip;
       face.style.transform = `rotateX(${pitch.toFixed(2)}deg) rotateY(${(yaw + flip).toFixed(2)}deg)`;
       if (progress === 1) state.flip = null;
       frame = requestAnimationFrame(draw);
@@ -482,7 +269,6 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
           if (state.flip === null && performance.now() - state.lastInput >= 600) state.flip = performance.now();
         }}
       >
-        <canvas ref={canvasRef} aria-hidden="true" style={{ position: "absolute", left: "-10%", top: "-10%", width: "120%", height: "120%", opacity: 0, pointerEvents: "none" }} />
         <span ref={faceRef} className={styles.face} aria-hidden="true">
           <VaynGeometry />
         </span>
