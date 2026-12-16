@@ -307,3 +307,45 @@
 .form .fieldError + .passwordLabel {
   margin-top: 10px;
 }
+
+.previewControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 12px;
+  border: 1px solid #424242;
+  border-radius: 12px;
+  background: #171717;
+  color: var(--color-text);
+  font-size: 13px;
+}
+
+.previewControls[data-floating="true"] {
+  position: fixed;
+  top: 70px;
+  right: 16px;
+  z-index: 100;
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
+}
+
+.previewControls label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.previewControls select, .previewControls button {
+  min-height: 36px;
+  max-width: 100%;
+  padding: 4px 8px;
+  border: 1px solid #424242;
+  border-radius: 6px;
+  background: #262626;
+  color: inherit;
+  font: inherit;
+}
+
+.previewPicker { margin-bottom: 20px; }
