@@ -54,7 +54,7 @@
 
 .art {
   border-radius: 16px;
-  background: #99eab2 url("/cli/signup-gradient.webp") center 44% / cover no-repeat;
+  background: #171717 url("/cli/signup-gradient.webp?v=311a0d9e41") center / cover no-repeat;
 }
 
 .body h2 { margin: 0; font-size: var(--heading-size); font-weight: var(--weight-semibold); letter-spacing: -.025em; }
