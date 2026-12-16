@@ -264,9 +264,12 @@ function PasswordVisibility({ id, visible, onToggle }) {
     <button type="button" className={styles.eyeButton} data-preview-interactive
       aria-controls={id} aria-label={`${visible ? "Hide" : "Show"} ${fieldName}`} onClick={onToggle}>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
-        <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z" />
-        <circle cx="12" cy="12" r="2.5" />
-        {visible && <path d="m3 3 18 18" />}
+        {visible ? <>
+          <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z" />
+          <circle cx="12" cy="12" r="2.5" />
+        </> : <>
+          <path d="M10.6 6.1c.5-.1.9-.1 1.4-.1 6.4 0 10 6 10 6a17 17 0 0 1-3 3.2M6.2 7.8A17 17 0 0 0 2 12s3.6 6 10 6c1.7 0 3.2-.4 4.5-1M3 3l18 18" />
+        </>}
       </svg>
     </button>
   );
@@ -301,6 +304,11 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
   const [liveRecoveryView, setRecoveryView] = useState(resetLinkUnavailable ? "expired" : null);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  useEffect(() => {
+    setShowNewPassword(false);
+    setShowConfirmPassword(false);
+  }, [previewScreen]);
   const [resetEmail, setResetEmail] = useState("");
   const [resetRequest, setResetRequest] = useState(null);
   const [resetSeconds, setResetSeconds] = useState(0);
@@ -812,28 +820,22 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
               </div>
               <div className={recoverySession ? styles.passwordControl : styles.plainPasswordControl}>
               <input ref={passwordField} id="account-password" name="password" type={recoverySession && showNewPassword ? "text" : "password"} autoComplete={signIn ? "current-password" : "new-password"}
-                required minLength={signIn ? undefined : 8} {...fieldProps("password")} aria-describedby={[recoverySession && "reset-password-length", fieldErrors.password && "account-password-error"].filter(Boolean).join(" ") || undefined} value={password}
+                required minLength={signIn ? undefined : 8} {...fieldProps("password")} value={password}
                 onChange={event => { setPassword(event.target.value); clearFieldError("password"); }} />
               {recoverySession && <PasswordVisibility id="account-password" visible={showNewPassword}
                 onToggle={() => setShowNewPassword(value => !value)} />}
               </div>
               {fieldMessage("password")}
-              {recoverySession && <p id="reset-password-length" className={styles.passwordHint} data-met={password.length >= 8} aria-live="polite">
-                {password.length >= 8 ? "✓ 8-character minimum met" : "At least 8 characters"}
-              </p>}
               {!signIn && <>
               <label htmlFor="account-confirm-password">Confirm password</label>
               <div className={recoverySession ? styles.passwordControl : styles.plainPasswordControl}>
               <input id="account-confirm-password" name="confirm-password" type={recoverySession && showConfirmPassword ? "text" : "password"} autoComplete="new-password"
-                required minLength={8} {...fieldProps("confirm-password")} aria-describedby={[recoverySession && "reset-password-match", fieldErrors["confirm-password"] && "account-confirm-password-error"].filter(Boolean).join(" ") || undefined} value={confirmation}
+                required minLength={8} {...fieldProps("confirm-password")} value={confirmation}
                 onChange={event => { setConfirmation(event.target.value); clearFieldError("confirm-password"); }} />
               {recoverySession && <PasswordVisibility id="account-confirm-password" visible={showConfirmPassword}
                 onToggle={() => setShowConfirmPassword(value => !value)} />}
               </div>
               {fieldMessage("confirm-password")}
-              {recoverySession && <p id="reset-password-match" className={styles.passwordHint} data-met={Boolean(confirmation) && password === confirmation} aria-live="polite">
-                {confirmation && (password === confirmation ? "✓ Passwords match" : "Passwords don’t match yet")}
-              </p>}
               </>}
             </>}
             <button className={styles.primary} disabled={Boolean(pending)}>
