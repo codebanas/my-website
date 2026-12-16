@@ -118,7 +118,29 @@
 }
 
 .close:hover { background: var(--background-interactive-hover); color: var(--color-interactive-hover); }
-.note { margin-top: 12px; text-align: center; font-size: 12px; line-height: 1.5; }
+.body .accountSwitch {
+  margin: 16px 0 0;
+  text-align: center;
+  color: var(--color-muted-text);
+  font-size: 14px;
+  line-height: 24px;
+}
+
+.accountSwitch button {
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.accountSwitch button:hover { color: var(--color-interactive-hover); }
+
+.note { margin-top: 20px; text-align: center; font-size: 12px; line-height: 1.5; }
 .note strong { font-weight: var(--weight-semibold); color: var(--color-text); text-decoration: underline; }
 .error { color: var(--color-feedback); }
 .confirmation { color: var(--color-text); }

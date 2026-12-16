@@ -18,7 +18,7 @@ async function authRequest(path, body) {
   return result;
 }
 
-async function startAuth(provider, email) {
+async function startAuth(provider, email, signIn) {
   if (provider) {
     const settings = await authRequest("/settings");
     if (!settings.external?.[provider]) {
@@ -40,7 +40,7 @@ async function startAuth(provider, email) {
     return;
   }
   await authRequest("/otp?redirect_to=" + encodeURIComponent(redirect.href), {
-    email, create_user: true, code_challenge: challenge, code_challenge_method: "s256",
+    email, create_user: !signIn, code_challenge: challenge, code_challenge_method: "s256",
   });
 }
 
@@ -97,6 +97,8 @@ export default function AccountSheet({ composerRef, serverError, onClose }) {
   const dialog = useRef(null);
   const [closing, setClosing] = useState(false);
   const [email, setEmail] = useState("");
+  const [signIn, setSignIn] = useState(false);
+  const emailField = useRef(null);
   const [pending, setPending] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState(serverError);
@@ -127,7 +129,7 @@ export default function AccountSheet({ composerRef, serverError, onClose }) {
     setMessage("");
     setError("");
     try {
-      await startAuth(provider, email.trim());
+      await startAuth(provider, email.trim(), signIn);
       if (!provider) setMessage("Check your inbox for a link to continue. Open it in this browser.");
     } catch (failure) {
       setError(failure.message || "Something went wrong. Try again.");
@@ -150,8 +152,8 @@ export default function AccountSheet({ composerRef, serverError, onClose }) {
         <button type="button" className={styles.close} autoFocus onClick={dismiss} aria-label="Close account window">×</button>
         <section className={styles.body}>
           <header>
-            <h2 id="account-title">Welcome to Codebanas</h2>
-            <p>Create an account to get started.</p>
+            <h2 id="account-title">{signIn ? "Sign in to Codebanas" : "Welcome to Codebanas"}</h2>
+            <p>{signIn ? "Enter your email to receive a sign-in link." : "Create an account to get started."}</p>
           </header>
           <div className={styles.providers}>
             <button type="button" disabled={Boolean(pending)} onClick={() => submit("google")}>
@@ -173,12 +175,21 @@ export default function AccountSheet({ composerRef, serverError, onClose }) {
           <div className={styles.divider}>or</div>
           <form className={styles.form} onSubmit={event => { event.preventDefault(); submit(); }}>
             <label htmlFor="account-email">Email</label>
-            <input id="account-email" name="email" type="email" autoComplete="email" placeholder="Enter your email" maxLength={254}
+            <input ref={emailField} id="account-email" name="email" type="email" autoComplete="email" placeholder="Enter your email" maxLength={254}
               required value={email} onChange={event => setEmail(event.target.value)} />
-            <button className={styles.primary} disabled={Boolean(pending)}>{pending === "email" ? "Sending link…" : "Create an account"}</button>
+            <button className={styles.primary} disabled={Boolean(pending)}>{pending === "email" ? "Sending link…" : signIn ? "Send sign-in link" : "Create an account"}</button>
           </form>
           {error && <p className={styles.error} role="alert">{error}</p>}
           {message && <p className={styles.confirmation} role="status">{message}</p>}
+          <p className={styles.accountSwitch}>
+            {signIn ? "New to Codebanas?" : "Already have an account?"}{" "}
+            <button type="button" disabled={Boolean(pending)} onClick={() => {
+              setSignIn(current => !current);
+              setError("");
+              setMessage("");
+              emailField.current?.focus({ preventScroll: true });
+            }}>{signIn ? "Create an account" : "Sign in"}</button>
+          </p>
           <footer className={styles.note}>
             By using the Codebanas CLI, you agree to the <strong>Terms of Use</strong>.
             {" "}Our <strong>Privacy Policy</strong> explains how we handle your information.
