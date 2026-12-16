@@ -998,6 +998,8 @@ function FeatureUpgrade({ feature }) {
 export default function HomePage() {
   const { signedIn, authError } = useAccount();
   const [accountOpen, setAccountOpen] = useState(false);
+  const [openInSignInMode, setOpenInSignInMode] = useState(false);
+  const accountButtonRef = useRef(null);
   const [dismissedAuthError, setDismissedAuthError] = useState(false);
   const [menuView, setMenuView] = useState(null);
   const menuOpen = menuView !== null;
@@ -1435,15 +1437,17 @@ export default function HomePage() {
         ) : <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} vaynOpen={vaynOpen} onWelcomeErased={setWelcomeErased} />}
           <section ref={commandPanelRef} className={styles.composer} aria-label="Codebanas CLI"
             onClickCapture={event => {
-              if (signedIn) return;
+              if (signedIn || accountButtonRef.current?.contains(event.target)) return;
+              setOpenInSignInMode(false);
               event.preventDefault();
               event.stopPropagation();
               setAccountOpen(true);
             }}
             onKeyDownCapture={event => {
-              if (signedIn || event.key === "Tab" || event.key === "Escape" ||
+              if (signedIn || accountButtonRef.current?.contains(event.target) || event.key === "Tab" || event.key === "Escape" ||
                   event.ctrlKey || event.metaKey || event.altKey ||
                   (event.key.length !== 1 && event.key !== "Enter")) return;
+              setOpenInSignInMode(false);
               event.preventDefault();
               event.stopPropagation();
               setAccountOpen(true);
@@ -1498,20 +1502,38 @@ export default function HomePage() {
                 )}
               </div>
               <div className={styles.composerToolbar}>
-                <button
-                  className={styles.appsButton}
-                  type="button"
-                  aria-label="Apps menu"
-                  aria-controls="cli-menu"
-                  aria-expanded={menuView === "menu"}
-                  onClick={() => {
-                    setVaynOpen(false);
-                    setMenuView(menuView === "menu" ? null : "menu");
-                    menuButtonRef.current?.focus({ preventScroll: true });
-                  }}
-                >
-                  <img src="/cli/apps.svg" width="20" height="20" alt="" />
-                </button>
+                <div className={styles.composerAccountActions}>
+                  <button
+                    className={styles.appsButton}
+                    type="button"
+                    aria-label="Apps menu"
+                    aria-controls="cli-menu"
+                    aria-expanded={menuView === "menu"}
+                    onClick={() => {
+                      setVaynOpen(false);
+                      setMenuView(menuView === "menu" ? null : "menu");
+                      menuButtonRef.current?.focus({ preventScroll: true });
+                    }}
+                  >
+                    <img src="/cli/apps.svg" width="20" height="20" alt="" />
+                  </button>
+                  <button
+                    ref={accountButtonRef}
+                    type="button"
+                    className={styles.accountButton}
+                    data-signed-in={signedIn}
+                    onClick={() => {
+                      if (signedIn) {
+                        setMenuView(null);
+                        setVaynOpen(false);
+                        submitCommand("/p-e");
+                      } else {
+                        setOpenInSignInMode(true);
+                        setAccountOpen(true);
+                      }
+                    }}
+                  >{signedIn ? "Profile" : "Sign In"}</button>
+                </div>
                 <div className={styles.composerActions}>
                   <button
                     ref={aiButtonRef}
@@ -1558,7 +1580,7 @@ export default function HomePage() {
           </section>
       </main>
       {!signedIn && (accountOpen || (authError && !dismissedAuthError)) && (
-        <AccountSheet composerRef={commandPanelRef} serverError={dismissedAuthError ? "" : authError}
+        <AccountSheet composerRef={commandPanelRef} initialSignIn={openInSignInMode} serverError={dismissedAuthError ? "" : authError}
           onClose={() => { setAccountOpen(false); if (authError) setDismissedAuthError(true); }} />
       )}
     </>

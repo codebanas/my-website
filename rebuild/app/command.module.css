@@ -1,5 +1,7 @@
 .dock {
   --composer-icon-button-size: 32px;
+  --composer-pill-height: 36px;
+  --composer-pill-radius: 12px;
   --muted-text: var(--color-muted-text);
   --dock-top: calc(72px + var(--visual-viewport-top, 0px));
   --dock-bottom: calc(max(24px, env(safe-area-inset-bottom)) + var(--visual-viewport-bottom, 0px));
@@ -133,6 +135,45 @@
   justify-content: space-between;
 }
 
+.composerAccountActions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.accountButton {
+  box-sizing: border-box;
+  min-height: var(--composer-pill-height);
+  min-width: 70px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--composer-pill-radius);
+  background: var(--background-interactive-hover);
+  color: var(--color-text);
+  font: var(--weight-medium) 14px / 20px var(--font-geist-sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.accountButton:hover {
+  background: color-mix(in srgb, var(--color-text) 12%, transparent);
+  color: var(--color-interactive-hover);
+}
+
+.accountButton[data-signed-in="true"] {
+  background: var(--color-text);
+  color: var(--dark);
+}
+
+.accountButton[data-signed-in="true"]:hover {
+  background: var(--color-interactive-hover);
+}
+
+.accountButton:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
 .appsButton,
 .aiButton {
   display: inline-flex;
@@ -158,12 +199,12 @@
 
 .aiButton {
   box-sizing: border-box;
-  min-height: 36px;
+  min-height: var(--composer-pill-height);
   gap: 8px;
   font-size: 16px;
   padding: 8px 12px 8px 8px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--composer-pill-radius);
   background: transparent;
   line-height: 20px;
   white-space: nowrap;

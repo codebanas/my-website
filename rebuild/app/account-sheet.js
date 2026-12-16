@@ -134,11 +134,11 @@ export function useAccount() {
   return { signedIn, authError };
 }
 
-export default function AccountSheet({ composerRef, serverError, onClose }) {
+export default function AccountSheet({ composerRef, initialSignIn = false, serverError, onClose }) {
   const dialog = useRef(null);
   const [closing, setClosing] = useState(false);
   const [email, setEmail] = useState("");
-  const [signIn, setSignIn] = useState(false);
+  const [signIn, setSignIn] = useState(initialSignIn);
   const [passwordStep, setPasswordStep] = useState(false);
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
@@ -180,12 +180,12 @@ export default function AccountSheet({ composerRef, serverError, onClose }) {
   }, [composerRef]);
 
   useEffect(() => {
-    const saved = readConfirmation();
+    const saved = initialSignIn ? null : readConfirmation();
     if (saved) {
       setEmail(saved.email);
       setEmailConfirmation(saved);
     }
-  }, []);
+  }, [initialSignIn]);
 
   useEffect(() => {
     if (!emailConfirmation) return;
