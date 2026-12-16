@@ -4,7 +4,7 @@ import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState } from "r
 import dynamic from "next/dynamic";
 import { gsap } from "gsap";
 import Navigation from "./navigation";
-import AccountSheet, { useAccount } from "./account-sheet";
+import AccountSheet, { signOutAccount, useAccount } from "./account-sheet";
 import styles from "./command.module.css";
 
 const VaynViewer = dynamic(() => import("./vayn-viewer"), { ssr: false });
@@ -997,6 +997,7 @@ function FeatureUpgrade({ feature }) {
 
 export default function HomePage({ startInSignIn = false, startInSignUp = false }) {
   const { signedIn, authError, verificationLinkUnavailable, verificationNotice, recoverySession } = useAccount();
+  const [signingOut, setSigningOut] = useState(false);
   const [accountOpen, setAccountOpen] = useState(startInSignIn || startInSignUp);
   const [accountMode, setAccountMode] = useState(startInSignIn ? "login" : "signup");
   const accountButtonRef = useRef(null);
@@ -1431,6 +1432,12 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                   )}
                 </li>
               ))}
+              {signedIn && <li>
+                <button type="button" className={styles.logOutButton} disabled={signingOut} onClick={() => {
+                  setSigningOut(true);
+                  void signOutAccount();
+                }}>{signingOut ? "Logging out…" : "Log out"}</button>
+              </li>}
             </ul>
           </>}
         </section>

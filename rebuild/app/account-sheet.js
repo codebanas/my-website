@@ -89,6 +89,30 @@ function rememberSession(session) {
   }));
 }
 
+export async function signOutAccount() {
+  let accessToken;
+  try {
+    accessToken = JSON.parse(localStorage.getItem(sessionKey))?.access_token;
+  } catch {
+    // A malformed session can still be cleared locally.
+  }
+  for (const key of [sessionKey, verifierKey, recoveryVerifierKey, confirmationKey]) {
+    localStorage.removeItem(key);
+  }
+  if (accessToken) {
+    try {
+      await fetch(authUrl + "/logout?scope=local", {
+        method: "POST",
+        headers: { apikey: publicKey, Authorization: "Bearer " + accessToken },
+        signal: AbortSignal.timeout(4000),
+      });
+    } catch {
+      // Finish clearing this browser if Supabase is unreachable.
+    }
+  }
+  window.location.replace("/");
+}
+
 export function useAccount() {
   const [signedIn, setSignedIn] = useState(false);
   const [authError, setAuthError] = useState("");
