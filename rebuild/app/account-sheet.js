@@ -645,17 +645,23 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
         <AccountPreviewControls screen={previewScreen} onScreenChange={onPreviewScreenChange} />
       </div>}
       <div className={styles.layout}>
-        <aside className={styles.art} aria-label="Getting started with Codebanas">
+        <div className={styles.modalHeader}>
           <div className={styles.artBrand}>
             <BrandMark />
             <span>Codebanas™</span>
           </div>
+          <button type="button" className={styles.close} autoFocus onClick={dismiss} aria-label="Close account window">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
+              <path d="m4 4 8 8m0-8-8 8" />
+            </svg>
+          </button>
+        </div>
+        <aside className={styles.art} aria-label="Getting started with Codebanas">
           <div className={styles.artGuide}>
             <h2>Get started with Codebanas</h2>
             <p>Type <strong><code>/getstarted</code></strong> in the CLI, or ask Vayn, your AI assistant, to show you how it works.</p>
           </div>
         </aside>
-        <button type="button" className={styles.close} autoFocus onClick={dismiss} aria-label="Close account window">×</button>
         <section className={styles.body}
           onClickCapture={isPreview ? event => {
             if (!event.target.closest("button, a") || event.target.closest("[data-preview-interactive]")) return;
