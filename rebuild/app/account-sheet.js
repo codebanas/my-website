@@ -173,7 +173,7 @@ export default function AccountSheet({ composerRef, initialSignIn = false, serve
   const dialog = useRef(null);
   const [closing, setClosing] = useState(false);
   const [email, setEmail] = useState("");
-  const [signIn, setSignIn] = useState(initialSignIn);
+  const signIn = initialSignIn;
   const [passwordStep, setPasswordStep] = useState(Boolean(recoverySession));
   const [passwordReset, setPasswordReset] = useState(false);
   const [password, setPassword] = useState("");
@@ -217,10 +217,10 @@ export default function AccountSheet({ composerRef, initialSignIn = false, serve
   }, [composerRef]);
 
   useEffect(() => {
-    const saved = initialSignIn || recoverySession ? null : readConfirmation();
+    const saved = recoverySession ? null : readConfirmation();
     if (saved) {
       setEmail(saved.email);
-      setEmailConfirmation(saved);
+      if (!initialSignIn) setEmailConfirmation(saved);
     }
   }, [initialSignIn, recoverySession]);
 
@@ -400,14 +400,7 @@ export default function AccountSheet({ composerRef, initialSignIn = false, serve
             </p>
             <p className={styles.accountSwitch}>
               Already confirmed?{" "}
-              <button type="button" disabled={Boolean(pending)} onClick={() => {
-                setEmail(emailConfirmation.email);
-                setEmailConfirmation(null);
-                setPasswordStep(false);
-                setSignIn(true);
-                setError("");
-                setMessage("");
-              }}>Sign in</button>
+              <a href="/login">Sign in</a>
             </p>
             {error && <p className={styles.error} role="alert">{error}</p>}
             {message && <p className={styles.confirmation} role="status">{message}</p>}
@@ -481,12 +474,7 @@ export default function AccountSheet({ composerRef, initialSignIn = false, serve
           {!passwordStep && <>
           <p className={styles.accountSwitch}>
             {signIn ? "New to Codebanas?" : "Already have an account?"}{" "}
-            <button type="button" disabled={Boolean(pending)} onClick={() => {
-              setSignIn(current => !current);
-              setError("");
-              setMessage("");
-              emailField.current?.focus({ preventScroll: true });
-            }}>{signIn ? "Create an account" : "Sign in"}</button>
+            <a href={signIn ? "/signup" : "/login"}>{signIn ? "Create an account" : "Sign in"}</a>
           </p>
           <footer className={styles.note}>
             By using the Codebanas CLI, you agree to the <strong>Terms of Use</strong>.

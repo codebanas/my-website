@@ -995,14 +995,13 @@ function FeatureUpgrade({ feature }) {
   );
 }
 
-export default function HomePage({ startInSignIn = false }) {
+export default function HomePage({ startInSignIn = false, startInSignUp = false }) {
   const { signedIn, authError, verificationLinkUnavailable, verificationNotice, recoverySession } = useAccount();
-  const [accountOpen, setAccountOpen] = useState(startInSignIn);
-  const [openInSignInMode, setOpenInSignInMode] = useState(startInSignIn);
+  const [accountOpen, setAccountOpen] = useState(startInSignIn || startInSignUp);
   const accountButtonRef = useRef(null);
   useEffect(() => {
-    if (signedIn && startInSignIn) window.location.replace("/");
-  }, [signedIn, startInSignIn]);
+    if (signedIn && (startInSignIn || startInSignUp)) window.location.replace("/");
+  }, [signedIn, startInSignIn, startInSignUp]);
   const [dismissedAuthError, setDismissedAuthError] = useState(false);
   const [menuView, setMenuView] = useState(null);
   const menuOpen = menuView !== null;
@@ -1441,7 +1440,6 @@ export default function HomePage({ startInSignIn = false }) {
           <section ref={commandPanelRef} className={styles.composer} aria-label="Codebanas CLI"
             onClickCapture={event => {
               if (signedIn || accountButtonRef.current?.contains(event.target)) return;
-              setOpenInSignInMode(false);
               event.preventDefault();
               event.stopPropagation();
               setAccountOpen(true);
@@ -1450,7 +1448,6 @@ export default function HomePage({ startInSignIn = false }) {
               if (signedIn || accountButtonRef.current?.contains(event.target) || event.key === "Tab" || event.key === "Escape" ||
                   event.ctrlKey || event.metaKey || event.altKey ||
                   (event.key.length !== 1 && event.key !== "Enter")) return;
-              setOpenInSignInMode(false);
               event.preventDefault();
               event.stopPropagation();
               setAccountOpen(true);
@@ -1531,8 +1528,7 @@ export default function HomePage({ startInSignIn = false }) {
                         setVaynOpen(false);
                         submitCommand("/p-e");
                       } else {
-                        setOpenInSignInMode(true);
-                        setAccountOpen(true);
+                        window.location.assign("/login");
                       }
                     }}
                   >{signedIn ? "Profile" : "Sign In"}</button>
@@ -1584,8 +1580,8 @@ export default function HomePage({ startInSignIn = false }) {
       </main>
       {verificationNotice && <p className={styles.verificationNotice} role="status">{verificationNotice}</p>}
       {!signedIn && (recoverySession || accountOpen || ((authError || verificationLinkUnavailable) && !dismissedAuthError)) && (
-        <AccountSheet composerRef={commandPanelRef} initialSignIn={openInSignInMode} recoverySession={recoverySession} unavailableLink={verificationLinkUnavailable && !dismissedAuthError} serverError={dismissedAuthError ? "" : authError}
-          onClose={() => { if (recoverySession) { window.location.replace("/login"); return; } setAccountOpen(false); if (authError || verificationLinkUnavailable) setDismissedAuthError(true); }} />
+        <AccountSheet composerRef={commandPanelRef} initialSignIn={startInSignIn} recoverySession={recoverySession} unavailableLink={verificationLinkUnavailable && !dismissedAuthError} serverError={dismissedAuthError ? "" : authError}
+          onClose={() => { if (recoverySession) { window.location.replace("/login"); return; } if (startInSignIn || startInSignUp) { window.location.replace("/"); return; } setAccountOpen(false); if (authError || verificationLinkUnavailable) setDismissedAuthError(true); }} />
       )}
     </>
   );

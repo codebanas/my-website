@@ -130,7 +130,8 @@
   line-height: 24px;
 }
 
-.accountSwitch button {
+.accountSwitch button,
+.accountSwitch a {
   padding: 4px 2px;
   border: 0;
   border-radius: 3px;
@@ -142,7 +143,8 @@
   text-underline-offset: 2px;
 }
 
-.accountSwitch button:hover { color: var(--color-interactive-hover); }
+.accountSwitch button:hover,
+.accountSwitch a:hover { color: var(--color-interactive-hover); }
 
 .note { margin-top: 20px; text-align: center; font-size: 12px; line-height: 1.5; }
 .note strong { font-weight: var(--weight-semibold); color: var(--color-text); text-decoration: underline; }
