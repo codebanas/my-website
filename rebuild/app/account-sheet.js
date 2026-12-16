@@ -639,6 +639,7 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
   return (
     <dialog ref={dialog} className={styles.sheet} aria-labelledby="account-title" data-closing={closing}
       data-recovery-status={recoveryView === "expired" || passwordReset || undefined}
+      data-email-confirmation={Boolean(emailConfirmation && !showUnavailableLink && !recoveryView && !passwordReset) || undefined}
       onAnimationEnd={event => { if (closing && event.target === event.currentTarget) onClose(); }}
       onCancel={event => { event.preventDefault(); dismiss(); }}
       onClick={event => { if (event.target === event.currentTarget) {
@@ -739,19 +740,27 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
           </> : emailConfirmation ? <>
             <header>
               <h2 id="account-title" ref={confirmationTitle} tabIndex={-1}>Check your email</h2>
-              <p>We sent a confirmation link to <strong className={styles.confirmationAddress}>{emailConfirmation.email}</strong>. Click it to finish setting up your account.</p>
+              <div className={styles.emailSummary}>
+                <p>We sent a confirmation link to</p>
+                <div className={styles.emailAddressRow}>
+                  <strong className={styles.confirmationAddress}>{emailConfirmation.email}</strong>
+                  <button type="button" className={styles.editEmail} aria-label="Change email" title="Change email"
+                    disabled={Boolean(pending)} onClick={changeEmail}>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="m14 6 4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20Z" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
             </header>
-            <button type="button" className={styles.primary} onClick={openInbox}>Open email</button>
-            <p className={styles.accountSwitch}>
-              Didn’t get it?{" "}
-              <button type="button" disabled={Boolean(pending) || resendSeconds > 0} onClick={resendConfirmation}>
-                {pending === "resend" ? "Sending…" : resendSeconds > 0 ? `Resend in ${resendSeconds}s` : error ? "Send a new link" : "Resend link"}
+            <div className={styles.confirmationActions}>
+              <button type="button" className={styles.primary} onClick={openInbox}>Open email</button>
+              <button type="button" className={`${styles.primary} ${styles.resendLink}`}
+                disabled={Boolean(pending) || resendSeconds > 0} onClick={resendConfirmation}>
+                {pending === "resend" ? "Sending…" : resendSeconds > 0 ? `Resend in ${resendSeconds}s` : "Resend link"}
               </button>
-            </p>
-            <p className={styles.accountSwitch}>
-              <button type="button" disabled={Boolean(pending)} onClick={changeEmail}>Change email</button>
-            </p>
-            <p className={styles.accountSwitch}>
+            </div>
+            <p className={styles.confirmationSignIn}>
               Already confirmed?{" "}
               <a href="/login" onClick={event => switchMode(event, "login")}>Sign in</a>
             </p>
