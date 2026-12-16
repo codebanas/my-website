@@ -43,7 +43,6 @@
 .layout {
   display: grid;
   --art-inset: 10px;
-  --art-padding: var(--art-padding);
   --close-size: 36px;
   position: relative;
   grid-template-columns: minmax(0, calc((100% - var(--art-inset)) / 2)) minmax(0, 1fr);
@@ -55,8 +54,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: 24px;
+  justify-content: flex-end;
   padding: clamp(20px, 2.5vw, 32px);
   border-radius: 16px;
   background:
@@ -163,11 +161,19 @@
 .primary { background: var(--command-blue); color: var(--color-text); font-weight: var(--weight-semibold); }
 .primary:hover { background: var(--command-blue-hover); }
 
-.close {
+.modalHeader {
   position: absolute;
-  inset-block-start: calc(var(--art-inset) + var(--art-padding) + 12px - var(--close-size) / 2);
-  inset-inline-end: calc(var(--art-inset) + var(--art-padding) - var(--close-size) / 2);
+  /* The dialog’s 1px border completes the 32px outer inset. */
+  inset: 31px 31px auto;
   z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.close {
+  pointer-events: auto;
   display: grid;
   place-items: center;
   width: var(--close-size);
@@ -237,9 +243,10 @@
 }
 
 @media (max-width: 760px) {
+  .modalHeader { inset: 14px 14px auto; justify-content: flex-end; }
+  .artBrand { display: none; }
+
   .close {
-    inset-block-start: 14px;
-    inset-inline-end: 14px;
     border-radius: 4px;
     -webkit-tap-highlight-color: transparent;
   }
