@@ -198,18 +198,55 @@ export function useAccount() {
   return { signedIn, authError, verificationLinkUnavailable, verificationNotice, recoverySession };
 }
 
-export default function AccountSheet({ composerRef, initialSignIn = false, onModeChange, serverError, unavailableLink = false, recoverySession, onClose }) {
+const previewScreens = {
+  "signup-email": "Sign up · Email",
+  "signup-password": "Sign up · Password",
+  "confirm-email": "Sign up · Check your email",
+  "unavailable-link": "Sign up · Link used or expired",
+  "login-email": "Sign in · Email",
+  "login-password": "Sign in · Password",
+  "recovery-sent": "Sign in · Reset link sent",
+  "reset-password": "Sign in · Reset password",
+  "password-updated": "Sign in · Password updated",
+};
+
+export function AccountPreviewControls({ screen, onScreenChange, onShow, triggerEnabled, onTriggerChange }) {
+  return (
+    <div className={styles.previewControls} data-floating={Boolean(onShow)} aria-label="Onboarding preview">
+      <label>
+        Preview screen
+        <select value={screen} onChange={event => onScreenChange(event.target.value)}>
+          {Object.entries(previewScreens).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>
+      </label>
+      {onShow && <>
+        <label><input type="checkbox" checked={triggerEnabled} onChange={event => onTriggerChange(event.target.checked)} /> Open on typebox click</label>
+        <button type="button" onClick={onShow}>Show popup</button>
+      </>}
+    </div>
+  );
+}
+
+const previewConfirmation = { email: "you@example.com", resendAt: 0 };
+
+export default function AccountSheet({ composerRef, initialSignIn = false, onModeChange, serverError, unavailableLink = false, recoverySession: liveRecoverySession, onClose, previewScreen, onPreviewScreenChange }) {
   const dialog = useRef(null);
   const [closing, setClosing] = useState(false);
   const [email, setEmail] = useState("");
-  const signIn = initialSignIn;
+  const isPreview = Boolean(previewScreen);
+  const recoverySession = isPreview ? previewScreen === "reset-password" : liveRecoverySession;
+  const signIn = isPreview ? previewScreen.startsWith("login-") || previewScreen === "recovery-sent" : initialSignIn;
   const previousMode = useRef(signIn);
-  const [passwordStep, setPasswordStep] = useState(Boolean(recoverySession));
-  const [passwordReset, setPasswordReset] = useState(false);
+  const [livePasswordStep, setPasswordStep] = useState(Boolean(recoverySession));
+  const passwordStep = isPreview ? (["signup-password", "login-password", "recovery-sent", "reset-password"].includes(previewScreen)) : livePasswordStep;
+  const [livePasswordReset, setPasswordReset] = useState(false);
+  const passwordReset = isPreview ? (previewScreen === "password-updated") : livePasswordReset;
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
-  const [emailConfirmation, setEmailConfirmation] = useState(null);
-  const [showUnavailableLink, setShowUnavailableLink] = useState(unavailableLink);
+  const [liveEmailConfirmation, setEmailConfirmation] = useState(null);
+  const emailConfirmation = isPreview ? (["confirm-email", "unavailable-link"].includes(previewScreen) ? previewConfirmation : null) : liveEmailConfirmation;
+  const [liveShowUnavailableLink, setShowUnavailableLink] = useState(unavailableLink);
+  const showUnavailableLink = isPreview ? (previewScreen === "unavailable-link") : liveShowUnavailableLink;
   const [resendSeconds, setResendSeconds] = useState(0);
   const confirmationTitle = useRef(null);
   const emailField = useRef(null);
@@ -219,7 +256,8 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
     if (passwordStep) passwordField.current?.focus({ preventScroll: true });
   }, [passwordStep]);
   const [pending, setPending] = useState("");
-  const [message, setMessage] = useState("");
+  const [liveMessage, setMessage] = useState("");
+  const message = isPreview ? (previewScreen === "recovery-sent" ? "If an account exists for this email, a password reset link is on its way. Open it in this browser." : "") : liveMessage;
   const [error, setError] = useState(serverError);
   const [fieldErrors, setFieldErrors] = useState({});
 
@@ -248,15 +286,16 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
   }, [composerRef]);
 
   useEffect(() => {
+    if (isPreview) return;
     const saved = recoverySession ? null : readConfirmation();
     if (saved) {
       setEmail(current => current || saved.email);
       if (!initialSignIn) setEmailConfirmation(saved);
     }
-  }, [initialSignIn, recoverySession]);
+  }, [initialSignIn, recoverySession, isPreview]);
 
   useEffect(() => {
-    if (previousMode.current === signIn) return;
+    if (isPreview || previousMode.current === signIn) return;
     previousMode.current = signIn;
     setFieldErrors({});
     setPasswordStep(false);
@@ -266,7 +305,7 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
     setEmailConfirmation(null);
     setError("");
     setMessage("");
-  }, [signIn]);
+  }, [signIn, isPreview]);
 
   function switchMode(event, mode) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -388,7 +427,7 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
   }
 
   async function submit(provider) {
-    if (pending) return;
+    if (isPreview || pending) return;
     setMessage("");
     setError("");
     if (!provider) {
@@ -494,7 +533,15 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
           </div>
         </aside>
         <button type="button" className={styles.close} autoFocus onClick={dismiss} aria-label="Close account window">×</button>
-        <section className={styles.body}>
+        <section className={styles.body}
+          onClickCapture={isPreview ? event => {
+            if (!event.target.closest("button, a")) return;
+            event.preventDefault();
+            event.stopPropagation();
+          } : undefined}>
+          {isPreview && <div className={styles.previewPicker}>
+            <AccountPreviewControls screen={previewScreen} onScreenChange={onPreviewScreenChange} />
+          </div>}
           {passwordReset ? <>
             <header><h2 id="account-title">Password updated</h2><p>Sign in with your new password.</p></header>
             <a className={styles.loginLink} href="/login">Sign in</a>
@@ -565,7 +612,7 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
             {!recoverySession && <>
             <label htmlFor="account-email">Email</label>
             <input ref={emailField} id="account-email" name="email" type="email" autoComplete={signIn ? "username" : "email"} readOnly={signIn && passwordStep} placeholder="Enter your email" maxLength={254}
-              required {...fieldProps("email")} value={email} onChange={event => { setEmail(event.target.value); clearFieldError("email"); }} />
+              required {...fieldProps("email")} value={isPreview && signIn && passwordStep ? previewConfirmation.email : email} onChange={event => { setEmail(event.target.value); clearFieldError("email"); }} />
             {fieldMessage("email")}
             </>}
             {passwordStep && <>
