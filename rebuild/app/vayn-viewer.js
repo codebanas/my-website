@@ -2,6 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import * as THREE from "three";
+import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
 import styles from "./vayn-viewer.module.css";
 
 const greeting = "Hi, I’m Vayn, your AI assistant.";
@@ -91,9 +93,165 @@ function VaynGeometry() {
   ));
 }
 
+function glassEnvironment(renderer) {
+  const map = document.createElement("canvas");
+  map.width = 1024;
+  map.height = 512;
+  const ctx = map.getContext("2d");
+  ctx.fillStyle = "#05070a";
+  ctx.fillRect(0, 0, map.width, map.height);
+  const panels = [
+    [24, 45, 42, 370, "#00b8ff", "#ffffff"],
+    [105, 75, 82, 320, "#253dff", "#81e8ff"],
+    [246, 20, 30, 440, "#ffffff", "#e3eeff"],
+    [350, 100, 55, 270, "#ff9a25", "#fff4c6"],
+    [465, 62, 34, 330, "#fc36b7", "#b9a4ff"],
+    [580, 24, 90, 390, "#435dff", "#f1fcff"],
+    [760, 65, 26, 380, "#27ffc5", "#e5ffff"],
+    [880, 18, 42, 440, "#ffad52", "#ffffff"],
+  ];
+  for (const [x, y, w, h, tint, highlight] of panels) {
+    const gradient = ctx.createLinearGradient(x, y, x + w, y);
+    gradient.addColorStop(0, "transparent");
+    gradient.addColorStop(.16, tint);
+    gradient.addColorStop(.48, highlight);
+    gradient.addColorStop(.72, tint);
+    gradient.addColorStop(1, "transparent");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(x, y, w, h);
+  }
+  const softbox = ctx.createLinearGradient(0, 0, 0, 100);
+  softbox.addColorStop(0, "#f5f9ff");
+  softbox.addColorStop(.18, "#b7d8f8");
+  softbox.addColorStop(1, "transparent");
+  ctx.fillStyle = softbox;
+  ctx.fillRect(0, 0, 1024, 100);
+  const texture = new THREE.CanvasTexture(map);
+  texture.mapping = THREE.EquirectangularReflectionMapping;
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const environment = pmrem.fromEquirectangular(texture);
+  texture.dispose();
+  pmrem.dispose();
+  return environment;
+}
+
+function usePrismaticGlass(canvasRef, faceRef, pose) {
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const fallback = faceRef.current;
+    if (!canvas || !fallback) return;
+    let renderer, environment, material, frame, observer;
+    const geometries = [];
+    let stopped = false;
+    const showFallback = () => {
+      fallback.style.opacity = "";
+      canvas.style.opacity = "0";
+    };
+    function dispose() {
+      stopped = true;
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+      for (const geometry of geometries) geometry.dispose();
+      material?.dispose();
+      environment?.dispose();
+      renderer?.dispose();
+      showFallback();
+    }
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setClearColor(0x080808, 0);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.35;
+      const scene = new THREE.Scene();
+      environment = glassEnvironment(renderer);
+      scene.environment = environment.texture;
+      scene.environmentIntensity = 2.2;
+      scene.environmentRotation.y = .42;
+      material = new THREE.MeshPhysicalMaterial({
+        color: 0xf4fbff, metalness: 0, roughness: .075,
+        transmission: .98, thickness: .18, ior: 1.52,
+        dispersion: 1.8, iridescence: .65, iridescenceIOR: 1.45,
+        iridescenceThicknessRange: [160, 490],
+        clearcoat: 1, clearcoatRoughness: .055,
+        attenuationColor: 0xe3efff, attenuationDistance: 2,
+        envMapIntensity: 2,
+      });
+      const camera = new THREE.PerspectiveCamera(29, 1, .1, 30);
+      camera.position.z = 4.8;
+      const root = new THREE.Group();
+      scene.add(root);
+      const eyes = [];
+      const loader = new SVGLoader();
+      for (const { depth, path } of faceParts) {
+        const parsed = loader.parse('<svg xmlns="http://www.w3.org/2000/svg"><path d="' + path + '"/></svg>');
+        const shapes = parsed.paths.flatMap(item => item.toShapes(true));
+        const geometry = new THREE.ExtrudeGeometry(shapes, {
+          depth: 13, steps: 1, bevelEnabled: true,
+          bevelThickness: 6, bevelSize: 5, bevelSegments: 5, curveSegments: 12,
+        });
+        geometry.computeBoundingBox();
+        const center = geometry.boundingBox.getCenter(new THREE.Vector3());
+        geometry.translate(-center.x, -center.y, -center.z);
+        geometry.rotateX(Math.PI);
+        geometry.scale(1 / 232, 1 / 232, 1 / 232);
+        geometries.push(geometry);
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.position.set((center.x - 232) / 232, (218.5 - center.y) / 232, -depth / 232);
+        root.add(mesh);
+        if (depth > 0) eyes.push(mesh);
+      }
+      const ease = t => t * t * (3 - 2 * t);
+      function resize() {
+        const width = canvas.clientWidth;
+        const height = canvas.clientHeight;
+        if (!width || !height) return;
+        renderer.setSize(width, height, false);
+        camera.aspect = width / height;
+        camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(2.42 / camera.aspect / (2 * camera.position.z)));
+        camera.updateProjectionMatrix();
+      }
+      function draw(now) {
+        if (stopped) return;
+        const state = pose.current;
+        root.rotation.set(THREE.MathUtils.degToRad(-state.pitch), THREE.MathUtils.degToRad(state.yaw), 0);
+        eyes.forEach((eye, index) => {
+          const blink = Math.min(1, Math.max(0, (now - state.blink) / 460));
+          const spin = Math.min(1, Math.max(0, (now - state.spins[index]) / 480));
+          eye.rotation.x = Math.PI * 2 * ease(blink);
+          eye.rotation.z = (index === 0 ? -1 : 1) * Math.PI * 2 * ease(spin);
+        });
+        if (canvas.clientWidth && canvas.clientHeight && !document.hidden) {
+          renderer.render(scene, camera);
+          canvas.style.opacity = "1";
+          fallback.style.opacity = "0";
+        }
+        frame = requestAnimationFrame(draw);
+      }
+      observer = new ResizeObserver(resize);
+      observer.observe(canvas);
+      resize();
+      const onLost = event => { event.preventDefault(); dispose(); };
+      canvas.addEventListener("webglcontextlost", onLost, { once: true });
+      frame = requestAnimationFrame(draw);
+      return () => {
+        canvas.removeEventListener("webglcontextlost", onLost);
+        dispose();
+      };
+    } catch (error) {
+      dispose();
+      console.warn("Vayn glass renderer unavailable", error);
+    }
+  }, [canvasRef, faceRef, pose]);
+}
+
 export default function VaynViewer({ panelRef, canRise, onClose }) {
   const overlayRef = useRef(null);
   const faceRef = useRef(null);
+  const canvasRef = useRef(null);
+  const pose = useRef({ pitch: 0, yaw: 0, blink: -Infinity, spins: [-Infinity, -Infinity] });
+  usePrismaticGlass(canvasRef, faceRef, pose);
   const headingRef = useRef(null);
   const interaction = useRef({ lastInput: -Infinity, lastPointer: -Infinity, x: 0, y: 0, flip: null });
   const [reducedMotion, setReducedMotion] = useState(null);
@@ -207,6 +365,7 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
 
     function blink() {
       if (document.hidden) return;
+      pose.current.blink = performance.now();
       for (const eye of blinkEyes) {
         eye.animate([{ transform: "rotateX(0deg)" }, { transform: "rotateX(360deg)" }], {
           duration: 460,
@@ -224,6 +383,7 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
       const eye = available[Math.floor(Math.random() * available.length)];
       if (!eye) return;
       const direction = eye === spinEyes[0] ? 360 : -360;
+      pose.current.spins[spinEyes.indexOf(eye)] = performance.now();
       eye.animate([{ transform: "rotateZ(0deg)" }, { transform: `rotateZ(${direction}deg)` }], {
         duration: 480,
         easing: "cubic-bezier(.2,.65,.3,1)",
@@ -265,6 +425,8 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
       pitch += (-lookY * 19 - pitch) * ease;
       const progress = state.flip === null ? 0 : Math.min(1, (now - state.flip) / 500);
       const flip = 360 * progress * progress * (3 - 2 * progress);
+      pose.current.pitch = pitch;
+      pose.current.yaw = yaw + flip;
       face.style.transform = `rotateX(${pitch.toFixed(2)}deg) rotateY(${(yaw + flip).toFixed(2)}deg)`;
       if (progress === 1) state.flip = null;
       frame = requestAnimationFrame(draw);
@@ -303,6 +465,7 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
           if (state.flip === null && performance.now() - state.lastInput >= 600) state.flip = performance.now();
         }}
       >
+        <canvas ref={canvasRef} aria-hidden="true" style={{ position: "absolute", left: "-10%", top: "-10%", width: "120%", height: "120%", opacity: 0, pointerEvents: "none" }} />
         <span ref={faceRef} className={styles.face} aria-hidden="true">
           <VaynGeometry />
         </span>
