@@ -94,7 +94,7 @@
 .artGuide code {
   white-space: nowrap;
   font-size: .95em;
-  font-weight: var(--weight-medium);
+  font-weight: inherit;
 }
 
 .body h2 { margin: 0; font-size: var(--heading-size); font-weight: var(--weight-semibold); letter-spacing: -.025em; }
