@@ -189,7 +189,6 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
   const interaction = useRef({ lastInput: -Infinity, lastPointer: -Infinity, x: 0, y: 0, flip: null });
   const [reducedMotion, setReducedMotion] = useState(null);
   const [landed, setLanded] = useState(false);
-  const [heading, setHeading] = useState("");
   const [lightingOpen, setLightingOpen] = useState(false);
   const [lighting, setLighting] = useState(lightingDefaults);
 
@@ -204,20 +203,6 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
   useEffect(() => {
     if (canRise && reducedMotion === true) setLanded(true);
   }, [canRise, reducedMotion]);
-
-  useEffect(() => {
-    if (!landed) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setHeading(greeting);
-      return;
-    }
-    let length = 0;
-    const timer = window.setInterval(() => {
-      setHeading(greeting.slice(0, ++length));
-      if (length === greeting.length) clearInterval(timer);
-    }, 24);
-    return () => clearInterval(timer);
-  }, [landed]);
 
   useLayoutEffect(() => {
     const form = panelRef.current?.querySelector("form");
@@ -407,7 +392,7 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
       </button>
       <h2 ref={headingRef} className={styles.greeting} aria-label={greeting} aria-hidden={!landed}>
         <span className={styles.greetingMeasure} aria-hidden="true">{greeting}</span>
-        {landed && <span className={styles.greetingText} aria-hidden="true">{heading}</span>}
+        {landed && <span className={styles.greetingText} aria-hidden="true">{greeting}</span>}
       </h2>
     </div>
     {landed && (lightingOpen ? (
