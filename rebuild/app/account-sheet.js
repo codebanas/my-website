@@ -6,6 +6,7 @@ import styles from "./account-sheet.module.css";
 const authUrl = "https://mzfeyfnshuvtscfqwtud.supabase.co/auth/v1";
 const publicKey = "sb_publishable_E7jf_ZXQvNl7ul_kPgsooQ_jo2EpEpK";
 const verifierKey = "codebanas-auth-verifier";
+const recoveryVerifierKey = "codebanas-recovery-verifier";
 const sessionKey = "codebanas-auth-session";
 const confirmationKey = "codebanas-pending-confirmation";
 const resendDelay = 60000;
@@ -30,17 +31,17 @@ function readConfirmation() {
   }
 }
 
-async function authRequest(path, body, token) {
+async function authRequest(path, body, token, method = "POST") {
   const response = await fetch(authUrl + path, {
     headers: { apikey: publicKey, "Content-Type": "application/json", ...(token && { Authorization: "Bearer " + token }) },
-    ...(body && { method: "POST", body: JSON.stringify(body) }),
+    ...(body && { method, body: JSON.stringify(body) }),
   });
   const result = await response.json();
   if (!response.ok) throw new Error(result.msg || result.message || result.error_description || "Account request failed. Try again.");
   return result;
 }
 
-async function startAuth(provider, email, password, resend = false) {
+async function startAuth(provider, email, password, resend = false, recover = false) {
   if (provider) {
     const settings = await authRequest("/settings");
     if (!settings.external?.[provider]) {
@@ -63,12 +64,15 @@ async function startAuth(provider, email, password, resend = false) {
   }
   const challengeFields = { code_challenge: challenge, code_challenge_method: "s256" };
   const redirectQuery = "?redirect_to=" + encodeURIComponent(redirect.href);
-  const result = resend
+  const result = recover
+    ? await authRequest("/recover" + redirectQuery, { email, ...challengeFields })
+    : resend
     ? await authRequest("/resend" + redirectQuery, { type: "signup", email, ...challengeFields })
     : password
       ? await authRequest("/signup" + redirectQuery, { email, password, ...challengeFields })
       : await authRequest("/otp" + redirectQuery, { email, create_user: false, ...challengeFields });
   localStorage.setItem(verifierKey, verifier);
+  if (recover) localStorage.setItem(recoveryVerifierKey, verifier);
   return result;
 }
 
@@ -86,6 +90,7 @@ export function useAccount() {
   const [authError, setAuthError] = useState("");
   const [verificationLinkUnavailable, setVerificationLinkUnavailable] = useState(false);
   const [verificationNotice, setVerificationNotice] = useState("");
+  const [recoverySession, setRecoverySession] = useState(null);
   const started = useRef(false);
 
   useEffect(() => {
@@ -108,6 +113,11 @@ export function useAccount() {
         try {
           const session = await authRequest("/token?grant_type=pkce", { auth_code: code, code_verifier: verifier });
           localStorage.removeItem(verifierKey);
+          if (localStorage.getItem(recoveryVerifierKey) === verifier) {
+            localStorage.removeItem(recoveryVerifierKey);
+            setRecoverySession(session);
+            return;
+          }
           rememberSession(session);
           setSignedIn(true);
           return;
@@ -156,15 +166,16 @@ export function useAccount() {
     });
   }, []);
 
-  return { signedIn, authError, verificationLinkUnavailable, verificationNotice };
+  return { signedIn, authError, verificationLinkUnavailable, verificationNotice, recoverySession };
 }
 
-export default function AccountSheet({ composerRef, initialSignIn = false, serverError, unavailableLink = false, onClose }) {
+export default function AccountSheet({ composerRef, initialSignIn = false, serverError, unavailableLink = false, recoverySession, onClose }) {
   const dialog = useRef(null);
   const [closing, setClosing] = useState(false);
   const [email, setEmail] = useState("");
   const [signIn, setSignIn] = useState(initialSignIn);
-  const [passwordStep, setPasswordStep] = useState(false);
+  const [passwordStep, setPasswordStep] = useState(Boolean(recoverySession));
+  const [passwordReset, setPasswordReset] = useState(false);
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [emailConfirmation, setEmailConfirmation] = useState(null);
@@ -206,12 +217,12 @@ export default function AccountSheet({ composerRef, initialSignIn = false, serve
   }, [composerRef]);
 
   useEffect(() => {
-    const saved = initialSignIn ? null : readConfirmation();
+    const saved = initialSignIn || recoverySession ? null : readConfirmation();
     if (saved) {
       setEmail(saved.email);
       setEmailConfirmation(saved);
     }
-  }, [initialSignIn]);
+  }, [initialSignIn, recoverySession]);
 
   useEffect(() => {
     if (!emailConfirmation) return;
@@ -272,22 +283,57 @@ export default function AccountSheet({ composerRef, initialSignIn = false, serve
     else setClosing(true);
   }
 
+  function editEmail() {
+    setPasswordStep(false);
+    setPassword("");
+    setConfirmation("");
+    setError("");
+    setMessage("");
+  }
+
+  async function requestPasswordReset() {
+    if (pending) return;
+    setPending("recovery");
+    setError("");
+    setMessage("");
+    try {
+      await startAuth(undefined, email.trim(), undefined, false, true);
+      setMessage("If an account exists for this email, a password reset link is on its way. Open it in this browser.");
+    } catch (failure) {
+      setError(failure.message || "Couldn’t request a password reset. Try again.");
+    } finally {
+      setPending("");
+    }
+  }
+
   async function submit(provider) {
     if (pending) return;
-    if (!provider && !signIn && !passwordStep) {
-      setError("");
-      setMessage("");
+    setMessage("");
+    setError("");
+    if (!provider && !passwordStep) {
+      setEmail(email.trim());
       setPasswordStep(true);
       return;
     }
-    if (passwordStep && password !== confirmation) {
+    if ((!signIn || recoverySession) && passwordStep && password !== confirmation) {
       setError("The passwords don’t match.");
       return;
     }
     setPending(provider || "email");
-    setMessage("");
-    setError("");
     try {
+      if (recoverySession) {
+        await authRequest("/user", { password }, recoverySession.access_token, "PUT");
+        setPassword("");
+        setConfirmation("");
+        setPasswordReset(true);
+        return;
+      }
+      if (signIn && !provider) {
+        const session = await authRequest("/token?grant_type=password", { email: email.trim(), password });
+        rememberSession(session);
+        window.location.replace("/");
+        return;
+      }
       const result = await startAuth(provider, email.trim(), passwordStep ? password : undefined);
       if (result?.access_token) {
         rememberSession(result);
@@ -298,8 +344,6 @@ export default function AccountSheet({ composerRef, initialSignIn = false, serve
         setPassword("");
         setConfirmation("");
         waitForConfirmation(email.trim());
-      } else if (!provider) {
-        setMessage("Check your inbox for a sign-in link. Open it in this browser.");
       }
     } catch (failure) {
       setError(failure.message || "Something went wrong. Try again.");
@@ -321,7 +365,10 @@ export default function AccountSheet({ composerRef, initialSignIn = false, serve
         <div className={styles.art} aria-hidden="true" />
         <button type="button" className={styles.close} autoFocus onClick={dismiss} aria-label="Close account window">×</button>
         <section className={styles.body}>
-          {showUnavailableLink ? <>
+          {passwordReset ? <>
+            <header><h2 id="account-title">Password updated</h2><p>Sign in with your new password.</p></header>
+            <a className={styles.loginLink} href="/login">Sign in</a>
+          </> : showUnavailableLink ? <>
             <header>
               <h2 id="account-title">Link already used or expired</h2>
               <p>This verification link can’t be used again. Sign in to access your account.</p>
@@ -366,8 +413,12 @@ export default function AccountSheet({ composerRef, initialSignIn = false, serve
             {message && <p className={styles.confirmation} role="status">{message}</p>}
           </> : <>
           <header>
-            <h2 id="account-title">{passwordStep ? "Set your password" : signIn ? "Sign in to Codebanas" : "Welcome to Codebanas"}</h2>
-            <p>{passwordStep ? "Use at least 8 characters to secure your account." : signIn ? "Enter your email to receive a sign-in link." : "Create an account to get started."}</p>
+            <h2 id="account-title">{recoverySession ? "Reset your password" : passwordStep ? (signIn ? "Enter your password" : "Set your password") : signIn ? "Sign in to Codebanas" : "Welcome to Codebanas"}</h2>
+            {signIn && passwordStep ? (
+              <p className={styles.signInIdentity}>Signing in as <strong>{email}</strong>{" "}
+                <button type="button" className={styles.textAction} disabled={Boolean(pending)} onClick={editEmail}>Edit</button>
+              </p>
+            ) : <p>{passwordStep ? "Use at least 8 characters to secure your account." : signIn ? "Enter your email address to continue." : "Create an account to get started."}</p>}
           </header>
           {!passwordStep && <>
           <div className={styles.providers}>
@@ -390,25 +441,34 @@ export default function AccountSheet({ composerRef, initialSignIn = false, serve
           <div className={styles.divider}>or</div>
           </>}
           <form className={styles.form} onSubmit={event => { event.preventDefault(); submit(); }}>
+            {!recoverySession && !(signIn && passwordStep) && <>
             <label htmlFor="account-email">Email</label>
             <input ref={emailField} id="account-email" name="email" type="email" autoComplete="email" placeholder="Enter your email" maxLength={254}
               required value={email} onChange={event => setEmail(event.target.value)} />
+            </>}
+            {signIn && passwordStep && <input type="hidden" name="email" autoComplete="username" value={email} />}
             {passwordStep && <>
-              <label htmlFor="account-password">Password</label>
-              <input ref={passwordField} id="account-password" name="password" type="password" autoComplete="new-password"
-                required minLength={8} value={password} onChange={event => setPassword(event.target.value)} />
+              <div className={styles.passwordLabel}>
+                <label htmlFor="account-password">{recoverySession ? "New password" : "Password"}</label>
+                {signIn && <button type="button" className={styles.textAction} disabled={Boolean(pending)}
+                  onClick={requestPasswordReset}>{pending === "recovery" ? "Sending…" : "Forgot password?"}</button>}
+              </div>
+              <input ref={passwordField} id="account-password" name="password" type="password" autoComplete={signIn ? "current-password" : "new-password"}
+                required minLength={signIn ? undefined : 8} value={password} onChange={event => setPassword(event.target.value)} />
+              {!signIn && <>
               <label htmlFor="account-confirm-password">Confirm password</label>
               <input id="account-confirm-password" name="confirm-password" type="password" autoComplete="new-password"
                 required minLength={8} value={confirmation} onChange={event => setConfirmation(event.target.value)} />
+              </>}
             </>}
             <button className={styles.primary} disabled={Boolean(pending)}>
-              {pending === "email" ? (passwordStep ? "Creating account…" : "Sending link…")
-                : signIn ? "Send sign-in link" : passwordStep ? "Create an account" : "Continue"}
+              {pending === "email" ? "Please wait…" : recoverySession ? "Update password"
+                : passwordStep ? (signIn ? "Sign in" : "Create an account") : "Continue"}
             </button>
           </form>
           {error && <p className={styles.error} role="alert">{error}</p>}
           {message && <p className={styles.confirmation} role="status">{message}</p>}
-          {passwordStep ? <p className={styles.accountSwitch}>
+          {!recoverySession && !signIn && passwordStep && <p className={styles.accountSwitch}>
             <button type="button" disabled={Boolean(pending)} onClick={() => {
               setPasswordStep(false);
               setPassword("");
@@ -417,7 +477,8 @@ export default function AccountSheet({ composerRef, initialSignIn = false, serve
               setMessage("");
               emailField.current?.focus({ preventScroll: true });
             }}>Go back</button>
-          </p> : <>
+          </p>}
+          {!passwordStep && <>
           <p className={styles.accountSwitch}>
             {signIn ? "New to Codebanas?" : "Already have an account?"}{" "}
             <button type="button" disabled={Boolean(pending)} onClick={() => {

@@ -996,7 +996,7 @@ function FeatureUpgrade({ feature }) {
 }
 
 export default function HomePage({ startInSignIn = false }) {
-  const { signedIn, authError, verificationLinkUnavailable, verificationNotice } = useAccount();
+  const { signedIn, authError, verificationLinkUnavailable, verificationNotice, recoverySession } = useAccount();
   const [accountOpen, setAccountOpen] = useState(startInSignIn);
   const [openInSignInMode, setOpenInSignInMode] = useState(startInSignIn);
   const accountButtonRef = useRef(null);
@@ -1583,9 +1583,9 @@ export default function HomePage({ startInSignIn = false }) {
           </section>
       </main>
       {verificationNotice && <p className={styles.verificationNotice} role="status">{verificationNotice}</p>}
-      {!signedIn && (accountOpen || ((authError || verificationLinkUnavailable) && !dismissedAuthError)) && (
-        <AccountSheet composerRef={commandPanelRef} initialSignIn={openInSignInMode} unavailableLink={verificationLinkUnavailable && !dismissedAuthError} serverError={dismissedAuthError ? "" : authError}
-          onClose={() => { setAccountOpen(false); if (authError || verificationLinkUnavailable) setDismissedAuthError(true); }} />
+      {!signedIn && (recoverySession || accountOpen || ((authError || verificationLinkUnavailable) && !dismissedAuthError)) && (
+        <AccountSheet composerRef={commandPanelRef} initialSignIn={openInSignInMode} recoverySession={recoverySession} unavailableLink={verificationLinkUnavailable && !dismissedAuthError} serverError={dismissedAuthError ? "" : authError}
+          onClose={() => { if (recoverySession) { window.location.replace("/login"); return; } setAccountOpen(false); if (authError || verificationLinkUnavailable) setDismissedAuthError(true); }} />
       )}
     </>
   );
