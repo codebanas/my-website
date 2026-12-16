@@ -412,3 +412,46 @@
 
 .body .recoveryBubble h2 { font-weight: var(--weight-bold, 700); }
 .body .recoveryBubble p { color: #e0e0e0; }
+
+.sheet[data-email-confirmation="true"] { --sheet-surface: #141518; }
+
+.emailSummary p { color: var(--color-muted-text); }
+.emailAddressRow {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+
+.editEmail {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-muted-text);
+}
+
+.editEmail:hover { color: #e4e4e7; }
+.confirmationActions { display: grid; gap: 12px; }
+.primary.resendLink { background: #1a1b1f; border-color: #2e3038; }
+.primary.resendLink:enabled:hover { background: #23242a; }
+.sheet .resendLink:disabled { cursor: default; }
+
+.body .confirmationSignIn {
+  margin: 20px 0 0;
+  text-align: center;
+  font-size: 14px;
+  color: #71717a;
+}
+
+.confirmationSignIn a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.confirmationSignIn a:hover, .confirmationSignIn a:focus-visible { color: #e4e4e7; }
