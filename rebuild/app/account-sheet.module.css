@@ -19,7 +19,6 @@
   border-radius: 24px 24px 0 0;
   background: var(--sheet-surface);
   color: var(--color-text);
-  box-shadow: 0 20px 56px rgb(0 0 0 / 42%);
   overflow: auto;
   overscroll-behavior: contain;
 }
@@ -38,9 +37,7 @@
 }
 
 .sheet::backdrop {
-  background: rgba(0, 0, 0, 0.55);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: color-mix(in srgb, var(--dark) 50%, transparent);
 }
 
 .layout {
