@@ -128,7 +128,7 @@ function LightingSettings({ lighting, onChange, onReset, onClose }) {
 export default function VaynViewer({ panelRef, canRise, closing, onClose }) {
   const overlayRef = useRef(null);
   const faceRef = useRef(null);
-  const poseRef = useRef({ pitch: -8, yaw: 19, blink: 0, spin: 0 });
+  const poseRef = useRef({ pitch: 0, yaw: 0, blink: 0, spin: 0 });
   const interaction = useRef({ lastInput: -Infinity, lastPointer: -Infinity, x: 0, y: 0, flip: null });
   const [reducedMotion, setReducedMotion] = useState(null);
   const [landed, setLanded] = useState(false);
@@ -239,8 +239,8 @@ export default function VaynViewer({ panelRef, canRise, closing, onClose }) {
     const blinkTimer = window.setInterval(blink, 4600);
     document.addEventListener("pointerover", spinOnHover);
 
-    let yaw = 19;
-    let pitch = -8;
+    let yaw = 0;
+    let pitch = 0;
     let previous = performance.now();
     let activeSince = previous;
     let frame;
@@ -267,9 +267,9 @@ export default function VaynViewer({ panelRef, canRise, closing, onClose }) {
       let lookY = pointerWasLast ? state.y : 0;
       if (idleElapsed >= 0) [lookX, lookY] = getIdleLook(idleElapsed);
       const ease = 1 - Math.exp(-elapsed / 240);
-      const mouseTilt = pointerWasLast && idleElapsed < 0 ? 1.15 : 1;
-      yaw += (19 + lookX * 15 * mouseTilt - yaw) * ease;
-      pitch += (-8 - lookY * 9 * mouseTilt - pitch) * ease;
+      const mouseTilt = pointerWasLast && idleElapsed < 0 ? 1.25 : 1;
+      yaw += (lookX * 15 * mouseTilt - yaw) * ease;
+      pitch += (-lookY * 9 * mouseTilt - pitch) * ease;
       const progress = state.flip === null ? 0 : Math.min(1, (now - state.flip) / 500);
       const flip = 360 * progress * progress * (3 - 2 * progress);
       const blinkProgress = Math.min(1, Math.max(0, (now - blinkStart) / 460));
@@ -293,7 +293,7 @@ export default function VaynViewer({ panelRef, canRise, closing, onClose }) {
       clearInterval(blinkTimer);
       document.removeEventListener("pointerover", spinOnHover);
       const pose = poseRef.current;
-      Object.assign(pose, { pitch: -8, yaw: 19, blink: 0, spin: 0 });
+      Object.assign(pose, { pitch: 0, yaw: 0, blink: 0, spin: 0 });
       pose.render?.(pose);
       window.removeEventListener("pointermove", track);
       input?.removeEventListener("input", type);

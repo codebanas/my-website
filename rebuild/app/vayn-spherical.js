@@ -7,8 +7,8 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import styles from "./vayn-viewer.module.css";
 
 const modelUrl = "/cli/vayn-spherical.glb";
-const previewUrl = "/cli/vayn-spherical-fallback.png";
-const initialPose = { pitch: -8, yaw: 19, blink: 0, spin: 0 };
+const previewUrl = "/cli/vayn-centered-fallback.png";
+const initialPose = { pitch: 0, yaw: 0, blink: 0, spin: 0 };
 const radians = THREE.MathUtils.degToRad;
 
 export default function SphericalVayn({ lighting, poseRef }) {
