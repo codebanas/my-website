@@ -27,7 +27,6 @@
   --primary-label: var(--neutral-white);
   --sheet-bottom: var(--visual-viewport-bottom, 0px);
   --sheet-surface: var(--color-surface-raised);
-  --sheet-border: var(--neutral-border-soft);
   --control-surface: var(--color-surface-control);
   --control-hover: var(--color-surface-hover);
   --control-border: var(--color-control-border);
@@ -42,7 +41,7 @@
   max-height: calc(100dvh - 24px - var(--sheet-bottom));
   margin: 0 auto var(--sheet-bottom);
   padding: 0;
-  border: 1px solid var(--sheet-border);
+  border: var(--surface-border);
   border-radius: 24px 24px 0 0;
   background: var(--sheet-surface);
   color: var(--color-text);

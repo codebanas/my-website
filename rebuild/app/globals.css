@@ -21,6 +21,7 @@
   --dark: var(--neutral-black);
   --light: var(--neutral-white);
   --surface-dark: #141414;
+  --surface-border: 1px solid color-mix(in srgb, var(--neutral-white) 5%, transparent);
   --color-dark-text: var(--dark);
   --command-blue: #2848c4;
   --command-blue-hover: color-mix(in srgb, var(--command-blue) 82%, var(--dark));
