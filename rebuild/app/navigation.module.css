@@ -42,12 +42,12 @@
 .logo {
   display: grid;
   place-items: center;
-  flex: 0 0 20px;
-  height: 20px;
+  flex: 0 0 16px;
+  height: 16px;
 }
 
 .actions {
-  gap: 6px;
+  gap: 8px;
 }
 
 .appsButton,
@@ -127,7 +127,7 @@
 
 .logo img {
   width: auto;
-  height: 20px;
+  height: 16px;
 }
 
 .appsButton img {

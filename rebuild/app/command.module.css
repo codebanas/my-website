@@ -42,7 +42,7 @@
 }
 
 .dock[data-welcome="true"] {
-  --vayn-welcome-space: clamp(0px, calc(var(--dock-height) - 248px), 222px);
+  --vayn-welcome-space: clamp(0px, calc(var(--dock-height) - 248px), 224px);
 }
 
 .welcome {
@@ -143,7 +143,7 @@
 .accountButton {
   box-sizing: border-box;
   min-height: 32px;
-  min-width: 70px;
+  min-width: 72px;
   padding: 0 12px;
   border: 1px solid var(--color-control-border);
   border-radius: 999px;
@@ -232,7 +232,7 @@
   flex: 1;
   display: flex;
   align-items: flex-start;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
   font-size: 16px;
   line-height: 28px;
@@ -370,7 +370,7 @@
 .menu {
   box-sizing: border-box;
   --menu-bottom-clearance: 20px;
-  --menu-text-size: clamp(16px, min(9vw, calc((100dvh - 358px - var(--menu-bottom-clearance)) / 4)), 80px);
+  --menu-text-size: clamp(16px, min(9vw, calc((100dvh - 360px - var(--menu-bottom-clearance)) / 4)), 80px);
   padding-bottom: var(--menu-bottom-clearance);
   min-height: 0;
   overflow-y: auto;
@@ -379,7 +379,7 @@
 }
 
 .menu h2 {
-  margin: 0 0 14px;
+  margin: 0 0 16px;
   color: var(--color-text);
   font-size: var(--heading-size);
   line-height: 21.3px;
@@ -643,10 +643,10 @@
 
 .commandChip {
   display: inline;
-  padding: 2px 5px;
+  padding: 0 4px;
   background: var(--highlight-neutral);
   color: var(--color-text);
-  border-radius: 5px;
+  border-radius: 4px;
   font-size: 14px;
   font-weight: var(--weight-regular);
   text-decoration: none;
@@ -659,7 +659,7 @@
 }
 
 .commandSpinner {
-  margin-inline-end: 6px;
+  margin-inline-end: 8px;
   vertical-align: -1px;
 }
 
@@ -758,7 +758,7 @@
 }
 
 .planFeatures :is(th, td) {
-  padding: 10px 0;
+  padding: 12px 0;
   text-align: start;
   vertical-align: top;
 }
@@ -832,7 +832,7 @@
   width: fit-content;
   max-width: calc(100% - 64px);
   margin: 0 auto;
-  padding: 8px 14px;
+  padding: 8px 16px;
   border: 1px solid var(--color-control-border);
   border-radius: 12px;
   background: var(--color-panel);
@@ -863,7 +863,7 @@
 /* Guest code availability beneath the shared CLI/Vayn composer. */
 .codeAvailability {
   margin: 0;
-  padding-inline: 16px;
+  padding-inline: 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;

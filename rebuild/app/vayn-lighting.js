@@ -67,7 +67,7 @@ export function LightingSettings({ lighting, onChange, onReset, onClose }) {
   return (
     <aside className="vayn-lighting-settings" aria-label="Vayn lighting settings" style={{
       width: "min(320px, calc(100vw - 60px))", maxHeight: "calc(100dvh - 152px)",
-      overflow: "auto", boxSizing: "border-box", padding: 2,
+      overflow: "auto", boxSizing: "border-box", padding: 4,
       color: "var(--color-text)", fontSize: 12,
     }}>
       <style>{`@media (max-width: 600px) { .vayn-lighting-settings { max-height: min(48dvh, 360px) !important; } }`}</style>
@@ -81,7 +81,7 @@ export function LightingSettings({ lighting, onChange, onReset, onClose }) {
           {controls.map(([key, name, min, max, unit]) => (
             <label key={key} style={{
               display: "grid", gridTemplateColumns: "minmax(0, 1fr) 108px 36px",
-              alignItems: "center", gap: 6, marginTop: 8,
+              alignItems: "center", gap: 8, marginTop: 8,
             }}>
               {name}
               <input

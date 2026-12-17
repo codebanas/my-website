@@ -282,7 +282,7 @@ function PasswordVisibility({ id, visible, onToggle }) {
   return (
     <button type="button" className={styles.eyeButton} data-preview-interactive
       aria-controls={id} aria-label={`${visible ? "Hide" : "Show"} ${fieldName}`} onClick={onToggle}>
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
         {visible ? <>
           <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z" />
           <circle cx="12" cy="12" r="2.5" />
@@ -745,7 +745,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
                   <strong className={styles.confirmationAddress}>{emailConfirmation.email}</strong>
                   <button type="button" className={styles.editEmail} aria-label="Change email" title="Change email"
                     disabled={Boolean(pending)} onClick={changeEmail}>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="m14 6 4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20Z" />
                     </svg>
                   </button>
