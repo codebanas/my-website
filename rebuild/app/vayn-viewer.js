@@ -30,12 +30,28 @@ function getIdleLook(elapsed) {
   ];
 }
 const lightingDefaults = {
-  face: "#e3ede9", edge: "#b4d7ca", key: "#ffffff", shade: "#54645f",
-  rim: "#ffffff", glow: "#ffffff", backdrop: "#b8c8ff",
-  brightness: 100, edgeBrightness: 112, opacity: 100,
-  keyStrength: 72, shadeStrength: 65, angle: 180, spread: 140,
-  rimStrength: 0, rimWidth: 1, glowStrength: 0, glowRadius: 0,
-  glowX: 0, glowY: 0, backdropStrength: 0, backdropSize: 20,
+  "face": "#ffffff",
+  "edge": "#ffffff",
+  "key": "#ffffff",
+  "shade": "#ffffff",
+  "rim": "#ffffff",
+  "glow": "#ffffff",
+  "backdrop": "#b8c8ff",
+  "brightness": 0,
+  "edgeBrightness": 0,
+  "opacity": 90,
+  "keyStrength": 100,
+  "shadeStrength": 100,
+  "angle": 180,
+  "spread": 10,
+  "rimStrength": 0,
+  "rimWidth": 1,
+  "glowStrength": 0,
+  "glowRadius": 0,
+  "glowX": 0,
+  "glowY": 0,
+  "backdropStrength": 0,
+  "backdropSize": 20
 };
 
 const lightingGroups = [
