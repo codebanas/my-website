@@ -106,7 +106,7 @@
   box-sizing: border-box;
   flex: none;
   min-height: 128px;
-  padding: 16px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
