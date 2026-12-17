@@ -233,7 +233,8 @@ function getCardFieldIssue(label, value, cardNumber) {
 
 function revealValidationTarget(element) {
   const viewport = window.visualViewport;
-  const top = (viewport?.offsetTop ?? 0) + 72;
+  const nav = document.querySelector('nav[aria-label="Main navigation"]');
+  const top = (viewport?.offsetTop ?? 0) + 72 + (nav ? Math.max(0, parseFloat(getComputedStyle(nav).paddingTop) - 16) : 0);
   const viewportBottom = (viewport?.offsetTop ?? 0) + (viewport?.height ?? window.innerHeight);
   const panel = element.closest(`.${styles.dock}`)?.querySelector(`.${styles.panel}`);
   const panelTop = panel && getComputedStyle(panel).visibility === "visible"
@@ -1148,7 +1149,8 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
         if (keyboardInset >= 80 && (field !== previousField || previousHeight === undefined || Math.abs(height - previousHeight) > 24)) {
           const bounds = field.getBoundingClientRect();
           const visibleBottom = viewport.offsetTop + height - 24;
-          const visibleTop = viewport.offsetTop + 80;
+          const nav = document.querySelector('nav[aria-label="Main navigation"]');
+          const visibleTop = viewport.offsetTop + 80 + (nav ? Math.max(0, parseFloat(getComputedStyle(nav).paddingTop) - 16) : 0);
           const delta = bounds.bottom > visibleBottom ? bounds.bottom - visibleBottom :
             Math.min(0, bounds.top - visibleTop);
           if (delta) window.scrollBy({ top: delta, behavior: "instant" });
@@ -1168,7 +1170,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     }
     function updateViewportInsets() {
       frame = 0;
-      const unzoomed = viewport.scale === 1;
+      const unzoomed = Math.abs(viewport.scale - 1) < 0.01;
       const top = unzoomed ? Math.max(0, viewport.offsetTop) : 0;
       const bottom = unzoomed ? Math.max(0, window.innerHeight - viewport.height - top) : 0;
       rootStyle.setProperty("--visual-viewport-top", `${top}px`);
@@ -1184,6 +1186,9 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     viewport.addEventListener("resize", scheduleViewportUpdate);
     viewport.addEventListener("scroll", scheduleViewportUpdate);
     window.addEventListener("resize", scheduleViewportUpdate);
+    window.addEventListener("pageshow", scheduleViewportUpdate);
+    window.addEventListener("scroll", scheduleViewportUpdate, { passive: true });
+    document.addEventListener("visibilitychange", scheduleViewportUpdate);
     document.addEventListener("focusin", scheduleViewportUpdate);
     document.addEventListener("focusout", scheduleViewportUpdate);
     return () => {
@@ -1195,6 +1200,9 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
       viewport.removeEventListener("resize", scheduleViewportUpdate);
       viewport.removeEventListener("scroll", scheduleViewportUpdate);
       window.removeEventListener("resize", scheduleViewportUpdate);
+      window.removeEventListener("pageshow", scheduleViewportUpdate);
+      window.removeEventListener("scroll", scheduleViewportUpdate);
+      document.removeEventListener("visibilitychange", scheduleViewportUpdate);
       rootStyle.removeProperty("--visual-viewport-top");
       rootStyle.removeProperty("--visual-viewport-bottom");
     };

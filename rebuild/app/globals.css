@@ -40,6 +40,8 @@
   --color-feedback: var(--color-text);
   --color-feedback-accent: #EADB99;
   --page-gutter: 32px;
+  --nav-safe-top: env(safe-area-inset-top, 0px);
+  --nav-clearance: calc(72px + var(--nav-safe-top));
   --weight-thin: 100;
   --weight-extra-light: 200;
   --weight-light: 300;

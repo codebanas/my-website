@@ -11,6 +11,7 @@ const geistSans = localFont({
 });
 
 export const metadata = { title: "Codebanas" };
+export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#030303" };
 
 export default function RootLayout({ children }) {
   return (

@@ -1,7 +1,7 @@
 .dock {
   --composer-icon-button-size: 32px;
   --muted-text: var(--color-muted-text);
-  --dock-top: calc(72px + var(--visual-viewport-top, 0px));
+  --dock-top: calc(var(--nav-clearance) + var(--visual-viewport-top, 0px));
   --dock-bottom: calc(max(24px, env(safe-area-inset-bottom)) + var(--visual-viewport-bottom, 0px));
   --dock-height: calc(100dvh - var(--dock-top) - var(--dock-bottom));
   position: fixed;
@@ -497,7 +497,7 @@
   position: relative;
   inset: auto;
   min-height: 100dvh;
-  padding-block: 72px max(24px, env(safe-area-inset-bottom));
+  padding-block: var(--nav-clearance) max(24px, env(safe-area-inset-bottom));
 }
 
 .dock:has(.menu[hidden] + .results > .commandScreen) {
@@ -563,7 +563,7 @@
 
 .commandScreen + .commandScreen {
   margin-block-start: 48px;
-  scroll-margin-block-start: 72px;
+  scroll-margin-block-start: var(--nav-clearance);
 }
 
 .commandScreen p,
@@ -858,7 +858,7 @@
 .verificationNotice {
   position: fixed;
   z-index: 30;
-  inset: 72px 16px auto;
+  inset: calc(var(--nav-clearance) + var(--visual-viewport-top, 0px)) 16px auto;
   width: fit-content;
   max-width: calc(100% - 64px);
   margin: 0 auto;
