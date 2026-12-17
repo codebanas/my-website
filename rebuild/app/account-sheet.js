@@ -675,7 +675,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
               setConfirmation("");
               showRecoveryView("request");
             }}>Request a new link</button>
-            <p className={styles.recoverySignIn}><a href="/login">Back to sign in</a></p>
+            <p className={styles.recoverySignIn}><a href="/sign-in">Back to sign in</a></p>
           </> : recoveryView ? <>
             <header>
               <h2 id="account-title" ref={resetTitle} tabIndex={-1}>
@@ -710,7 +710,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
             {error && <p className={styles.error} role="alert">{error}</p>}
             <p className={styles.accountSwitch}>
               <button type="button" disabled={Boolean(pending)} onClick={() => {
-                if (recoverySession || resetLinkUnavailable) window.location.assign("/login");
+                if (recoverySession || resetLinkUnavailable) window.location.assign("/sign-in");
                 else showRecoveryView(null);
               }}>Back to sign in</button>
             </p>
@@ -726,7 +726,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
               <h2 id="account-title" tabIndex={-1}>Link already used or expired</h2>
               <p>This verification link can’t be used again. Sign in to access your account.</p>
             </header>
-            <a className={styles.loginLink} href="/login" onClick={event => switchMode(event, "login")}>Log in</a>
+            <a className={styles.loginLink} href="/sign-in" onClick={event => switchMode(event, "login")}>Log in</a>
             {emailConfirmation && <p className={styles.accountSwitch}>
               Need a new link?{" "}
               <button type="button" disabled={Boolean(pending) || resendSeconds > 0} onClick={() => {
@@ -760,7 +760,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
               </button>
             </div>
             <p className={styles.confirmationSignIn}>
-              <a href="/login" onClick={event => switchMode(event, "login")}>Back to sign in</a>
+              <a href="/sign-in" onClick={event => switchMode(event, "login")}>Back to sign in</a>
             </p>
             {error && <p className={styles.error} role="alert">{error}</p>}
             {message && <p className={styles.confirmation} role="status">{message}</p>}
@@ -835,7 +835,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
           </form>
           {error && <p className={styles.error} role="alert">{error}</p>}
           {message && <p className={styles.confirmation} role="status">{message}</p>}
-          {recoverySession && <p className={styles.accountSwitch}><a href="/login">Back to sign in</a></p>}
+          {recoverySession && <p className={styles.accountSwitch}><a href="/sign-in">Back to sign in</a></p>}
           {signIn && passwordStep && <p className={styles.accountSwitch}>
             <button type="button" disabled={Boolean(pending)} onClick={() => {
               editEmail();
@@ -856,7 +856,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
           {!passwordStep && <>
           <p className={styles.accountSwitch}>
             {signIn ? "New to Codebanas?" : "Already have an account?"}{" "}
-            <a href={signIn ? "/signup" : "/login"} onClick={event => switchMode(event, signIn ? "signup" : "login")}>{signIn ? "Create an account" : "Sign in"}</a>
+            <a href={signIn ? "/signup" : "/sign-in"} onClick={event => switchMode(event, signIn ? "signup" : "login")}>{signIn ? "Create an account" : "Sign in"}</a>
           </p>
           <footer className={styles.note}>
             By continuing, you agree to Codebanas’s <strong>Terms of Use</strong>.

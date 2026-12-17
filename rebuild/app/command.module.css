@@ -912,3 +912,17 @@
 
 .logOutButton:disabled { cursor: wait; }
 
+
+/* Guest code availability beneath the shared CLI/Vayn composer. */
+.codeAvailability {
+  margin: 0;
+  text-align: center;
+  font: var(--weight-regular) 16px / 1.5 var(--font-geist-sans);
+  color: var(--color-subtle-text);
+  text-wrap: pretty;
+}
+.codeAvailability strong {
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}

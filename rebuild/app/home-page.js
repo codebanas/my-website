@@ -1040,14 +1040,37 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   }, []);
   const [signingOut, setSigningOut] = useState(false);
   const [accountOpen, setAccountOpen] = useState(startInSignIn || startInSignUp);
+  const [availableCodes, setAvailableCodes] = useState(null);
+  useEffect(() => {
+    if (signedIn) return;
+    let active = true;
+    async function refreshCount() {
+      try {
+        const response = await fetch("/api/collection-count", { cache: "no-store", signal: AbortSignal.timeout(7000) });
+        if (!response.ok) return;
+        const { count } = await response.json();
+        if (active && Number.isSafeInteger(count) && count >= 0) setAvailableCodes(count);
+      } catch {
+        // Never display a made-up count when the registry is unavailable.
+      }
+    }
+    refreshCount();
+    window.addEventListener("focus", refreshCount);
+    const timer = window.setInterval(refreshCount, 60000);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", refreshCount);
+      window.clearInterval(timer);
+    };
+  }, [signedIn]);
   const popupTheme = usePopupTheme(previewTools || previewOpen || accountOpen || Boolean(recoverySession || authError || verificationLinkUnavailable || resetLinkUnavailable));
   const [accountMode, setAccountMode] = useState(startInSignIn ? "login" : "signup");
   const accountButtonRef = useRef(null);
   useEffect(() => {
     function syncAccountRoute() {
       const path = window.location.pathname;
-      if (path === "/login" || path === "/signup") {
-        setAccountMode(path.slice(1));
+      if (path === "/sign-in" || path === "/login" || path === "/signup") {
+        setAccountMode(path === "/signup" ? "signup" : "login");
         setAccountOpen(true);
       } else {
         setAccountOpen(false);
@@ -1058,7 +1081,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   }, []);
 
   useEffect(() => {
-    if (signedIn && (window.location.pathname === "/login" || window.location.pathname === "/signup")) {
+    if (signedIn && (window.location.pathname === "/sign-in" || window.location.pathname === "/login" || window.location.pathname === "/signup")) {
       window.history.replaceState(null, "", "/");
       setAccountOpen(false);
     }
@@ -1097,7 +1120,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   const dockRef = useRef(null);
 
   function openAccountMode(mode) {
-    const path = "/" + mode;
+    const path = mode === "login" ? "/sign-in" : "/signup";
     if (window.location.pathname !== path) window.history.pushState(null, "", path);
     setAccountMode(mode);
     setAccountOpen(true);
@@ -1105,10 +1128,10 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
 
   function closeAccount() {
     if (recoverySession) {
-      window.location.replace("/login");
+      window.location.replace("/sign-in");
       return;
     }
-    if (window.location.pathname === "/login" || window.location.pathname === "/signup") {
+    if (window.location.pathname === "/sign-in" || window.location.pathname === "/login" || window.location.pathname === "/signup") {
       window.history.replaceState(null, "", "/");
     }
     setAccountMode("signup");
@@ -1703,6 +1726,10 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                 </div>
               </div>
             </form>
+            {!signedIn && !menuOpen && <p className={styles.codeAvailability}>
+              {availableCodes !== null && <>A total of <strong>{availableCodes.toLocaleString("en-US")}</strong> {availableCodes === 1 ? "code is" : "codes are"} currently available. </>}
+              Sign in or create an account to continue.
+            </p>}
           </section>
       </main>
       {verificationNotice && <p className={styles.verificationNotice} role="status">{verificationNotice}</p>}
