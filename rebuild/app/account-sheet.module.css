@@ -34,12 +34,32 @@
   pointer-events: none;
 }
 
-.sheet[data-closing="true"]::backdrop {
-  animation: fade-backdrop 280ms ease-in both;
+/* Paint the canvas just once. A translucent full-screen backdrop can cause
+   visible compositing bands in very dark colors on some displays. */
+.sheet::backdrop {
+  position: fixed;
+  inset: 0;
+  background: transparent;
 }
 
-.sheet::backdrop {
-  background: color-mix(in srgb, var(--dark) 50%, transparent);
+:global(html):has(.sheet:modal),
+:global(body):has(> .sheet:modal) {
+  background-color: var(--dark);
+}
+
+/* Keep the same dimmed page controls, without tinting the canvas itself. */
+:global(body):has(> .sheet:modal) > :not(.sheet) {
+  opacity: .5;
+  transition: opacity 280ms ease;
+}
+
+:global(body):has(> .sheet:modal[data-closing="true"]) > :not(.sheet) {
+  opacity: 1;
+}
+
+/* The nav gradient is unnecessary against the uniform modal canvas. */
+:global(body):has(> .sheet:modal) > :global(header) {
+  background: transparent;
 }
 
 .layout {
@@ -254,10 +274,6 @@
 
 @keyframes slide-down {
   to { transform: translateY(calc(100% + var(--sheet-bottom))); }
-}
-
-@keyframes fade-backdrop {
-  to { opacity: 0; }
 }
 
 @media (min-width: 761px) {
