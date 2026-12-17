@@ -137,21 +137,26 @@
 .composerAccountActions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 
 .appsButton {
-  display: grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   flex: none;
-  width: var(--composer-icon-button-size);
-  height: var(--composer-icon-button-size);
+  min-height: var(--composer-icon-button-size);
   padding: 0;
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: var(--color-text);
   cursor: pointer;
+}
+.appsButton,
+.accountButton {
+  color: var(--color-heading-text);
+  font: var(--weight-medium) 13px / 20px var(--font-geist-sans);
+  white-space: nowrap;
 }
 .appsButton img {
   display: block;
@@ -173,9 +178,6 @@
   border: 1px solid var(--color-control-border);
   border-radius: 999px;
   background: var(--highlight-neutral);
-  color: var(--color-heading-text);
-  font: var(--weight-medium) 13px / 20px var(--font-geist-sans);
-  white-space: nowrap;
   cursor: pointer;
 }
 
