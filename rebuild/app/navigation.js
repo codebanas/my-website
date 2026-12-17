@@ -12,16 +12,6 @@ export default function Navigation({ menuOpen, onMenuToggle, menuButtonRef }) {
         </a>
         <div className={styles.actions} aria-label="CLI controls">
           <button
-            className={styles.appsButton}
-            type="button"
-            aria-label="Apps menu"
-            aria-expanded={menuOpen}
-            aria-controls="cli-menu"
-            onClick={onMenuToggle}
-          >
-            <img src="/cli/apps.svg" width="20" height="20" alt="" />
-          </button>
-          <button
             ref={menuButtonRef}
             className={styles.menuToggle}
             type="button"

@@ -140,6 +140,31 @@
   gap: 12px;
 }
 
+.appsButton {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--composer-icon-button-size);
+  height: var(--composer-icon-button-size);
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+.appsButton img {
+  display: block;
+  width: 20px;
+  height: 20px;
+  filter: brightness(0) invert(98%);
+  opacity: .9;
+}
+.appsButton:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
 .accountButton {
   box-sizing: border-box;
   min-height: 32px;

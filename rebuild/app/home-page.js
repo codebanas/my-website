@@ -1101,6 +1101,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   const typingTimer = useRef(null);
   const onboardingFormRef = useRef(null);
   const menuButtonRef = useRef(null);
+  const menuTriggerRef = useRef(null);
   const clearLabelRef = useRef(null);
   const dockRef = useRef(null);
 
@@ -1205,7 +1206,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     function closeOnEscape(event) {
       if (event.key === "Escape") {
         setMenuView(null);
-        menuButtonRef.current?.focus({ preventScroll: true });
+        (menuTriggerRef.current || menuButtonRef.current)?.focus({ preventScroll: true });
       }
     }
 
@@ -1469,15 +1470,18 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     return () => motion.revert();
   }, [hasCommandOutput]);
 
+  function toggleMenu(event) {
+    if (!menuOpen) menuTriggerRef.current = event.currentTarget;
+    setVaynOpen(false);
+    setMenuView(menuOpen ? null : "menu");
+  }
+
   return (
     <>
       <Navigation
         menuOpen={menuOpen}
         menuButtonRef={menuButtonRef}
-        onMenuToggle={() => {
-          setVaynOpen(false);
-          setMenuView(menuOpen ? null : "menu");
-        }}
+        onMenuToggle={toggleMenu}
       />
       {(showVayn || vaynInitialized) && (
         <VaynViewer
@@ -1663,6 +1667,17 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                       }
                     }}
                   >{signedIn ? "Profile" : "Sign In"}</button>
+                  <button
+                    className={styles.appsButton}
+                    data-composer-toggle
+                    type="button"
+                    aria-label="Apps menu"
+                    aria-expanded={menuOpen}
+                    aria-controls="cli-menu"
+                    onClick={toggleMenu}
+                  >
+                    <img src="/cli/apps.svg" width="20" height="20" alt="" />
+                  </button>
                 </div>
                 <div className={styles.composerActions}>
                   <button className={styles.submit} type="submit" aria-label={running ? "Loading command" : "Run command"} aria-busy={running} disabled={running}>
