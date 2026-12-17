@@ -499,3 +499,52 @@
   background: var(--neutral-white);
 }
 .themeSwitch:disabled { opacity: .5; cursor: wait; }
+
+
+/* Roomier entry screens, without changing password and recovery steps. */
+.body[data-entry-screen="true"] {
+  padding-block: 72px 48px;
+}
+
+.body[data-entry-screen="true"] header {
+  gap: 16px;
+  margin-bottom: 40px;
+}
+
+.body[data-entry-screen="true"] .providers {
+  gap: 12px;
+}
+
+.body[data-entry-screen="true"] .divider {
+  margin-block: 24px;
+}
+
+.body[data-entry-screen="true"] .form {
+  gap: 12px;
+}
+
+.body[data-entry-screen="true"] .form .primary {
+  margin-top: 16px;
+}
+
+.body[data-entry-screen="true"] .accountSwitch {
+  margin-top: 24px;
+}
+
+.body[data-entry-screen="true"] .note {
+  margin-top: 24px;
+}
+
+@media (max-width: 760px) {
+  .body[data-entry-screen="true"] {
+    padding-block: 64px 40px;
+  }
+
+  .body[data-entry-screen="true"] header {
+    margin-bottom: 32px;
+  }
+
+  .body[data-entry-screen="true"] .divider {
+    margin-block: 20px;
+  }
+}

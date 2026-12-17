@@ -662,6 +662,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
           </button>
         </div>
         <section className={styles.body}
+          data-entry-screen={!passwordStep && !recoverySession && !recoveryView && !passwordReset && !showUnavailableLink && !emailConfirmation || undefined}
           onClickCapture={isPreview ? event => {
             if (!event.target.closest("button, a") || event.target.closest("[data-preview-interactive]")) return;
             event.preventDefault();
