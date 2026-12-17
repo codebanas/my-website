@@ -46,9 +46,7 @@
 body {
   min-height: 100dvh;
   margin: 0;
-  background: radial-gradient(ellipse 34% 37% at 49% 46%, rgb(40 72 196 / 9%), transparent 100%),
-    radial-gradient(ellipse 30% 32% at 58% 42%, rgb(153 234 178 / 6%), transparent 100%), #141518;
-  background-attachment: fixed;
+  background-color: var(--dark);
   color: var(--color-text);
   font-family: var(--font-geist-sans);
   font-size: 16px;
