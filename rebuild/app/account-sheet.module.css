@@ -1,3 +1,9 @@
+@property --account-border-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
 .sheet[data-theme="light"] {
   /* Light mode is scoped to the account popup; the site remains dark. */
   color-scheme: light;
@@ -17,6 +23,8 @@
   --secondary-button-border: color-mix(in srgb, var(--neutral-black) 15%, transparent);
   --color-surface-raised: var(--light);
   --color-panel: var(--color-surface-raised);
+  --popup-border-rest: color-mix(in srgb, var(--neutral-black) 10%, var(--sheet-surface));
+  --popup-border-shine: var(--neutral-white);
   --color-surface-control: color-mix(in srgb, var(--neutral-black) 3%, var(--light));
   --color-surface-hover: color-mix(in srgb, var(--neutral-black) 5%, var(--neutral-white));
   --color-surface-pill: color-mix(in srgb, var(--neutral-black) 8%, var(--neutral-white));
@@ -28,6 +36,8 @@
   --primary-label: var(--color-on-brand);
   --sheet-bottom: var(--visual-viewport-bottom, 0px);
   --sheet-surface: var(--color-surface-raised);
+  --popup-border-rest: color-mix(in srgb, var(--neutral-white) 5%, var(--sheet-surface));
+  --popup-border-shine: color-mix(in srgb, var(--neutral-white) 24%, var(--sheet-surface));
   --control-surface: var(--color-surface-control);
   --control-hover: var(--color-surface-hover);
   --control-border: var(--color-control-border);
@@ -43,8 +53,14 @@
   margin: 0 auto var(--sheet-bottom);
   padding: 0;
   border: var(--surface-border);
+  border-color: transparent;
   border-radius: 24px 24px 0 0;
-  background: var(--sheet-surface);
+  background:
+    linear-gradient(var(--sheet-surface), var(--sheet-surface)) padding-box,
+    conic-gradient(from var(--account-border-angle, 0deg),
+      var(--popup-border-rest) 0deg 240deg,
+      var(--popup-border-shine) 300deg,
+      var(--popup-border-rest) 360deg) border-box;
   color: var(--color-text);
   overflow: auto;
   overscroll-behavior: contain;
@@ -53,11 +69,13 @@
 .sheet:focus { outline: none; }
 
 .sheet[open] {
-  animation: slide-up 420ms cubic-bezier(.22, .75, .24, 1) both;
+  animation: slide-up 420ms cubic-bezier(.22, .75, .24, 1) both,
+    popup-border-travel 12s linear infinite;
 }
 
 .sheet[data-closing="true"] {
-  animation: slide-down 280ms cubic-bezier(.4, 0, .7, .3) both;
+  animation: slide-down 280ms cubic-bezier(.4, 0, .7, .3) both,
+    popup-border-travel 12s linear infinite;
   pointer-events: none;
 }
 
@@ -208,6 +226,10 @@
 .accountSwitch button:disabled { cursor: default; }
 
 .confirmation { color: var(--color-text); }
+
+@keyframes popup-border-travel {
+  to { --account-border-angle: -360deg; }
+}
 
 @keyframes slide-up {
   from { transform: translateY(calc(100% + var(--sheet-bottom))); }
@@ -495,7 +517,7 @@
 }
 
 .body[data-entry-screen="true"] .note {
-  margin-top: 24px;
+  margin-top: 40px;
 }
 
 @media (max-width: 760px) {
