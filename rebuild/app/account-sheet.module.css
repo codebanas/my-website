@@ -1,4 +1,25 @@
 .sheet {
+  /* Light mode is scoped to the account popup; the site remains dark. */
+  color-scheme: light;
+  --color-text: var(--neutral-black);
+  --color-heading-text: color-mix(in srgb, var(--neutral-black) 90%, transparent);
+  --color-secondary-text: color-mix(in srgb, var(--neutral-black) 72%, transparent);
+  --color-subtle-text: color-mix(in srgb, var(--neutral-black) 60%, transparent);
+  --color-muted-text: var(--color-secondary-text);
+  --color-interactive-hover: var(--neutral-black);
+  --color-feedback: var(--color-text);
+  --color-error-border: #b42318;
+  --highlight-neutral: color-mix(in srgb, var(--neutral-black) 8%, transparent);
+  --neutral-border-soft: color-mix(in srgb, var(--neutral-black) 10%, transparent);
+  --neutral-border-strong: color-mix(in srgb, var(--neutral-black) 24%, transparent);
+  --neutral-focus: color-mix(in srgb, var(--neutral-black) 48%, transparent);
+  --color-control-border: color-mix(in srgb, var(--neutral-black) 20%, transparent);
+  --color-surface-raised: color-mix(in srgb, var(--neutral-black) 3%, var(--neutral-white));
+  --color-panel: var(--color-surface-raised);
+  --color-surface-control: var(--neutral-white);
+  --color-surface-hover: color-mix(in srgb, var(--neutral-black) 5%, var(--neutral-white));
+  --color-surface-pill: color-mix(in srgb, var(--neutral-black) 8%, var(--neutral-white));
+  --primary-label: var(--neutral-white);
   --sheet-bottom: var(--visual-viewport-bottom, 0px);
   --sheet-surface: var(--color-surface-raised);
   --sheet-border: var(--neutral-border-soft);
@@ -73,6 +94,11 @@
 }
 
 .art {
+  /* Preserve the original dark artwork and its readable white guide text. */
+  --color-surface-raised: var(--dark);
+  --color-text: var(--neutral-white);
+  --color-heading-text: color-mix(in srgb, var(--neutral-white) 90%, transparent);
+  --highlight-neutral: color-mix(in srgb, var(--neutral-white) 16%, transparent);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -203,8 +229,9 @@
   box-shadow: 0 0 0 1000px var(--control-surface) inset;
   caret-color: var(--color-text);
 }
-.primary { background: var(--command-blue); color: var(--color-text); font-weight: var(--weight-semibold); }
+.primary { background: var(--command-blue); color: var(--primary-label); font-weight: var(--weight-semibold); }
 .primary:hover { background: var(--command-blue-hover); }
+.sheet .primary:disabled:not(.resendLink) { color: var(--primary-label); }
 
 .modalHeader {
   position: absolute;
@@ -313,7 +340,7 @@
   min-height: 44px;
   border-radius: 8px;
   background: var(--command-blue);
-  color: var(--color-text);
+  color: var(--primary-label);
   text-decoration: none;
   font-weight: var(--weight-semibold);
 }
@@ -478,7 +505,7 @@
 
 .editEmail:hover { color: var(--color-heading-text); }
 .confirmationActions { display: grid; gap: 12px; }
-.primary.resendLink { background: var(--color-surface-pill); border-color: var(--color-control-border); }
+.primary.resendLink { background: var(--color-surface-pill); border-color: var(--color-control-border); color: var(--color-text); }
 .primary.resendLink:enabled:hover { background: var(--color-surface-hover); }
 .sheet .resendLink:disabled { cursor: default; }
 
