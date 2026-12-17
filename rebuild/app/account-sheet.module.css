@@ -14,6 +14,7 @@
   --neutral-border-strong: color-mix(in srgb, var(--neutral-black) 24%, transparent);
   --neutral-focus: color-mix(in srgb, var(--neutral-black) 48%, transparent);
   --color-control-border: color-mix(in srgb, var(--neutral-black) 20%, transparent);
+  --secondary-button-border: color-mix(in srgb, var(--neutral-black) 15%, transparent);
   --color-surface-raised: var(--light);
   --color-panel: var(--color-surface-raised);
   --color-surface-control: color-mix(in srgb, var(--neutral-black) 3%, var(--light));
@@ -24,7 +25,7 @@
 .sheet {
   --heading-weight: var(--weight-medium);
   --popup-button-weight: var(--weight-medium);
-  --primary-label: var(--neutral-white);
+  --primary-label: var(--color-on-brand);
   --sheet-bottom: var(--visual-viewport-bottom, 0px);
   --sheet-surface: var(--color-surface-raised);
   --control-surface: var(--color-surface-control);
@@ -137,7 +138,8 @@
   color: var(--color-text);
 }
 
-.providers button, .form input { border-color: var(--control-border); }
+.providers button { border-color: var(--secondary-button-border); }
+.form input { border-color: var(--control-border); }
 .providers button:enabled:hover, .form input:hover { background: var(--control-hover); }
 .providers button:focus-visible, .form input:focus { border-color: var(--control-focus-border); }
 .sheet button { cursor: pointer; font-weight: var(--popup-button-weight); }
@@ -437,8 +439,8 @@
 }
 
 .editEmail:hover { color: var(--color-heading-text); }
-.confirmationActions { display: grid; gap: 12px; }
-.primary.resendLink { background: var(--color-surface-pill); border-color: var(--color-control-border); color: var(--color-text); }
+.confirmationActions { display: grid; gap: 16px; }
+.primary.resendLink { background: var(--sheet-surface); border-color: var(--secondary-button-border); color: var(--color-text); }
 .primary.resendLink:enabled:hover { background: var(--color-surface-hover); }
 .sheet .resendLink:disabled { cursor: default; }
 

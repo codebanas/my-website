@@ -23,9 +23,11 @@
   --surface-dark: #141414;
   --surface-border: 1px solid color-mix(in srgb, var(--neutral-white) 5%, transparent);
   --color-dark-text: var(--dark);
-  --command-blue: #2848c4;
+  --brand-blue: #2848c4;
+  --command-blue: color-mix(in srgb, var(--brand-blue) 72%, var(--surface-dark));
   --color-on-brand: var(--neutral-white);
-  --command-blue-hover: color-mix(in srgb, var(--command-blue) 82%, var(--dark));
+  --command-blue-hover: color-mix(in srgb, var(--brand-blue) 80%, var(--surface-dark));
+  --secondary-button-border: color-mix(in srgb, var(--neutral-white) 15%, transparent);
   --color-panel: var(--surface-dark);
   --color-surface-raised: var(--surface-dark);
   --color-surface-pill: color-mix(in srgb, var(--neutral-white) 9%, var(--dark));
