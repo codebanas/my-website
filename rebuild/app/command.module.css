@@ -34,11 +34,17 @@
 
 .dock[data-welcome="true"]:has(.menu[hidden]) {
   box-sizing: border-box;
-  justify-content: safe flex-end;
+  justify-content: safe center;
   gap: 48px;
-  padding-block-end: 24px;
+  /* Balance the fixed nav clearance and reserve space for the floating Vayn. */
+  padding-block-start: var(--vayn-welcome-space, 0px);
+  padding-block-end: clamp(0px, calc(var(--dock-height) - 460px), 48px);
   overflow-y: auto;
   scrollbar-width: none;
+}
+
+.dock[data-welcome="true"][data-vayn="true"] {
+  --vayn-welcome-space: clamp(0px, calc(var(--dock-height) - 248px), 222px);
 }
 
 .welcome {
@@ -70,8 +76,11 @@
 
 @media (max-width: 640px) {
   .dock[data-welcome="true"]:has(.menu[hidden]) {
-    padding-block-end: 0;
     gap: 32px;
+  }
+
+  .dock[data-welcome="true"][data-vayn="true"] {
+    --vayn-welcome-space: clamp(0px, calc(var(--dock-height) - 200px), 112px);
   }
 }
 

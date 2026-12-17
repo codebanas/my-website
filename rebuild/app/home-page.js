@@ -1490,7 +1490,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
           }}
         />
       )}
-      <main ref={dockRef} className={styles.dock} data-welcome={!showResults && !menuOpen}>
+      <main ref={dockRef} className={styles.dock} data-welcome={!showResults && !menuOpen} data-vayn={showVayn}>
         <section id="cli-menu" className={styles.menu} aria-labelledby={upgradeOpen ? "voice-upgrade-heading" : "cli-menu-heading"} hidden={!menuOpen}>
           {upgradeOpen ? <FeatureUpgrade feature="voice commands" /> : <>
             <h2 id="cli-menu-heading">Menu</h2>
