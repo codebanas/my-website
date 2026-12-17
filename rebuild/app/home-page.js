@@ -1666,7 +1666,9 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                 </div>
                 <div className={styles.composerActions}>
                   <button className={styles.submit} type="submit" aria-label={running ? "Loading command" : "Run command"} aria-busy={running} disabled={running}>
-                    <img className={styles.submitArrow} src="/cli/submit.svg" width="32" height="32" alt="" />
+                    <svg className={styles.submitArrow} width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
                     <img className={styles.submitSpinner} src="/cli/loading.svg" width="12" height="12" alt="" />
                   </button>
                 </div>

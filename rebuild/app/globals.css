@@ -24,6 +24,7 @@
   --surface-border: 1px solid color-mix(in srgb, var(--neutral-white) 5%, transparent);
   --color-dark-text: var(--dark);
   --command-blue: #2848c4;
+  --color-on-brand: var(--neutral-white);
   --command-blue-hover: color-mix(in srgb, var(--command-blue) 82%, var(--dark));
   --color-panel: var(--surface-dark);
   --color-surface-raised: var(--surface-dark);
