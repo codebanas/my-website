@@ -28,127 +28,17 @@ function getIdleLook(elapsed) {
     from[1] + (to[1] - from[1]) * eased,
   ];
 }
-const lightingDefaults = {
-  "face": "#ffffff",
-  "edge": "#ffffff",
-  "key": "#ffffff",
-  "shade": "#ffffff",
-  "rim": "#ffffff",
-  "glow": "#ffffff",
-  "backdrop": "#b8c8ff",
-  "brightness": 0,
-  "edgeBrightness": 0,
-  "opacity": 90,
-  "keyStrength": 100,
-  "shadeStrength": 100,
-  "angle": 180,
-  "spread": 10,
-  "rimStrength": 0,
-  "rimWidth": 1,
-  "glowStrength": 0,
-  "glowRadius": 0,
-  "glowX": 0,
-  "glowY": 0,
-  "backdropStrength": 0,
-  "backdropSize": 20
-};
-
-const lightingGroups = [
-  ["Surface", [
-    ["face", "Face color"], ["edge", "Edge color"], ["brightness", "Face brightness", 0, 130, "%"],
-    ["edgeBrightness", "Edge brightness", 0, 150, "%"], ["opacity", "Opacity", 10, 100, "%"],
-  ]],
-  ["Directional light", [
-    ["key", "Light color"], ["keyStrength", "Light strength", 0, 100, "%"],
-    ["shade", "Shadow color"], ["shadeStrength", "Shadow strength", 0, 100, "%"],
-    ["angle", "Direction", 0, 360, "°"], ["spread", "Spread", 10, 140, "%"],
-  ]],
-  ["Rim and glow", [
-    ["rim", "Rim color"], ["rimStrength", "Rim strength", 0, 100, "%"], ["rimWidth", "Rim width", 1, 8, "px"],
-    ["glow", "Glow color"], ["glowStrength", "Glow strength", 0, 100, "%"],
-    ["glowRadius", "Glow radius", 0, 40, "px"], ["glowX", "Glow offset X", -24, 24, "px"],
-    ["glowY", "Glow offset Y", -24, 24, "px"],
-  ]],
-  ["Backdrop", [
-    ["backdrop", "Backdrop color"], ["backdropStrength", "Backdrop strength", 0, 65, "%"],
-    ["backdropSize", "Backdrop size", 20, 100, "%"],
-  ]],
-];
-
 function colorWithOpacity(hex, percent) {
   return hex + Math.round(percent * 2.55).toString(16).padStart(2, "0");
 }
 
-function LightingSettings({ lighting, onChange, onReset, onClose }) {
-  const [copyStatus, setCopyStatus] = useState("");
-  const [showValues, setShowValues] = useState(false);
-  const values = JSON.stringify(lighting, null, 2);
-
-  async function copySettings() {
-    try {
-      await navigator.clipboard.writeText(values);
-      setCopyStatus("Settings copied");
-    } catch {
-      setShowValues(true);
-      setCopyStatus("Select and copy the settings below");
-    }
-  }
-
-  return (
-    <aside className="vayn-lighting-settings" aria-label="Vayn lighting settings" style={{
-      position: "fixed", top: 64, right: 12, zIndex: 60,
-      width: "min(320px, calc(100vw - 24px))", maxHeight: "calc(100dvh - 82px)",
-      overflow: "auto", boxSizing: "border-box", padding: 14, borderRadius: 14,
-      background: "#171717", border: "1px solid #424242", color: "var(--color-text)",
-      fontSize: 12, boxShadow: "0 8px 24px #0006",
-    }}>
-      <style>{`@media (max-width: 600px) { .vayn-lighting-settings { max-height: min(38dvh, 320px) !important; } }`}</style>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-        <h2 style={{ fontSize: 22, margin: 0 }}>Vayn lighting</h2>
-        <button type="button" onClick={onClose}>Done</button>
-      </div>
-      {lightingGroups.map(([label, controls], index) => (
-        <details key={label} open={index === 0 ? true : undefined} style={{ marginBlock: 12 }}>
-          <summary style={{ cursor: "pointer", fontWeight: 600 }}>{label}</summary>
-          {controls.map(([key, name, min, max, unit]) => (
-            <label key={key} style={{
-              display: "grid", gridTemplateColumns: "minmax(0, 1fr) 108px 36px",
-              alignItems: "center", gap: 6, marginTop: 8,
-            }}>
-              {name}
-              <input
-                type={unit ? "range" : "color"} min={min} max={max} value={lighting[key]}
-                onChange={event => {
-                  setCopyStatus("");
-                  onChange(key, unit ? Number(event.target.value) : event.target.value);
-                }}
-                style={{ width: unit ? "100%" : 32, margin: 0, accentColor: "#99eab2" }}
-              />
-              <span aria-hidden="true" style={{ textAlign: "right" }}>{unit && lighting[key] + unit}</span>
-            </label>
-          ))}
-        </details>
-      ))}
-      <div style={{ display: "flex", gap: 12 }}>
-        <button type="button" onClick={copySettings}>Copy settings</button>
-        <button type="button" onClick={() => { setCopyStatus(""); onReset(); }}>Reset</button>
-      </div>
-      <div role="status" style={{ marginTop: copyStatus ? 8 : 0 }}>{copyStatus}</div>
-      {showValues && <textarea aria-label="Lighting values" readOnly value={values} rows={6}
-        onFocus={event => event.target.select()} style={{ width: "100%", marginTop: 8 }} />}
-    </aside>
-  );
-}
-
-export default function VaynViewer({ panelRef, canRise, closing, onClose }) {
+export default function VaynViewer({ panelRef, canRise, closing, onClose, lighting }) {
   const overlayRef = useRef(null);
   const faceRef = useRef(null);
   const poseRef = useRef({ pitch: 0, yaw: 0, blink: 0, spin: 0 });
   const interaction = useRef({ lastInput: -Infinity, lastPointer: -Infinity, x: 0, y: 0, flip: null });
   const [reducedMotion, setReducedMotion] = useState(null);
   const [landed, setLanded] = useState(false);
-  const [lightingOpen, setLightingOpen] = useState(false);
-  const [lighting, setLighting] = useState(lightingDefaults);
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -315,20 +205,6 @@ export default function VaynViewer({ panelRef, canRise, closing, onClose }) {
         </span>
       </button>
     </div>
-    {landed && !closing && (lightingOpen ? (
-      <LightingSettings
-        lighting={lighting}
-        onChange={(key, value) => setLighting(current => ({ ...current, [key]: value }))}
-        onReset={() => setLighting(lightingDefaults)}
-        onClose={() => setLightingOpen(false)}
-      />
-    ) : (
-      <button type="button" onClick={() => setLightingOpen(true)} style={{
-        position: "fixed", top: 64, right: 12, zIndex: 60, borderRadius: 8,
-        padding: "7px 10px", background: "#171717", border: "1px solid #424242",
-        color: "var(--color-text)", fontSize: 12, cursor: "pointer",
-      }}>Vayn lighting</button>
-    ))}
     </>,
     document.body,
   );

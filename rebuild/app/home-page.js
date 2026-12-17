@@ -6,6 +6,7 @@ import { gsap } from "gsap";
 import Navigation from "./navigation";
 import AccountSheet, { AccountPreviewControls, signOutAccount, useAccount } from "./account-sheet";
 import styles from "./command.module.css";
+import { lightingDefaults, LightingSettings } from "./vayn-lighting";
 
 const VaynViewer = dynamic(() => import("./vayn-viewer"), { ssr: false });
 
@@ -1027,11 +1028,14 @@ function FeatureUpgrade({ feature }) {
 export default function HomePage({ startInSignIn = false, startInSignUp = false }) {
   const { signedIn, authError, verificationLinkUnavailable, verificationNotice, recoverySession, resetLinkUnavailable } = useAccount();
   const [previewTools, setPreviewTools] = useState(false);
+  const [lightingOpen, setLightingOpen] = useState(false);
+  const [lighting, setLighting] = useState(lightingDefaults);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewScreen, setPreviewScreen] = useState("signup-email");
   const [typeboxTrigger, setTypeboxTrigger] = useState(true);
   useEffect(() => {
-    setPreviewTools(new URLSearchParams(window.location.search).get("onboardingPreview") === "1");
+    const query = new URLSearchParams(window.location.search);
+    setPreviewTools(query.get("editor") === "1" || query.get("onboardingPreview") === "1");
   }, []);
   const [signingOut, setSigningOut] = useState(false);
   const [accountOpen, setAccountOpen] = useState(startInSignIn || startInSignUp);
@@ -1482,6 +1486,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
       {showVayn && (
         <VaynViewer
           panelRef={commandPanelRef}
+          lighting={lighting}
           canRise={welcomeErased}
           closing={vaynClosing}
           onClose={() => {
@@ -1694,7 +1699,19 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
       </main>
       {verificationNotice && <p className={styles.verificationNotice} role="status">{verificationNotice}</p>}
       {previewTools && <AccountPreviewControls screen={previewScreen} onScreenChange={setPreviewScreen}
-        onShow={() => setPreviewOpen(true)} triggerEnabled={typeboxTrigger} onTriggerChange={setTypeboxTrigger} />}
+        onShow={() => setPreviewOpen(true)} triggerEnabled={typeboxTrigger} onTriggerChange={setTypeboxTrigger}
+        onLighting={() => {
+          setLightingOpen(true);
+          if (!showResults && !vaynOpen && !vaynClosing) {
+            setMenuView(null);
+            setWelcomeErased(false);
+            setVaynOpen(true);
+          }
+        }}
+        lightingPanel={lightingOpen ? <LightingSettings lighting={lighting}
+          onChange={(key, value) => setLighting(current => ({ ...current, [key]: value }))}
+          onReset={() => setLighting(lightingDefaults)}
+          onClose={() => setLightingOpen(false)} /> : null} />}
       {previewOpen && <AccountSheet composerRef={commandPanelRef} previewScreen={previewScreen}
         onPreviewScreenChange={setPreviewScreen} onClose={() => setPreviewOpen(false)} />}
       {!previewOpen && !signedIn && (recoverySession || accountOpen || ((authError || verificationLinkUnavailable || resetLinkUnavailable) && !dismissedAuthError)) && (

@@ -223,9 +223,11 @@ const previewScreens = {
   "password-updated": "Sign in · Password updated",
 };
 
-export function AccountPreviewControls({ screen, onScreenChange, onShow, triggerEnabled, onTriggerChange }) {
+export function AccountPreviewControls({ screen, onScreenChange, onShow, triggerEnabled, onTriggerChange, onLighting, lightingPanel }) {
   return (
-    <div className={styles.previewControls} data-floating={Boolean(onShow)} aria-label="Onboarding preview">
+    <div className={styles.previewControls} data-floating={Boolean(onShow)} aria-label={onShow ? "Editor" : "Onboarding preview"}>
+      {onShow && <strong style={lightingPanel ? { flexBasis: "100%" } : undefined}>Editor</strong>}
+      {lightingPanel || <>
       <label>
         Preview screen
         <select value={screen} onChange={event => onScreenChange(event.target.value)}>
@@ -235,6 +237,8 @@ export function AccountPreviewControls({ screen, onScreenChange, onShow, trigger
       {onShow && <>
         <label><input type="checkbox" checked={triggerEnabled} onChange={event => onTriggerChange(event.target.checked)} /> Open on typebox click</label>
         <button type="button" onClick={onShow}>Show popup</button>
+        {onLighting && <button type="button" onClick={onLighting}>Vayn lighting</button>}
+      </>}
       </>}
     </div>
   );
