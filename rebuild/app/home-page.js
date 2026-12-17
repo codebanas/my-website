@@ -272,7 +272,7 @@ function ActionSpinner() {
 }
 
 const plans = [
-  { name: "Free", price: "$0", description: "Get started with the basic CLI and sign in with a passkey." },
+  { name: "Free", price: "$0", description: "Get started with the basic CLI and sign in with your email and password." },
   { name: "Plus", price: "$4.99", description: "Get next command suggestions and updates from your host." },
   { name: "Pro", price: "$9.99", description: "Get everything in Plus, along with AI Mode for tasks inside Codebanas." },
 ];
@@ -282,7 +282,7 @@ const planFeatures = [
   { name: "Next Command Suggestions", from: 1 },
   { name: "AI Mode", from: 2 },
   { name: "Host Updates", from: 1 },
-  { name: "Passkey Login", from: 0 },
+  { name: "Email and Password Login", from: 0 },
 ];
 
 function PlansScreen() {
