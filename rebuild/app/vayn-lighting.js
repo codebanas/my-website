@@ -68,11 +68,11 @@ export function LightingSettings({ lighting, onChange, onReset, onClose }) {
     <aside className="vayn-lighting-settings" aria-label="Vayn lighting settings" style={{
       width: "min(320px, calc(100vw - 60px))", maxHeight: "calc(100dvh - 152px)",
       overflow: "auto", boxSizing: "border-box", padding: 4,
-      color: "var(--color-text)", fontSize: 12,
+      color: "var(--color-text)", fontSize: "var(--font-size-12)",
     }}>
       <style>{`@media (max-width: 600px) { .vayn-lighting-settings { max-height: min(48dvh, 360px) !important; } }`}</style>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-        <h2 style={{ fontSize: 22, margin: 0 }}>Vayn lighting</h2>
+        <h2 style={{ fontSize: "var(--heading-size)", margin: 0 }}>Vayn lighting</h2>
         <button type="button" onClick={onClose}>Back</button>
       </div>
       {lightingGroups.map(([label, controls], index) => (

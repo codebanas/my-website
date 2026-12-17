@@ -66,7 +66,7 @@
   position: relative;
   margin: 0;
   color: var(--color-heading-text);
-  font-size: 26px;
+  font-size: var(--font-size-28);
   font-weight: var(--heading-weight);
   letter-spacing: -.02em;
   line-height: 32px;
@@ -137,13 +137,13 @@
 .composerAccountActions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
 }
 
 .appsButton {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   flex: none;
   min-height: var(--composer-icon-button-size);
   padding: 0;
@@ -155,7 +155,7 @@
 .appsButton,
 .accountButton {
   color: var(--color-heading-text);
-  font: var(--weight-medium) 13px / 20px var(--font-geist-sans);
+  font: var(--weight-medium) var(--font-size-14) / 20px var(--font-geist-sans);
   white-space: nowrap;
 }
 .appsButton img {
@@ -179,6 +179,12 @@
   border-radius: 999px;
   background: var(--highlight-neutral);
   cursor: pointer;
+}
+
+@media (max-width: 340px) {
+  .composerToolbar,
+  .composerAccountActions { gap: 8px; }
+  .accountButton { min-width: 64px; padding-inline: 8px; }
 }
 
 .accountButton:hover {
@@ -244,7 +250,7 @@
   border-radius: 8px;
   background: transparent;
   color: var(--color-text);
-  font: var(--weight-regular) 14px / 20px var(--font-geist-sans);
+  font: var(--weight-regular) var(--font-size-14) / 20px var(--font-geist-sans);
   white-space: nowrap;
   cursor: pointer;
   perspective: 160px;
@@ -261,7 +267,7 @@
   align-items: flex-start;
   gap: 4px;
   min-width: 0;
-  font-size: 16px;
+  font-size: var(--font-size-16);
   line-height: 28px;
 }
 
@@ -402,7 +408,7 @@
 .menu {
   box-sizing: border-box;
   --menu-bottom-clearance: 20px;
-  --menu-text-size: clamp(16px, min(9vw, calc((100dvh - 360px - var(--menu-bottom-clearance)) / 4)), 80px);
+  --menu-text-size: var(--font-size-24);
   padding-bottom: var(--menu-bottom-clearance);
   min-height: 0;
   overflow-y: auto;
@@ -410,11 +416,17 @@
   padding-inline: 16px;
 }
 
+@supports (font-size: round(down, 24px, 4px)) {
+  .menu {
+    --menu-text-size: round(down, clamp(16px, min(9vw, calc((100dvh - 360px - var(--menu-bottom-clearance)) / 4)), 80px), 4px);
+  }
+}
+
 .menu h2 {
   margin: 0 0 16px;
   color: var(--color-text);
   font-size: var(--heading-size);
-  line-height: 21.3px;
+  line-height: 28px;
   font-weight: var(--heading-weight);
   letter-spacing: -0.02em;
 }
@@ -544,7 +556,7 @@
   display: grid;
   gap: 24px;
   color: var(--color-text);
-  font-size: 16px;
+  font-size: var(--font-size-16);
   line-height: var(--body-line-height);
   letter-spacing: -0.02em;
 }
@@ -599,7 +611,7 @@
 }
 
 .commandScreen .commandLabel {
-  font-size: 16px;
+  font-size: var(--font-size-16);
   font-weight: var(--weight-regular);
   color: var(--color-subtle-text);
   display: flex;
@@ -679,7 +691,7 @@
   background: var(--highlight-neutral);
   color: var(--color-text);
   border-radius: 4px;
-  font-size: 14px;
+  font-size: var(--font-size-14);
   font-weight: var(--weight-regular);
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -716,7 +728,7 @@
 
 .cliError {
   color: var(--color-feedback);
-  font-size: 12px;
+  font-size: var(--font-size-12);
   line-height: 1.5;
   font-style: italic;
   font-synthesis: style;
@@ -757,7 +769,7 @@
   background: none;
   color: var(--color-text);
   font: inherit;
-  font-size: 22px;
+  font-size: var(--font-size-20);
   font-weight: var(--weight-regular);
   line-height: 1.15;
   text-align: start;
@@ -771,20 +783,20 @@
 .planTabs button span {
   display: inline-block;
   color: var(--color-subtle-text);
-  font-size: 12px;
+  font-size: var(--font-size-12);
   font-weight: var(--weight-regular);
   white-space: nowrap;
 }
 
 .planDetails {
-  font-size: 16px;
+  font-size: var(--font-size-16);
 }
 
 .planFeatures {
   inline-size: 100%;
   margin-block-start: 20px;
   border-collapse: collapse;
-  font-size: 16px;
+  font-size: var(--font-size-16);
   line-height: 1.5;
   text-align: start;
 }
@@ -824,7 +836,7 @@
 .aiButton[aria-expanded="true"] .aiModeIcon {
   background: var(--color-feedback-accent);
   color: var(--dark);
-  font: var(--weight-semibold) 18px / 1 var(--font-geist-sans);
+  font: var(--weight-semibold) var(--font-size-20) / 1 var(--font-geist-sans);
 }
 
 .clearButton img {
@@ -869,7 +881,7 @@
   border-radius: 12px;
   background: var(--color-panel);
   color: var(--color-text);
-  font-size: 14px;
+  font-size: var(--font-size-14);
 }
 
 .logOutButton {
@@ -900,7 +912,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  font: var(--weight-regular) 14px / 1.5 var(--font-geist-sans);
+  font: var(--weight-regular) var(--font-size-14) / 1.5 var(--font-geist-sans);
   color: var(--color-subtle-text);
 }
 .codeAvailability strong {

@@ -1,6 +1,14 @@
 :root {
   --body-line-height: 1.75;
-  --text-size-32: 32px;
+  /* The type scale: 12, 14, then increments of 4 from 16. */
+  --font-size-12: 12px;
+  --font-size-14: 14px;
+  --font-size-16: 16px;
+  --font-size-20: 20px;
+  --font-size-24: 24px;
+  --font-size-28: 28px;
+  --font-size-32: 32px;
+  --text-size-32: var(--font-size-32);
   /* A single achromatic black/white palette, with alpha-based text and overlays. */
   --neutral-black: #030303;
   --neutral-white: #FAFAFA;
@@ -16,7 +24,7 @@
   --neutral-border-soft: color-mix(in srgb, var(--neutral-white) 8%, transparent);
   --neutral-border-strong: color-mix(in srgb, var(--neutral-white) 18%, transparent);
   --neutral-focus: color-mix(in srgb, var(--neutral-white) 25%, transparent);
-  --heading-size: 22px;
+  --heading-size: var(--font-size-24);
   --heading-weight: var(--weight-regular);
   --dark: var(--neutral-black);
   --light: var(--neutral-white);
@@ -62,7 +70,7 @@
 @media (max-width: 640px) {
   :root {
     --page-gutter: 16px;
-    --text-size-32: 28px;
+    --text-size-32: var(--font-size-28);
     scrollbar-width: none;
   }
 
@@ -78,11 +86,13 @@ body {
   color: var(--color-text);
   font-family: var(--font-geist-sans);
   color-scheme: dark;
-  font-size: 16px;
+  font-size: var(--font-size-16);
   font-synthesis: none;
   font-weight: var(--weight-regular);
   line-height: var(--body-line-height);
 }
+
+:where(button, input, select, textarea) { font: inherit; }
 
 :where(h1, h2, h3, h4, h5, h6) {
   font-size: var(--heading-size);

@@ -12,7 +12,7 @@
     transparent 100%
   );
   color: var(--color-text);
-  font: var(--weight-regular) 14px / 28px var(--font-geist-sans);
+  font: var(--weight-regular) var(--font-size-14) / 28px var(--font-geist-sans);
 }
 
 .nav,
