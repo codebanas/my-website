@@ -2,8 +2,8 @@
   --body-line-height: 1.75;
   --text-size-32: 32px;
   /* A single achromatic black/white palette, with alpha-based text and overlays. */
-  --neutral-black: #000000;
-  --neutral-white: #ffffff;
+  --neutral-black: #030303;
+  --neutral-white: #FAFAFA;
   --color-text: var(--neutral-white);
   --color-heading-text: color-mix(in srgb, var(--neutral-white) 90%, transparent);
   --color-secondary-text: color-mix(in srgb, var(--neutral-white) 80%, transparent);
@@ -18,10 +18,11 @@
   --neutral-focus: color-mix(in srgb, var(--neutral-white) 25%, transparent);
   --heading-size: 22px;
   --heading-weight: var(--weight-regular);
-  --dark: color-mix(in srgb, var(--neutral-white) 2%, var(--neutral-black));
+  --dark: var(--neutral-black);
+  --light: var(--neutral-white);
   --color-dark-text: var(--dark);
   --command-blue: #2848c4;
-  --command-blue-hover: #203aa3;
+  --command-blue-hover: color-mix(in srgb, var(--command-blue) 82%, var(--dark));
   --color-panel: color-mix(in srgb, var(--neutral-white) 6%, var(--dark));
   --color-surface-raised: color-mix(in srgb, var(--neutral-white) 7%, var(--dark));
   --color-surface-pill: color-mix(in srgb, var(--neutral-white) 9%, var(--dark));

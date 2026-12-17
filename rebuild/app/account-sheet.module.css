@@ -14,9 +14,9 @@
   --neutral-border-strong: color-mix(in srgb, var(--neutral-black) 24%, transparent);
   --neutral-focus: color-mix(in srgb, var(--neutral-black) 48%, transparent);
   --color-control-border: color-mix(in srgb, var(--neutral-black) 20%, transparent);
-  --color-surface-raised: color-mix(in srgb, var(--neutral-black) 3%, var(--neutral-white));
+  --color-surface-raised: var(--light);
   --color-panel: var(--color-surface-raised);
-  --color-surface-control: var(--neutral-white);
+  --color-surface-control: color-mix(in srgb, var(--neutral-black) 3%, var(--light));
   --color-surface-hover: color-mix(in srgb, var(--neutral-black) 5%, var(--neutral-white));
   --color-surface-pill: color-mix(in srgb, var(--neutral-black) 8%, var(--neutral-white));
 }

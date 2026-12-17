@@ -273,14 +273,13 @@ function ActionSpinner() {
 
 const plans = [
   { name: "Free", price: "$0", description: "Get started with the basic CLI and sign in with a passkey." },
-  { name: "Plus", price: "$4.99", description: "Discover your next command, use your voice, and get updates from your host." },
+  { name: "Plus", price: "$4.99", description: "Get next command suggestions and updates from your host." },
   { name: "Pro", price: "$9.99", description: "Get everything in Plus, along with AI Mode for tasks inside Codebanas." },
 ];
 
 const planFeatures = [
   { name: "Basic CLI Features", from: 0 },
   { name: "Next Command Suggestions", from: 1 },
-  { name: "Voice Commands", from: 1 },
   { name: "AI Mode", from: 2 },
   { name: "Host Updates", from: 1 },
   { name: "Passkey Login", from: 0 },
@@ -292,7 +291,7 @@ function PlansScreen() {
 
   const commandLabel = "/plans";
   const heading = "Find your Codebanas plan";
-  const intro = "Compare monthly plans for the CLI, from essential commands to voice controls and AI Mode.";
+  const intro = "Compare monthly plans for the CLI, from essential commands to AI Mode.";
   const monthly = "/monthly";
   const billingHeading = "Billing, cancellations, and refunds";
   const billing = "Paid plans renew monthly until canceled. Cancel before your next billing date to avoid the next charge. You’ll keep access through the end of your current billing period. We generally don’t refund partial months or unused time, except where required by law. If you were charged in error, contact ";
@@ -1015,17 +1014,6 @@ function HighlightChip({ text }) {
   return text ? <span className={styles.commandChip}>{text}</span> : null;
 }
 
-function FeatureUpgrade({ feature }) {
-  return (
-    <>
-      <h2 id="voice-upgrade-heading" className={styles.voiceUpgradeHeading}>To use this feature upgrade your plan</h2>
-      <p className={styles.voiceUpgradeInstructions}>
-        Run <HighlightChip text="/pl" /> to view available plans and choose one that includes {feature}.
-      </p>
-    </>
-  );
-}
-
 export default function HomePage({ startInSignIn = false, startInSignUp = false }) {
   const { signedIn, authError, verificationLinkUnavailable, verificationNotice, recoverySession, resetLinkUnavailable } = useAccount();
   const [previewTools, setPreviewTools] = useState(false);
@@ -1089,14 +1077,11 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   const [dismissedAuthError, setDismissedAuthError] = useState(false);
   const [menuView, setMenuView] = useState(null);
   const menuOpen = menuView !== null;
-  const voiceUpgradeOpen = menuView === "voice";
   const [vaynOpen, setVaynOpen] = useState(false);
   const [vaynInitialized, setVaynInitialized] = useState(false);
   const [vaynClosing, setVaynClosing] = useState(false);
   const [welcomeErased, setWelcomeErased] = useState(false);
-  const upgradeOpen = voiceUpgradeOpen;
   const aiButtonRef = useRef(null);
-  const voiceButtonRef = useRef(null);
   const [command, setCommand] = useState("");
   const commandEntryRef = useRef(null);
   const [commandFocused, setCommandFocused] = useState(false);
@@ -1220,13 +1205,13 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     function closeOnEscape(event) {
       if (event.key === "Escape") {
         setMenuView(null);
-        (voiceUpgradeOpen ? voiceButtonRef : menuButtonRef).current?.focus({ preventScroll: true });
+        menuButtonRef.current?.focus({ preventScroll: true });
       }
     }
 
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [menuOpen, voiceUpgradeOpen]);
+  }, [menuOpen]);
 
   useEffect(() => () => clearTimeout(typingTimer.current), []);
 
@@ -1244,7 +1229,6 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
       setSlashEntered(true);
     }
     capitalizeFirstLetter(event);
-    if (upgradeOpen && input.value.trim()) setMenuView(null);
     setCommand(event.currentTarget.value);
     setCommandTyping(true);
     clearTimeout(typingTimer.current);
@@ -1510,7 +1494,6 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
         onMenuToggle={() => {
           setVaynOpen(false);
           setMenuView(menuOpen ? null : "menu");
-          if (voiceUpgradeOpen) voiceButtonRef.current?.focus({ preventScroll: true });
         }}
       />
       {(showVayn || vaynInitialized) && (
@@ -1527,8 +1510,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
         />
       )}
       <main ref={dockRef} className={styles.dock} data-welcome={!showResults && !menuOpen} data-vayn={showVayn}>
-        <section id="cli-menu" className={styles.menu} aria-labelledby={upgradeOpen ? "voice-upgrade-heading" : "cli-menu-heading"} hidden={!menuOpen}>
-          {upgradeOpen ? <FeatureUpgrade feature="voice commands" /> : <>
+        <section id="cli-menu" className={styles.menu} aria-labelledby="cli-menu-heading" hidden={!menuOpen}>
             <h2 id="cli-menu-heading">Menu</h2>
             <ul>
               {menuItems.map(label => (
@@ -1548,7 +1530,6 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                 }}>{signingOut ? "Logging out…" : "Log out"}</button>
               </li>}
             </ul>
-          </>}
         </section>
         {showResults ? (
           <div ref={resultsRef} onSubmitCapture={event => {
@@ -1678,7 +1659,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                     className={styles.aiButton}
                     data-composer-toggle
                     type="button"
-                    aria-controls={showVayn ? "vayn-recorder" : undefined}
+                    aria-controls={showVayn ? "vayn-avatar" : undefined}
                     aria-expanded={vaynOpen}
                     aria-label={vaynOpen ? "CLI Mode" : "AI Mode"}
                     onClick={() => {
@@ -1701,28 +1682,10 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                   </button>
                 </div>
                 <div className={styles.composerActions}>
-                  {command.trim() || running ? (
-                    <button className={styles.submit} type="submit" aria-label={running ? "Loading command" : "Run command"} aria-busy={running} disabled={running}>
-                      <img className={styles.submitArrow} src="/cli/submit.svg" width="32" height="32" alt="" />
-                      <img className={styles.submitSpinner} src="/cli/loading.svg" width="12" height="12" alt="" />
-                    </button>
-                  ) : (
-                    <button
-                      ref={voiceButtonRef}
-                      className={styles.submit}
-                      type="button"
-                      aria-label="Voice command"
-                      aria-controls="cli-menu"
-                      aria-expanded={voiceUpgradeOpen}
-                      onClick={() => {
-                        setVaynOpen(false);
-                        setMenuView("voice");
-                        menuButtonRef.current?.focus({ preventScroll: true });
-                      }}
-                    >
-                      <img src="/cli/voice.svg" width="16" height="16" alt="" />
-                    </button>
-                  )}
+                  <button className={styles.submit} type="submit" aria-label={running ? "Loading command" : "Run command"} aria-busy={running} disabled={running}>
+                    <img className={styles.submitArrow} src="/cli/submit.svg" width="32" height="32" alt="" />
+                    <img className={styles.submitSpinner} src="/cli/loading.svg" width="12" height="12" alt="" />
+                  </button>
                 </div>
               </div>
             </form>

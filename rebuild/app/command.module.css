@@ -617,8 +617,7 @@
   line-height: 1.25;
 }
 
-.commandScreen p:not(.commandLabel):not(.cliError),
-.voiceUpgradeInstructions {
+.commandScreen p:not(.commandLabel):not(.cliError) {
   line-height: var(--body-line-height);
 }
 
@@ -737,22 +736,6 @@
   color: var(--color-feedback);
 }
 
-.menu .voiceUpgradeHeading {
-  margin: 0 0 16px;
-  color: var(--color-text);
-  font-size: var(--heading-size);
-  line-height: 1.05;
-  font-weight: var(--heading-weight);
-  text-wrap: balance;
-}
-
-.voiceUpgradeInstructions {
-  margin: 0;
-  color: var(--color-text);
-  font-size: 16px;
-  letter-spacing: -0.02em;
-}
-
 
 .plans {
   inline-size: 100%;
@@ -848,12 +831,12 @@
 
 .appsButton img,
 .clearButton img {
-  filter: brightness(0) invert(1);
+  filter: brightness(0) invert(98%);
 }
 
 .appsButton:is(:hover, :focus-visible) img,
 .clearButton:is(:hover, :focus-visible) img {
-  filter: brightness(0) invert(1);
+  filter: brightness(0) invert(98%);
 }
 
 .submit:enabled:is(:hover, :focus-visible) {

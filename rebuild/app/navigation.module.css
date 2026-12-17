@@ -126,7 +126,7 @@
 }
 
 .menuIcon img {
-  filter: brightness(0) invert(1);
+  filter: brightness(0) invert(98%);
 }
 
 .brand:is(:hover, :focus-visible),
@@ -135,6 +135,6 @@
 }
 
 .menuToggle:is(:hover, :focus-visible) img {
-  filter: brightness(0) invert(1);
+  filter: brightness(0) invert(98%);
 }
 

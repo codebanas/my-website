@@ -188,7 +188,7 @@ export default function VaynViewer({ active, panelRef, canRise, closing, onClose
 
   return createPortal(
     <>
-    <div ref={overlayRef} id="vayn-recorder" className={styles.overlay} role="region" aria-label="Vayn" aria-hidden={!visible}>
+    <div ref={overlayRef} id="vayn-avatar" className={styles.overlay} role="region" aria-label="Vayn" aria-hidden={!visible}>
       <button
         type="button"
         className={styles.avatar}
