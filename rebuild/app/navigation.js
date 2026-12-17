@@ -5,11 +5,10 @@ export default function Navigation({ menuOpen, onMenuToggle, menuButtonRef, acco
   return (
     <header className={styles.header}>
       <nav className={styles.nav} aria-label="Main navigation">
-        <a className={styles.brand} href="/">
+        <a className={styles.brand} href="/" aria-label="Codebanas home">
           <span className={styles.logo}>
             <BrandMark />
           </span>
-          <span>Codebanas</span>
         </a>
         <div className={styles.actions} aria-label="CLI controls">
           {accountAction}

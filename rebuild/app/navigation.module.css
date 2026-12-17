@@ -30,7 +30,8 @@
 }
 
 .brand {
-  gap: 8px;
+  min-width: 32px;
+  min-height: 32px;
   color: inherit;
   font-weight: var(--weight-medium);
   text-decoration: none;
@@ -40,7 +41,7 @@
 .logo {
   display: grid;
   place-items: center;
-  flex: 0 0 14px;
+  flex: 0 0 18px;
   height: 24px;
 }
 
