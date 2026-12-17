@@ -1,7 +1,5 @@
 .dock {
   --composer-icon-button-size: 32px;
-  --composer-pill-height: 36px;
-  --composer-pill-radius: 12px;
   --muted-text: var(--color-muted-text);
   --dock-top: calc(72px + var(--visual-viewport-top, 0px));
   --dock-bottom: calc(max(24px, env(safe-area-inset-bottom)) + var(--visual-viewport-bottom, 0px));
@@ -151,7 +149,7 @@
   padding: 0 12px;
   border: 1px solid var(--color-control-border);
   border-radius: 999px;
-  background: var(--color-surface-pill);
+  background: var(--highlight-neutral);
   color: var(--color-heading-text);
   font: var(--weight-medium) 13px / 20px var(--font-geist-sans);
   white-space: nowrap;
@@ -164,26 +162,11 @@
 }
 
 /* Sign In is a quiet navigation text action; keep the Profile pill separate. */
-.accountButton[data-signed-in="false"],
-.accountButton[data-signed-in="false"]:hover {
-  min-width: 0;
-  padding: 0 4px;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--color-heading-text);
-  font: var(--weight-medium) 14px / 20px var(--font-geist-sans);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-}
-
 .accountButton:focus-visible {
   outline: 2px solid var(--color-text);
   outline-offset: 2px;
 }
 
-.appsButton,
 .aiButton {
   display: inline-flex;
   align-items: center;
@@ -192,18 +175,6 @@
   font: inherit;
   color: var(--color-text);
   cursor: pointer;
-}
-
-.appsButton {
-  /* Align the visible artwork with the prompt despite the icon’s inset. */
-  margin-inline-start: -7px;
-  border: 0;
-  width: var(--composer-pill-height);
-  height: var(--composer-pill-height);
-  flex: none;
-  border-radius: var(--composer-pill-radius);
-  padding: 0;
-  background: none;
 }
 
 .aiButton {
@@ -809,7 +780,6 @@
   font-weight: var(--weight-regular);
 }
 
-.appsButton:is(:hover, :focus-visible, :active, [aria-expanded="true"]),
 .continueCommand:enabled:is(:hover, :focus-visible),
 .planTabs button:enabled:is(:hover, :focus-visible) {
   color: var(--color-interactive-hover);
@@ -829,12 +799,10 @@
   font: var(--weight-semibold) 18px / 1 var(--font-geist-sans);
 }
 
-.appsButton img,
 .clearButton img {
   filter: brightness(0) invert(98%);
 }
 
-.appsButton:is(:hover, :focus-visible) img,
 .clearButton:is(:hover, :focus-visible) img {
   filter: brightness(0) invert(98%);
 }
