@@ -1679,13 +1679,13 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                     className={styles.appsButton}
                     data-composer-toggle
                     type="button"
-                    aria-label="Banas Apps menu"
+                    aria-label="Apps menu"
                     aria-expanded={menuOpen}
                     aria-controls="cli-menu"
                     onClick={toggleMenu}
                   >
                     <img src="/cli/apps.svg" width="20" height="20" alt="" />
-                    <span>Banas Apps</span>
+                    <span>Apps</span>
                   </button>
                 </div>
                 <div className={styles.composerActions}>
