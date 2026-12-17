@@ -280,10 +280,10 @@ function PasswordVisibility({ id, visible, onToggle }) {
 function AccountAvatarStack() {
   return (
     <div className={styles.avatarStack} aria-hidden="true">
-      <span className={styles.brandAvatar}><img src="/nav/logo.svg?v=6080-99" width="14" height="16" alt="" /></span>
+      <span className={styles.brandAvatar}><img src="/nav/logo.svg?v=6080-99" width="24" height="24" alt="" /></span>
       <span className={styles.cliAvatar}>/</span>
       <span className={styles.vaynAvatar}>
-        <svg width="16" height="16" viewBox="51 140 134 134" fill="currentColor">
+        <svg width="24" height="24" viewBox="51 140 134 134" fill="currentColor">
           <path d="M144,207L184.27,187.79L167.77,159.21L131,184.48L134.5,140L101.5,140L105,184.48L68.23,159.21L51.73,187.79L92,207L51.73,226.21L68.23,254.79L105,229.52L101.5,274L134.5,274L131,229.52L167.77,254.79L184.27,226.21Z" />
         </svg>
       </span>
@@ -762,15 +762,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
               required {...fieldProps("email")} value={email} onChange={event => { setEmail(event.target.value); clearFieldError("email"); }} />
             {fieldMessage("email")}
             </>}
-              <div className={styles.passwordLabel}>
-                <label htmlFor="account-password">{recoverySession ? "New password" : "Password"}</label>
-                {signIn && <button type="button" className={styles.textAction} disabled={Boolean(pending)}
-                  onClick={() => {
-                    setResetEmail(email);
-                    setPassword("");
-                    showRecoveryView("request");
-                  }}>Forgot password?</button>}
-              </div>
+              <label htmlFor="account-password">{recoverySession ? "New password" : "Password"}</label>
               <div className={signIn ? styles.plainPasswordControl : styles.passwordControl}>
               <input ref={passwordField} id="account-password" name="password" type={!signIn && showNewPassword ? "text" : "password"} autoComplete={signIn ? "current-password" : "new-password"}
                 required placeholder={signIn ? "Enter your password" : "At least 8 characters"} minLength={signIn ? undefined : 8} {...fieldProps("password")} value={password}
@@ -803,6 +795,14 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
             {signIn ? "New to Codebanas?" : "Already have an account?"}{" "}
             <a href={signIn ? "/signup" : "/sign-in"} onClick={event => switchMode(event, signIn ? "signup" : "login")}>{signIn ? "Create an account" : "Sign in"}</a>
           </p>
+          {signIn && <p className={styles.accountSwitch}>
+            Need help?{" "}
+            <button type="button" disabled={Boolean(pending)} onClick={() => {
+              setResetEmail(email);
+              setPassword("");
+              showRecoveryView("request");
+            }}>Reset your password</button>
+          </p>}
           <footer className={styles.note}>
             By continuing, you agree to Codebanas’s <strong>Terms of Use</strong>.
             {" "}Our <strong>Privacy Policy</strong> explains how we handle your information.
