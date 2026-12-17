@@ -1657,7 +1657,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                     }}
                   >
                     <span className={styles.aiModeIcon} aria-hidden="true">
-                      {vaynOpen ? "/" : <svg width="18" height="18" viewBox="51 140 134 134" fill="currentColor">
+                      {vaynOpen ? "/" : <svg width="14" height="14" viewBox="51 140 134 134" fill="currentColor">
                         <path d="M144,207L184.27,187.79L167.77,159.21L131,184.48L134.5,140L101.5,140L105,184.48L68.23,159.21L51.73,187.79L92,207L51.73,226.21L68.23,254.79L105,229.52L101.5,274L134.5,274L131,229.52L167.77,254.79L184.27,226.21Z" />
                       </svg>}
                     </span>
