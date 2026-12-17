@@ -30,7 +30,7 @@
   --focus-ring: color-mix(in srgb, var(--color-text) 38%, transparent);
   position: fixed;
   inset: auto 0 0;
-  width: min(calc(var(--composer-width, 960px) + 128px), calc(100% - 32px));
+  width: min(440px, calc(100% - 32px));
   max-width: none;
   max-height: calc(100dvh - 24px);
   max-height: calc(100dvh - 24px - var(--sheet-bottom));
@@ -85,79 +85,10 @@
 
 .layout {
   display: grid;
-  --art-inset: 10px;
   --close-size: 36px;
   position: relative;
-  grid-template-columns: minmax(0, calc((100% - var(--art-inset)) / 2)) minmax(0, 1fr);
-  min-height: min(620px, calc(100dvh - 24px));
-  padding: var(--art-inset) 0 var(--art-inset) var(--art-inset);
-}
-
-.art {
-  /* Preserve the original dark artwork and its readable white guide text. */
-  --color-surface-raised: var(--dark);
-  --color-text: var(--neutral-white);
-  --color-heading-text: color-mix(in srgb, var(--neutral-white) 90%, transparent);
-  --highlight-neutral: color-mix(in srgb, var(--neutral-white) 16%, transparent);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-end;
-  padding: clamp(20px, 2.5vw, 32px);
-  border-radius: 16px;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: var(--color-surface-raised);
-  color: var(--color-heading-text);
-}
-
-/* Only soften the artwork layer; keep the guide copy crisp. */
-.art::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    linear-gradient(to bottom, color-mix(in srgb, var(--dark) 45%, transparent), color-mix(in srgb, var(--dark) 22%, transparent) 35%, color-mix(in srgb, var(--dark) 35%, transparent) 55%, color-mix(in srgb, var(--dark) 88%, transparent)),
-    var(--color-surface-raised) url("/cli/signup-gradient.webp?v=cf307f6ddc") center / cover no-repeat;
-  filter: saturate(.50) brightness(.78);
-}
-
-.artBrand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font: var(--weight-medium) 14px / 24px var(--font-geist-sans);
-}
-
-.artGuide {
-  max-width: 36ch;
-}
-
-.artGuide h2 {
-  margin: 0;
-  font-size: var(--heading-size);
-  font-weight: var(--weight-semibold);
-  letter-spacing: -.025em;
-  line-height: 1.2;
-}
-
-.artGuide p {
-  margin: 8px 0 0;
-  font-size: 14px;
-  line-height: 1.55;
-}
-
-.artGuide code {
-  white-space: nowrap;
-  font-size: .95em;
-  font-weight: inherit;
-  color: var(--color-text);
-  background: var(--highlight-neutral);
-  border-radius: 5px;
-  padding: 2px 5px;
-  box-decoration-break: clone;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0;
 }
 
 .body h2 { margin: 0; font-size: var(--heading-size); font-weight: var(--weight-semibold); letter-spacing: -.025em; line-height: 1.2; }
@@ -169,7 +100,7 @@
   width: min(100%, calc(340px + 2 * var(--body-gutter)));
   justify-self: center;
   align-self: center;
-  padding: 48px var(--body-gutter);
+  padding: 64px var(--body-gutter) 40px;
 }
 
 .body header {
@@ -235,12 +166,11 @@
 
 .modalHeader {
   position: absolute;
-  /* The dialog’s 1px border completes the 32px outer inset. */
-  inset: 31px 31px auto;
+  inset: 16px 16px auto;
   z-index: 1;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   pointer-events: none;
 }
 
@@ -314,7 +244,6 @@
 
 @media (max-width: 760px) {
   .modalHeader { inset: 14px 14px auto; justify-content: flex-end; }
-  .artBrand { display: none; }
 
   .close {
     border-radius: 4px;
@@ -324,8 +253,7 @@
   .close:hover, .close:active { background: transparent; }
 
   .sheet { width: 100%; }
-  .layout { grid-template-columns: 1fr; min-height: 0; padding: 0 0 env(safe-area-inset-bottom); }
-  .art { display: none; }
+  .layout { padding-bottom: env(safe-area-inset-bottom); }
   .body { padding-block: 64px 32px; }
 }
 

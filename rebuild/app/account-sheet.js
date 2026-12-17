@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import BrandMark from "./brand-mark";
 import styles from "./account-sheet.module.css";
 
 const authUrl = "https://mzfeyfnshuvtscfqwtud.supabase.co/auth/v1";
@@ -283,7 +282,7 @@ function PasswordVisibility({ id, visible, onToggle }) {
   );
 }
 
-export default function AccountSheet({ composerRef, initialSignIn = false, onModeChange, serverError, unavailableLink = false, recoverySession: liveRecoverySession, resetLinkUnavailable = false, onClose, previewScreen, onPreviewScreenChange }) {
+export default function AccountSheet({ initialSignIn = false, onModeChange, serverError, unavailableLink = false, recoverySession: liveRecoverySession, resetLinkUnavailable = false, onClose, previewScreen, onPreviewScreenChange }) {
   const dialog = useRef(null);
   const previewPicker = useRef(null);
   const [closing, setClosing] = useState(false);
@@ -333,32 +332,16 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
 
   useEffect(() => {
     const sheet = dialog.current;
-    const panel = composerRef.current?.querySelector("form");
-    const resize = () => {
-      if (!panel) return;
-      const bounds = panel.getBoundingClientRect();
-      sheet.style.setProperty("--composer-width", `${bounds.width}px`);
-      sheet.style.setProperty("--composer-bottom", `${Math.max(0, window.innerHeight - bounds.bottom)}px`);
-    };
-    resize();
-    const observer = new ResizeObserver(resize);
-    if (panel) observer.observe(panel);
-    const viewport = window.visualViewport;
-    window.addEventListener("resize", resize);
-    viewport?.addEventListener("resize", resize);
     // Focus the dialog itself on opening instead of outlining the close button.
     sheet.setAttribute("autofocus", "");
     sheet.showModal();
     const picker = previewPicker.current;
     picker?.showPopover();
     return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", resize);
-      viewport?.removeEventListener("resize", resize);
       picker?.hidePopover();
       if (sheet.open) sheet.close();
     };
-  }, [composerRef]);
+  }, []);
 
   useEffect(() => {
     if (isPreview) return;
@@ -653,32 +636,18 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
       data-recovery-status={recoveryView === "expired" || passwordReset || undefined}
       data-email-confirmation={Boolean(emailConfirmation && !showUnavailableLink && !recoveryView && !passwordReset) || undefined}
       onAnimationEnd={event => { if (closing && event.target === event.currentTarget) onClose(); }}
-      onCancel={event => { event.preventDefault(); dismiss(); }}
-      onClick={event => { if (event.target === event.currentTarget) {
-        const box = event.currentTarget.getBoundingClientRect();
-        if (event.clientX < box.left || event.clientX > box.right ||
-            event.clientY < box.top || event.clientY > box.bottom) dismiss();
-      } }}>
+      onCancel={event => event.preventDefault()}>
       {isPreview && <div ref={previewPicker} popover="manual" className={styles.previewPicker}>
         <AccountPreviewControls screen={previewScreen} onScreenChange={onPreviewScreenChange} />
       </div>}
       <div className={styles.layout}>
         <div className={styles.modalHeader}>
-          <div className={styles.artBrand} role="img" aria-label="Codebanas">
-            <BrandMark />
-          </div>
           <button type="button" className={styles.close} onClick={dismiss} aria-label="Close account window">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
               <path d="m4 4 8 8m0-8-8 8" />
             </svg>
           </button>
         </div>
-        <aside className={styles.art} aria-label="Getting started with Codebanas">
-          <div className={styles.artGuide}>
-            <h2>Get started with Codebanas</h2>
-            <p>Type <strong><code>/getstarted</code></strong> in the CLI, or ask Vayn, your AI assistant, to show you how it works.</p>
-          </div>
-        </aside>
         <section className={styles.body}
           onClickCapture={isPreview ? event => {
             if (!event.target.closest("button, a") || event.target.closest("[data-preview-interactive]")) return;
