@@ -20,11 +20,12 @@
   --heading-weight: var(--weight-regular);
   --dark: var(--neutral-black);
   --light: var(--neutral-white);
+  --surface-dark: #141414;
   --color-dark-text: var(--dark);
   --command-blue: #2848c4;
   --command-blue-hover: color-mix(in srgb, var(--command-blue) 82%, var(--dark));
-  --color-panel: color-mix(in srgb, var(--neutral-white) 6%, var(--dark));
-  --color-surface-raised: color-mix(in srgb, var(--neutral-white) 7%, var(--dark));
+  --color-panel: var(--surface-dark);
+  --color-surface-raised: var(--surface-dark);
   --color-surface-pill: color-mix(in srgb, var(--neutral-white) 9%, var(--dark));
   --color-surface-control: color-mix(in srgb, var(--neutral-white) 10%, var(--dark));
   --color-surface-hover: color-mix(in srgb, var(--neutral-white) 13%, var(--dark));
