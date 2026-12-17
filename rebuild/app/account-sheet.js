@@ -753,7 +753,7 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
             <header>
               <h2 id="account-title" ref={confirmationTitle} tabIndex={-1}>Check your email</h2>
               <div className={styles.emailSummary}>
-                <p>We sent a confirmation link to</p>
+                <p>We sent a link to</p>
                 <div className={styles.emailAddressRow}>
                   <strong className={styles.confirmationAddress}>{emailConfirmation.email}</strong>
                   <button type="button" className={styles.editEmail} aria-label="Change email" title="Change email"
@@ -773,8 +773,7 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
               </button>
             </div>
             <p className={styles.confirmationSignIn}>
-              Already confirmed?{" "}
-              <a href="/login" onClick={event => switchMode(event, "login")}>Sign in</a>
+              <a href="/login" onClick={event => switchMode(event, "login")}>Back to sign in</a>
             </p>
             {error && <p className={styles.error} role="alert">{error}</p>}
             {message && <p className={styles.confirmation} role="status">{message}</p>}
