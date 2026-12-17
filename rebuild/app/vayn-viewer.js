@@ -267,8 +267,9 @@ export default function VaynViewer({ panelRef, canRise, closing, onClose }) {
       let lookY = pointerWasLast ? state.y : 0;
       if (idleElapsed >= 0) [lookX, lookY] = getIdleLook(idleElapsed);
       const ease = 1 - Math.exp(-elapsed / 240);
-      yaw += (19 + lookX * 15 - yaw) * ease;
-      pitch += (-8 - lookY * 9 - pitch) * ease;
+      const mouseTilt = pointerWasLast && idleElapsed < 0 ? 1.15 : 1;
+      yaw += (19 + lookX * 15 * mouseTilt - yaw) * ease;
+      pitch += (-8 - lookY * 9 * mouseTilt - pitch) * ease;
       const progress = state.flip === null ? 0 : Math.min(1, (now - state.flip) / 500);
       const flip = 360 * progress * progress * (3 - 2 * progress);
       const blinkProgress = Math.min(1, Math.max(0, (now - blinkStart) / 460));
