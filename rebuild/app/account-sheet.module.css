@@ -546,19 +546,24 @@
   margin-inline-start: -24px;
 }
 
-.brandAvatar { background: var(--light); padding-inline-end: 24px; }
+.brandAvatar { background: var(--light); }
 .brandAvatar img {
   display: block;
   filter: brightness(0);
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
 }
 .cliAvatar {
-  padding-inline-end: 20px;
   background: var(--color-feedback-accent);
   font: var(--weight-semibold) 28px / 1 var(--font-geist-sans);
 }
 .vaynAvatar { background: var(--color-vayn-accent); }
+
+/* Keep the icons centered over their own 48px circles, above the overlapping fills. */
+.avatarStack > span > * {
+  position: relative;
+  z-index: 1;
+}
 
 .body[data-entry-screen="true"] .form .passwordControl + label,
 .body[data-entry-screen="true"] .form .fieldError + label {

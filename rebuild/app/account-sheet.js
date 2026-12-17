@@ -273,7 +273,7 @@ function AccountAvatarStack() {
   return (
     <div className={styles.avatarStack} aria-hidden="true">
       <span className={styles.brandAvatar}><img src="/nav/logo.svg?v=6080-99" width="24" height="24" alt="" /></span>
-      <span className={styles.cliAvatar}>/</span>
+      <span className={styles.cliAvatar}><span>/</span></span>
       <span className={styles.vaynAvatar}>
         <svg width="24" height="24" viewBox="51 140 134 134" fill="currentColor">
           <path d="M144,207L184.27,187.79L167.77,159.21L131,184.48L134.5,140L101.5,140L105,184.48L68.23,159.21L51.73,187.79L92,207L51.73,226.21L68.23,254.79L105,229.52L101.5,274L134.5,274L131,229.52L167.77,254.79L184.27,226.21Z" />
