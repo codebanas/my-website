@@ -32,13 +32,15 @@ function colorWithOpacity(hex, percent) {
   return hex + Math.round(percent * 2.55).toString(16).padStart(2, "0");
 }
 
-export default function VaynViewer({ panelRef, canRise, closing, onClose, lighting }) {
+export default function VaynViewer({ active, panelRef, canRise, closing, onClose, lighting }) {
   const overlayRef = useRef(null);
   const faceRef = useRef(null);
   const poseRef = useRef({ pitch: 0, yaw: 0, blink: 0, spin: 0 });
   const interaction = useRef({ lastInput: -Infinity, lastPointer: -Infinity, x: 0, y: 0, flip: null });
   const [reducedMotion, setReducedMotion] = useState(null);
   const [landed, setLanded] = useState(false);
+  const [modelStatus, setModelStatus] = useState("loading");
+  const visible = active && canRise && modelStatus !== "loading";
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -49,10 +51,12 @@ export default function VaynViewer({ panelRef, canRise, closing, onClose, lighti
   }, []);
 
   useEffect(() => {
-    if (canRise && reducedMotion === true) setLanded(true);
-  }, [canRise, reducedMotion]);
+    if (!visible) setLanded(false);
+    else if (reducedMotion === true) setLanded(true);
+  }, [visible, reducedMotion]);
 
   useLayoutEffect(() => {
+    if (!active) return;
     const form = panelRef.current?.querySelector("form");
     if (!form) return;
     const viewport = window.visualViewport;
@@ -107,22 +111,23 @@ export default function VaynViewer({ panelRef, canRise, closing, onClose, lighti
       viewport?.removeEventListener("resize", schedulePlacement);
       viewport?.removeEventListener("scroll", schedulePlacement);
     };
-  }, [panelRef]);
+  }, [panelRef, active, canRise]);
 
   useEffect(() => {
+    if (!active) return;
     function escape(event) {
       if (event.key === "Escape" && !event.defaultPrevented) onClose();
     }
     window.addEventListener("keydown", escape);
     return () => window.removeEventListener("keydown", escape);
-  }, [onClose]);
+  }, [active, onClose]);
 
   useEffect(() => {
     const form = panelRef.current?.querySelector("form");
     const input = form?.querySelector("textarea");
     const face = faceRef.current;
     const state = interaction.current;
-    if (!landed || reducedMotion || !face) return;
+    if (!active || !visible || !landed || reducedMotion || !face) return;
 
     let yaw = 0;
     let pitch = 0;
@@ -174,23 +179,24 @@ export default function VaynViewer({ panelRef, canRise, closing, onClose, lighti
       cancelAnimationFrame(frame);
       const pose = poseRef.current;
       Object.assign(pose, { pitch: 0, yaw: 0, blink: 0, spin: 0 });
+      Object.assign(state, { lastInput: -Infinity, lastPointer: -Infinity, x: 0, y: 0, flip: null });
       pose.render?.(pose);
       window.removeEventListener("pointermove", track);
       input?.removeEventListener("input", type);
     };
-  }, [landed, panelRef, reducedMotion]);
+  }, [active, visible, landed, panelRef, reducedMotion]);
 
   return createPortal(
     <>
-    <div ref={overlayRef} id="vayn-recorder" className={styles.overlay} role="region" aria-label="Vayn">
+    <div ref={overlayRef} id="vayn-recorder" className={styles.overlay} role="region" aria-label="Vayn" aria-hidden={!visible}>
       <button
         type="button"
         className={styles.avatar}
-        data-shown={canRise}
-        data-closing={closing}
-        disabled={closing || !canRise || reducedMotion !== false}
+        data-shown={visible}
+        data-closing={closing && visible}
+        disabled={closing || !visible || reducedMotion !== false}
         aria-label="Turn Vayn"
-        onAnimationEnd={event => { if (event.target === event.currentTarget) setLanded(true); }}
+        onAnimationEnd={event => { if (event.target === event.currentTarget && visible && !closing) setLanded(true); }}
         onClick={() => {
           const state = interaction.current;
           if (state.flip === null && performance.now() - state.lastInput >= 600) state.flip = performance.now();
@@ -201,7 +207,7 @@ export default function VaynViewer({ panelRef, canRise, closing, onClose, lighti
           background: `radial-gradient(ellipse at center, ${colorWithOpacity(lighting.backdrop, lighting.backdropStrength)}, transparent ${lighting.backdropSize}%)`,
         }} />}
         <span ref={faceRef} className={styles.face} aria-hidden="true">
-          <SphericalVayn lighting={lighting} poseRef={poseRef} />
+          <SphericalVayn lighting={lighting} poseRef={poseRef} status={modelStatus} onStatusChange={setModelStatus} />
         </span>
       </button>
     </div>

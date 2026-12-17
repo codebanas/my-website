@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
@@ -11,13 +11,12 @@ const previewUrl = "/cli/vayn-radial-fallback.png";
 const initialPose = { pitch: 0, yaw: 0, blink: 0, spin: 0 };
 const radians = THREE.MathUtils.degToRad;
 
-export default function SphericalVayn({ lighting, poseRef }) {
+export default function SphericalVayn({ lighting, poseRef, status, onStatusChange }) {
   const host = useRef(null);
   const canvas = useRef(null);
   const preview = useRef(null);
   const controller = useRef(null);
   const latestLighting = useRef(lighting);
-  const [ready, setReady] = useState(false);
   latestLighting.current = lighting;
 
   useEffect(() => {
@@ -111,15 +110,15 @@ export default function SphericalVayn({ lighting, poseRef }) {
     function lost(event) {
       event.preventDefault();
       contextLost = true;
-      setReady(false);
-      fallbackPose(poseRef.current || initialPose);
+      // If the GPU context is temporarily lost, wait for the same model to recover.
+      onStatusChange("loading");
     }
     function restored() {
       if (disposed) return;
       contextLost = false;
       if (readyModel) {
         resize();
-        setReady(true);
+        onStatusChange("ready");
       }
     }
     controller.current = { renderPose, applyLighting };
@@ -165,8 +164,8 @@ export default function SphericalVayn({ lighting, poseRef }) {
         readyModel = true;
         applyLighting(latestLighting.current);
         resize();
-        if (!contextLost) setReady(true);
-      }, undefined, () => { if (!disposed) { setReady(false); fallbackPose(poseRef.current || initialPose); } });
+        if (!contextLost) onStatusChange("ready");
+      }, undefined, () => { if (!disposed) { onStatusChange("fallback"); fallbackPose(poseRef.current || initialPose); } });
       observer = new ResizeObserver(() => {
         cancelAnimationFrame(frame);
         frame = requestAnimationFrame(resize);
@@ -176,7 +175,7 @@ export default function SphericalVayn({ lighting, poseRef }) {
       element.addEventListener("webglcontextrestored", restored);
       resize();
     } catch {
-      setReady(false);
+      onStatusChange("fallback");
       renderer?.dispose();
       renderer = undefined;
     }
@@ -193,7 +192,7 @@ export default function SphericalVayn({ lighting, poseRef }) {
       environment?.dispose();
       renderer?.dispose();
     };
-  }, [poseRef]);
+  }, [poseRef, onStatusChange]);
 
   useEffect(() => {
     controller.current?.applyLighting(lighting);
@@ -213,8 +212,8 @@ export default function SphericalVayn({ lighting, poseRef }) {
   return (
     <span ref={host} className={styles.model} style={{ filter: glow }} aria-hidden="true">
       <img ref={preview} src={previewUrl} alt="" draggable={false} className={styles.modelPreview}
-        style={{ visibility: ready ? "hidden" : "visible", opacity: lighting.opacity / 100 }} />
-      <canvas ref={canvas} className={styles.modelCanvas} style={{ visibility: ready ? "visible" : "hidden" }} />
+        style={{ visibility: status === "fallback" ? "visible" : "hidden", opacity: lighting.opacity / 100 }} />
+      <canvas ref={canvas} className={styles.modelCanvas} style={{ visibility: status === "ready" ? "visible" : "hidden" }} />
     </span>
   );
 }

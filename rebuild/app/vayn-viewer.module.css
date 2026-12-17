@@ -15,10 +15,12 @@
   background: transparent;
   perspective: 680px;
   visibility: hidden;
+  opacity: 0;
 }
 
 .avatar[data-shown="true"] {
   visibility: visible;
+  opacity: 1;
   animation: appear 560ms cubic-bezier(.2,.65,.25,1) both;
 }
 
@@ -51,7 +53,7 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-.avatar[data-closing="true"] {
+.avatar[data-shown="true"][data-closing="true"] {
   animation: disappear 320ms cubic-bezier(.75,0,.8,.35) both;
 }
 

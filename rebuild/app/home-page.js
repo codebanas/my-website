@@ -1066,6 +1066,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   const menuOpen = menuView !== null;
   const voiceUpgradeOpen = menuView === "voice";
   const [vaynOpen, setVaynOpen] = useState(false);
+  const [vaynInitialized, setVaynInitialized] = useState(false);
   const [vaynClosing, setVaynClosing] = useState(false);
   const [welcomeErased, setWelcomeErased] = useState(false);
   const upgradeOpen = voiceUpgradeOpen;
@@ -1417,6 +1418,10 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   const showVayn = (vaynOpen || vaynClosing) && !menuOpen && !showResults;
 
   useEffect(() => {
+    if (showVayn) setVaynInitialized(true);
+  }, [showVayn]);
+
+  useEffect(() => {
     if (!vaynClosing) return;
     if (menuOpen || showResults) {
       setVaynClosing(false);
@@ -1483,8 +1488,9 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
           if (voiceUpgradeOpen) voiceButtonRef.current?.focus({ preventScroll: true });
         }}
       />
-      {showVayn && (
+      {(showVayn || vaynInitialized) && (
         <VaynViewer
+          active={showVayn}
           panelRef={commandPanelRef}
           lighting={lighting}
           canRise={welcomeErased}
