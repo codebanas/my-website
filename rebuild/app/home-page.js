@@ -117,15 +117,39 @@ function WelcomeHeading({ commandActive, isTyping, vaynOpen, onWelcomeErased }) 
   );
 }
 
-function Welcome({ commandActive, isTyping, vaynOpen, welcomeErased, onWelcomeErased }) {
+function VaynHeading({ closing }) {
+  const text = useRef(null);
+  useLayoutEffect(() => {
+    if (!closing) return;
+    const target = text.current;
+    const greeting = "Hi, I’m Vayn.";
+    const position = { length: greeting.length };
+    const erase = gsap.to(position, {
+      length: 0,
+      duration: .18,
+      ease: "none",
+      onUpdate: () => { target.textContent = greeting.slice(0, Math.round(position.length)); },
+    });
+    return () => {
+      erase.kill();
+      target.textContent = greeting;
+    };
+  }, [closing]);
+
+  return (
+    <h1 id="welcome-heading" aria-label="Hi, I’m Vayn.">
+      <span className={styles.headingPlaceholder} aria-hidden="true">Hi, I’m Vayn.</span>
+      <span ref={text} className={styles.headingText} aria-hidden="true">Hi, I’m Vayn.</span>
+    </h1>
+  );
+}
+
+function Welcome({ commandActive, isTyping, vaynOpen, vaynClosing, welcomeErased, onWelcomeErased }) {
   return (
     <section className={styles.welcome} aria-labelledby="welcome-heading">
       {vaynOpen && welcomeErased
-        ? <h1 id="welcome-heading">Hi, I’m Vayn.</h1>
+        ? <VaynHeading closing={vaynClosing} />
         : <WelcomeHeading commandActive={commandActive} isTyping={isTyping} vaynOpen={vaynOpen} onWelcomeErased={onWelcomeErased} />}
-      <p className={styles.welcomeSubtitle} style={{ visibility: vaynOpen && !welcomeErased ? "hidden" : undefined }}>
-        {vaynOpen ? "Your AI assistant—ask anything to get started." : "Type a command or switch to AI Mode."}
-      </p>
     </section>
   );
 }
@@ -1038,6 +1062,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   const menuOpen = menuView !== null;
   const voiceUpgradeOpen = menuView === "voice";
   const [vaynOpen, setVaynOpen] = useState(false);
+  const [vaynClosing, setVaynClosing] = useState(false);
   const [welcomeErased, setWelcomeErased] = useState(false);
   const upgradeOpen = voiceUpgradeOpen;
   const aiButtonRef = useRef(null);
@@ -1385,7 +1410,20 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   const commandActive = commandFocused || command.length > 0;
   const hasCommandOutput = results.length > 0;
   const showResults = hasCommandOutput || running;
-  const showVayn = vaynOpen && !menuOpen && !showResults;
+  const showVayn = (vaynOpen || vaynClosing) && !menuOpen && !showResults;
+
+  useEffect(() => {
+    if (!vaynClosing) return;
+    if (menuOpen || showResults) {
+      setVaynClosing(false);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setVaynClosing(false);
+      setWelcomeErased(false);
+    }, 320);
+    return () => window.clearTimeout(timer);
+  }, [vaynClosing, menuOpen, showResults]);
 
   useEffect(() => {
     if (showResults) setWelcomeErased(false);
@@ -1428,6 +1466,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
         <VaynViewer
           panelRef={commandPanelRef}
           canRise={welcomeErased}
+          closing={vaynClosing}
           onClose={() => {
             setVaynOpen(false);
             aiButtonRef.current?.focus({ preventScroll: true });
@@ -1498,7 +1537,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
               </section>
             )}
           </div>
-        ) : <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} vaynOpen={showVayn} welcomeErased={welcomeErased} onWelcomeErased={setWelcomeErased} />}
+        ) : <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} vaynOpen={showVayn} vaynClosing={vaynClosing} welcomeErased={welcomeErased} onWelcomeErased={setWelcomeErased} />}
           <section ref={commandPanelRef} className={styles.composer} aria-label="Codebanas CLI"
             onClickCapture={event => {
               if (signedIn || !typeboxTrigger || accountButtonRef.current?.contains(event.target) || event.target.closest("[data-composer-toggle]")) return;
@@ -1606,12 +1645,20 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                     aria-expanded={vaynOpen}
                     onClick={() => {
                       setMenuView(null);
+                      if (vaynClosing) return;
+                      if (showVayn && welcomeErased && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                        setVaynClosing(true);
+                        setVaynOpen(false);
+                        return;
+                      }
                       setWelcomeErased(false);
                       setVaynOpen(open => !open);
                     }}
                   >
                     <span className={styles.aiModeIcon} aria-hidden="true">
-                      {vaynOpen ? "/" : <img src="/cli/vayn-toolbar-face.svg" alt="" width="14" height="13" />}
+                      {vaynOpen ? "/" : <svg width="13" height="13" viewBox="51 140 134 134" fill="currentColor">
+                        <path d="M144,207L184.27,187.79L167.77,159.21L131,184.48L134.5,140L101.5,140L105,184.48L68.23,159.21L51.73,187.79L92,207L51.73,226.21L68.23,254.79L105,229.52L101.5,274L134.5,274L131,229.52L167.77,254.79L184.27,226.21Z" />
+                      </svg>}
                     </span>
                     <span>{vaynOpen ? "CLI Mode" : "AI Mode"}</span>
                   </button>
