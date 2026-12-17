@@ -559,10 +559,9 @@
 }
 .vaynAvatar { background: var(--color-vayn-accent); }
 
-/* Keep the icons centered over their own 48px circles, above the overlapping fills. */
-.avatarStack > span > * {
+/* Each circle and its centered icon share the same stacking layer. */
+.avatarStack > span {
   position: relative;
-  z-index: 1;
 }
 
 .body[data-entry-screen="true"] .form .passwordControl + label,
