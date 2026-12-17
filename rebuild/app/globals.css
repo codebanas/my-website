@@ -17,6 +17,7 @@
   --neutral-border-strong: color-mix(in srgb, var(--neutral-white) 18%, transparent);
   --neutral-focus: color-mix(in srgb, var(--neutral-white) 25%, transparent);
   --heading-size: 22px;
+  --heading-weight: var(--weight-regular);
   --dark: color-mix(in srgb, var(--neutral-white) 2%, var(--neutral-black));
   --color-dark-text: var(--dark);
   --command-blue: #2848c4;
@@ -77,6 +78,7 @@ body {
 
 :where(h1, h2, h3, h4, h5, h6) {
   font-size: var(--heading-size);
+  font-weight: var(--heading-weight);
 }
 
 /* Keep native selection, focus and tap highlights consistent with the CLI. */

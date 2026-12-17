@@ -270,7 +270,7 @@ function RecoveryStatus({ error = false }) {
       </svg>
       )}
       <div className={styles.recoveryCopy}>
-        <h2 id="account-title">{error ? "Reset link expired" : "Password updated"}</h2>
+        <h2 id="account-title" tabIndex={-1}>{error ? "Reset link expired" : "Password updated"}</h2>
         <p>{error ? "This password reset link is invalid or has expired." : "Your new password is ready to use."}</p>
       </div>
     </header>
@@ -347,6 +347,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
     // Focus the dialog itself on opening instead of outlining the close button.
     sheet.setAttribute("autofocus", "");
     sheet.showModal();
+    sheet.querySelector("#account-title")?.focus({ preventScroll: true });
     const picker = previewPicker.current;
     picker?.showPopover();
     return () => {
@@ -722,7 +723,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
             }}>Continue to Codebanas</button>
           </> : showUnavailableLink ? <>
             <header>
-              <h2 id="account-title">Link already used or expired</h2>
+              <h2 id="account-title" tabIndex={-1}>Link already used or expired</h2>
               <p>This verification link can’t be used again. Sign in to access your account.</p>
             </header>
             <a className={styles.loginLink} href="/login" onClick={event => switchMode(event, "login")}>Log in</a>
@@ -765,7 +766,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
             {message && <p className={styles.confirmation} role="status">{message}</p>}
           </> : <>
           <header style={passwordStep && !signIn && !recoverySession ? { textAlign: "start" } : undefined}>
-            <h2 id="account-title">{recoverySession ? "Reset your password" : passwordStep ? (signIn ? "Enter your password" : "Set your password") : signIn ? "Sign in to Codebanas" : "Welcome to Codebanas"}</h2>
+            <h2 id="account-title" tabIndex={-1}>{recoverySession ? "Reset your password" : passwordStep ? (signIn ? "Enter your password" : "Set your password") : signIn ? "Sign in to Codebanas" : "Welcome to Codebanas"}</h2>
             <p>{passwordStep
               ? (signIn ? "Use the password you set for this account." : "Use at least 8 characters to secure your account.")
               : signIn ? "Enter your email address to continue." : "Create an account to get started."}</p>

@@ -22,6 +22,8 @@
 }
 
 .sheet {
+  --heading-weight: var(--weight-medium);
+  --popup-button-weight: var(--weight-medium);
   --primary-label: var(--neutral-white);
   --sheet-bottom: var(--visual-viewport-bottom, 0px);
   --sheet-surface: var(--color-surface-raised);
@@ -95,7 +97,7 @@
   padding: 0;
 }
 
-.body h2 { margin: 0; font-size: var(--heading-size); font-weight: var(--weight-semibold); letter-spacing: -.025em; line-height: 1.2; }
+.body h2 { margin: 0; font-size: var(--heading-size); font-weight: var(--heading-weight); letter-spacing: -.025em; line-height: 1.2; }
 .body p { margin: 6px 0 0; line-height: 1.5; }
 
 .body {
@@ -139,7 +141,7 @@
 .providers button, .form input { border-color: var(--control-border); }
 .providers button:enabled:hover, .form input:hover { background: var(--control-hover); }
 .providers button:focus-visible, .form input:focus { border-color: var(--control-focus-border); }
-.sheet button { cursor: pointer; }
+.sheet button { cursor: pointer; font-weight: var(--popup-button-weight); }
 .sheet button:disabled { cursor: wait; color: var(--color-subtle-text); }
 .sheet :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
@@ -164,7 +166,7 @@
   box-shadow: 0 0 0 1000px var(--control-surface) inset;
   caret-color: var(--color-text);
 }
-.primary { background: var(--command-blue); color: var(--primary-label); font-weight: var(--weight-semibold); }
+.primary { background: var(--command-blue); color: var(--primary-label); font-weight: var(--popup-button-weight); }
 .primary:hover { background: var(--command-blue-hover); }
 .sheet .primary:disabled:not(.resendLink) { color: var(--primary-label); }
 
@@ -210,7 +212,7 @@
   background: transparent;
   color: var(--color-text);
   font: inherit;
-  font-weight: var(--weight-semibold);
+  font-weight: var(--popup-button-weight);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -274,7 +276,7 @@
   background: var(--command-blue);
   color: var(--primary-label);
   text-decoration: none;
-  font-weight: var(--weight-semibold);
+  font-weight: var(--popup-button-weight);
 }
 .loginLink:hover { background: var(--command-blue-hover); }
 
@@ -401,7 +403,7 @@
 
 .recoveryFace { justify-self: center; color: var(--color-heading-text); }
 .recoveryCopy { display: grid; gap: 8px; }
-.body .recoveryCopy h2 { color: var(--color-text); font-weight: var(--weight-bold, 700); }
+.body .recoveryCopy h2 { color: var(--color-text); font-weight: var(--heading-weight); }
 .body .recoveryCopy p { color: var(--color-secondary-text); }
 
 .body .recoverySignIn {
