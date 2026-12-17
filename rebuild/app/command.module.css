@@ -867,10 +867,13 @@
 /* Guest code availability beneath the shared CLI/Vayn composer. */
 .codeAvailability {
   margin: 0;
-  text-align: center;
+  padding-inline: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   font: var(--weight-regular) 14px / 1.5 var(--font-geist-sans);
   color: var(--color-subtle-text);
-  text-wrap: pretty;
 }
 .codeAvailability strong {
   font-weight: var(--weight-regular);

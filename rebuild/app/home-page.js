@@ -1622,22 +1622,6 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
               <div className={styles.composerToolbar}>
                 <div className={styles.composerAccountActions}>
                   <button
-                    ref={accountButtonRef}
-                    type="button"
-                    className={styles.accountButton}
-                    data-signed-in={signedIn}
-                    onClick={() => {
-                      if (signedIn) {
-                        setMenuView(null);
-                        setVaynOpen(false);
-                        submitCommand("/p-e");
-                      } else {
-                        openAccountMode("login");
-                      }
-                    }}
-                  >{signedIn ? "Profile" : "Sign In"}</button>
-
-                  <button
                     ref={aiButtonRef}
                     className={styles.aiButton}
                     data-composer-toggle
@@ -1663,6 +1647,22 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                       </svg>}
                     </span>
                   </button>
+
+                  <button
+                    ref={accountButtonRef}
+                    type="button"
+                    className={styles.accountButton}
+                    data-signed-in={signedIn}
+                    onClick={() => {
+                      if (signedIn) {
+                        setMenuView(null);
+                        setVaynOpen(false);
+                        submitCommand("/p-e");
+                      } else {
+                        openAccountMode("login");
+                      }
+                    }}
+                  >{signedIn ? "Profile" : "Sign In"}</button>
                 </div>
                 <div className={styles.composerActions}>
                   <button className={styles.submit} type="submit" aria-label={running ? "Loading command" : "Run command"} aria-busy={running} disabled={running}>
@@ -1673,8 +1673,8 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
               </div>
             </form>
             {!signedIn && !menuOpen && <p className={styles.codeAvailability}>
-              {availableCodes !== null && <>A total of <strong>{availableCodes.toLocaleString("en-US")}</strong> {availableCodes === 1 ? "code is" : "codes are"} currently available. </>}
-              Sign in or create an account to continue.
+              <span>Active Codes</span>
+              <strong>{availableCodes === null ? "—" : availableCodes.toLocaleString("en-US")}</strong>
             </p>}
           </section>
       </main>
