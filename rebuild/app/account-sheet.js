@@ -260,19 +260,11 @@ function RecoveryStatus({ error = false }) {
   );
 }
 
-function PasswordVisibility({ id, visible, onToggle }) {
-  const fieldName = id === "account-password" ? "new password" : "confirm password";
+function PasswordVisibility({ id, visible, onToggle, fieldName = id === "account-password" ? "new password" : "confirm password" }) {
   return (
     <button type="button" className={styles.eyeButton} data-preview-interactive
       aria-controls={id} aria-label={`${visible ? "Hide" : "Show"} ${fieldName}`} onClick={onToggle}>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
-        {visible ? <>
-          <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z" />
-          <circle cx="12" cy="12" r="2.5" />
-        </> : <>
-          <path d="M10.6 6.1c.5-.1.9-.1 1.4-.1 6.4 0 10 6 10 6a17 17 0 0 1-3 3.2M6.2 7.8A17 17 0 0 0 2 12s3.6 6 10 6c1.7 0 3.2-.4 4.5-1M3 3l18 18" />
-        </>}
-      </svg>
+      <span aria-hidden="true" className={styles.eyeIcon} data-visible={visible} />
     </button>
   );
 }
@@ -763,12 +755,12 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
             {fieldMessage("email")}
             </>}
               <label htmlFor="account-password">{recoverySession ? "New password" : "Password"}</label>
-              <div className={signIn ? styles.plainPasswordControl : styles.passwordControl}>
-              <input ref={passwordField} id="account-password" name="password" type={!signIn && showNewPassword ? "text" : "password"} autoComplete={signIn ? "current-password" : "new-password"}
+              <div className={styles.passwordControl}>
+              <input ref={passwordField} id="account-password" name="password" type={showNewPassword ? "text" : "password"} autoComplete={signIn ? "current-password" : "new-password"}
                 required placeholder={signIn ? "Enter your password" : "At least 8 characters"} minLength={signIn ? undefined : 8} {...fieldProps("password")} value={password}
                 onChange={event => { setPassword(event.target.value); clearFieldError("password"); }} />
-              {!signIn && <PasswordVisibility id="account-password" visible={showNewPassword}
-                onToggle={() => setShowNewPassword(value => !value)} />}
+              <PasswordVisibility id="account-password" fieldName={signIn ? "password" : "new password"} visible={showNewPassword}
+                onToggle={() => setShowNewPassword(value => !value)} />
               </div>
               {fieldMessage("password")}
               {!signIn && (passwordStep || recoverySession) && <>

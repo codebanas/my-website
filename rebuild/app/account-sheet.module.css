@@ -348,11 +348,18 @@
   color: var(--color-muted-text);
 }
 .eyeButton:hover { color: var(--color-text); }
+.eyeIcon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  mask: url("/icons/password-view-hide.svg") center / 24px 24px no-repeat;
+}
+.eyeIcon[data-visible="true"] {
+  mask-image: url("/icons/password-view.svg");
+}
 .form .passwordControl + label { margin-top: 8px; }
 .passwordControl input::-ms-reveal { display: none; }
-
-.plainPasswordControl { display: contents; }
-.form .plainPasswordControl + label { margin-top: 8px; }
 
 .sheet[data-recovery-status="true"] { --sheet-surface: var(--color-panel); }
 
