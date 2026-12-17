@@ -23,6 +23,8 @@
   overscroll-behavior: contain;
 }
 
+.sheet:focus { outline: none; }
+
 .sheet[open] {
   animation: slide-up 420ms cubic-bezier(.22, .75, .24, 1) both;
 }
@@ -260,7 +262,9 @@
 
 @media (min-width: 761px) {
   .sheet {
-    --sheet-bottom: var(--composer-bottom, 48px);
+    inset: 0 0 var(--sheet-bottom);
+    height: fit-content;
+    margin: auto;
     border-radius: 24px;
   }
 }
