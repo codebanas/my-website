@@ -61,7 +61,7 @@
 .welcome h1 {
   position: relative;
   margin: 0;
-  color: #e4e4e7;
+  color: var(--color-heading-text);
   font-size: 26px;
   font-weight: var(--weight-medium);
   letter-spacing: -.02em;
@@ -95,7 +95,7 @@
 }
 
 .panel {
-  --muted-text: color-mix(in srgb, var(--color-text) 90%, transparent);
+  --muted-text: var(--color-heading-text);
   box-sizing: border-box;
   flex: none;
   min-height: 128px;
@@ -142,15 +142,16 @@
   padding: 0 12px;
   border: 0;
   border-radius: var(--composer-pill-radius);
-  background: var(--color-text);
-  color: var(--dark);
+  background: rgb(255 255 255 / 10%);
+  color: var(--color-text);
   font: var(--weight-medium) 14px / 20px var(--font-geist-sans);
   white-space: nowrap;
   cursor: pointer;
 }
 
 .accountButton:hover {
-  background: var(--color-interactive-hover);
+  background: rgb(255 255 255 / 16%);
+  color: var(--color-interactive-hover);
 }
 
 .accountButton:focus-visible {
@@ -577,7 +578,7 @@
 .commandScreen .commandLabel {
   font-size: 16px;
   font-weight: var(--weight-regular);
-  color: color-mix(in srgb, var(--color-text) 60%, transparent);
+  color: var(--color-subtle-text);
   display: flex;
   align-items: center;
   gap: 4px;
@@ -587,7 +588,7 @@
 
 .commandScreen h1,
 .commandScreen h2 {
-  color: var(--color-text);
+  color: var(--color-heading-text);
   font-size: var(--heading-size);
   line-height: 1.25;
 }
@@ -763,7 +764,7 @@
 
 .planTabs button span {
   display: inline-block;
-  color: color-mix(in srgb, var(--color-text) 60%, transparent);
+  color: var(--color-subtle-text);
   font-size: 12px;
   font-weight: var(--weight-regular);
   white-space: nowrap;
@@ -808,18 +809,22 @@
   background-color: var(--background-interactive-hover);
 }
 
-.clearButton:is(:hover, :focus-visible),
+.clearButton:is(:hover, :focus-visible) {
+  color: var(--color-interactive-hover);
+  background-color: var(--background-interactive-hover);
+}
+
 .aiModeIcon svg { color: var(--dark); }
 
 .aiButton[aria-expanded="true"] .aiModeIcon {
   background: var(--color-text);
-  color: color-mix(in srgb, var(--dark) 58%, transparent);
+  color: var(--dark);
   font: var(--weight-semibold) 18px / 1 var(--font-geist-sans);
 }
 
 .appsButton img,
 .clearButton img {
-  filter: brightness(0) invert(.961);
+  filter: brightness(0) invert(1);
 }
 
 .appsButton:is(:hover, :focus-visible) img,

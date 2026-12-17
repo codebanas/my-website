@@ -100,7 +100,7 @@ function LightingSettings({ lighting, onChange, onReset, onClose }) {
       position: "fixed", top: 64, right: 12, zIndex: 60,
       width: "min(320px, calc(100vw - 24px))", maxHeight: "calc(100dvh - 82px)",
       overflow: "auto", boxSizing: "border-box", padding: 14, borderRadius: 14,
-      background: "#171717", border: "1px solid #424242", color: "#ededed",
+      background: "#171717", border: "1px solid #424242", color: "var(--color-text)",
       fontSize: 12, boxShadow: "0 8px 24px #0006",
     }}>
       <style>{`@media (max-width: 600px) { .vayn-lighting-settings { max-height: min(38dvh, 320px) !important; } }`}</style>
@@ -397,7 +397,7 @@ export default function VaynViewer({ panelRef, canRise, closing, onClose }) {
       <button type="button" onClick={() => setLightingOpen(true)} style={{
         position: "fixed", top: 64, right: 12, zIndex: 60, borderRadius: 8,
         padding: "7px 10px", background: "#171717", border: "1px solid #424242",
-        color: "#ededed", fontSize: 12, cursor: "pointer",
+        color: "var(--color-text)", fontSize: 12, cursor: "pointer",
       }}>Vayn lighting</button>
     ))}
     </>,

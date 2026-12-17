@@ -117,7 +117,7 @@
 
 .logo img {
   display: block;
-  filter: brightness(.961);
+  filter: brightness(1);
 }
 
 .brand:is(:hover, :focus-visible) .logo img {
@@ -125,7 +125,7 @@
 }
 
 .menuIcon img {
-  filter: brightness(0) invert(.961);
+  filter: brightness(0) invert(1);
 }
 
 .brand:is(:hover, :focus-visible),

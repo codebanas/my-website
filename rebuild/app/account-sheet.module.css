@@ -58,7 +58,7 @@
   padding: clamp(20px, 2.5vw, 32px);
   border-radius: 16px;
   background:
-    linear-gradient(to bottom, rgb(5 5 5 / 35%), transparent 25%, transparent 55%, rgb(5 5 5 / 65%)),
+    linear-gradient(to bottom, rgb(5 5 5 / 35%), transparent 25%, transparent 55%, rgb(5 5 5 / 82%)),
     #171717 url("/cli/signup-gradient.webp?v=cf307f6ddc") center / cover no-repeat;
   color: var(--color-text);
 }
@@ -139,7 +139,7 @@
 .providers button:enabled:hover, .form input:hover { background: var(--control-hover); }
 .providers button:focus-visible, .form input:focus { border-color: var(--control-focus-border); }
 .sheet button { cursor: pointer; }
-.sheet button:disabled { cursor: wait; opacity: .65; }
+.sheet button:disabled { cursor: wait; color: var(--color-subtle-text); }
 .sheet :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 .divider {
@@ -157,7 +157,12 @@
 .form .primary { margin-top: 14px; }
 .form label { font-size: 12px; line-height: 16px; font-weight: var(--weight-medium); }
 .form input { min-width: 0; height: 44px; padding: 0 12px; background: var(--control-surface); color: var(--color-text); }
-.form input::placeholder { color: color-mix(in srgb, var(--color-text) 62%, transparent); }
+.form input::placeholder { color: var(--color-subtle-text); opacity: 1; }
+.form input:-webkit-autofill {
+  -webkit-text-fill-color: var(--color-text);
+  box-shadow: 0 0 0 1000px var(--control-surface) inset;
+  caret-color: var(--color-text);
+}
 .primary { background: var(--command-blue); color: var(--color-text); font-weight: var(--weight-semibold); }
 .primary:hover { background: var(--command-blue-hover); }
 
@@ -305,7 +310,7 @@
 
 .body .fieldError {
   margin: 0;
-  color: #fca5a5;
+  color: var(--color-feedback);
   font-size: 12px;
   line-height: 16px;
 }
@@ -397,10 +402,10 @@
   margin-bottom: 24px;
 }
 
-.recoveryFace { justify-self: center; color: #e4e4e7; }
+.recoveryFace { justify-self: center; color: var(--color-heading-text); }
 .recoveryCopy { display: grid; gap: 8px; }
-.body .recoveryCopy h2 { color: #fff; font-weight: var(--weight-bold, 700); }
-.body .recoveryCopy p { color: #a1a1aa; }
+.body .recoveryCopy h2 { color: var(--color-text); font-weight: var(--weight-bold, 700); }
+.body .recoveryCopy p { color: var(--color-secondary-text); }
 
 .body .recoverySignIn {
   margin: 16px 0 0;
@@ -408,8 +413,8 @@
   font-size: 14px;
 }
 
-.recoverySignIn a { color: #a1a1aa; text-underline-offset: 2px; }
-.recoverySignIn a:hover, .recoverySignIn a:focus-visible { color: #e4e4e7; }
+.recoverySignIn a { color: var(--color-secondary-text); text-underline-offset: 2px; }
+.recoverySignIn a:hover, .recoverySignIn a:focus-visible { color: var(--color-heading-text); }
 
 .sheet[data-email-confirmation="true"] { --sheet-surface: #141518; }
 
@@ -433,7 +438,7 @@
   color: var(--color-muted-text);
 }
 
-.editEmail:hover { color: #e4e4e7; }
+.editEmail:hover { color: var(--color-heading-text); }
 .confirmationActions { display: grid; gap: 12px; }
 .primary.resendLink { background: #1a1b1f; border-color: #2e3038; }
 .primary.resendLink:enabled:hover { background: #23242a; }
@@ -443,7 +448,7 @@
   margin: 20px 0 0;
   text-align: center;
   font-size: 14px;
-  color: #71717a;
+  color: var(--color-secondary-text);
 }
 
 .confirmationSignIn a {
@@ -452,4 +457,4 @@
   text-underline-offset: 2px;
 }
 
-.confirmationSignIn a:hover, .confirmationSignIn a:focus-visible { color: #e4e4e7; }
+.confirmationSignIn a:hover, .confirmationSignIn a:focus-visible { color: var(--color-heading-text); }

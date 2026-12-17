@@ -1,7 +1,10 @@
 :root {
   --body-line-height: 1.75;
   --text-size-32: 32px;
-  --color-text: #f5f5f5;
+  --color-text: #ffffff;
+  --color-heading-text: rgb(255 255 255 / 90%);
+  --color-secondary-text: rgb(255 255 255 / 80%);
+  --color-subtle-text: rgb(255 255 255 / 70%);
   --color-interactive-hover: #fff;
   --background-interactive-hover: rgb(255 255 255 / 8%);
   --heading-size: 22px;
@@ -10,9 +13,10 @@
   --command-blue: #2848c4;
   --command-blue-hover: #203aa3;
   --color-panel: #141414;
-  --color-muted-text: color-mix(in srgb, var(--color-text) 75%, transparent);
+  --color-muted-text: var(--color-secondary-text);
   --color-control-border: color-mix(in srgb, var(--color-text) 10%, transparent);
-  --color-feedback: #EADB99;
+  --color-feedback: var(--color-text);
+  --color-feedback-accent: #EADB99;
   --page-gutter: 32px;
   --weight-thin: 100;
   --weight-extra-light: 200;
@@ -49,6 +53,7 @@ body {
   background-color: var(--dark);
   color: var(--color-text);
   font-family: var(--font-geist-sans);
+  color-scheme: dark;
   font-size: 16px;
   font-synthesis: none;
   font-weight: var(--weight-regular);
