@@ -10,7 +10,7 @@ import styles from "./command.module.css";
 const VaynViewer = dynamic(() => import("./vayn-viewer"), { ssr: false });
 
 const menuItems = ["CLI Pricing", "What’s a CLI?", "Contact", "Legal"];
-const welcomeMessage = "Hello, what's for today?";
+const welcomeMessage = "Hello, what’s for today?";
 const readyMessage = "I'm ready";
 const typingMessage = "Typing...";
 const typingIdleDelay = 1200;
@@ -117,10 +117,15 @@ function WelcomeHeading({ commandActive, isTyping, vaynOpen, onWelcomeErased }) 
   );
 }
 
-function Welcome({ commandActive, isTyping, vaynOpen, onWelcomeErased }) {
+function Welcome({ commandActive, isTyping, vaynOpen, welcomeErased, onWelcomeErased }) {
   return (
     <section className={styles.welcome} aria-labelledby="welcome-heading">
-      <WelcomeHeading commandActive={commandActive} isTyping={isTyping} vaynOpen={vaynOpen} onWelcomeErased={onWelcomeErased} />
+      {vaynOpen && welcomeErased
+        ? <h1 id="welcome-heading">Hi, I’m Vayn.</h1>
+        : <WelcomeHeading commandActive={commandActive} isTyping={isTyping} vaynOpen={vaynOpen} onWelcomeErased={onWelcomeErased} />}
+      <p className={styles.welcomeSubtitle} style={{ visibility: vaynOpen && !welcomeErased ? "hidden" : undefined }}>
+        {vaynOpen ? "Your AI assistant—ask anything to get started." : "Type a command or switch to AI Mode."}
+      </p>
     </section>
   );
 }
@@ -1493,7 +1498,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
               </section>
             )}
           </div>
-        ) : <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} vaynOpen={showVayn} onWelcomeErased={setWelcomeErased} />}
+        ) : <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} vaynOpen={showVayn} welcomeErased={welcomeErased} onWelcomeErased={setWelcomeErased} />}
           <section ref={commandPanelRef} className={styles.composer} aria-label="Codebanas CLI"
             onClickCapture={event => {
               if (signedIn || !typeboxTrigger || accountButtonRef.current?.contains(event.target) || event.target.closest("[data-composer-toggle]")) return;
