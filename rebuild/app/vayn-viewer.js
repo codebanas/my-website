@@ -181,7 +181,7 @@ function VaynGeometry({ lighting }) {
   ));
 }
 
-export default function VaynViewer({ panelRef, canRise, onClose }) {
+export default function VaynViewer({ panelRef, canRise, closing, onClose }) {
   const overlayRef = useRef(null);
   const faceRef = useRef(null);
   const interaction = useRef({ lastInput: -Infinity, lastPointer: -Infinity, x: 0, y: 0, flip: null });
@@ -365,7 +365,8 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
         type="button"
         className={styles.avatar}
         data-shown={canRise}
-        disabled={!canRise || reducedMotion !== false}
+        data-closing={closing}
+        disabled={closing || !canRise || reducedMotion !== false}
         aria-label="Turn Vayn"
         onAnimationEnd={event => { if (event.target === event.currentTarget) setLanded(true); }}
         onPointerDown={event => {
@@ -385,7 +386,7 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
         </span>
       </button>
     </div>
-    {landed && (lightingOpen ? (
+    {landed && !closing && (lightingOpen ? (
       <LightingSettings
         lighting={lighting}
         onChange={(key, value) => setLighting(current => ({ ...current, [key]: value }))}
