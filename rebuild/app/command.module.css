@@ -154,6 +154,16 @@
   color: var(--color-interactive-hover);
 }
 
+.accountButton[data-signed-in="false"] {
+  background: color-mix(in srgb, var(--command-blue) 24%, transparent);
+  color: color-mix(in srgb, var(--command-blue) 38%, white);
+}
+
+.accountButton[data-signed-in="false"]:hover {
+  background: color-mix(in srgb, var(--command-blue) 36%, transparent);
+  color: color-mix(in srgb, var(--command-blue) 24%, white);
+}
+
 .accountButton:focus-visible {
   outline: 2px solid var(--color-text);
   outline-offset: 2px;
@@ -817,7 +827,7 @@
 .aiModeIcon svg { color: var(--dark); }
 
 .aiButton[aria-expanded="true"] .aiModeIcon {
-  background: var(--color-text);
+  background: #EADB99;
   color: var(--dark);
   font: var(--weight-semibold) 18px / 1 var(--font-geist-sans);
 }
