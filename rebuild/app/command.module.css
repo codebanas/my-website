@@ -917,12 +917,12 @@
 .codeAvailability {
   margin: 0;
   text-align: center;
-  font: var(--weight-regular) 16px / 1.5 var(--font-geist-sans);
+  font: var(--weight-regular) 14px / 1.5 var(--font-geist-sans);
   color: var(--color-subtle-text);
   text-wrap: pretty;
 }
 .codeAvailability strong {
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-regular);
   color: var(--color-text);
   font-variant-numeric: tabular-nums;
 }
