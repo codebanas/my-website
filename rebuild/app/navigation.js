@@ -9,7 +9,7 @@ export default function Navigation({ menuOpen, onMenuToggle, menuButtonRef }) {
           <span className={styles.logo}>
             <BrandMark />
           </span>
-          <span>Codebanas™</span>
+          <span>Codebanas</span>
         </a>
         <div className={styles.actions} aria-label="CLI controls">
           <button
