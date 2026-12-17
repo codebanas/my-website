@@ -660,7 +660,7 @@ export default function AccountSheet({ composerRef, initialSignIn = false, onMod
         <div className={styles.modalHeader}>
           <div className={styles.artBrand}>
             <BrandMark />
-            <span>Codebanas™</span>
+            <span>Codebanas</span>
           </div>
           <button type="button" className={styles.close} autoFocus onClick={dismiss} aria-label="Close account window">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
