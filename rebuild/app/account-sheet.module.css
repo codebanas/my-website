@@ -1,11 +1,11 @@
 .sheet {
   --sheet-bottom: var(--visual-viewport-bottom, 0px);
-  --sheet-surface: #171717;
-  --sheet-border: rgba(255, 255, 255, 0.08);
-  --control-surface: #1e1e1e;
-  --control-hover: #262626;
-  --control-border: #333333;
-  --control-focus-border: #525252;
+  --sheet-surface: var(--color-surface-raised);
+  --sheet-border: var(--neutral-border-soft);
+  --control-surface: var(--color-surface-control);
+  --control-hover: var(--color-surface-hover);
+  --control-border: var(--color-control-border);
+  --control-focus-border: var(--neutral-focus);
   --focus-ring: color-mix(in srgb, var(--color-text) 38%, transparent);
   position: fixed;
   inset: auto 0 0;
@@ -57,10 +57,23 @@
   justify-content: flex-end;
   padding: clamp(20px, 2.5vw, 32px);
   border-radius: 16px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--color-surface-raised);
+  color: var(--color-heading-text);
+}
+
+/* Only soften the artwork layer; keep the guide copy crisp. */
+.art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background:
-    linear-gradient(to bottom, rgb(5 5 5 / 35%), transparent 25%, transparent 55%, rgb(5 5 5 / 82%)),
-    #171717 url("/cli/signup-gradient.webp?v=cf307f6ddc") center / cover no-repeat;
-  color: var(--color-text);
+    linear-gradient(to bottom, color-mix(in srgb, var(--dark) 45%, transparent), color-mix(in srgb, var(--dark) 22%, transparent) 35%, color-mix(in srgb, var(--dark) 35%, transparent) 55%, color-mix(in srgb, var(--dark) 88%, transparent)),
+    var(--color-surface-raised) url("/cli/signup-gradient.webp?v=cf307f6ddc") center / cover no-repeat;
+  filter: saturate(.50) brightness(.78);
 }
 
 .artBrand {
@@ -92,6 +105,11 @@
   white-space: nowrap;
   font-size: .95em;
   font-weight: inherit;
+  color: var(--color-text);
+  background: var(--highlight-neutral);
+  border-radius: 5px;
+  padding: 2px 5px;
+  box-decoration-break: clone;
 }
 
 .body h2 { margin: 0; font-size: var(--heading-size); font-weight: var(--weight-semibold); letter-spacing: -.025em; line-height: 1.2; }
@@ -192,7 +210,7 @@
   line-height: 1;
 }
 
-.close:hover { background: #2f2f2f; color: var(--color-interactive-hover); }
+.close:hover { background: var(--highlight-neutral); color: var(--color-interactive-hover); }
 .body .accountSwitch {
   margin: 16px 0 0;
   text-align: center;
@@ -301,11 +319,11 @@
 .textAction:hover { color: var(--color-interactive-hover); }
 
 .form input[aria-invalid="true"] {
-  border-color: #f87171;
+  border-color: var(--color-error-border);
 }
 
 .form input[aria-invalid="true"]:focus-visible {
-  outline-color: #f87171;
+  outline-color: var(--color-error-border);
 }
 
 .body .fieldError {
@@ -326,9 +344,9 @@
   align-items: center;
   gap: 10px 16px;
   padding: 12px;
-  border: 1px solid #424242;
+  border: 1px solid var(--neutral-border-strong);
   border-radius: 12px;
-  background: #171717;
+  background: var(--color-surface-raised);
   color: var(--color-text);
   font-size: 13px;
 }
@@ -353,9 +371,9 @@
   min-height: 36px;
   max-width: 100%;
   padding: 4px 8px;
-  border: 1px solid #424242;
+  border: 1px solid var(--neutral-border-strong);
   border-radius: 6px;
-  background: #262626;
+  background: var(--color-surface-hover);
   color: inherit;
   font: inherit;
 }
@@ -395,7 +413,7 @@
 .plainPasswordControl { display: contents; }
 .form .plainPasswordControl + label { margin-top: 10px; }
 
-.sheet[data-recovery-status="true"] { --sheet-surface: #141518; }
+.sheet[data-recovery-status="true"] { --sheet-surface: var(--color-panel); }
 
 .body .recoveryStatus {
   gap: 18px;
@@ -416,7 +434,7 @@
 .recoverySignIn a { color: var(--color-secondary-text); text-underline-offset: 2px; }
 .recoverySignIn a:hover, .recoverySignIn a:focus-visible { color: var(--color-heading-text); }
 
-.sheet[data-email-confirmation="true"] { --sheet-surface: #141518; }
+.sheet[data-email-confirmation="true"] { --sheet-surface: var(--color-panel); }
 
 .emailSummary p { color: var(--color-muted-text); }
 .emailAddressRow {
@@ -440,8 +458,8 @@
 
 .editEmail:hover { color: var(--color-heading-text); }
 .confirmationActions { display: grid; gap: 12px; }
-.primary.resendLink { background: #1a1b1f; border-color: #2e3038; }
-.primary.resendLink:enabled:hover { background: #23242a; }
+.primary.resendLink { background: var(--color-surface-pill); border-color: var(--color-control-border); }
+.primary.resendLink:enabled:hover { background: var(--color-surface-hover); }
 .sheet .resendLink:disabled { cursor: default; }
 
 .body .confirmationSignIn {

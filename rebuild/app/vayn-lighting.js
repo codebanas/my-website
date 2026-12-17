@@ -90,7 +90,7 @@ export function LightingSettings({ lighting, onChange, onReset, onClose }) {
                   setCopyStatus("");
                   onChange(key, unit ? Number(event.target.value) : event.target.value);
                 }}
-                style={{ width: unit ? "100%" : 32, margin: 0, accentColor: "#99eab2" }}
+                style={{ width: unit ? "100%" : 32, margin: 0, accentColor: "var(--color-vayn-accent)" }}
               />
               <span aria-hidden="true" style={{ textAlign: "right" }}>{unit && lighting[key] + unit}</span>
             </label>
