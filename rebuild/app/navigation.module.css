@@ -47,7 +47,7 @@
 }
 
 .actions {
-  gap: 12px;
+  gap: 6px;
 }
 
 .appsButton,
@@ -109,12 +109,6 @@
 .menuToggle:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 4px;
-}
-
-@media (max-width: 480px) {
-  .actions {
-    gap: 12px;
-  }
 }
 
 .brand,
