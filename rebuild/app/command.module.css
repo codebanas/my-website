@@ -68,22 +68,11 @@
   line-height: 32px;
 }
 
-.welcomeSubtitle {
-  margin: 8px 0 0;
-  color: #85858e;
-  font-size: 14px;
-  line-height: 20px;
-}
-
 @media (max-width: 640px) {
   .dock[data-welcome="true"]:has(.menu[hidden]) {
     padding-block-end: 0;
     gap: 32px;
   }
-}
-
-@media (max-width: 380px) {
-  .welcomeSubtitle { min-height: 40px; }
 }
 
 .headingPlaceholder {
@@ -828,10 +817,14 @@
 }
 
 .clearButton:is(:hover, :focus-visible),
-.aiModeIcon img { filter: brightness(0); }
+.aiModeIcon svg { color: var(--dark); }
 
 .aiButton[aria-expanded="true"] {
-  background: rgb(40 72 196 / 18%);
+  background: var(--command-blue);
+}
+
+.aiButton[aria-expanded="true"]:hover {
+  background: var(--command-blue-hover);
 }
 
 .aiButton[aria-expanded="true"] .aiModeIcon {
@@ -844,7 +837,7 @@
   color: var(--color-interactive-hover);
 }
 
-.aiButton:is(:hover, :focus-visible) {
+.aiButton:not([aria-expanded="true"]):is(:hover, :focus-visible) {
   background-color: rgb(255 255 255 / 10%);
 }
 
