@@ -5,7 +5,6 @@ import { createPortal } from "react-dom";
 import styles from "./vayn-viewer.module.css";
 import SphericalVayn from "./vayn-spherical";
 
-const clickable = "a[href], button, input[type=button], input[type=submit], input[type=reset], input[type=checkbox], input[type=radio], select, summary, [role=button], [role=link], [role=menuitem], [role=tab], [role=switch], label[for]";
 const idleLooks = [
   [0, 0],
   [-.9, -.3],
@@ -235,26 +234,6 @@ export default function VaynViewer({ panelRef, canRise, closing, onClose }) {
     const state = interaction.current;
     if (!landed || reducedMotion || !face) return;
 
-    let blinkStart = -Infinity;
-    let spinStart = -Infinity;
-    let spinDirection = 1;
-    function blink() {
-      if (!document.hidden) blinkStart = performance.now();
-    }
-    function spinOnHover(event) {
-      if (event.pointerType === "touch" || !(event.target instanceof Element)) return;
-      const control = event.target.closest(clickable);
-      if (!control || control.closest(":disabled, [aria-disabled=true], [inert]")) return;
-      if (event.relatedTarget instanceof Node && control.contains(event.relatedTarget)) return;
-      const now = performance.now();
-      if (now - spinStart < 480) return;
-      spinDirection *= -1;
-      spinStart = now;
-    }
-
-    const blinkTimer = window.setInterval(blink, 4600);
-    document.addEventListener("pointerover", spinOnHover);
-
     let yaw = 0;
     let pitch = 0;
     let previous = performance.now();
@@ -288,14 +267,11 @@ export default function VaynViewer({ panelRef, canRise, closing, onClose }) {
       pitch += (-lookY * 9 * mouseTilt - pitch) * ease;
       const progress = state.flip === null ? 0 : Math.min(1, (now - state.flip) / 500);
       const flip = 360 * progress * progress * (3 - 2 * progress);
-      const blinkProgress = Math.min(1, Math.max(0, (now - blinkStart) / 460));
-      const spinProgress = Math.min(1, Math.max(0, (now - spinStart) / 480));
-      const smooth = t => t * t * (3 - 2 * t);
       const pose = poseRef.current;
       pose.pitch = pitch;
       pose.yaw = yaw + flip;
-      pose.blink = blinkProgress < 1 ? 360 * smooth(blinkProgress) : 0;
-      pose.spin = spinProgress < 1 ? 360 * spinDirection * smooth(spinProgress) : 0;
+      pose.blink = 0;
+      pose.spin = 0;
       pose.render?.(pose);
       if (progress === 1) state.flip = null;
       frame = requestAnimationFrame(draw);
@@ -306,8 +282,6 @@ export default function VaynViewer({ panelRef, canRise, closing, onClose }) {
     frame = requestAnimationFrame(draw);
     return () => {
       cancelAnimationFrame(frame);
-      clearInterval(blinkTimer);
-      document.removeEventListener("pointerover", spinOnHover);
       const pose = poseRef.current;
       Object.assign(pose, { pitch: 0, yaw: 0, blink: 0, spin: 0 });
       pose.render?.(pose);
