@@ -7,6 +7,8 @@
   --color-subtle-text: rgb(255 255 255 / 70%);
   --color-interactive-hover: #fff;
   --background-interactive-hover: rgb(255 255 255 / 8%);
+  --highlight-neutral: #2f2f2f;
+  --highlight-neutral-hover: #3c3c3c;
   --heading-size: 22px;
   --dark: #050505;
   --color-dark-text: var(--dark);
@@ -62,4 +64,22 @@ body {
 
 :where(h1, h2, h3, h4, h5, h6) {
   font-size: var(--heading-size);
+}
+
+/* Keep native selection, focus and tap highlights consistent with the CLI. */
+::selection {
+  background: #4a4a4a;
+  color: var(--color-text);
+}
+
+:where(a, button, input, select, textarea, [role="button"]) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(a, button, input, select, textarea, [role="button"]):focus-visible {
+  outline-color: var(--color-text);
+}
+
+:root {
+  accent-color: var(--color-text);
 }

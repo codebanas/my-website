@@ -155,13 +155,13 @@
 }
 
 .accountButton[data-signed-in="false"] {
-  background: color-mix(in srgb, var(--command-blue) 24%, transparent);
-  color: color-mix(in srgb, var(--command-blue) 38%, white);
+  background: var(--highlight-neutral);
+  color: var(--color-text);
 }
 
 .accountButton[data-signed-in="false"]:hover {
-  background: color-mix(in srgb, var(--command-blue) 36%, transparent);
-  color: color-mix(in srgb, var(--command-blue) 24%, white);
+  background: var(--highlight-neutral-hover);
+  color: var(--color-interactive-hover);
 }
 
 .accountButton:focus-visible {
@@ -664,7 +664,7 @@
 .commandChip {
   display: inline;
   padding: 2px 5px;
-  background: #2f2f2f;
+  background: var(--highlight-neutral);
   color: var(--color-text);
   border-radius: 5px;
   font-size: 14px;
