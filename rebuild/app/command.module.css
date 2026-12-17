@@ -142,24 +142,14 @@
   padding: 0 12px;
   border: 0;
   border-radius: var(--composer-pill-radius);
-  background: var(--background-interactive-hover);
-  color: var(--color-text);
+  background: var(--color-text);
+  color: var(--dark);
   font: var(--weight-medium) 14px / 20px var(--font-geist-sans);
   white-space: nowrap;
   cursor: pointer;
 }
 
 .accountButton:hover {
-  background: color-mix(in srgb, var(--color-text) 12%, transparent);
-  color: var(--color-interactive-hover);
-}
-
-.accountButton[data-signed-in="true"] {
-  background: var(--color-text);
-  color: var(--dark);
-}
-
-.accountButton[data-signed-in="true"]:hover {
   background: var(--color-interactive-hover);
 }
 
@@ -820,11 +810,11 @@
 .aiModeIcon svg { color: var(--dark); }
 
 .aiButton[aria-expanded="true"] {
-  background: var(--command-blue);
+  background: var(--background-interactive-hover);
 }
 
 .aiButton[aria-expanded="true"]:hover {
-  background: var(--command-blue-hover);
+  background: color-mix(in srgb, var(--color-text) 12%, transparent);
 }
 
 .aiButton[aria-expanded="true"] .aiModeIcon {
