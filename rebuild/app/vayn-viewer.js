@@ -4,7 +4,6 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import styles from "./vayn-viewer.module.css";
 
-const greeting = "Hi, I’m Vayn, your AI assistant.";
 const clickable = "a[href], button, input[type=button], input[type=submit], input[type=reset], input[type=checkbox], input[type=radio], select, summary, [role=button], [role=link], [role=menuitem], [role=tab], [role=switch], label[for]";
 const idleLooks = [
   [0, 0],
@@ -38,10 +37,10 @@ const faceParts = [
 ];
 
 const lightingDefaults = {
-  face: "#ededed", edge: "#ededed", key: "#ffffff", shade: "#161616",
+  face: "#777b84", edge: "#626772", key: "#e4e4e7", shade: "#24262d",
   rim: "#ffffff", glow: "#ffffff", backdrop: "#b8c8ff",
-  brightness: 100, edgeBrightness: 150, opacity: 100,
-  keyStrength: 0, shadeStrength: 50, angle: 180, spread: 140,
+  brightness: 100, edgeBrightness: 112, opacity: 100,
+  keyStrength: 72, shadeStrength: 65, angle: 180, spread: 140,
   rimStrength: 0, rimWidth: 1, glowStrength: 0, glowRadius: 0,
   glowX: 0, glowY: 0, backdropStrength: 0, backdropSize: 20,
 };
@@ -185,7 +184,6 @@ function VaynGeometry({ lighting }) {
 export default function VaynViewer({ panelRef, canRise, onClose }) {
   const overlayRef = useRef(null);
   const faceRef = useRef(null);
-  const headingRef = useRef(null);
   const interaction = useRef({ lastInput: -Infinity, lastPointer: -Infinity, x: 0, y: 0, flip: null });
   const [reducedMotion, setReducedMotion] = useState(null);
   const [landed, setLanded] = useState(false);
@@ -209,7 +207,7 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
     if (!form) return;
     const viewport = window.visualViewport;
     const nav = document.querySelector('nav[aria-label="Main navigation"]');
-    const headingElement = headingRef.current;
+    const headingElement = document.getElementById("welcome-heading");
     let layoutFrame;
     function place() {
       const rect = form.getBoundingClientRect();
@@ -221,14 +219,11 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
       const overlay = overlayRef.current;
       if (!overlay || !headingElement) return;
       const compact = viewportWidth <= 640;
-      overlay.style.setProperty("--heading-width", `${Math.max(0, viewportWidth - 32)}px`);
-
-      const headingBottom = rect.top - 64;
-      const headingTop = headingBottom - headingElement.getBoundingClientRect().height;
+      const headingTop = document.getElementById("welcome-heading")?.getBoundingClientRect().top ?? rect.top - 64;
       const navBottom = Math.max(viewportTop, nav?.getBoundingClientRect().bottom ?? viewportTop);
       const available = Math.max(0, headingTop - navBottom);
-      const width = compact ? 96 : 192;
-      const height = compact ? 96 : 212;
+      const width = compact ? 80 : 158;
+      const height = compact ? 80 : 174;
       const preferredGap = compact ? 32 : 48;
       const faceGap = Math.min(preferredGap, Math.max(0, (available - 16) / 4));
       const scale = Math.max(0, Math.min(1, (visibleRight - visibleLeft) / width, (available - faceGap - 16) / height));
@@ -238,7 +233,6 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
       overlay.style.bottom = `${window.innerHeight - faceBottom}px`;
       overlay.style.width = `${width * scale}px`;
       overlay.style.height = `${faceHeight}px`;
-      overlay.style.setProperty("--heading-offset", `${faceBottom - headingBottom}px`);
       if (faceRef.current) faceRef.current.parentElement.style.visibility = scale > 0 ? "" : "hidden";
     }
     function schedulePlacement() {
@@ -311,7 +305,7 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
     const blinkTimer = window.setInterval(blink, 4600);
     document.addEventListener("pointerover", spinOnHover);
 
-    let yaw = 0;
+    let yaw = 7;
     let pitch = 0;
     let previous = performance.now();
     let activeSince = previous;
@@ -339,8 +333,8 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
       let lookY = pointerWasLast ? state.y : 0;
       if (idleElapsed >= 0) [lookX, lookY] = getIdleLook(idleElapsed);
       const ease = 1 - Math.exp(-elapsed / 240);
-      yaw += (lookX * 32 - yaw) * ease;
-      pitch += (-lookY * 19 - pitch) * ease;
+      yaw += (7 + lookX * 15 - yaw) * ease;
+      pitch += (-lookY * 9 - pitch) * ease;
       const progress = state.flip === null ? 0 : Math.min(1, (now - state.flip) / 500);
       const flip = 360 * progress * progress * (3 - 2 * progress);
       face.style.transform = `rotateX(${pitch.toFixed(2)}deg) rotateY(${(yaw + flip).toFixed(2)}deg)`;
@@ -390,10 +384,6 @@ export default function VaynViewer({ panelRef, canRise, onClose }) {
           <VaynGeometry lighting={lighting} />
         </span>
       </button>
-      <h2 ref={headingRef} className={styles.greeting} aria-label={greeting} aria-hidden={!landed}>
-        <span className={styles.greetingMeasure} aria-hidden="true">{greeting}</span>
-        {landed && <span className={styles.greetingText} aria-hidden="true">{greeting}</span>}
-      </h2>
     </div>
     {landed && (lightingOpen ? (
       <LightingSettings
