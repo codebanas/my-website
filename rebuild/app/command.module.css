@@ -173,7 +173,7 @@
   /* Align the visible artwork with the prompt despite the icon’s inset. */
   margin-inline-start: -7px;
   border: 0;
-  width: var(--composer-icon-button-size);
+  width: var(--composer-pill-height);
   height: var(--composer-pill-height);
   flex: none;
   border-radius: var(--composer-pill-radius);
@@ -182,25 +182,27 @@
 }
 
 .aiButton {
-  box-sizing: border-box;
-  min-height: var(--composer-pill-height);
-  gap: 8px;
-  font-size: 16px;
-  padding: 8px 12px 8px 8px;
+  flex: none;
+  width: var(--composer-icon-button-size);
+  height: var(--composer-icon-button-size);
+  padding: 0;
   border: 0;
-  border-radius: var(--composer-pill-radius);
+  border-radius: 50%;
   background: transparent;
-  line-height: 20px;
-  white-space: nowrap;
+}
+
+.aiButton:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
 }
 
 .aiModeIcon {
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
+  width: 100%;
+  height: 100%;
   flex: none;
-  border-radius: 8px;
+  border-radius: inherit;
   background: #99eab2;
 }
 
@@ -809,26 +811,10 @@
 .clearButton:is(:hover, :focus-visible),
 .aiModeIcon svg { color: var(--dark); }
 
-.aiButton[aria-expanded="true"] {
-  background: var(--background-interactive-hover);
-}
-
-.aiButton[aria-expanded="true"]:hover {
-  background: color-mix(in srgb, var(--color-text) 12%, transparent);
-}
-
 .aiButton[aria-expanded="true"] .aiModeIcon {
   background: var(--color-text);
   color: color-mix(in srgb, var(--dark) 58%, transparent);
-  font: var(--weight-semibold) 14px / 1 var(--font-geist-sans);
-}
-
-.aiButton:is(:hover, :focus-visible) {
-  color: var(--color-interactive-hover);
-}
-
-.aiButton:not([aria-expanded="true"]):is(:hover, :focus-visible) {
-  background-color: rgb(255 255 255 / 10%);
+  font: var(--weight-semibold) 18px / 1 var(--font-geist-sans);
 }
 
 .appsButton img,
