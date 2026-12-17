@@ -163,16 +163,19 @@
   color: var(--color-interactive-hover);
 }
 
-/* A calm, high-contrast white treatment for Sign In only. */
-.accountButton[data-signed-in="false"] {
-  background: color-mix(in srgb, var(--neutral-white) 90%, var(--dark));
-  color: var(--neutral-black);
-  border-color: transparent;
-}
-
+/* Sign In is a quiet navigation text action; keep the Profile pill separate. */
+.accountButton[data-signed-in="false"],
 .accountButton[data-signed-in="false"]:hover {
-  background: color-mix(in srgb, var(--neutral-white) 95%, var(--dark));
-  color: var(--neutral-black);
+  min-width: 0;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-heading-text);
+  font: var(--weight-medium) 14px / 20px var(--font-geist-sans);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 
 .accountButton:focus-visible {
