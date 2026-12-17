@@ -1455,6 +1455,23 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     <>
       <Navigation
         menuOpen={menuOpen}
+        accountAction={
+          <button
+            ref={accountButtonRef}
+            type="button"
+            className={styles.accountButton}
+            data-signed-in={signedIn}
+            onClick={() => {
+              if (signedIn) {
+                setMenuView(null);
+                setVaynOpen(false);
+                submitCommand("/p-e");
+              } else {
+                openAccountMode("login");
+              }
+            }}
+          >{signedIn ? "Profile" : "Sign In"}</button>
+        }
         menuButtonRef={menuButtonRef}
         onMenuToggle={() => {
           setVaynOpen(false);
@@ -1619,23 +1636,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                   >
                     <img src="/cli/apps.svg" width="22" height="22" alt="" />
                   </button>
-                  <button
-                    ref={accountButtonRef}
-                    type="button"
-                    className={styles.accountButton}
-                    data-signed-in={signedIn}
-                    onClick={() => {
-                      if (signedIn) {
-                        setMenuView(null);
-                        setVaynOpen(false);
-                        submitCommand("/p-e");
-                      } else {
-                        openAccountMode("login");
-                      }
-                    }}
-                  >{signedIn ? "Profile" : "Sign In"}</button>
-                </div>
-                <div className={styles.composerActions}>
+
                   <button
                     ref={aiButtonRef}
                     className={styles.aiButton}
@@ -1662,6 +1663,8 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                       </svg>}
                     </span>
                   </button>
+                </div>
+                <div className={styles.composerActions}>
                   {command.trim() || running ? (
                     <button className={styles.submit} type="submit" aria-label={running ? "Loading command" : "Run command"} aria-busy={running} disabled={running}>
                       <img className={styles.submitArrow} src="/cli/submit.svg" width="32" height="32" alt="" />
@@ -1701,3 +1704,4 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     </>
   );
 }
+

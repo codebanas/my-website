@@ -132,34 +132,24 @@
 .composerAccountActions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
 }
 
 .accountButton {
   box-sizing: border-box;
-  min-height: var(--composer-pill-height);
+  min-height: 32px;
   min-width: 70px;
   padding: 0 12px;
-  border: 0;
-  border-radius: var(--composer-pill-radius);
-  background: rgb(255 255 255 / 10%);
-  color: var(--color-text);
-  font: var(--weight-medium) 14px / 20px var(--font-geist-sans);
+  border: 1px solid #2E3038;
+  border-radius: 999px;
+  background: #1A1B1F;
+  color: rgb(255 255 255 / 90%);
+  font: var(--weight-medium) 13px / 20px var(--font-geist-sans);
   white-space: nowrap;
   cursor: pointer;
 }
 
 .accountButton:hover {
-  background: rgb(255 255 255 / 16%);
-  color: var(--color-interactive-hover);
-}
-
-.accountButton[data-signed-in="false"] {
-  background: var(--highlight-neutral);
-  color: var(--color-text);
-}
-
-.accountButton[data-signed-in="false"]:hover {
   background: var(--highlight-neutral-hover);
   color: var(--color-interactive-hover);
 }
@@ -897,3 +887,4 @@
 }
 
 .logOutButton:disabled { cursor: wait; }
+

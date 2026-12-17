@@ -45,7 +45,7 @@
 }
 
 .actions {
-  gap: 24px;
+  gap: 12px;
 }
 
 .menuToggle {
@@ -106,7 +106,7 @@
 
 @media (max-width: 480px) {
   .actions {
-    gap: 16px;
+    gap: 12px;
   }
 }
 
@@ -136,3 +136,4 @@
 .menuToggle:is(:hover, :focus-visible) img {
   filter: brightness(0) invert(1);
 }
+
