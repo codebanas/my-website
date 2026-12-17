@@ -28,8 +28,9 @@
 }
 
 .face,
-.part,
-.plane {
+.model,
+.modelCanvas,
+.modelPreview {
   position: absolute;
   inset: 0;
   display: block;
@@ -38,23 +39,11 @@
   pointer-events: none;
 }
 
-.face,
-.part {
-  transform-style: preserve-3d;
-}
-
-.part[data-eye-blink] {
-  /* Center the axle through the 4px eye, recessed from Z = -32px to -36px. */
-  transform-origin: var(--eye-origin) -34px;
-}
-
-.part[data-eye-spin] {
-  transform-origin: var(--eye-origin);
-}
-
-.plane {
-  overflow: visible;
-  transform: translateZ(var(--depth));
+.modelPreview {
+  object-fit: contain;
+  transform-origin: center;
+  /* Match the exported model's viewport coverage while it loads. */
+  scale: 1.18;
 }
 
 @keyframes appear {
