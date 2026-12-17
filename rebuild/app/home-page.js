@@ -7,6 +7,7 @@ import Navigation from "./navigation";
 import AccountSheet, { AccountPreviewControls, signOutAccount, useAccount } from "./account-sheet";
 import styles from "./command.module.css";
 import { lightingDefaults, LightingSettings } from "./vayn-lighting";
+import { usePopupTheme } from "./popup-theme";
 
 const VaynViewer = dynamic(() => import("./vayn-viewer"), { ssr: false });
 
@@ -1039,6 +1040,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   }, []);
   const [signingOut, setSigningOut] = useState(false);
   const [accountOpen, setAccountOpen] = useState(startInSignIn || startInSignUp);
+  const popupTheme = usePopupTheme(previewTools || previewOpen || accountOpen || Boolean(recoverySession || authError || verificationLinkUnavailable || resetLinkUnavailable));
   const [accountMode, setAccountMode] = useState(startInSignIn ? "login" : "signup");
   const accountButtonRef = useRef(null);
   useEffect(() => {
@@ -1704,7 +1706,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
           </section>
       </main>
       {verificationNotice && <p className={styles.verificationNotice} role="status">{verificationNotice}</p>}
-      {previewTools && <AccountPreviewControls screen={previewScreen} onScreenChange={setPreviewScreen}
+      {previewTools && <AccountPreviewControls screen={previewScreen} onScreenChange={setPreviewScreen} popupTheme={popupTheme}
         onShow={() => setPreviewOpen(true)} triggerEnabled={typeboxTrigger} onTriggerChange={setTypeboxTrigger}
         onLighting={() => {
           setLightingOpen(true);
@@ -1718,10 +1720,10 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
           onChange={(key, value) => setLighting(current => ({ ...current, [key]: value }))}
           onReset={() => setLighting(lightingDefaults)}
           onClose={() => setLightingOpen(false)} /> : null} />}
-      {previewOpen && <AccountSheet composerRef={commandPanelRef} previewScreen={previewScreen}
+      {previewOpen && popupTheme.loaded && <AccountSheet popupTheme={popupTheme} previewScreen={previewScreen}
         onPreviewScreenChange={setPreviewScreen} onClose={() => setPreviewOpen(false)} />}
-      {!previewOpen && !signedIn && (recoverySession || accountOpen || ((authError || verificationLinkUnavailable || resetLinkUnavailable) && !dismissedAuthError)) && (
-        <AccountSheet composerRef={commandPanelRef} initialSignIn={accountMode === "login"} onModeChange={openAccountMode} recoverySession={recoverySession} resetLinkUnavailable={resetLinkUnavailable && !dismissedAuthError} unavailableLink={verificationLinkUnavailable && !dismissedAuthError} serverError={dismissedAuthError ? "" : authError}
+      {popupTheme.loaded && !previewOpen && !signedIn && (recoverySession || accountOpen || ((authError || verificationLinkUnavailable || resetLinkUnavailable) && !dismissedAuthError)) && (
+        <AccountSheet popupTheme={popupTheme} initialSignIn={accountMode === "login"} onModeChange={openAccountMode} recoverySession={recoverySession} resetLinkUnavailable={resetLinkUnavailable && !dismissedAuthError} unavailableLink={verificationLinkUnavailable && !dismissedAuthError} serverError={dismissedAuthError ? "" : authError}
           onClose={closeAccount} />
       )}
     </>

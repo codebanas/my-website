@@ -222,7 +222,7 @@ const previewScreens = {
   "password-updated": "Sign in · Password updated",
 };
 
-export function AccountPreviewControls({ screen, onScreenChange, onShow, triggerEnabled, onTriggerChange, onLighting, lightingPanel }) {
+export function AccountPreviewControls({ screen, onScreenChange, onShow, triggerEnabled, onTriggerChange, onLighting, lightingPanel, popupTheme }) {
   return (
     <div className={styles.previewControls} data-floating={Boolean(onShow)} aria-label={onShow ? "Editor" : "Onboarding preview"}>
       {onShow && <strong style={lightingPanel ? { flexBasis: "100%" } : undefined}>Editor</strong>}
@@ -233,6 +233,18 @@ export function AccountPreviewControls({ screen, onScreenChange, onShow, trigger
           {Object.entries(previewScreens).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
       </label>
+      {popupTheme && <div className={styles.themeControl}>
+        <span>Popup theme</span>
+        <button type="button" role="switch" aria-label="Dark popup theme"
+          aria-checked={popupTheme.theme === "dark"} disabled={!popupTheme.available || popupTheme.saving}
+          onClick={popupTheme.toggle} className={styles.themeSwitch}>
+          <span className={styles.switchTrack} aria-hidden="true"><span /></span>
+          {popupTheme.theme === "dark" ? "Dark" : "Light"}
+        </button>
+        {popupTheme.saving && <span role="status">Saving…</span>}
+        {popupTheme.error && <span role="alert">{popupTheme.error}</span>}
+        {popupTheme.loaded && !popupTheme.available && <span role="status">Live theme unavailable</span>}
+      </div>}
       {onShow && <>
         <label><input type="checkbox" checked={triggerEnabled} onChange={event => onTriggerChange(event.target.checked)} /> Open on typebox click</label>
         <button type="button" onClick={onShow}>Show popup</button>
@@ -282,7 +294,7 @@ function PasswordVisibility({ id, visible, onToggle }) {
   );
 }
 
-export default function AccountSheet({ initialSignIn = false, onModeChange, serverError, unavailableLink = false, recoverySession: liveRecoverySession, resetLinkUnavailable = false, onClose, previewScreen, onPreviewScreenChange }) {
+export default function AccountSheet({ popupTheme, initialSignIn = false, onModeChange, serverError, unavailableLink = false, recoverySession: liveRecoverySession, resetLinkUnavailable = false, onClose, previewScreen, onPreviewScreenChange }) {
   const dialog = useRef(null);
   const previewPicker = useRef(null);
   const [closing, setClosing] = useState(false);
@@ -632,13 +644,13 @@ export default function AccountSheet({ initialSignIn = false, onModeChange, serv
   }
 
   return (
-    <dialog ref={dialog} className={styles.sheet} aria-labelledby="account-title" data-closing={closing}
+    <dialog ref={dialog} className={styles.sheet} data-theme={popupTheme?.theme || "light"} aria-labelledby="account-title" data-closing={closing}
       data-recovery-status={recoveryView === "expired" || passwordReset || undefined}
       data-email-confirmation={Boolean(emailConfirmation && !showUnavailableLink && !recoveryView && !passwordReset) || undefined}
       onAnimationEnd={event => { if (closing && event.target === event.currentTarget) onClose(); }}
       onCancel={event => event.preventDefault()}>
       {isPreview && <div ref={previewPicker} popover="manual" className={styles.previewPicker}>
-        <AccountPreviewControls screen={previewScreen} onScreenChange={onPreviewScreenChange} />
+        <AccountPreviewControls screen={previewScreen} onScreenChange={onPreviewScreenChange} popupTheme={popupTheme} />
       </div>}
       <div className={styles.layout}>
         <div className={styles.modalHeader}>

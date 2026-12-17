@@ -1,4 +1,4 @@
-.sheet {
+.sheet[data-theme="light"] {
   /* Light mode is scoped to the account popup; the site remains dark. */
   color-scheme: light;
   --color-text: var(--neutral-black);
@@ -19,6 +19,9 @@
   --color-surface-control: var(--neutral-white);
   --color-surface-hover: color-mix(in srgb, var(--neutral-black) 5%, var(--neutral-white));
   --color-surface-pill: color-mix(in srgb, var(--neutral-black) 8%, var(--neutral-white));
+}
+
+.sheet {
   --primary-label: var(--neutral-white);
   --sheet-bottom: var(--visual-viewport-bottom, 0px);
   --sheet-surface: var(--color-surface-raised);
@@ -28,6 +31,7 @@
   --control-border: var(--color-control-border);
   --control-focus-border: var(--neutral-focus);
   --focus-ring: color-mix(in srgb, var(--color-text) 38%, transparent);
+  color-scheme: dark;
   position: fixed;
   inset: auto 0 0;
   width: min(440px, calc(100% - 32px));
@@ -451,3 +455,46 @@
 }
 
 .confirmationSignIn a:hover, .confirmationSignIn a:focus-visible { color: var(--color-heading-text); }
+
+/* Theme switch is available on both Editor surfaces. */
+.themeControl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.previewControls .themeSwitch {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  background: transparent;
+  padding-inline: 2px;
+}
+.switchTrack {
+  width: 32px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--color-surface-pill);
+  border: 1px solid var(--neutral-border-strong);
+}
+.switchTrack > span {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-text);
+  transition: transform 180ms ease;
+}
+.themeSwitch[aria-checked="true"] .switchTrack {
+  background: var(--command-blue);
+  border-color: transparent;
+}
+.themeSwitch[aria-checked="true"] .switchTrack > span {
+  transform: translateX(14px);
+  background: var(--neutral-white);
+}
+.themeSwitch:disabled { opacity: .5; cursor: wait; }
