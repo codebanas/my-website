@@ -105,12 +105,10 @@
   --muted-text: var(--color-heading-text);
   box-sizing: border-box;
   flex: none;
-  min-height: 128px;
   padding: 12px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 20px;
+  gap: 28px;
   border: 1px solid var(--color-control-border);
   border-radius: 20px;
   background: var(--color-panel);
@@ -241,7 +239,6 @@
 }
 
 .commandPrefix {
-  padding-block-start: 2px;
   color: var(--muted-text);
   user-select: none;
 }
@@ -261,9 +258,9 @@
   grid-area: 1 / 1;
   box-sizing: border-box;
   min-width: 0;
-  min-height: 32px;
-  max-height: max(32px, calc(var(--dock-height) - 96px));
-  padding: 2px 0;
+  min-height: 28px;
+  max-height: max(28px, calc(var(--dock-height) - 96px));
+  padding: 0;
   border: 0;
   font: inherit;
   white-space: pre-wrap;
@@ -361,7 +358,6 @@
   }
 
   .panel {
-    min-height: 0;
     margin-inline: -4px;
   }
 
