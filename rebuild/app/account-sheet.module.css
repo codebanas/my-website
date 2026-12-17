@@ -46,7 +46,8 @@
   color-scheme: dark;
   position: fixed;
   inset: auto 0 0;
-  width: min(440px, calc(100% - 32px));
+  box-sizing: border-box;
+  width: min(640px, calc(100% - 32px));
   max-width: none;
   max-height: calc(100dvh - 24px);
   max-height: calc(100dvh - 24px - var(--sheet-bottom));
@@ -119,12 +120,11 @@
 .body p { margin: 8px 0 0; line-height: 1.5; }
 
 .body {
-  --body-gutter: clamp(24px, 4vw, 48px);
   box-sizing: border-box;
-  width: min(100%, calc(340px + 2 * var(--body-gutter)));
+  width: min(320px, calc(100% - 48px));
   justify-self: center;
   align-self: center;
-  padding: 64px var(--body-gutter) 40px;
+  padding: 72px 0 48px;
 }
 
 .body header {
@@ -261,7 +261,6 @@
 
   .sheet { width: 100%; }
   .layout { padding-bottom: env(safe-area-inset-bottom); }
-  .body { padding-block: 64px 32px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -491,10 +490,7 @@
 .themeSwitch:disabled { opacity: .5; cursor: wait; }
 
 
-/* Roomier entry screens, without changing password and recovery steps. */
-.body[data-entry-screen="true"] {
-  padding-block: 72px 48px;
-}
+/* Roomier entry-screen element spacing. */
 
 .body[data-entry-screen="true"] header {
   gap: 16px;
@@ -521,10 +517,6 @@
 }
 
 @media (max-width: 760px) {
-  .body[data-entry-screen="true"] {
-    padding-block: 64px 40px;
-  }
-
   .body[data-entry-screen="true"] header {
     margin-bottom: 32px;
   }
