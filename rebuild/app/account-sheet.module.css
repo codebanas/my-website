@@ -32,6 +32,8 @@
 
 .sheet {
   --heading-weight: var(--weight-medium);
+  --account-heading-gap: 8px;
+  --account-avatar-gap: 24px;
   --popup-button-weight: var(--weight-medium);
   --primary-label: var(--color-on-brand);
   --sheet-bottom: var(--visual-viewport-bottom, 0px);
@@ -129,7 +131,7 @@
 
 .body header {
   display: grid;
-  gap: 12px;
+  gap: var(--account-heading-gap);
   margin-bottom: clamp(32px, 3vw, 40px);
   text-align: center;
 }
@@ -385,12 +387,12 @@
 .sheet[data-recovery-status="true"] { --sheet-surface: var(--color-panel); }
 
 .body .recoveryStatus {
-  gap: 20px;
+  gap: var(--account-avatar-gap);
   margin-bottom: 24px;
 }
 
 .recoveryFace { justify-self: center; color: var(--color-heading-text); }
-.recoveryCopy { display: grid; gap: 8px; }
+.recoveryCopy { display: grid; gap: var(--account-heading-gap); }
 .body .recoveryCopy h2 { color: var(--color-text); font-weight: var(--heading-weight); }
 .body .recoveryCopy p { color: var(--color-secondary-text); }
 
@@ -493,7 +495,6 @@
 /* Roomier entry-screen element spacing. */
 
 .body[data-entry-screen="true"] header {
-  gap: 16px;
   margin-bottom: 40px;
 }
 
@@ -524,6 +525,7 @@
 
 
 .avatarStack {
+  margin-bottom: calc(var(--account-avatar-gap) - var(--account-heading-gap));
   display: flex;
   justify-content: center;
   align-items: center;
