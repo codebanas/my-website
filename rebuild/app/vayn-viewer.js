@@ -36,7 +36,7 @@ export default function VaynViewer({ active, panelRef, canRise, closing, onClose
   const overlayRef = useRef(null);
   const faceRef = useRef(null);
   const poseRef = useRef({ pitch: 0, yaw: 0, blink: 0, spin: 0 });
-  const interaction = useRef({ lastInput: -Infinity, lastPointer: -Infinity, x: 0, y: 0, flip: null, drag: null, touchPose: null, ignoreClick: false });
+  const interaction = useRef({ lastInput: -Infinity, lastPointer: -Infinity, lastTouch: -Infinity, x: 0, y: 0, flip: null, drag: null, touchPose: null, ignoreClick: false });
   const [reducedMotion, setReducedMotion] = useState(null);
   const [landed, setLanded] = useState(false);
   const [modelStatus, setModelStatus] = useState("loading");
@@ -53,7 +53,7 @@ export default function VaynViewer({ active, panelRef, canRise, closing, onClose
   useEffect(() => {
     if (!visible) {
       setLanded(false);
-      Object.assign(interaction.current, { drag: null, touchPose: null, ignoreClick: false, flip: null });
+      Object.assign(interaction.current, { drag: null, touchPose: null, lastTouch: -Infinity, ignoreClick: false, flip: null });
       const pose = poseRef.current;
       Object.assign(pose, { pitch: 0, yaw: 0, blink: 0, spin: 0 });
       pose.render?.(pose);
@@ -143,10 +143,11 @@ export default function VaynViewer({ active, panelRef, canRise, closing, onClose
 
     function track(event) {
       if (event.pointerType !== "mouse" || state.drag) return;
-      if (state.touchPose) state.touchPose = null;
+      const hadTouchPose = state.touchPose !== null;
+      state.touchPose = null;
       const x = 2 * event.clientX / window.innerWidth - 1;
       const y = 2 * event.clientY / window.innerHeight - 1;
-      if (x === state.x && y === state.y) return;
+      if (!hadTouchPose && x === state.x && y === state.y) return;
       state.lastPointer = performance.now();
       state.x = x;
       state.y = y;
@@ -157,16 +158,17 @@ export default function VaynViewer({ active, panelRef, canRise, closing, onClose
       const elapsed = Math.min(50, now - previous);
       previous = now;
       if (state.flip !== null) activeSince = now;
-      const lastActivity = Math.max(activeSince, state.lastPointer, state.lastInput);
+      const lastActivity = Math.max(activeSince, state.lastPointer, state.lastInput, state.lastTouch);
       const idleElapsed = now - lastActivity - inactivityDelay;
-      const pointerWasLast = state.lastPointer > state.lastInput && state.lastPointer >= activeSince;
+      const pointerWasLast = state.lastPointer > Math.max(state.lastInput, state.lastTouch) && state.lastPointer >= activeSince;
       let lookX = pointerWasLast ? state.x : 0;
       let lookY = pointerWasLast ? state.y : 0;
       if (idleElapsed >= 0) [lookX, lookY] = getIdleLook(idleElapsed);
       const ease = 1 - Math.exp(-elapsed / 240);
       const mouseTilt = pointerWasLast && idleElapsed < 0 ? 1.25 : 1;
+      // Hold while dragging and briefly after release, then ease back into the idle loop.
+      if (!state.drag && idleElapsed >= 0) state.touchPose = null;
       const touch = state.touchPose;
-      // Drag the view directly; hold the last angle until mouse movement or another drag.
       if (touch) {
         yaw = touch.yaw;
         pitch = touch.pitch;
@@ -193,7 +195,7 @@ export default function VaynViewer({ active, panelRef, canRise, closing, onClose
       cancelAnimationFrame(frame);
       const pose = poseRef.current;
       Object.assign(pose, { pitch: 0, yaw: 0, blink: 0, spin: 0 });
-      Object.assign(state, { lastInput: -Infinity, lastPointer: -Infinity, x: 0, y: 0, flip: null, drag: null, touchPose: null, ignoreClick: false });
+      Object.assign(state, { lastInput: -Infinity, lastPointer: -Infinity, lastTouch: -Infinity, x: 0, y: 0, flip: null, drag: null, touchPose: null, ignoreClick: false });
       pose.render?.(pose);
       window.removeEventListener("pointermove", track);
       input?.removeEventListener("input", type);
@@ -207,7 +209,11 @@ export default function VaynViewer({ active, panelRef, canRise, closing, onClose
     if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
     if (!event.isPrimary) return;
     const pose = poseRef.current;
-    state.drag = { id: event.pointerId, x: event.clientX, y: event.clientY, yaw: pose.yaw, pitch: pose.pitch, moved: false };
+    const yaw = ((pose.yaw % 360) + 540) % 360 - 180;
+    state.flip = null;
+    state.lastTouch = performance.now();
+    state.touchPose = { yaw, pitch: pose.pitch };
+    state.drag = { id: event.pointerId, x: event.clientX, y: event.clientY, yaw, pitch: pose.pitch, moved: false };
     event.currentTarget.setPointerCapture(event.pointerId);
   }
 
@@ -234,6 +240,7 @@ export default function VaynViewer({ active, panelRef, canRise, closing, onClose
     if (state.drag?.id !== event.pointerId) return;
     state.ignoreClick = state.drag.moved || event.type === "pointercancel";
     state.drag = null;
+    state.lastTouch = performance.now();
   }
 
   return createPortal(
