@@ -32,13 +32,25 @@
 
 .dock[data-welcome="true"]:has(.menu[hidden]) {
   box-sizing: border-box;
-  justify-content: safe center;
+  display: grid;
+  grid-template-rows: minmax(min-content, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: stretch;
   gap: 48px;
-  /* Balance the fixed nav clearance and keep the heading and composer aligned in both modes. */
+  /* Keep the welcome heading in its original centered position, independently of the bottom composer. */
   padding-block-start: var(--vayn-welcome-space, 0px);
-  padding-block-end: clamp(0px, calc(var(--dock-height) - 460px), 48px);
+  padding-block-end: 0;
   overflow-y: auto;
   scrollbar-width: none;
+}
+
+.dock[data-welcome="true"]:has(.menu[hidden]) .welcome {
+  align-self: center;
+  margin-block-end: clamp(0px, calc(var(--dock-height) - 460px), 48px);
+}
+
+.dock[data-welcome="true"]:has(.menu[hidden]) .composer {
+  align-self: end;
 }
 
 .dock[data-welcome="true"] {
