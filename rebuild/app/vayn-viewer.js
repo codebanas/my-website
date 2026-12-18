@@ -36,7 +36,7 @@ export default function VaynViewer({ active, panelRef, canRise, closing, onClose
   const overlayRef = useRef(null);
   const faceRef = useRef(null);
   const poseRef = useRef({ pitch: 0, yaw: 0, blink: 0, spin: 0 });
-  const interaction = useRef({ lastInput: -Infinity, lastPointer: -Infinity, x: 0, y: 0, flip: null });
+  const interaction = useRef({ lastInput: -Infinity, lastPointer: -Infinity, x: 0, y: 0, flip: null, drag: null, touchPose: null, ignoreClick: false });
   const [reducedMotion, setReducedMotion] = useState(null);
   const [landed, setLanded] = useState(false);
   const [modelStatus, setModelStatus] = useState("loading");
@@ -51,7 +51,13 @@ export default function VaynViewer({ active, panelRef, canRise, closing, onClose
   }, []);
 
   useEffect(() => {
-    if (!visible) setLanded(false);
+    if (!visible) {
+      setLanded(false);
+      Object.assign(interaction.current, { drag: null, touchPose: null, ignoreClick: false, flip: null });
+      const pose = poseRef.current;
+      Object.assign(pose, { pitch: 0, yaw: 0, blink: 0, spin: 0 });
+      pose.render?.(pose);
+    }
     else if (reducedMotion === true) setLanded(true);
   }, [visible, reducedMotion]);
 
@@ -76,8 +82,8 @@ export default function VaynViewer({ active, panelRef, canRise, closing, onClose
       const headingTop = document.getElementById("welcome-heading")?.getBoundingClientRect().top ?? rect.top - 64;
       const navBottom = Math.max(viewportTop, nav?.getBoundingClientRect().bottom ?? viewportTop);
       const available = Math.max(0, headingTop - navBottom);
-      const width = compact ? 80 : 158;
-      const height = compact ? 80 : 174;
+      const width = compact ? 132 : 158;
+      const height = compact ? 144 : 174;
       const preferredGap = compact ? 32 : 48;
       const faceGap = Math.min(preferredGap, Math.max(0, (available - 16) / 4));
       const scale = Math.max(0, Math.min(1, (visibleRight - visibleLeft) / width, (available - faceGap - 16) / height));
@@ -136,7 +142,8 @@ export default function VaynViewer({ active, panelRef, canRise, closing, onClose
     let frame;
 
     function track(event) {
-      if (event.pointerType === "touch") return;
+      if (event.pointerType !== "mouse" || state.drag) return;
+      if (state.touchPose) state.touchPose = null;
       const x = 2 * event.clientX / window.innerWidth - 1;
       const y = 2 * event.clientY / window.innerHeight - 1;
       if (x === state.x && y === state.y) return;
@@ -158,8 +165,15 @@ export default function VaynViewer({ active, panelRef, canRise, closing, onClose
       if (idleElapsed >= 0) [lookX, lookY] = getIdleLook(idleElapsed);
       const ease = 1 - Math.exp(-elapsed / 240);
       const mouseTilt = pointerWasLast && idleElapsed < 0 ? 1.25 : 1;
-      yaw += (lookX * 15 * mouseTilt - yaw) * ease;
-      pitch += (-lookY * 9 * mouseTilt - pitch) * ease;
+      const touch = state.touchPose;
+      // Drag the view directly; hold the last angle until mouse movement or another drag.
+      if (touch) {
+        yaw = touch.yaw;
+        pitch = touch.pitch;
+      } else {
+        yaw += (lookX * 15 * mouseTilt - yaw) * ease;
+        pitch += (-lookY * 9 * mouseTilt - pitch) * ease;
+      }
       const progress = state.flip === null ? 0 : Math.min(1, (now - state.flip) / 500);
       const flip = 360 * progress * progress * (3 - 2 * progress);
       const pose = poseRef.current;
@@ -179,12 +193,48 @@ export default function VaynViewer({ active, panelRef, canRise, closing, onClose
       cancelAnimationFrame(frame);
       const pose = poseRef.current;
       Object.assign(pose, { pitch: 0, yaw: 0, blink: 0, spin: 0 });
-      Object.assign(state, { lastInput: -Infinity, lastPointer: -Infinity, x: 0, y: 0, flip: null });
+      Object.assign(state, { lastInput: -Infinity, lastPointer: -Infinity, x: 0, y: 0, flip: null, drag: null, touchPose: null, ignoreClick: false });
       pose.render?.(pose);
       window.removeEventListener("pointermove", track);
       input?.removeEventListener("input", type);
     };
   }, [active, visible, landed, panelRef, reducedMotion]);
+
+  function startDrag(event) {
+    const state = interaction.current;
+    if (state.drag) return;
+    state.ignoreClick = false;
+    if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
+    if (!event.isPrimary) return;
+    const pose = poseRef.current;
+    state.drag = { id: event.pointerId, x: event.clientX, y: event.clientY, yaw: pose.yaw, pitch: pose.pitch, moved: false };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function moveDrag(event) {
+    const state = interaction.current;
+    const drag = state.drag;
+    if (!drag || drag.id !== event.pointerId) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+    drag.moved = true;
+    state.flip = null;
+    state.touchPose = {
+      yaw: ((drag.yaw + dx * .8) % 360 + 540) % 360 - 180,
+      pitch: Math.max(-80, Math.min(80, drag.pitch + dy * .8)),
+    };
+    const pose = poseRef.current;
+    Object.assign(pose, state.touchPose, { blink: 0, spin: 0 });
+    pose.render?.(pose);
+  }
+
+  function endDrag(event) {
+    const state = interaction.current;
+    if (state.drag?.id !== event.pointerId) return;
+    state.ignoreClick = state.drag.moved || event.type === "pointercancel";
+    state.drag = null;
+  }
 
   return createPortal(
     <>
@@ -194,11 +244,20 @@ export default function VaynViewer({ active, panelRef, canRise, closing, onClose
         className={styles.avatar}
         data-shown={visible}
         data-closing={closing && visible}
-        disabled={closing || !visible || reducedMotion !== false}
-        aria-label="Turn Vayn"
+        disabled={closing || !visible || reducedMotion === null}
+        aria-label="Turn Vayn (drag on touch screens)"
+        onPointerDown={startDrag}
+        onPointerMove={moveDrag}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onLostPointerCapture={endDrag}
         onAnimationEnd={event => { if (event.target === event.currentTarget && visible && !closing) setLanded(true); }}
-        onClick={() => {
+        onClick={event => {
           const state = interaction.current;
+          if (reducedMotion || (state.ignoreClick && event.detail !== 0)) {
+            state.ignoreClick = false;
+            return;
+          }
           if (state.flip === null && performance.now() - state.lastInput >= 600) state.flip = performance.now();
         }}
       >

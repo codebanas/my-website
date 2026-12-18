@@ -37,7 +37,7 @@
   grid-template-columns: minmax(0, 1fr);
   justify-content: stretch;
   gap: 48px;
-  /* Keep the welcome heading in its original centered position, independently of the bottom composer. */
+  /* Keep the welcome group independently positioned above the bottom composer. */
   padding-block-start: var(--vayn-welcome-space, 0px);
   padding-block-end: 0;
   overflow-y: auto;
@@ -46,7 +46,7 @@
 
 .dock[data-welcome="true"]:has(.menu[hidden]) .welcome {
   align-self: center;
-  margin-block-end: clamp(0px, calc(var(--dock-height) - 460px), 48px);
+  margin-block-start: clamp(0px, calc(var(--dock-height) - 460px), 48px);
 }
 
 .dock[data-welcome="true"]:has(.menu[hidden]) .composer {
@@ -90,7 +90,7 @@
   }
 
   .dock[data-welcome="true"] {
-    --vayn-welcome-space: clamp(0px, calc(var(--dock-height) - 200px), 112px);
+    --vayn-welcome-space: clamp(0px, calc(var(--dock-height) - 248px), 160px);
   }
 }
 
