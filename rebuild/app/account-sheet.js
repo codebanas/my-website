@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import styles from "./account-sheet.module.css";
 
 const authUrl = "https://mzfeyfnshuvtscfqwtud.supabase.co/auth/v1";
@@ -46,7 +46,7 @@ async function authRequest(path, body, token, method = "POST") {
 }
 
 async function startAuth(email, password, resend = false, recover = false) {
-  const verifier = Array.from(crypto.getRandomValues(new Uint8Array(32)),
+  const verifier = (resend && localStorage.getItem(verifierKey) !== localStorage.getItem(recoveryVerifierKey) && localStorage.getItem(verifierKey)) || Array.from(crypto.getRandomValues(new Uint8Array(32)),
     byte => byte.toString(16).padStart(2, "0")).join("");
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
   const challenge = btoa(String.fromCharCode(...new Uint8Array(digest)))
@@ -98,8 +98,47 @@ export async function signOutAccount() {
   window.location.replace("/");
 }
 
+async function fetchProfileCode(accessToken) {
+  const response = await fetch(authUrl.replace("/auth/v1", "/rest/v1/rpc/ensure_profile_code"), {
+    method: "POST",
+    headers: { apikey: publicKey, Authorization: "Bearer " + accessToken, "Content-Type": "application/json" },
+    body: "{}",
+    cache: "no-store",
+    signal: AbortSignal.timeout(7000),
+  });
+  if (!response.ok) throw new Error("Your profile code is unavailable.");
+  const code = await response.json();
+  if (typeof code !== "string" || !/^[A-Z0-9]{5}$/.test(code)) throw new Error("Invalid profile code.");
+  return code;
+}
+
 export function useAccount() {
   const [signedIn, setSignedIn] = useState(false);
+  const [verifiedWelcome, setVerifiedWelcome] = useState(false);
+  const [profileCode, setProfileCode] = useState("");
+  const [profileCodeError, setProfileCodeError] = useState(false);
+  const [profileCodeLoading, setProfileCodeLoading] = useState(false);
+
+  async function loadProfileCode(session) {
+    setProfileCodeLoading(true);
+    setProfileCodeError(false);
+    try {
+      const saved = session || JSON.parse(localStorage.getItem(sessionKey) || "null");
+      if (!saved?.access_token) throw new Error("No session.");
+      setProfileCode(await fetchProfileCode(saved.access_token));
+    } catch {
+      setProfileCodeError(true);
+    } finally {
+      setProfileCodeLoading(false);
+    }
+  }
+
+  function completeSignup(session) {
+    rememberSession(session);
+    setVerifiedWelcome(true);
+    setSignedIn(true);
+    void loadProfileCode(session);
+  }
   const [authError, setAuthError] = useState("");
   const [verificationLinkUnavailable, setVerificationLinkUnavailable] = useState(false);
   const [verificationNotice, setVerificationNotice] = useState("");
@@ -140,8 +179,7 @@ export function useAccount() {
             setRecoverySession(session);
             return;
           }
-          rememberSession(session);
-          setSignedIn(true);
+          completeSignup(session);
           return;
         } catch {
           if (isRecovery) setResetLinkUnavailable(true);
@@ -154,7 +192,11 @@ export function useAccount() {
         return;
       }
       if (failure && verifier) throw new Error("Sign-in couldn’t finish. Please try again.");
-      if (await restoreSession()) setSignedIn(true);
+      const session = await restoreSession();
+      if (session) {
+        setSignedIn(true);
+        void loadProfileCode(session);
+      }
     }
 
     async function restoreSession() {
@@ -174,6 +216,7 @@ export function useAccount() {
           if (user.email_confirmed_at) {
             localStorage.removeItem(confirmationKey);
             setSignedIn(true);
+            void loadProfileCode(session);
             setVerificationNotice("Your email is already verified.");
             return;
           }
@@ -189,13 +232,13 @@ export function useAccount() {
     });
   }, []);
 
-  return { signedIn, authError, verificationLinkUnavailable, verificationNotice, recoverySession, resetLinkUnavailable };
+  return { signedIn, authError, verificationLinkUnavailable, verificationNotice, recoverySession, resetLinkUnavailable, verifiedWelcome, profileCode, profileCodeError, profileCodeLoading, completeSignup, dismissWelcome: () => setVerifiedWelcome(false), retryProfileCode: () => loadProfileCode() };
 }
 
 const previewScreens = {
   "signup-email": "Sign up · Email and password",
-  "signup-password": "Sign up · Inline confirmation",
   "confirm-email": "Sign up · Check your email",
+  "verified-welcome": "Sign up · You’re in",
   "unavailable-link": "Sign up · Link used or expired",
   "login-email": "Sign in · Email and password",
   "forgot-password": "Sign in · Forgot password",
@@ -269,31 +312,32 @@ function PasswordVisibility({ id, visible, onToggle, fieldName = id === "account
   );
 }
 
-function AccountAvatarStack() {
+export function ProfileCodeBadge({ code, compact = false }) {
   return (
-    <div className={styles.avatarStack} aria-hidden="true">
-      <span className={styles.brandAvatar}><img src="/nav/logo.svg?v=6080-99" width="24" height="24" alt="" /></span>
-      <span className={styles.cliAvatar}><span>/</span></span>
-      <span className={styles.vaynAvatar}>
-        <svg width="24" height="24" viewBox="51 140 134 134" fill="currentColor">
-          <path d="M144,207L184.27,187.79L167.77,159.21L131,184.48L134.5,140L101.5,140L105,184.48L68.23,159.21L51.73,187.79L92,207L51.73,226.21L68.23,254.79L105,229.52L101.5,274L134.5,274L131,229.52L167.77,254.79L184.27,226.21Z" />
-        </svg>
-      </span>
-    </div>
+    <span className={styles.profileCodeBadge} data-compact={compact} aria-label={`Profile code ${code}`}>
+      <span className={styles.profileCodeText} aria-hidden="true">{code}</span>
+      <span className={styles.profileCodeLabel} aria-hidden="true">Profile</span>
+    </span>
   );
 }
 
-export default function AccountSheet({ popupTheme, initialSignIn = false, onModeChange, serverError, unavailableLink = false, recoverySession: liveRecoverySession, resetLinkUnavailable = false, onClose, previewScreen, onPreviewScreenChange }) {
+export default function AccountSheet({ popupTheme, initialSignIn = false, onModeChange, serverError, unavailableLink = false, recoverySession: liveRecoverySession, resetLinkUnavailable = false, verifiedWelcome = false, profileCode = "", profileCodeError = false, profileCodeLoading = false, onRetryProfileCode, onSignupComplete, onClose, previewScreen, onPreviewScreenChange }) {
   const dialog = useRef(null);
+  const layoutRef = useRef(null);
+  const lastHeight = useRef(0);
+  const lastStage = useRef(null);
+  const heightAnimation = useRef(null);
   const previewPicker = useRef(null);
   const [closing, setClosing] = useState(false);
   const [email, setEmail] = useState("");
   const isPreview = Boolean(previewScreen);
+  const welcome = isPreview ? previewScreen === "verified-welcome" : verifiedWelcome;
+  const displayCode = isPreview ? "K7M4Q" : profileCode;
+  const welcomeTitle = useRef(null);
   const recoverySession = isPreview ? previewScreen === "reset-password" : liveRecoverySession;
   const signIn = !recoverySession && (isPreview ? previewScreen.startsWith("login-") : initialSignIn);
   const previousMode = useRef(signIn);
-  const [livePasswordStep, setPasswordStep] = useState(Boolean(recoverySession));
-  const passwordStep = isPreview ? (["signup-password", "reset-password"].includes(previewScreen)) : livePasswordStep;
+  const passwordStep = Boolean(recoverySession);
   const [livePasswordReset, setPasswordReset] = useState(false);
   const passwordReset = isPreview ? (previewScreen === "password-updated") : livePasswordReset;
   const [password, setPassword] = useState("");
@@ -327,6 +371,29 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
     : liveRecoveryView;
   const [error, setError] = useState(serverError);
   const [fieldErrors, setFieldErrors] = useState({});
+  const stage = welcome ? "verified" : emailConfirmation && !showUnavailableLink && !recoveryView ? "confirmation" : "entry";
+
+  useLayoutEffect(() => {
+    const sheet = dialog.current;
+    const layout = layoutRef.current;
+    if (!sheet || !layout) return;
+    heightAnimation.current?.cancel();
+    const height = Math.min(layout.offsetHeight + 2, parseFloat(getComputedStyle(sheet).maxHeight) || Infinity);
+    const previous = lastHeight.current;
+    const changed = lastStage.current !== null && lastStage.current !== stage;
+    lastStage.current = stage;
+    lastHeight.current = height;
+    if (changed && previous > 0 && height > 0 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      heightAnimation.current = sheet.animate([{ height: `${previous}px` }, { height: `${height}px` }], {
+        duration: 340, easing: "cubic-bezier(.22,.75,.24,1)",
+      });
+    }
+    const observer = new ResizeObserver(() => {
+      lastHeight.current = Math.min(layout.offsetHeight + 2, parseFloat(getComputedStyle(sheet).maxHeight) || Infinity);
+    });
+    observer.observe(layout);
+    return () => { observer.disconnect(); heightAnimation.current?.cancel(); };
+  }, [stage]);
 
   useEffect(() => {
     if (!isPreview && passwordStep && !recoveryView) (recoverySession ? passwordField : confirmPasswordField).current?.focus({ preventScroll: true });
@@ -360,7 +427,6 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
     previousMode.current = signIn;
     setRecoveryView(null);
     setFieldErrors({});
-    setPasswordStep(false);
     setPassword("");
     setConfirmation("");
     setShowUnavailableLink(false);
@@ -410,6 +476,10 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
     if (!isPreview && emailConfirmation) confirmationTitle.current?.focus({ preventScroll: true });
   }, [isPreview, emailConfirmation?.email]);
 
+  useEffect(() => {
+    if (welcome) welcomeTitle.current?.focus({ preventScroll: true });
+  }, [welcome]);
+
   function waitForConfirmation(address) {
     const saved = { email: address, resendAt: Date.now() + resendDelay };
     localStorage.setItem(confirmationKey, JSON.stringify(saved));
@@ -437,7 +507,6 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
     setFieldErrors({});
     localStorage.removeItem(confirmationKey);
     setEmailConfirmation(null);
-    setPasswordStep(false);
     setError("");
     setMessage("");
   }
@@ -542,17 +611,12 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
     }
     if (!password) errors.password = recoverySession ? "Enter a new password." : "Enter your password.";
     else if (!signIn && password.length < 8) errors.password = "Use at least 8 characters.";
-    if (!signIn && (passwordStep || recoverySession)) {
+    if (recoverySession) {
       if (!confirmation) errors["confirm-password"] = "Confirm your password.";
       else if (confirmation !== password) errors["confirm-password"] = "The passwords don’t match.";
     }
     reportFields(errors);
     if (Object.keys(errors).length) return;
-    if (!signIn && !recoverySession && !passwordStep) {
-      setEmail(email.trim());
-      setPasswordStep(true);
-      return;
-    }
     setPending("email");
     try {
       if (recoverySession) {
@@ -574,8 +638,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
       }
       const result = await startAuth(email.trim(), password);
       if (result?.access_token) {
-        rememberSession(result);
-        window.location.reload();
+        onSignupComplete?.(result);
         return;
       }
       setPassword("");
@@ -628,7 +691,8 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
       {isPreview && <div ref={previewPicker} popover="manual" className={styles.previewPicker}>
         <AccountPreviewControls screen={previewScreen} onScreenChange={onPreviewScreenChange} popupTheme={popupTheme} />
       </div>}
-      <div className={styles.layout}>
+      <div ref={layoutRef} className={styles.layout}>
+        <div className={styles.watermark} aria-hidden="true"><img src="/nav/logo.svg?v=6080-99" alt="" draggable={false} /></div>
         <div className={styles.modalHeader}>
           <button type="button" className={styles.close} onClick={dismiss} aria-label="Close account window">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
@@ -636,14 +700,25 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
             </svg>
           </button>
         </div>
-        <section className={styles.body}
-          data-entry-screen={!recoverySession && !recoveryView && !passwordReset && !showUnavailableLink && !emailConfirmation || undefined}
+        <section key={stage} className={styles.body}
+          data-morph-state={stage}
+          data-entry-screen={!welcome && !recoverySession && !recoveryView && !passwordReset && !showUnavailableLink && !emailConfirmation || undefined}
           onClickCapture={isPreview ? event => {
             if (!event.target.closest("button, a") || event.target.closest("[data-preview-interactive]")) return;
             event.preventDefault();
             event.stopPropagation();
           } : undefined}>
-          {recoveryView === "expired" ? <>
+          {welcome ? <>
+            <header className={styles.welcomeHeader}>
+              <h2 id="account-title" ref={welcomeTitle} tabIndex={-1}>You’re in.</h2>
+              <p>Your email is verified. You can also find your personal code in the typebox.</p>
+            </header>
+            <div className={styles.welcomeCode}>
+              {displayCode ? <ProfileCodeBadge code={displayCode} /> :
+                profileCodeError ? <button type="button" className={styles.retryCode} onClick={onRetryProfileCode} disabled={profileCodeLoading}>Retry loading your code</button> :
+                <span role="status">Loading your code…</span>}
+            </div>
+          </> : recoveryView === "expired" ? <>
             <RecoveryStatus error />
             <button type="button" className={styles.primary} onClick={() => {
               setResetEmail(liveRecoverySession?.user?.email || resetEmail);
@@ -716,7 +791,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
             <header>
               <h2 id="account-title" ref={confirmationTitle} tabIndex={-1}>Check your email</h2>
               <div className={styles.emailSummary}>
-                <p>We sent a link to</p>
+                <p>We sent a verification link to</p>
                 <div className={styles.emailAddressRow}>
                   <strong className={styles.confirmationAddress}>{emailConfirmation.email}</strong>
                   <button type="button" className={styles.editEmail} aria-label="Change email" title="Change email"
@@ -727,10 +802,11 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
                   </button>
                 </div>
               </div>
+              <p>Open the link to verify your email and finish creating your account.</p>
             </header>
             <div className={styles.confirmationActions}>
               <button type="button" className={styles.primary} onClick={openInbox}>Open email</button>
-              <button type="button" className={`${styles.primary} ${styles.resendLink}`}
+              <button type="button" className={styles.resendTextLink}
                 disabled={Boolean(pending) || resendSeconds > 0} onClick={resendConfirmation}>
                 {pending === "resend" ? "Sending…" : resendSeconds > 0 ? `Resend in ${resendSeconds}s` : "Resend link"}
               </button>
@@ -742,12 +818,11 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
             {message && <p className={styles.confirmation} role="status">{message}</p>}
           </> : <>
           <header>
-            {!recoverySession && <AccountAvatarStack />}
             <h2 id="account-title" tabIndex={-1}>{recoverySession ? "Reset your password" : signIn ? "Sign in to Codebanas" : "Welcome to Codebanas"}</h2>
             <p>{recoverySession ? "Use at least 8 characters to secure your account."
               : signIn ? "Enter your email and password to continue." : "Create an account to get started."}</p>
           </header>
-          <form noValidate className={styles.form} onSubmit={event => { event.preventDefault(); submit(); }}>
+          <form noValidate className={styles.form} onSubmit={event => { event.preventDefault(); if (isPreview && !signIn && !recoverySession) onPreviewScreenChange("confirm-email"); else submit(); }}>
             {!recoverySession && <>
             <label htmlFor="account-email">Email</label>
             <input ref={emailField} id="account-email" name="email" type="email" autoComplete={signIn ? "username" : "email"} placeholder="Enter your email" maxLength={254}
@@ -763,7 +838,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
                 onToggle={() => setShowNewPassword(value => !value)} />
               </div>
               {fieldMessage("password")}
-              {!signIn && (passwordStep || recoverySession) && <>
+              {recoverySession && <>
               <label htmlFor="account-confirm-password">Confirm password</label>
               <div className={styles.passwordControl}>
               <input ref={confirmPasswordField} id="account-confirm-password" name="confirm-password" type={showConfirmPassword ? "text" : "password"} autoComplete="new-password"
@@ -774,9 +849,9 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
               </div>
               {fieldMessage("confirm-password")}
               </>}
-            <button className={styles.primary} disabled={Boolean(pending)}>
+            <button className={styles.primary} data-preview-interactive={isPreview && !signIn && !recoverySession || undefined} disabled={Boolean(pending)}>
               {pending === "email" ? "Please wait…" : recoverySession ? "Update password"
-                : signIn ? "Sign in" : passwordStep ? "Create an account" : "Continue"}
+                : signIn ? "Sign in" : "Continue"}
             </button>
           </form>
           {error && <p className={styles.error} role="alert">{error}</p>}

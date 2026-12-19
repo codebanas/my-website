@@ -134,7 +134,7 @@
   width: min(320px, calc(100% - 48px));
   justify-self: center;
   align-self: center;
-  padding: 72px 0 48px;
+  padding: 64px 0 48px;
 }
 
 .body header {
@@ -532,49 +532,85 @@
 }
 
 
-.avatarStack {
-  margin-bottom: calc(var(--account-avatar-gap) - var(--account-heading-gap));
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  isolation: isolate;
-}
-
-.avatarStack > span {
-  box-sizing: border-box;
-  flex: 0 0 48px;
-  width: 48px;
-  height: 48px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--sheet-surface);
-  border-radius: 50%;
-  color: var(--dark);
-}
-
-.avatarStack > span + span {
-  margin-inline-start: -24px;
-}
-
-.brandAvatar { background: var(--light); }
-.brandAvatar img {
-  display: block;
-  filter: brightness(0);
-  width: 24px;
-  height: 24px;
-}
-.cliAvatar {
-  background: var(--color-feedback-accent);
-  font: var(--weight-semibold) var(--font-size-28) / 1 var(--font-geist-sans);
-}
-.vaynAvatar { background: var(--color-vayn-accent); }
-
-/* Each circle and its centered icon share the same stacking layer. */
-.avatarStack > span {
-  position: relative;
-}
-
 .body[data-entry-screen="true"] .form .passwordControl + label,
 .body[data-entry-screen="true"] .form .fieldError + label {
   margin-top: 8px;
+}
+
+/* Crop the real logo to show just its angled bottom legs. */
+.watermark {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 52px;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  opacity: .02;
+}
+.watermark img {
+  position: absolute;
+  width: 224px;
+  height: 256px;
+  left: 50%;
+  top: -208px;
+  transform: translateX(-50%);
+  user-select: none;
+  pointer-events: none;
+}
+.sheet[data-theme="light"] .watermark img { filter: brightness(0); }
+.body { position: relative; }
+.body[data-morph-state="confirmation"], .body[data-morph-state="verified"] {
+  animation: account-state-in 320ms ease both;
+}
+@keyframes account-state-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.resendTextLink, .retryCode {
+  justify-self: center;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding: 8px;
+}
+.resendTextLink:disabled { text-decoration: none; }
+.welcomeCode { display: grid; justify-items: center; }
+.profileCodeBadge {
+  box-sizing: border-box;
+  width: 112px;
+  height: 44px;
+  display: inline-grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+  place-items: center;
+  vertical-align: middle;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-vayn-accent) 20%, transparent);
+  border: 1px solid var(--color-vayn-accent);
+  border-radius: 999px;
+  color: var(--color-heading-text);
+  font: var(--weight-medium) var(--font-size-20) / 1 var(--font-geist-sans);
+}
+.profileCodeBadge > span { grid-area: 1 / 1; white-space: nowrap; }
+.profileCodeText { font-variant-numeric: tabular-nums; animation: profile-code-swap 5s ease-in-out infinite; }
+.profileCodeLabel { animation: profile-label-swap 5s ease-in-out infinite; }
+@keyframes profile-code-swap { 0%, 42%, 100% { opacity: 1; } 50%, 92% { opacity: 0; } }
+@keyframes profile-label-swap { 0%, 42%, 100% { opacity: 0; } 50%, 92% { opacity: 1; } }
+.profileCodeBadge[data-compact="true"] {
+  width: 56px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+  color: inherit;
+  font: inherit;
+}
+@media (prefers-reduced-motion: reduce) {
+  .body[data-morph-state] { animation: none; }
+  .profileCodeText { animation: none; opacity: 1; }
+  .profileCodeLabel { animation: none; opacity: 0; }
 }

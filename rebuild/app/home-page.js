@@ -4,7 +4,7 @@ import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState } from "r
 import dynamic from "next/dynamic";
 import { gsap } from "gsap";
 import Navigation from "./navigation";
-import AccountSheet, { AccountPreviewControls, signOutAccount, useAccount } from "./account-sheet";
+import AccountSheet, { AccountPreviewControls, ProfileCodeBadge, signOutAccount, useAccount } from "./account-sheet";
 import styles from "./command.module.css";
 import { lightingDefaults, LightingSettings } from "./vayn-lighting";
 import { usePopupTheme } from "./popup-theme";
@@ -1016,7 +1016,7 @@ function HighlightChip({ text }) {
 }
 
 export default function HomePage({ startInSignIn = false, startInSignUp = false }) {
-  const { signedIn, authError, verificationLinkUnavailable, verificationNotice, recoverySession, resetLinkUnavailable } = useAccount();
+  const { signedIn, authError, verificationLinkUnavailable, verificationNotice, recoverySession, resetLinkUnavailable, verifiedWelcome, profileCode, profileCodeLoading, profileCodeError, completeSignup, dismissWelcome, retryProfileCode } = useAccount();
   const [previewTools, setPreviewTools] = useState(false);
   const [lightingOpen, setLightingOpen] = useState(false);
   const [lighting, setLighting] = useState(lightingDefaults);
@@ -1052,7 +1052,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
       window.clearInterval(timer);
     };
   }, [signedIn]);
-  const popupTheme = usePopupTheme(previewTools || previewOpen || accountOpen || Boolean(recoverySession || authError || verificationLinkUnavailable || resetLinkUnavailable));
+  const popupTheme = usePopupTheme(previewTools || previewOpen || accountOpen || verifiedWelcome || Boolean(recoverySession || authError || verificationLinkUnavailable || resetLinkUnavailable));
   const [accountMode, setAccountMode] = useState(startInSignIn ? "login" : "signup");
   const accountButtonRef = useRef(null);
   useEffect(() => {
@@ -1114,6 +1114,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   }
 
   function closeAccount() {
+    dismissWelcome();
     if (recoverySession) {
       window.location.replace("/sign-in");
       return;
@@ -1665,6 +1666,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                     type="button"
                     className={styles.accountButton}
                     data-signed-in={signedIn}
+                    aria-label={signedIn && profileCode ? `Profile, code ${profileCode}` : undefined}
                     onClick={() => {
                       if (signedIn) {
                         setMenuView(null);
@@ -1674,7 +1676,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                         openAccountMode("login");
                       }
                     }}
-                  >{signedIn ? "Profile" : "Sign In"}</button>
+                  >{signedIn && profileCode ? <ProfileCodeBadge code={profileCode} compact /> : signedIn ? "Profile" : "Sign In"}</button>
                   <button
                     className={styles.appsButton}
                     data-composer-toggle
@@ -1721,9 +1723,9 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
           onClose={() => setLightingOpen(false)} /> : null} />}
       {previewOpen && popupTheme.loaded && <AccountSheet popupTheme={popupTheme} previewScreen={previewScreen}
         onPreviewScreenChange={setPreviewScreen} onClose={() => setPreviewOpen(false)} />}
-      {popupTheme.loaded && !previewOpen && !signedIn && (recoverySession || accountOpen || ((authError || verificationLinkUnavailable || resetLinkUnavailable) && !dismissedAuthError)) && (
+      {popupTheme.loaded && !previewOpen && (verifiedWelcome || (!signedIn && (recoverySession || accountOpen || ((authError || verificationLinkUnavailable || resetLinkUnavailable) && !dismissedAuthError)))) && (
         <AccountSheet popupTheme={popupTheme} initialSignIn={accountMode === "login"} onModeChange={openAccountMode} recoverySession={recoverySession} resetLinkUnavailable={resetLinkUnavailable && !dismissedAuthError} unavailableLink={verificationLinkUnavailable && !dismissedAuthError} serverError={dismissedAuthError ? "" : authError}
-          onClose={closeAccount} />
+          verifiedWelcome={verifiedWelcome} profileCode={profileCode} profileCodeError={profileCodeError} profileCodeLoading={profileCodeLoading} onRetryProfileCode={retryProfileCode} onSignupComplete={completeSignup} onClose={closeAccount} />
       )}
     </>
   );
