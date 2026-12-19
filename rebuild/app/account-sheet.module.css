@@ -4,6 +4,14 @@
   inherits: false;
 }
 
+.sheet[data-theme="dark"] {
+  /* Darker popup surfaces derived from the same neutral palette. */
+  --color-surface-raised: color-mix(in srgb, var(--neutral-white) 3%, var(--dark));
+  --color-panel: var(--color-surface-raised);
+  --color-surface-control: color-mix(in srgb, var(--neutral-white) 7%, var(--dark));
+  --color-surface-hover: color-mix(in srgb, var(--neutral-white) 9%, var(--dark));
+}
+
 .sheet[data-theme="light"] {
   /* Light mode is scoped to the account popup; the site remains dark. */
   color-scheme: light;
