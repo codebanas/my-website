@@ -286,15 +286,6 @@ const previewConfirmation = { email: "you@example.com", resendAt: 0 };
 function RecoveryStatus({ error = false }) {
   return (
     <header className={styles.recoveryStatus}>
-      {error ? (
-        <img className={styles.recoveryFace} src="/cli/recovery-error-face.svg" width="48" height="29" alt="" />
-      ) : (
-      <svg className={styles.recoveryFace} width="48" height="30" viewBox="0 0 116 71" fill="currentColor" aria-hidden="true">
-        <path d="M-0.00139773 35.5973C-0.00139758 38.9566 0.258109 42.1006 0.777114 45.0292C1.20962 47.9578 2.07462 50.5419 3.37214 52.7814C4.66965 54.9348 6.52941 56.6144 8.95143 57.8203C11.2869 59.0262 14.3145 59.6292 18.034 59.6291L44.633 59.6291C46.536 59.6291 48.0498 60.189 49.1743 61.3088C50.2988 62.4286 51.0773 63.8929 51.5098 65.7017C52.0288 67.4244 52.2883 69.1902 52.2883 70.999L63.5767 70.999C63.5767 69.1902 63.8362 67.4244 64.3552 65.7017C64.8742 63.8929 65.6959 62.4286 66.8204 61.3088C67.9449 60.189 69.4587 59.6291 71.3617 59.6291L97.9607 59.6291C101.68 59.6291 104.708 59.0262 107.043 57.8203C109.465 56.6144 111.325 54.9348 112.623 52.7814C113.92 50.5418 114.785 47.9578 115.218 45.0292C115.737 42.1006 115.996 38.9566 115.996 35.5973L107.822 35.5973C107.822 37.2339 107.606 38.9566 107.173 40.7655C106.741 42.5743 105.919 44.1678 104.708 45.546C103.583 46.838 101.896 47.5271 99.6475 47.6132L72.3997 48.6469C68.0747 48.733 64.7012 49.8097 62.2791 51.877C59.8571 53.8581 58.6461 57.4327 58.6461 62.6008L57.3486 62.6008C57.3486 59.0693 56.7863 56.3129 55.6618 54.3318C54.5373 52.3507 52.9371 50.9295 50.861 50.0681C48.8715 49.2068 46.4062 48.733 43.4652 48.6469L16.3473 47.6132C14.0982 47.5271 12.4115 46.838 11.2869 45.546C10.0759 44.254 9.25419 42.7035 8.82168 40.8947C8.38917 39.0858 8.17293 37.3201 8.17293 35.5973L-0.00139773 35.5973Z" />
-        <path d="M73.3775 7.62939e-06L89.7474 0.0346059C89.8605 12.4283 92.1188 22.3664 80.707 29.9511C79.5067 30.6431 78.1239 31.3008 76.8799 31.9281L73.3739 25.0657C75.7234 23.7579 82.6296 19.4808 80.8456 16.1389C79.4994 15.5991 75.0813 15.8348 73.3666 15.8576C73.3119 10.573 73.3155 5.28461 73.3775 7.62939e-06Z" />
-        <path d="M25 0.0487154C30.5162 0.000431629 36.0324 0.00614223 41.5523 0.0662118C41.5888 12.8652 43.8069 22.3851 32.2565 30.0763L28.6921 32C27.448 29.7075 26.2806 27.3693 25.1897 24.9932C27.2583 23.8944 34.8103 19.0052 32.5921 16.0968C31.0197 15.5037 26.9373 15.8116 25.0365 15.8649L25 0.0487154Z" />
-      </svg>
-      )}
       <div className={styles.recoveryCopy}>
         <h2 id="account-title" tabIndex={-1}>{error ? "Reset link expired" : "Password updated"}</h2>
         <p>{error ? "This password reset link is invalid or has expired." : "Your new password is ready to use."}</p>
@@ -371,7 +362,8 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
     : liveRecoveryView;
   const [error, setError] = useState(serverError);
   const [fieldErrors, setFieldErrors] = useState({});
-  const stage = welcome ? "verified" : emailConfirmation && !showUnavailableLink && !recoveryView ? "confirmation" : "entry";
+  const status = welcome || passwordReset ? "success" : recoveryView === "expired" || showUnavailableLink ? "error" : undefined;
+  const stage = welcome ? "verified" : status || (emailConfirmation && !showUnavailableLink && !recoveryView ? "confirmation" : "entry");
 
   useLayoutEffect(() => {
     const sheet = dialog.current;
@@ -684,6 +676,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
 
   return (
     <dialog ref={dialog} className={styles.sheet} data-theme={popupTheme?.theme || "light"} aria-labelledby="account-title" data-closing={closing}
+      data-status={status}
       data-recovery-status={recoveryView === "expired" || passwordReset || undefined}
       data-email-confirmation={Boolean(emailConfirmation && !showUnavailableLink && !recoveryView && !passwordReset) || undefined}
       onAnimationEnd={event => { if (closing && event.target === event.currentTarget) onClose(); }}
@@ -691,8 +684,9 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
       {isPreview && <div ref={previewPicker} popover="manual" className={styles.previewPicker}>
         <AccountPreviewControls screen={previewScreen} onScreenChange={onPreviewScreenChange} popupTheme={popupTheme} />
       </div>}
-      <div ref={layoutRef} className={styles.layout}>
-        <div className={styles.watermark} aria-hidden="true"><img src="/nav/logo.svg?v=6080-99" alt="" draggable={false} /></div>
+      <div ref={layoutRef} className={styles.sheetContent}>
+      {status && <div className={styles.statusBar}>{status === "success" ? "Success" : "Error"}</div>}
+      <div className={styles.layout}>
         <div className={styles.modalHeader}>
           <button type="button" className={styles.close} onClick={dismiss} aria-label="Close account window">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
@@ -877,6 +871,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
           </>}
           </>}
         </section>
+      </div>
       </div>
     </dialog>
   );

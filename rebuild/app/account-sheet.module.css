@@ -41,7 +41,6 @@
 .sheet {
   --heading-weight: var(--weight-medium);
   --account-heading-gap: 8px;
-  --account-avatar-gap: 24px;
   --popup-button-weight: var(--weight-medium);
   --primary-label: var(--color-on-brand);
   --sheet-bottom: var(--visual-viewport-bottom, 0px);
@@ -395,11 +394,10 @@
 .sheet[data-recovery-status="true"] { --sheet-surface: var(--color-panel); }
 
 .body .recoveryStatus {
-  gap: var(--account-avatar-gap);
+  gap: var(--account-heading-gap);
   margin-bottom: 24px;
 }
 
-.recoveryFace { justify-self: center; color: var(--color-heading-text); }
 .recoveryCopy { display: grid; gap: var(--account-heading-gap); }
 .body .recoveryCopy h2 { color: var(--color-text); font-weight: var(--heading-weight); }
 .body .recoveryCopy p { color: var(--color-secondary-text); }
@@ -537,29 +535,8 @@
   margin-top: 8px;
 }
 
-/* Crop the real logo to show just its angled bottom legs. */
-.watermark {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 52px;
-  overflow: hidden;
-  pointer-events: none;
-  user-select: none;
-  opacity: .02;
-}
-.watermark img {
-  position: absolute;
-  width: 224px;
-  height: 256px;
-  left: 50%;
-  top: -208px;
-  transform: translateX(-50%);
-  user-select: none;
-  pointer-events: none;
-}
-.sheet[data-theme="light"] .watermark img { filter: brightness(0); }
 .body { position: relative; }
-.body[data-morph-state="confirmation"], .body[data-morph-state="verified"] {
+.body[data-morph-state="confirmation"], .body[data-morph-state="verified"], .body[data-morph-state="success"], .body[data-morph-state="error"] {
   animation: account-state-in 320ms ease both;
 }
 @keyframes account-state-in {
@@ -613,4 +590,37 @@
   .body[data-morph-state] { animation: none; }
   .profileCodeText { animation: none; opacity: 1; }
   .profileCodeLabel { animation: none; opacity: 0; }
+}
+
+/* A tinted outer status container surrounds the unchanged account surface. */
+.sheet[data-status] {
+  --status-accent: var(--color-vayn-accent);
+  --status-fill: color-mix(in srgb, var(--status-accent) 20%, var(--sheet-surface));
+  --status-border: color-mix(in srgb, var(--status-accent) 48%, var(--sheet-surface));
+  --status-label: var(--status-accent);
+  border-color: var(--status-border);
+  background: var(--status-fill);
+}
+.sheet[data-status="error"] { --status-accent: var(--color-error-accent); }
+.sheet[data-theme="light"][data-status] {
+  --status-label: color-mix(in srgb, var(--neutral-black) 68%, var(--status-accent));
+}
+.statusBar {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 20px;
+  color: var(--status-label);
+  font: var(--weight-medium) var(--font-size-14) / 20px var(--font-geist-sans);
+}
+.sheet[data-status] .layout {
+  box-sizing: border-box;
+  background: var(--sheet-surface);
+  border: var(--surface-border);
+  border-radius: 24px;
+}
+.sheet[data-status] .body { padding-top: 56px; }
+@media (max-width: 760px) {
+  .sheet[data-status] .layout { border-radius: 24px 24px 0 0; }
 }

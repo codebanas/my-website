@@ -42,7 +42,8 @@
   --color-surface-control: color-mix(in srgb, var(--neutral-white) 10%, var(--dark));
   --color-surface-hover: color-mix(in srgb, var(--neutral-white) 13%, var(--dark));
   --color-vayn-accent: #99eab2;
-  --color-error-border: #f87171;
+  --color-error-accent: #EA9999;
+  --color-error-border: var(--color-error-accent);
   --color-muted-text: var(--color-secondary-text);
   --color-control-border: color-mix(in srgb, var(--color-text) 10%, transparent);
   --color-feedback: var(--color-text);
