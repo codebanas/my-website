@@ -115,6 +115,7 @@
 
 .panel {
   --muted-text: var(--color-heading-text);
+  font-weight: var(--weight-regular);
   box-sizing: border-box;
   flex: none;
   padding: 12px;
@@ -167,7 +168,7 @@
 .appsButton,
 .accountButton {
   color: var(--color-heading-text);
-  font: var(--weight-medium) var(--font-size-14) / 20px var(--font-geist-sans);
+  font: var(--weight-regular) var(--font-size-14) / 20px var(--font-geist-sans);
   white-space: nowrap;
 }
 .appsButton img {
@@ -848,7 +849,7 @@
 .aiButton[aria-expanded="true"] .aiModeIcon {
   background: var(--color-feedback-accent);
   color: var(--dark);
-  font: var(--weight-semibold) var(--font-size-20) / 1 var(--font-geist-sans);
+  font: var(--weight-regular) var(--font-size-20) / 1 var(--font-geist-sans);
 }
 
 .clearButton img {
