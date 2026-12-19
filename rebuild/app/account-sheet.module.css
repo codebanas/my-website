@@ -32,7 +32,7 @@
   --color-surface-raised: var(--light);
   --color-panel: var(--color-surface-raised);
   --popup-border-rest: color-mix(in srgb, var(--neutral-black) 10%, var(--sheet-surface));
-  --popup-border-shine: var(--neutral-white);
+  --popup-border-shine: color-mix(in srgb, var(--neutral-black) 4%, var(--sheet-surface));
   --color-surface-control: color-mix(in srgb, var(--neutral-black) 3%, var(--light));
   --color-surface-hover: color-mix(in srgb, var(--neutral-black) 5%, var(--neutral-white));
   --color-surface-pill: color-mix(in srgb, var(--neutral-black) 8%, var(--neutral-white));
@@ -47,7 +47,7 @@
   --sheet-bottom: var(--visual-viewport-bottom, 0px);
   --sheet-surface: var(--color-surface-raised);
   --popup-border-rest: color-mix(in srgb, var(--neutral-white) 5%, var(--sheet-surface));
-  --popup-border-shine: color-mix(in srgb, var(--neutral-white) 24%, var(--sheet-surface));
+  --popup-border-shine: color-mix(in srgb, var(--neutral-white) 16%, var(--sheet-surface));
   --control-surface: var(--color-surface-control);
   --control-hover: var(--color-surface-hover);
   --control-border: var(--color-control-border);
@@ -81,12 +81,12 @@
 
 .sheet[open] {
   animation: slide-up 420ms cubic-bezier(.22, .75, .24, 1) both,
-    popup-border-travel 12s linear infinite;
+    popup-border-travel 6s linear infinite;
 }
 
 .sheet[data-closing="true"] {
   animation: slide-down 280ms cubic-bezier(.4, 0, .7, .3) both,
-    popup-border-travel 12s linear infinite;
+    popup-border-travel 6s linear infinite;
   pointer-events: none;
 }
 
