@@ -331,7 +331,7 @@ function CommandActions({ suggestions, onChoose }) {
         </button>
       ))}
       <button type="button" disabled={!hasSuggestions} aria-label={showSuggestions ? "Hide suggested commands" : "Show suggested commands"} title={showSuggestions ? "Hide suggested commands" : "Show suggested commands"} aria-expanded={showSuggestions} aria-controls={showSuggestions ? suggestionsId : undefined} onClick={() => setExpanded(previous => !previous)}>
-        <img src="/cli/command-actions/suggestions.svg" width="24" height="24" alt="" />
+        <img src="/cli/command-actions/lamp.svg" width="24" height="24" alt="" />
       </button>
     </div>
       {showSuggestions && <CommandSuggestions id={suggestionsId} suggestions={suggestions} onChoose={onChoose} />}
