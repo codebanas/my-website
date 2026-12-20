@@ -285,6 +285,18 @@ export function AccountPreviewControls({ screen, onScreenChange, onShow, trigger
 
 const previewConfirmation = { email: "you@example.com", resendAt: 0 };
 
+function EmailAddressRow({ email, onEdit, disabled, comma = false }) {
+  return (
+    <div className={styles.emailAddressRow}>
+      <span><strong className={styles.confirmationAddress}>{email}</strong>{comma ? "," : ""}</span>
+      <button type="button" className={styles.editEmail} aria-label="Change email" title="Change email"
+        disabled={disabled} data-preview-interactive onClick={onEdit}>
+        <span aria-hidden="true" className={styles.editEmailIcon} />
+      </button>
+    </div>
+  );
+}
+
 function RecoveryStatus({ error = false }) {
   return (
     <header className={styles.recoveryStatus}>
@@ -736,7 +748,13 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
                 {recoveryView === "sent" ? "Check your email" : "Forgot your password?"}
               </h2>
               {recoveryView === "sent" ? (
-                <p role="status">If an account exists for <strong className={styles.confirmationAddress}>{isPreview ? previewConfirmation.email : resetEmail}</strong>, a reset link is on its way. Check spam too.</p>
+                <div className={styles.emailSummary}>
+                  <p>If an account exists for</p>
+                  <EmailAddressRow email={isPreview ? previewConfirmation.email : resetEmail} comma
+                    disabled={Boolean(pending)}
+                    onEdit={() => isPreview ? onPreviewScreenChange("forgot-password") : showRecoveryView("request")} />
+                  <p role="status">a reset link is on its way. Check spam too.</p>
+                </div>
               ) : (
                 <p>Enter the email address associated with your account and we’ll send you a reset link.</p>
               )}
@@ -745,9 +763,6 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
               <button type="button" className={styles.primary} disabled={Boolean(pending) || resetSeconds > 0} onClick={requestPasswordReset}>
                 {pending === "recovery" ? "Sending…" : resetSeconds > 0 ? `Resend in ${resetSeconds}s` : "Resend link"}
               </button>
-              <p className={styles.accountSwitch}>
-                <button type="button" disabled={Boolean(pending)} onClick={() => showRecoveryView("request")}>Use a different email</button>
-              </p>
             </> : (
               <form noValidate className={styles.form} onSubmit={event => { event.preventDefault(); requestPasswordReset(); }}>
                 <label htmlFor="account-email">Email</label>
@@ -796,15 +811,8 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
               <h2 id="account-title" ref={confirmationTitle} tabIndex={-1}>Check your email</h2>
               <div className={styles.emailSummary}>
                 <p>We sent a verification link to</p>
-                <div className={styles.emailAddressRow}>
-                  <strong className={styles.confirmationAddress}>{emailConfirmation.email}</strong>
-                  <button type="button" className={styles.editEmail} aria-label="Change email" title="Change email"
-                    disabled={Boolean(pending)} onClick={changeEmail}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="m14 6 4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20Z" />
-                    </svg>
-                  </button>
-                </div>
+                <EmailAddressRow email={emailConfirmation.email} disabled={Boolean(pending)}
+                  onEdit={() => isPreview ? onPreviewScreenChange("signup-email") : changeEmail()} />
               </div>
             </header>
             <div className={styles.confirmationActions}>

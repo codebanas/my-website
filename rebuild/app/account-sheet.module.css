@@ -424,6 +424,14 @@
   color: var(--color-muted-text);
 }
 
+.emailAddressRow > span { min-width: 0; overflow-wrap: anywhere; }
+.editEmailIcon {
+  width: 24px;
+  height: 24px;
+  display: block;
+  background: currentColor;
+  mask: url("/icons/email-edit.svg") center / auto no-repeat;
+}
 .editEmail:hover { color: var(--color-heading-text); }
 .confirmationActions { display: grid; gap: 16px; }
 .primary.resendLink {
