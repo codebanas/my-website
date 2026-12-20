@@ -402,15 +402,6 @@
 .body .recoveryCopy h2 { color: var(--color-text); font-weight: var(--heading-weight); }
 .body .recoveryCopy p { color: var(--color-secondary-text); }
 
-.body .recoverySignIn {
-  margin: 16px 0 0;
-  text-align: center;
-  font-size: var(--font-size-14);
-}
-
-.recoverySignIn a { color: var(--color-secondary-text); text-underline-offset: 2px; }
-.recoverySignIn a:hover, .recoverySignIn a:focus-visible { color: var(--color-heading-text); }
-
 .sheet[data-email-confirmation="true"] { --sheet-surface: var(--color-panel); }
 
 .emailSummary p { color: var(--color-muted-text); }
@@ -435,24 +426,14 @@
 
 .editEmail:hover { color: var(--color-heading-text); }
 .confirmationActions { display: grid; gap: 16px; }
-.primary.resendLink { background: var(--sheet-surface); border-color: var(--secondary-button-border); color: var(--color-text); }
+.primary.resendLink {
+  background: color-mix(in srgb, var(--color-text) 3%, var(--sheet-surface));
+  border-color: var(--secondary-button-border);
+  color: var(--color-text);
+  text-decoration: none;
+}
 .primary.resendLink:enabled:hover { background: var(--color-surface-hover); }
-.sheet .resendLink:disabled { cursor: default; }
-
-.body .confirmationSignIn {
-  margin: 20px 0 0;
-  text-align: center;
-  font-size: var(--font-size-14);
-  color: var(--color-secondary-text);
-}
-
-.confirmationSignIn a {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.confirmationSignIn a:hover, .confirmationSignIn a:focus-visible { color: var(--color-heading-text); }
+.sheet .resendLink:disabled { cursor: default; color: var(--color-subtle-text); }
 
 /* Theme switch is available on both Editor surfaces. */
 .themeControl {
@@ -543,7 +524,7 @@
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.resendTextLink, .retryCode {
+.retryCode {
   justify-self: center;
   border: 0;
   background: transparent;
@@ -553,7 +534,6 @@
   text-underline-offset: 4px;
   padding: 8px;
 }
-.resendTextLink:disabled { text-decoration: none; }
 .welcomeCode { display: grid; justify-items: center; }
 .profileCodeBadge {
   box-sizing: border-box;
@@ -565,8 +545,8 @@
   place-items: center;
   vertical-align: middle;
   overflow: hidden;
-  background: color-mix(in srgb, var(--color-vayn-accent) 20%, transparent);
-  border: 1px solid var(--color-vayn-accent);
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+  border: 1px solid var(--secondary-button-border);
   border-radius: 999px;
   color: var(--color-heading-text);
   font: var(--weight-medium) var(--font-size-20) / 1 var(--font-geist-sans);

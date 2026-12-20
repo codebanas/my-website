@@ -729,7 +729,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
               setConfirmation("");
               showRecoveryView("request");
             }}>Request a new link</button>
-            <p className={styles.recoverySignIn}><a href="/sign-in">Back to sign in</a></p>
+            <p className={styles.accountSwitch}><a href="/sign-in">Back to sign in</a></p>
           </> : recoveryView ? <>
             <header>
               <h2 id="account-title" ref={resetTitle} tabIndex={-1}>
@@ -810,12 +810,12 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
             </header>
             <div className={styles.confirmationActions}>
               <button type="button" className={styles.primary} onClick={openInbox}>Open email</button>
-              <button type="button" className={styles.resendTextLink}
+              <button type="button" className={`${styles.primary} ${styles.resendLink}`}
                 disabled={Boolean(pending) || resendSeconds > 0} onClick={resendConfirmation}>
                 {pending === "resend" ? "Sending…" : resendSeconds > 0 ? `Resend in ${resendSeconds}s` : "Resend link"}
               </button>
             </div>
-            <p className={styles.confirmationSignIn}>
+            <p className={styles.accountSwitch}>
               <a href="/sign-in" onClick={event => switchMode(event, "login")}>Back to sign in</a>
             </p>
             {error && <div className={styles.errorNotice} role="alert"><StatusBadge variant="error" label="Error" /><p className={styles.error}>{error}</p></div>}
