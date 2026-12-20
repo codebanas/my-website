@@ -1,0 +1,35 @@
+.badge {
+  --badge-accent: var(--color-feedback-accent);
+  --badge-fill: 12%;
+  --badge-border: 36%;
+  --badge-ink: var(--badge-accent);
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px 12px;
+  border: 1px solid color-mix(in srgb, var(--badge-accent) var(--badge-border), transparent);
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--badge-accent) var(--badge-fill), transparent);
+  color: var(--badge-ink);
+  font-size: var(--font-size-12);
+  font-weight: var(--weight-medium);
+  line-height: 16px;
+  text-align: left;
+}
+.badge > svg { flex: none; }
+.badge > span { min-width: 0; overflow-wrap: anywhere; }
+.badge[data-variant="success"] {
+  --badge-accent: var(--color-vayn-accent);
+  --badge-fill: 20%;
+  --badge-border: 100%;
+}
+.badge[data-variant="error"] { --badge-accent: var(--color-error-accent); }
+:global([data-theme="light"]) .badge {
+  --badge-ink: color-mix(in srgb, var(--neutral-black) 72%, var(--badge-accent));
+}
+:global([data-theme="dark"]) .badge {
+  --badge-ink: var(--badge-accent);
+}

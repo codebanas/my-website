@@ -133,7 +133,7 @@
   width: min(320px, calc(100% - 48px));
   justify-self: center;
   align-self: center;
-  padding: 64px 0 48px;
+  padding: 80px 0 48px;
 }
 
 .body header {
@@ -536,7 +536,7 @@
 }
 
 .body { position: relative; }
-.body[data-morph-state="confirmation"], .body[data-morph-state="verified"], .body[data-morph-state="success"], .body[data-morph-state="error"] {
+.body[data-morph-state="confirmation"], .body[data-morph-state="verified"], .body[data-morph-state="success"], .body[data-morph-state="warning"], .body[data-morph-state="badges"] {
   animation: account-state-in 320ms ease both;
 }
 @keyframes account-state-in {
@@ -592,35 +592,17 @@
   .profileCodeLabel { animation: none; opacity: 0; }
 }
 
-/* A tinted outer status container surrounds the unchanged account surface. */
-.sheet[data-status] {
-  --status-accent: var(--color-vayn-accent);
-  --status-fill: color-mix(in srgb, var(--status-accent) 20%, var(--sheet-surface));
-  --status-border: color-mix(in srgb, var(--status-accent) 48%, var(--sheet-surface));
-  --status-label: var(--status-accent);
-  border-color: var(--status-border);
-  background: var(--status-fill);
+
+/* Compact shared status badges, centered above the account headings. */
+.headingBadge { justify-self: center; margin-bottom: 12px; }
+.badgeExamples {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--surface-dark);
 }
-.sheet[data-status="error"] { --status-accent: var(--color-error-accent); }
-.sheet[data-theme="light"][data-status] {
-  --status-label: color-mix(in srgb, var(--neutral-black) 68%, var(--status-accent));
-}
-.statusBar {
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 8px 20px;
-  color: var(--status-label);
-  font: var(--weight-medium) var(--font-size-14) / 20px var(--font-geist-sans);
-}
-.sheet[data-status] .layout {
-  box-sizing: border-box;
-  background: var(--sheet-surface);
-  border: var(--surface-border);
-  border-radius: 24px;
-}
-.sheet[data-status] .body { padding-top: 56px; }
-@media (max-width: 760px) {
-  .sheet[data-status] .layout { border-radius: 24px 24px 0 0; }
-}
+.errorNotice { display: grid; justify-items: start; gap: 8px; margin-top: 16px; }
+.body .errorNotice p { margin: 0; }
+.fieldBadge { display: flex; width: fit-content; margin-bottom: 8px; }

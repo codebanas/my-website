@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import styles from "./account-sheet.module.css";
+import StatusBadge from "./status-badge";
 
 const authUrl = "https://mzfeyfnshuvtscfqwtud.supabase.co/auth/v1";
 const publicKey = "sb_publishable_E7jf_ZXQvNl7ul_kPgsooQ_jo2EpEpK";
@@ -246,6 +247,7 @@ const previewScreens = {
   "reset-password": "Sign in · Reset password",
   "expired-reset": "Sign in · Reset link expired",
   "password-updated": "Sign in · Password updated",
+  "status-badges": "Status badges · All variants",
 };
 
 export function AccountPreviewControls({ screen, onScreenChange, onShow, triggerEnabled, onTriggerChange, onLighting, lightingPanel, popupTheme }) {
@@ -286,6 +288,7 @@ const previewConfirmation = { email: "you@example.com", resendAt: 0 };
 function RecoveryStatus({ error = false }) {
   return (
     <header className={styles.recoveryStatus}>
+      <StatusBadge variant={error ? "warning" : "success"} label={error ? "Link expired" : "Success"} className={styles.headingBadge} />
       <div className={styles.recoveryCopy}>
         <h2 id="account-title" tabIndex={-1}>{error ? "Reset link expired" : "Password updated"}</h2>
         <p>{error ? "This password reset link is invalid or has expired." : "Your new password is ready to use."}</p>
@@ -362,8 +365,8 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
     : liveRecoveryView;
   const [error, setError] = useState(serverError);
   const [fieldErrors, setFieldErrors] = useState({});
-  const status = welcome || passwordReset ? "success" : recoveryView === "expired" || showUnavailableLink ? "error" : undefined;
-  const stage = welcome ? "verified" : status || (emailConfirmation && !showUnavailableLink && !recoveryView ? "confirmation" : "entry");
+  const badgePreview = previewScreen === "status-badges";
+  const stage = badgePreview ? "badges" : welcome ? "verified" : passwordReset ? "success" : recoveryView === "expired" || showUnavailableLink ? "warning" : (emailConfirmation && !showUnavailableLink && !recoveryView ? "confirmation" : "entry");
 
   useLayoutEffect(() => {
     const sheet = dialog.current;
@@ -589,7 +592,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
 
   function fieldMessage(field) {
     if (!fieldErrors[field]) return null;
-    return <p id={`account-${field}-error`} className={styles.fieldError} role="alert">{fieldErrors[field]}</p>;
+    return <p id={`account-${field}-error`} className={styles.fieldError} role="alert">{fieldErrors[field] === "The email or password is incorrect." && <StatusBadge variant="error" label="Invalid credentials" className={styles.fieldBadge} />}{fieldErrors[field]}</p>;
   }
 
   async function submit() {
@@ -676,7 +679,6 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
 
   return (
     <dialog ref={dialog} className={styles.sheet} data-theme={popupTheme?.theme || "light"} aria-labelledby="account-title" data-closing={closing}
-      data-status={status}
       data-recovery-status={recoveryView === "expired" || passwordReset || undefined}
       data-email-confirmation={Boolean(emailConfirmation && !showUnavailableLink && !recoveryView && !passwordReset) || undefined}
       onAnimationEnd={event => { if (closing && event.target === event.currentTarget) onClose(); }}
@@ -685,7 +687,6 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
         <AccountPreviewControls screen={previewScreen} onScreenChange={onPreviewScreenChange} popupTheme={popupTheme} />
       </div>}
       <div ref={layoutRef} className={styles.sheetContent}>
-      {status && <div className={styles.statusBar}>{status === "success" ? "Success" : "Error"}</div>}
       <div className={styles.layout}>
         <div className={styles.modalHeader}>
           <button type="button" className={styles.close} onClick={dismiss} aria-label="Close account window">
@@ -702,8 +703,16 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
             event.preventDefault();
             event.stopPropagation();
           } : undefined}>
-          {welcome ? <>
+          {badgePreview ? <>
+            <header><h2 id="account-title" tabIndex={-1}>Status badges</h2></header>
+            <div className={styles.badgeExamples} data-theme="dark">
+              <StatusBadge variant="warning" label="Link expired" />
+              <StatusBadge variant="success" label="Email verified" />
+              <StatusBadge variant="error" label="Something went wrong" />
+            </div>
+          </> : welcome ? <>
             <header className={styles.welcomeHeader}>
+              <StatusBadge variant="success" label="Email verified" className={styles.headingBadge} />
               <h2 id="account-title" ref={welcomeTitle} tabIndex={-1}>You’re in.</h2>
               <p>Your email is verified. You can also find your personal code in the typebox.</p>
             </header>
@@ -752,7 +761,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
                 </button>
               </form>
             )}
-            {error && <p className={styles.error} role="alert">{error}</p>}
+            {error && <div className={styles.errorNotice} role="alert"><StatusBadge variant="error" label="Error" /><p className={styles.error}>{error}</p></div>}
             <p className={styles.accountSwitch}>
               <button type="button" disabled={Boolean(pending)} onClick={() => {
                 if (recoverySession || resetLinkUnavailable) window.location.assign("/sign-in");
@@ -768,6 +777,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
             }}>Continue to Codebanas</button>
           </> : showUnavailableLink ? <>
             <header>
+              <StatusBadge variant="warning" label="Link expired" className={styles.headingBadge} />
               <h2 id="account-title" tabIndex={-1}>Link already used or expired</h2>
               <p>This verification link can’t be used again. Sign in to access your account.</p>
             </header>
@@ -808,7 +818,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
             <p className={styles.confirmationSignIn}>
               <a href="/sign-in" onClick={event => switchMode(event, "login")}>Back to sign in</a>
             </p>
-            {error && <p className={styles.error} role="alert">{error}</p>}
+            {error && <div className={styles.errorNotice} role="alert"><StatusBadge variant="error" label="Error" /><p className={styles.error}>{error}</p></div>}
             {message && <p className={styles.confirmation} role="status">{message}</p>}
           </> : <>
           <header>
@@ -848,7 +858,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
                 : signIn ? "Sign in" : "Continue"}
             </button>
           </form>
-          {error && <p className={styles.error} role="alert">{error}</p>}
+          {error && <div className={styles.errorNotice} role="alert"><StatusBadge variant="error" label="Error" /><p className={styles.error}>{error}</p></div>}
           {message && <p className={styles.confirmation} role="status">{message}</p>}
           {recoverySession && <p className={styles.accountSwitch}><a href="/sign-in">Back to sign in</a></p>}
           {!recoverySession && <>
