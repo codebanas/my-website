@@ -242,6 +242,7 @@ const previewScreens = {
   "verified-welcome": "Sign up · You’re in",
   "unavailable-link": "Sign up · Verification link used or expired",
   "login-email": "Sign in · Email and password",
+  "login-existing": "Sign in · Existing account",
   "forgot-password": "Sign in · Forgot password",
   "recovery-sent": "Sign in · Reset link sent",
   "reset-password": "Sign in · Reset password",
@@ -336,12 +337,14 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
   const previewPicker = useRef(null);
   const [closing, setClosing] = useState(false);
   const [email, setEmail] = useState("");
+  const [existingAccountEmail, setExistingAccountEmail] = useState("");
   const isPreview = Boolean(previewScreen);
   const welcome = isPreview ? previewScreen === "verified-welcome" : verifiedWelcome;
   const displayCode = isPreview ? "K7M4Q" : profileCode;
   const welcomeTitle = useRef(null);
   const recoverySession = isPreview ? previewScreen === "reset-password" : liveRecoverySession;
   const signIn = !recoverySession && (isPreview ? previewScreen.startsWith("login-") : initialSignIn);
+  const existingAccount = signIn && (isPreview ? previewScreen === "login-existing" : Boolean(existingAccountEmail) && email.trim() === existingAccountEmail);
   const previousMode = useRef(signIn);
   const passwordStep = Boolean(recoverySession);
   const [livePasswordReset, setPasswordReset] = useState(false);
@@ -432,6 +435,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
   useEffect(() => {
     if (isPreview || previousMode.current === signIn) return;
     previousMode.current = signIn;
+    if (!signIn) setExistingAccountEmail("");
     setRecoveryView(null);
     setFieldErrors({});
     setPassword("");
@@ -441,6 +445,16 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
     setError("");
     setMessage("");
   }, [signIn, isPreview]);
+
+  useEffect(() => {
+    if (!existingAccount) return;
+    if (isPreview) {
+      setPassword("");
+      setConfirmation("");
+    } else {
+      dialog.current?.querySelector("#account-title")?.focus({ preventScroll: true });
+    }
+  }, [existingAccount, isPreview]);
 
   useEffect(() => {
     if (isPreview) return;
@@ -676,7 +690,19 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
           break;
         case "user_already_exists":
         case "email_exists":
-          reportFields({ email: "An account already uses this email. Sign in instead." });
+          if (!signIn && !recoverySession) {
+            const address = email.trim();
+            setEmail(address);
+            setExistingAccountEmail(address);
+            setPassword("");
+            setConfirmation("");
+            setFieldErrors({});
+            localStorage.removeItem(confirmationKey);
+            setEmailConfirmation(null);
+            onModeChange("login");
+          } else {
+            reportFields({ email: "An account already uses this email. Sign in instead." });
+          }
           break;
         case "email_not_confirmed":
           reportFields({ email: "Verify your email before you sign in." });
@@ -831,13 +857,15 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
           <header>
             <h2 id="account-title" tabIndex={-1}>{recoverySession ? "Reset your password" : signIn ? "Sign in to Codebanas" : "Welcome to Codebanas"}</h2>
             <p>{recoverySession ? "Use at least 8 characters to secure your account."
-              : signIn ? "Enter your email and password to sign in." : "Sign up to get started."}</p>
+              : existingAccount ? "This email is already associated with an account. Sign in to continue."
+               : signIn ? "Enter your email and password to sign in." : "Sign up to get started."}</p>
           </header>
           <form noValidate className={styles.form} onSubmit={event => { event.preventDefault(); if (isPreview && !signIn && !recoverySession) onPreviewScreenChange("confirm-email"); else submit(); }}>
             {!recoverySession && <>
             <label htmlFor="account-email">Email</label>
             <input ref={emailField} id="account-email" name="email" type="email" autoComplete={signIn ? "username" : "email"} placeholder="Enter your email" maxLength={254}
-              required {...fieldProps("email")} value={email} onChange={event => { setEmail(event.target.value); clearFieldError("email"); }} />
+              required {...fieldProps("email")} value={isPreview && existingAccount ? previewConfirmation.email : email} readOnly={isPreview && existingAccount}
+               onChange={event => { setEmail(event.target.value); setExistingAccountEmail(""); clearFieldError("email"); }} />
             {fieldMessage("email")}
             </>}
               <label htmlFor="account-password">{recoverySession ? "New password" : "Password"}</label>
