@@ -242,7 +242,10 @@ function revealValidationTarget(element) {
   if (!region) return;
   const frame = region.getBoundingClientRect();
   const bounds = element.getBoundingClientRect();
-  const top = frame.top + 4;
+  // The nav is an overlay now, so keep interactive fields below it when visible.
+  const nav = document.querySelector('nav[aria-label="Main navigation"]');
+  const navVisible = nav && getComputedStyle(nav.closest("header")).visibility === "visible";
+  const top = Math.max(frame.top + 4, navVisible ? nav.getBoundingClientRect().bottom + 8 : frame.top + 4);
   const composer = region.closest(`.${styles.dock}`)?.querySelector(`.${styles.composer}`);
   const composerTop = composer?.getClientRects().length ? composer.getBoundingClientRect().top : frame.bottom;
   const bottom = Math.min(frame.bottom, composerTop) - 12;
@@ -851,7 +854,7 @@ function OnboardingScreen({ definition, formRef, onComplete, active, onSuggest }
     const activeStep = activeStepRef.current;
     const region = activeStep?.closest(`.${styles.results}`);
     if (region) region.scrollTo({
-      top: region.scrollTop + activeStep.getBoundingClientRect().top - region.getBoundingClientRect().top,
+      top: region.scrollTop + activeStep.getBoundingClientRect().top - region.getBoundingClientRect().top - (Number.parseFloat(getComputedStyle(region).scrollPaddingBlockStart) || 0),
       behavior: reducedMotion ? "instant" : "smooth",
     });
   }, [stepIndex, headingVisible]);

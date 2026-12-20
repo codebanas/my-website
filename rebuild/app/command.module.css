@@ -509,7 +509,7 @@
 .dock[data-results="true"] {
   box-sizing: border-box;
   position: fixed;
-  inset-block: calc(var(--command-results-top) + var(--visual-viewport-top, 0px)) var(--dock-bottom);
+  inset-block: var(--visual-viewport-top, 0px) var(--dock-bottom);
   min-height: 0;
   max-height: none;
   overflow: hidden;
@@ -540,9 +540,11 @@
   overflow-y: auto;
   overscroll-behavior-y: contain;
   scrollbar-width: none;
+  /* The initial clearance scrolls away instead of creating a hard top clip. */
+  --results-end-space: calc(max(0px, var(--composer-overlap-height, 116px) - var(--results-clip-inset)) + var(--results-rest-gap));
   padding-inline: 16px;
-  padding-block-end: calc(max(0px, var(--composer-overlap-height, 116px) - var(--results-clip-inset)) + var(--content-group-gap));
-  scroll-padding-block: 4px var(--composer-overlap-height, 116px);
+  padding-block: var(--command-results-top) var(--results-end-space);
+  scroll-padding-block: var(--command-results-top) var(--results-end-space);
 }
 
 .dock[data-results-editing][data-results="true"] .results {
@@ -1031,7 +1033,7 @@
   }
 
   :global(html[data-mobile-keyboard="true"]) .dock[data-results="true"][data-menu-open="false"] {
-    --keyboard-dock-clearance: var(--command-results-top);
+    --keyboard-dock-clearance: 0px;
   }
 
   :global(html[data-mobile-keyboard="true"]) .dock[data-welcome="true"][data-menu-open="false"] {

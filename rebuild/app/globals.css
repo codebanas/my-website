@@ -57,6 +57,7 @@
   --typebox-surface: color-mix(in srgb, var(--typebox-tint) var(--typebox-fill-opacity), transparent);
   --typebox-blur: 20px;
   --results-clip-inset: 16px;
+  --results-rest-gap: var(--command-section-gap);
   --color-surface-raised: var(--surface-dark);
   --color-surface-pill: color-mix(in srgb, var(--neutral-white) 9%, var(--dark));
   --color-surface-control: color-mix(in srgb, var(--neutral-white) 10%, var(--dark));
