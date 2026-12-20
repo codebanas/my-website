@@ -322,6 +322,7 @@ function CommandActions({ suggestions, onChoose, currentCommand }) {
   const hasOpened = useRef(false);
   const groupRef = useRef(null);
   const restAfterToggle = useRef(false);
+  const suggestionScroll = useRef({ moved: false, originalTop: 0 });
   const suggestionsId = useId();
   const hasSuggestions = Array.isArray(suggestions) && suggestions.length > 0;
   const showSuggestions = currentCommand && expanded && hasSuggestions;
@@ -334,9 +335,16 @@ function CommandActions({ suggestions, onChoose, currentCommand }) {
     const composer = region?.closest(`.${styles.dock}`)?.querySelector(`.${styles.composer}`);
     if (!group || !region || !composer?.getClientRects().length) return;
 
-    // The explicit suggestions toggle owns the scroll position, rather than the
-    // command-typing auto-follow observer. Keep the same resting gap in both states.
+    // Stop automatic command following even if the suggestions already fit.
     region.dispatchEvent(new Event("command-suggestions-rest"));
+    const scrollState = suggestionScroll.current;
+    if (showSuggestions) {
+      scrollState.moved = false;
+      scrollState.originalTop = getResultsScroller(region).scrollTop;
+    } else if (!scrollState.moved) {
+      return;
+    }
+
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let frame = 0;
     const started = performance.now();
@@ -345,14 +353,25 @@ function CommandActions({ suggestions, onChoose, currentCommand }) {
       const scroller = getResultsScroller(region);
       const current = scroller.scrollTop;
       const gap = Number.parseFloat(getComputedStyle(region).getPropertyValue("--results-rest-gap")) || 32;
-      const desiredBottom = composer.getBoundingClientRect().top - gap;
-      const delta = group.getBoundingClientRect().bottom - desiredBottom;
-      const max = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
-      const target = Math.min(max, Math.max(0, current + delta));
-      const distance = target - current;
+      const composerTop = composer.getBoundingClientRect().top;
+      const groupBottom = group.getBoundingClientRect().bottom;
       const elapsed = performance.now() - started;
 
-      // Follow the first reveal as its height expands, then finish at the resting gap.
+      // Leave the scroll position untouched unless expanded suggestions actually
+      // cross the top edge of the typebox. Wait for the first reveal to expand.
+      if (showSuggestions && !scrollState.moved && groupBottom <= composerTop) {
+        if (!reducedMotion && elapsed < 560) frame = requestAnimationFrame(restSuggestions);
+        return;
+      }
+
+      const max = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+      const target = Math.min(max, Math.max(0, showSuggestions
+        ? current + groupBottom - (composerTop - gap)
+        : scrollState.originalTop));
+      const distance = target - current;
+      if (showSuggestions && Math.abs(distance) > 1) scrollState.moved = true;
+
+      // Follow a reveal that overlaps the typebox; undo only that auto-scroll on close.
       if (reducedMotion || elapsed >= 560 || Math.abs(distance) <= 1) {
         scroller.scrollTo({ top: target, behavior: "instant" });
       } else {
@@ -366,13 +385,18 @@ function CommandActions({ suggestions, onChoose, currentCommand }) {
       frame = 0;
     }
 
+    function stopOnUserScroll() {
+      stop();
+      scrollState.moved = false;
+    }
+
     restSuggestions();
-    window.addEventListener("wheel", stop, { passive: true });
-    window.addEventListener("touchmove", stop, { passive: true });
+    window.addEventListener("wheel", stopOnUserScroll, { passive: true });
+    window.addEventListener("touchmove", stopOnUserScroll, { passive: true });
     return () => {
       stop();
-      window.removeEventListener("wheel", stop);
-      window.removeEventListener("touchmove", stop);
+      window.removeEventListener("wheel", stopOnUserScroll);
+      window.removeEventListener("touchmove", stopOnUserScroll);
     };
   }, [showSuggestions]);
 
