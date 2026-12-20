@@ -539,6 +539,7 @@
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior-y: contain;
+  scrollbar-width: none;
   padding-inline: 16px;
   padding-block-end: calc(max(0px, var(--composer-overlap-height, 116px) - var(--results-clip-inset)) + var(--content-group-gap));
   scroll-padding-block: 4px var(--composer-overlap-height, 116px);
@@ -557,12 +558,10 @@
   min-width: 0;
 }
 
+.results::-webkit-scrollbar { display: none; }
+
 @media (max-width: 1024px) {
-  .results {
-    padding-inline: 0;
-    scrollbar-width: none;
-  }
-  .results::-webkit-scrollbar { display: none; }
+  .results { padding-inline: 0; }
 }
 
 .menu:not([hidden]) + .results {
