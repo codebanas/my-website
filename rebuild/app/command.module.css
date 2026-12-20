@@ -943,7 +943,7 @@
 }
 
 .commandSuggestions {
-  border-block-start: var(--surface-border);
+  border-block-start: 1px solid var(--color-control-border);
   padding-block-start: 12px;
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
