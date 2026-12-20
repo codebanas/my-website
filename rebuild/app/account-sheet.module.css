@@ -145,7 +145,10 @@
 }
 .body header p { margin: 0; }
 .body header p, .note { color: var(--color-muted-text); font-weight: var(--weight-regular); }
-.form { display: grid; gap: 8px; }
+.form, .fields, .field { display: grid; min-width: 0; }
+.form { gap: var(--form-action-gap); }
+.fields { gap: var(--form-field-gap); }
+.field { gap: var(--field-label-gap); }
 
 .form input, .primary {
   box-sizing: border-box;
@@ -163,8 +166,6 @@
 .sheet button:disabled { cursor: wait; color: var(--color-subtle-text); }
 .sheet :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
-.form input + label { margin-top: 8px; }
-.form .primary { margin-top: 12px; }
 .form label { font-size: var(--font-size-12); line-height: 16px; font-weight: var(--weight-medium); }
 .form input { min-width: 0; height: 44px; padding: 0 12px; background: var(--control-surface); color: var(--color-text); }
 .form input:-webkit-autofill {
@@ -305,10 +306,6 @@
   line-height: 16px;
 }
 
-.form .fieldError + label {
-  margin-top: 8px;
-}
-
 .previewControls {
   display: flex;
   flex-wrap: wrap;
@@ -388,7 +385,6 @@
 .eyeIcon[data-visible="true"] {
   mask-image: url("/icons/password-view.svg");
 }
-.form .passwordControl + label { margin-top: 8px; }
 .passwordControl input::-ms-reveal { display: none; }
 
 .sheet[data-recovery-status="true"] { --sheet-surface: var(--color-panel); }
@@ -493,14 +489,6 @@
   margin-bottom: 40px;
 }
 
-.body[data-entry-screen="true"] .form {
-  gap: 12px;
-}
-
-.body[data-entry-screen="true"] .form .primary {
-  margin-top: 16px;
-}
-
 .body[data-entry-screen="true"] .accountSwitch {
   margin-top: 24px;
 }
@@ -518,11 +506,6 @@
   }
 }
 
-
-.body[data-entry-screen="true"] .form .passwordControl + label,
-.body[data-entry-screen="true"] .form .fieldError + label {
-  margin-top: 8px;
-}
 
 .body { position: relative; }
 .body[data-morph-state="confirmation"], .body[data-morph-state="verified"], .body[data-morph-state="success"], .body[data-morph-state="warning"], .body[data-morph-state="badges"] {

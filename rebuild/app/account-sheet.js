@@ -790,12 +790,14 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
               </button>
             </> : (
               <form noValidate className={styles.form} onSubmit={event => { event.preventDefault(); requestPasswordReset(); }}>
+                <div className={styles.field}>
                 <label htmlFor="account-email">Email</label>
                 <input ref={emailField} id="account-email" name="email" type="email" autoComplete="email" required
                   placeholder="Enter your email" maxLength={254} readOnly={Boolean(pending)}
                   {...fieldProps("email")} value={isPreview ? previewConfirmation.email : resetEmail}
                   onChange={event => { setResetEmail(event.target.value); clearFieldError("email"); }} />
                 {fieldMessage("email")}
+                </div>
                 <button className={styles.primary} disabled={Boolean(pending)} aria-busy={pending === "recovery"}>
                   {pending === "recovery" ? "Sending…" : "Send reset link"}
                 </button>
@@ -860,13 +862,15 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
                : signIn ? "Enter your email and password to sign in." : "Sign up to get started."}</p>
           </header>
           <form noValidate className={styles.form} onSubmit={event => { event.preventDefault(); if (isPreview && !signIn && !recoverySession) onPreviewScreenChange("confirm-email"); else submit(); }}>
-            {!recoverySession && <>
+            <div className={styles.fields}>
+            {!recoverySession && <div className={styles.field}>
             <label htmlFor="account-email">Email</label>
             <input ref={emailField} id="account-email" name="email" type="email" autoComplete={signIn ? "username" : "email"} placeholder="Enter your email" maxLength={254}
               required {...fieldProps("email")} value={isPreview && existingAccount ? previewConfirmation.email : email} readOnly={isPreview && existingAccount}
                onChange={event => { setEmail(event.target.value); setExistingAccountEmail(""); clearFieldError("email"); }} />
             {fieldMessage("email")}
-            </>}
+            </div>}
+              <div className={styles.field}>
               <label htmlFor="account-password">{recoverySession ? "New password" : "Password"}</label>
               <div className={styles.passwordControl}>
               <input ref={passwordField} id="account-password" name="password" type={showNewPassword ? "text" : "password"} autoComplete={signIn ? "current-password" : "new-password"}
@@ -876,7 +880,8 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
                 onToggle={() => setShowNewPassword(value => !value)} />
               </div>
               {fieldMessage("password")}
-              {recoverySession && <>
+              </div>
+              {recoverySession && <div className={styles.field}>
               <label htmlFor="account-confirm-password">Confirm password</label>
               <div className={styles.passwordControl}>
               <input ref={confirmPasswordField} id="account-confirm-password" name="confirm-password" type={showConfirmPassword ? "text" : "password"} autoComplete="new-password"
@@ -886,7 +891,8 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
                 onToggle={() => setShowConfirmPassword(value => !value)} />
               </div>
               {fieldMessage("confirm-password")}
-              </>}
+              </div>}
+            </div>
             <button className={styles.primary} data-preview-interactive={isPreview && !signIn && !recoverySession || undefined} disabled={Boolean(pending)}>
               {pending === "email" ? "Please wait…" : recoverySession ? "Update password"
                 : signIn ? "Sign in" : "Sign up"}
