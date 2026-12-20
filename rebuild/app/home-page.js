@@ -535,7 +535,6 @@ function GuideScreen({ definition, active, formRef, onSuggest }) {
                 <strong>{typedLabel}</strong>
                 {typedField.endsWith("]") ? (
                   <span className={styles.bracketField}>
-                    <span aria-hidden="true">[</span>
                     <input
                   ref={name === "card_number" ? cardNumberRef : undefined}
                   type={type}
@@ -554,9 +553,8 @@ function GuideScreen({ definition, active, formRef, onSuggest }) {
                     }));
                   }}
                 />
-                    <span aria-hidden="true">]</span>
                   </span>
-                ) : <span className={styles.partialField}>{typedField}</span>}
+                ) : <InlineFieldPreview text={typedField} />}
               </label>
               {error && <CliError id={errorId} text={error} />}
               </div>
@@ -653,6 +651,12 @@ function getFieldIssue(input, label, copy) {
   return validity.valid ? null : { message: copy.invalidValue };
 }
 
+function InlineFieldPreview({ text }) {
+  const value = text.trimStart();
+  if (!value.startsWith("[")) return null;
+  return <span className={styles.inlineFieldValue} aria-hidden="true">{value.slice(1)}</span>;
+}
+
 function BirthDateField({ field, error, onError, onEdit, birthDateParts }) {
   const errorId = useId();
 
@@ -668,7 +672,6 @@ function BirthDateField({ field, error, onError, onEdit, birthDateParts }) {
                 {index > 0 && <span className={styles.partialField} aria-hidden="true">/</span>}
                 {partText.endsWith("]") ? (
                   <span className={styles.bracketField}>
-                    <span aria-hidden="true">[</span>
                     <input
                       id={`signup-bday-${part.name}`}
                       name={part.name}
@@ -678,6 +681,7 @@ function BirthDateField({ field, error, onError, onEdit, birthDateParts }) {
                       autoComplete={`bday-${part.name}`}
                       inputMode="numeric"
                       maxLength={part.placeholder.length}
+                      size={part.placeholder.length}
                       placeholder={part.placeholder}
                       required
                       onInput={() => {
@@ -685,9 +689,8 @@ function BirthDateField({ field, error, onError, onEdit, birthDateParts }) {
                         onEdit();
                       }}
                     />
-                    <span aria-hidden="true">]</span>
                   </span>
-                ) : <span className={styles.partialField} aria-hidden="true">{partText.trimStart()}</span>}
+                ) : <InlineFieldPreview text={partText} />}
               </Fragment>
             );
           })}
@@ -762,7 +765,6 @@ function ProfileField({ field, error, onError, onEdit }) {
         <strong>{field.typedLabel}</strong>
         {field.typedValue.endsWith("]") ? (
           <span className={styles.bracketField}>
-            <span aria-hidden="true">[</span>
             <input
               id={`signup-${field.autoComplete ?? field.name}-${field.name}`}
               name={field.name}
@@ -783,9 +785,8 @@ function ProfileField({ field, error, onError, onEdit }) {
               onBlur={handleBlur}
               onCompositionEnd={type === "text" ? capitalizeFirstLetter : type === "tel" ? handleInput : undefined}
             />
-            <span aria-hidden="true">]</span>
           </span>
-        ) : <span className={styles.partialField}>{field.typedValue.trimStart()}</span>}
+        ) : <InlineFieldPreview text={field.typedValue} />}
       </label>
       {error && <CliError id={errorId} text={error} />}
     </div>
@@ -979,7 +980,7 @@ function OnboardingScreen({ definition, formRef, onComplete, active, onSuggest }
               {field.values.map((value, index) => (
                 <Fragment key={index}>
                   {index > 0 && <span className={styles.partialField}> / </span>}
-                  [{value}]
+                  <span className={styles.inlineFieldValue}>{value}</span>
                 </Fragment>
               ))}
             </p>
@@ -1018,7 +1019,7 @@ function OnboardingScreen({ definition, formRef, onComplete, active, onSuggest }
             {endingText}
           </p>
         )}
-        {complete && <p><strong>{definition.completedPasswordLabel}</strong> [{definition.completedPasswordMask}]</p>}
+        {complete && <p><strong>{definition.completedPasswordLabel}</strong> <span className={styles.inlineFieldValue}>{definition.completedPasswordMask}</span></p>}
       </form>
       {finished && <CommandActions suggestions={definition.suggestions} onChoose={onSuggest} currentCommand={active} />}
     </section>

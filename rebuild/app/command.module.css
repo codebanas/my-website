@@ -641,22 +641,37 @@
   gap: 4px;
 }
 
-.profileFields label,
-.bracketField {
+.profileFields label {
   display: flex;
   align-items: baseline;
-}
-
-.profileFields label {
   flex-wrap: wrap;
   gap: 4px;
 }
 
-.bracketField {
+/* Compact inline CLI fields share the typebox surface and neutral border tokens. */
+.bracketField,
+.inlineFieldValue {
+  box-sizing: border-box;
   min-width: 0;
   max-width: 100%;
+  padding: 0 4px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 4px;
+  background: var(--surface-dark);
+  color: var(--color-text);
+  font-size: var(--font-size-14);
+  font-weight: var(--weight-regular);
+  line-height: 20px;
 }
-
+.bracketField {
+  display: inline-flex;
+  align-items: center;
+}
+.inlineFieldValue {
+  display: inline-block;
+  vertical-align: baseline;
+  overflow-wrap: anywhere;
+}
 .bracketField input {
   field-sizing: content;
   min-width: 1ch;
@@ -668,6 +683,13 @@
   color: inherit;
   font: inherit;
   letter-spacing: inherit;
+}
+.bracketField input::placeholder {
+  color: var(--color-field-placeholder);
+  opacity: 1;
+}
+.bracketField:focus-within {
+  border-color: var(--neutral-focus);
 }
 
 .commandChip {
@@ -705,10 +727,6 @@
   border-radius: 4px;
   text-decoration: underline;
   cursor: pointer;
-}
-
-.bracketField input:focus {
-  background: var(--background-interactive-hover);
 }
 
 .cliError {
