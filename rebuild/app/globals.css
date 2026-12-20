@@ -18,9 +18,17 @@
   --color-subtle-text: color-mix(in srgb, var(--neutral-white) 70%, transparent);
   --color-field-placeholder: color-mix(in srgb, var(--neutral-white) 60%, transparent);
   --field-icon-size: 20px;
-  --field-label-gap: 8px;
-  --form-field-gap: 16px;
-  --form-action-gap: 24px;
+  /* Shared four-point rhythm: tight within a group, roomier between groups. */
+  --heading-line-height: 24px;
+  --heading-group-gap: 4px;
+  --content-item-gap: 8px;
+  --content-field-gap: 12px;
+  --content-group-gap: 16px;
+  --content-section-gap: 24px;
+  --command-section-gap: 32px;
+  --field-label-gap: var(--content-item-gap);
+  --form-field-gap: var(--content-field-gap);
+  --form-action-gap: var(--content-group-gap);
   --radius-pill: 999px;
   --color-interactive-hover: var(--neutral-white);
   --background-interactive-hover: color-mix(in srgb, var(--neutral-white) 8%, transparent);
@@ -30,8 +38,8 @@
   --neutral-border-soft: color-mix(in srgb, var(--neutral-white) 8%, transparent);
   --neutral-border-strong: color-mix(in srgb, var(--neutral-white) 18%, transparent);
   --neutral-focus: color-mix(in srgb, var(--neutral-white) 25%, transparent);
-  --heading-size: var(--font-size-24);
-  --heading-weight: var(--weight-regular);
+  --heading-size: var(--font-size-16);
+  --heading-weight: var(--weight-bold);
   --dark: var(--neutral-black);
   --light: var(--neutral-white);
   --surface-dark: #141414;
@@ -134,6 +142,7 @@ body {
 :where(h1, h2, h3, h4, h5, h6) {
   font-size: var(--heading-size);
   font-weight: var(--heading-weight);
+  line-height: var(--heading-line-height);
 }
 
 /* Keep native selection, focus and tap highlights consistent with the CLI. */

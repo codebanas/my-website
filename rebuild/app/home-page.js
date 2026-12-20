@@ -300,7 +300,7 @@ function CommandSuggestions({ id, suggestions, onChoose, animate }) {
     <div id={id} className={styles.commandSuggestionReveal} data-animate={animate ? "true" : undefined}>
       <div className={styles.commandSuggestionClip}>
         <div className={styles.commandSuggestions}>
-          <p>{copy.suggestionsHeading ?? ""}</p>
+          <h3>{copy.suggestionsHeading ?? ""}</h3>
           {items.map(item => (
             <div key={item.command} className={styles.commandSuggestion}>
               <button type="button" className={styles.continueCommand} onClick={() => onChoose(item.command)} disabled={!onChoose}>{item.command}</button>

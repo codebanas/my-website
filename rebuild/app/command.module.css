@@ -78,10 +78,10 @@
   position: relative;
   margin: 0;
   color: var(--color-heading-text);
-  font-size: var(--font-size-28);
+  font-size: var(--heading-size);
   font-weight: var(--heading-weight);
   letter-spacing: -.02em;
-  line-height: 32px;
+  line-height: var(--heading-line-height);
 }
 
 @media (max-width: 640px) {
@@ -412,7 +412,7 @@
   margin: 0 0 16px;
   color: var(--color-text);
   font-size: var(--heading-size);
-  line-height: 28px;
+  line-height: var(--heading-line-height);
   font-weight: var(--heading-weight);
   letter-spacing: -0.02em;
 }
@@ -541,7 +541,7 @@
 .commandScreen {
   flex: none;
   display: grid;
-  gap: 24px;
+  gap: var(--content-group-gap);
   color: var(--color-text);
   font-size: var(--font-size-16);
   line-height: var(--body-line-height);
@@ -563,7 +563,7 @@
 }
 
 .commandScreen + .commandScreen {
-  margin-block-start: 48px;
+  margin-block-start: var(--command-section-gap);
   scroll-margin-block-start: var(--command-results-top);
 }
 
@@ -592,7 +592,7 @@
 }
 
 .commandIntro {
-  gap: 12px;
+  gap: var(--heading-group-gap);
 }
 
 .commandScreen .commandLabel {
@@ -603,14 +603,14 @@
   align-items: center;
   gap: 4px;
   min-height: 1lh;
-  margin-block-end: 4px;
+  margin-block-end: calc(var(--content-group-gap) - var(--heading-group-gap));
 }
 
 .commandScreen h1,
 .commandScreen h2 {
   color: var(--color-heading-text);
   font-size: var(--heading-size);
-  line-height: 1.25;
+  line-height: var(--heading-line-height);
 }
 
 .commandScreen p:not(.commandLabel):not(.cliError) {
@@ -618,7 +618,7 @@
 }
 
 .onboardingForm {
-  gap: 8px;
+  gap: var(--content-group-gap);
 }
 
 .onboardingForm:empty {
@@ -626,11 +626,11 @@
 }
 
 .profileFields {
-  gap: 12px;
+  gap: var(--content-field-gap);
 }
 
 .profileField {
-  gap: 8px;
+  gap: var(--content-item-gap);
 }
 
 .birthDateRow,
@@ -716,7 +716,7 @@
 }
 
 .onboardingForm .continueInstruction {
-  margin-block-start: 12px;
+  margin-block-start: 0;
 }
 
 .continueCommand {
@@ -753,7 +753,7 @@
 .plans {
   inline-size: 100%;
   min-inline-size: 0;
-  gap: 28px;
+  gap: var(--content-section-gap);
 }
 
 .planTabs {
@@ -796,7 +796,7 @@
 
 .planFeatures {
   inline-size: 100%;
-  margin-block-start: 20px;
+  margin-block-start: var(--content-group-gap);
   border-collapse: collapse;
   font-size: var(--font-size-16);
   line-height: 1.5;
@@ -972,9 +972,13 @@
   color: var(--color-subtle-text);
   font-size: var(--font-size-14);
 }
-.commandSuggestions > p {
+.commandSuggestions > h3 {
   grid-column: 1 / -1;
-  color: var(--color-secondary-text);
+  margin: 0;
+  font-size: var(--heading-size);
+  font-weight: var(--heading-weight);
+  line-height: var(--heading-line-height);
+  color: var(--color-heading-text);
 }
 .commandSuggestion { display: contents; }
 .commandSuggestion button { justify-self: start; text-align: left; }

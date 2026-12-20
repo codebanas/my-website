@@ -78,7 +78,7 @@ export function LightingSettings({ lighting, onChange, onReset, onClose }) {
       <p style={{ color: "var(--color-secondary-text)", margin: "8px 0" }}>Preview only · Live publishing requires private Editor access.</p>
       {lightingGroups.map(([label, controls], index) => (
         <details key={label} open={index === 0 ? true : undefined} style={{ marginBlock: 12 }}>
-          <summary style={{ cursor: "pointer", fontWeight: 600 }}>{label}</summary>
+          <summary style={{ cursor: "pointer", fontSize: "var(--heading-size)", fontWeight: "var(--heading-weight)", lineHeight: "var(--heading-line-height)" }}>{label}</summary>
           {controls.map(([key, name, min, max, unit]) => (
             <label key={key} style={{
               display: "grid", gridTemplateColumns: "minmax(0, 1fr) 108px 36px",
