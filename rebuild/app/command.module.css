@@ -125,8 +125,14 @@
   border: var(--surface-border);
   border-radius: 20px;
   background: var(--color-panel);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
+}
+
+@supports ((-webkit-backdrop-filter: blur(20px)) or (backdrop-filter: blur(20px))) {
+  .panel {
+    background: var(--typebox-surface);
+    -webkit-backdrop-filter: blur(var(--typebox-blur));
+    backdrop-filter: blur(var(--typebox-blur));
+  }
 }
 
 .composer {
@@ -493,8 +499,8 @@
   white-space: nowrap;
 }
 
-/* Only the results region scrolls. The composer occupies its own bottom row,
-   so result content is clipped before it can reach or pass the typebox. */
+/* Results scroll behind the glass composer, clipping at its lower controls.
+   End padding lets the final result scroll fully above the composer. */
 :global(html):has(.dock[data-results="true"]) {
   overflow: hidden;
   overscroll-behavior: none;
@@ -507,12 +513,17 @@
   min-height: 0;
   max-height: none;
   overflow: hidden;
-  row-gap: var(--content-group-gap);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0;
 }
 
 .dock[data-results="true"] .composer {
   position: relative;
-  flex: 0 0 auto;
+  grid-area: 2 / 1;
+  align-self: end;
+  z-index: 1;
 }
 
 .dock[data-results-editing][data-results="true"] .composer {
@@ -520,14 +531,23 @@
 }
 
 .results {
-  flex: 1 1 0;
+  grid-area: 1 / 1 / 3 / 2;
+  box-sizing: border-box;
   min-width: 0;
   min-height: 0;
+  margin-block-end: var(--results-clip-inset);
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior-y: contain;
   padding-inline: 16px;
-  scroll-padding-block: 4px 12px;
+  padding-block-end: calc(max(0px, var(--composer-overlap-height, 116px) - var(--results-clip-inset)) + var(--content-group-gap));
+  scroll-padding-block: 4px var(--composer-overlap-height, 116px);
+}
+
+.dock[data-results-editing][data-results="true"] .results {
+  margin-block-end: 0;
+  padding-block-end: 0;
+  scroll-padding-block-end: 12px;
 }
 
 .resultContent {

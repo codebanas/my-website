@@ -243,7 +243,9 @@ function revealValidationTarget(element) {
   const frame = region.getBoundingClientRect();
   const bounds = element.getBoundingClientRect();
   const top = frame.top + 4;
-  const bottom = frame.bottom - 12;
+  const composer = region.closest(`.${styles.dock}`)?.querySelector(`.${styles.composer}`);
+  const composerTop = composer?.getClientRects().length ? composer.getBoundingClientRect().top : frame.bottom;
+  const bottom = Math.min(frame.bottom, composerTop) - 12;
   const distance = bounds.top < top ? bounds.top - top : Math.max(0, bounds.bottom - bottom);
   if (distance) region.scrollBy({ top: distance, behavior: "instant" });
 }
@@ -1356,6 +1358,24 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     setVaynOpen(false);
     setMenuView(null);
   }
+
+  // Reserve enough scroll space for the last result to clear the glass overlay,
+  // including multi-line commands and composer resizing on mobile.
+  useLayoutEffect(() => {
+    const dock = dockRef.current;
+    const composer = commandPanelRef.current;
+    if (!dock || !composer) return;
+    const measureComposer = () => {
+      dock.style.setProperty("--composer-overlap-height", `${composer.getBoundingClientRect().height}px`);
+    };
+    measureComposer();
+    const observer = new ResizeObserver(measureComposer);
+    observer.observe(composer);
+    return () => {
+      observer.disconnect();
+      dock.style.removeProperty("--composer-overlap-height");
+    };
+  }, []);
 
   useLayoutEffect(() => {
     if (results.length === 0) {
