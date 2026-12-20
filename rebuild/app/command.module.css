@@ -877,6 +877,11 @@
 }
 
 /* Command actions use the same neutral palette as the CLI, without button chrome. */
+.commandActionGroup {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
 .commandActions {
   display: flex;
   align-items: center;
@@ -895,6 +900,19 @@
   background: transparent;
   color: var(--color-subtle-text);
   cursor: default;
+}
+
+.commandActions button:not(:disabled) {
+  cursor: pointer;
+}
+.commandActions button[aria-expanded="true"] img,
+.commandActions button:not(:disabled):focus-visible img {
+  opacity: 0.9;
+}
+.commandActions button:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 .commandActions img {
