@@ -58,6 +58,10 @@
   --typebox-blur: 20px;
   --results-clip-inset: 16px;
   --results-rest-gap: var(--command-section-gap);
+  --command-content-width: 960px;
+  --scrollbar-size: 8px;
+  --scrollbar-thumb: color-mix(in srgb, var(--neutral-white) 36%, var(--dark));
+  --scrollbar-thumb-hover: color-mix(in srgb, var(--neutral-white) 48%, var(--dark));
   --color-surface-raised: var(--surface-dark);
   --color-surface-pill: color-mix(in srgb, var(--neutral-white) 9%, var(--dark));
   --color-surface-control: color-mix(in srgb, var(--neutral-white) 10%, var(--dark));

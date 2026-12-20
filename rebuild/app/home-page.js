@@ -237,10 +237,16 @@ function getCardFieldIssue(name, value, cardNumber, copy) {
   }
 }
 
+function getResultsScroller(region) {
+  return getComputedStyle(region).overflowY === "visible"
+    ? document.scrollingElement ?? document.documentElement : region;
+}
+
 function revealValidationTarget(element) {
   const region = element.closest(`.${styles.results}`);
   if (!region) return;
-  const frame = region.getBoundingClientRect();
+  const scroller = getResultsScroller(region);
+  const frame = scroller === region ? region.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
   const bounds = element.getBoundingClientRect();
   // The nav is an overlay now, so keep interactive fields below it when visible.
   const nav = document.querySelector('nav[aria-label="Main navigation"]');
@@ -250,7 +256,7 @@ function revealValidationTarget(element) {
   const composerTop = composer?.getClientRects().length ? composer.getBoundingClientRect().top : frame.bottom;
   const bottom = Math.min(frame.bottom, composerTop) - 12;
   const distance = bounds.top < top ? bounds.top - top : Math.max(0, bounds.bottom - bottom);
-  if (distance) region.scrollBy({ top: distance, behavior: "instant" });
+  if (distance) scroller.scrollBy({ top: distance, behavior: "instant" });
 }
 
 function shakeSideToSide(element, delay = 0) {
@@ -853,10 +859,14 @@ function OnboardingScreen({ definition, formRef, onComplete, active, onSuggest }
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const activeStep = activeStepRef.current;
     const region = activeStep?.closest(`.${styles.results}`);
-    if (region) region.scrollTo({
-      top: region.scrollTop + activeStep.getBoundingClientRect().top - region.getBoundingClientRect().top - (Number.parseFloat(getComputedStyle(region).scrollPaddingBlockStart) || 0),
-      behavior: reducedMotion ? "instant" : "smooth",
-    });
+    if (region) {
+      const scroller = getResultsScroller(region);
+      const top = scroller === region ? region.getBoundingClientRect().top : 0;
+      scroller.scrollTo({
+        top: scroller.scrollTop + activeStep.getBoundingClientRect().top - top - (Number.parseFloat(getComputedStyle(region).scrollPaddingBlockStart) || 0),
+        behavior: reducedMotion ? "instant" : "smooth",
+      });
+    }
   }, [stepIndex, headingVisible]);
 
   function clearFormFeedback() {
@@ -1400,17 +1410,18 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
-    let target = resultsRegion.scrollTop;
+    let target = getResultsScroller(resultsRegion).scrollTop;
 
     function scrollTowardResult() {
       frame = 0;
-      const current = resultsRegion.scrollTop;
+      const scroller = getResultsScroller(resultsRegion);
+      const current = scroller.scrollTop;
       const distance = target - current;
       if (distance <= 0) return;
 
       const next = distance <= 2 ? target : current + distance * 0.24;
-      resultsRegion.scrollTo({ top: next, behavior: "instant" });
-      if (next < target && resultsRegion.scrollTop > current) {
+      scroller.scrollTo({ top: next, behavior: "instant" });
+      if (next < target && scroller.scrollTop > current) {
         frame = requestAnimationFrame(scrollTowardResult);
       }
     }
@@ -1419,10 +1430,11 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     function revealLatestResult() {
       const dock = dockRef.current;
       if (!dock || dock.dataset.resultsEditing || !resultsRegion.getClientRects().length) return;
-      target = Math.max(0, resultsRegion.scrollHeight - resultsRegion.clientHeight);
+      const scroller = getResultsScroller(resultsRegion);
+      target = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
       if (reducedMotion.matches) {
-        resultsRegion.scrollTo({ top: target, behavior: "instant" });
-      } else if (!frame && target - resultsRegion.scrollTop > 1) {
+        scroller.scrollTo({ top: target, behavior: "instant" });
+      } else if (!frame && target - scroller.scrollTop > 1) {
         frame = requestAnimationFrame(scrollTowardResult);
       }
     }

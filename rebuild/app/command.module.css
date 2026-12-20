@@ -9,7 +9,7 @@
   bottom: var(--dock-bottom);
   z-index: 1;
   width: calc(100% - 2 * var(--page-gutter));
-  max-width: 960px;
+  max-width: var(--command-content-width);
   margin-inline: auto;
   display: flex;
   flex-direction: column;
@@ -1046,5 +1046,91 @@
     margin-block-start: 0;
     min-height: 0;
     overflow: hidden;
+  }
+}
+
+
+/* Pointer-driven browsers use the actual document as the scroll container.
+   The middle column can grow naturally; the composer alone stays fixed. */
+@media (hover: hover) and (pointer: fine) {
+  :global(html):has(.dock[data-results="true"]) {
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: auto;
+    scroll-padding-block-start: var(--command-results-top);
+  }
+
+  .dock[data-results="true"] {
+    position: relative;
+    inset: auto;
+    display: block;
+    width: calc(100% - 2 * var(--page-gutter));
+    max-width: var(--command-content-width);
+    min-height: 100dvh;
+    height: auto;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .dock[data-results="true"] .results {
+    overflow: visible;
+    margin-block-end: 0;
+    padding-block-end: calc(var(--composer-overlap-height, 116px) + var(--dock-bottom) + var(--results-rest-gap));
+  }
+
+  .dock[data-results="true"] .composer {
+    position: fixed;
+    inset-inline: 0;
+    bottom: var(--dock-bottom);
+    width: calc(100% - 2 * var(--page-gutter));
+    max-width: var(--command-content-width);
+    margin-inline: auto;
+    z-index: 2;
+  }
+
+  /* Match the lower results cutoff without putting a scrollbar in the column. */
+  .dock[data-results="true"]::after {
+    content: "";
+    position: fixed;
+    inset: auto 0 0;
+    height: calc(var(--dock-bottom) + var(--results-clip-inset));
+    background: var(--dark);
+    pointer-events: none;
+    z-index: 1;
+  }
+}
+
+@media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
+  :global(html):has(.dock[data-results="true"]) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+
+  :global(html):has(.dock[data-results="true"])::-webkit-scrollbar {
+    width: var(--scrollbar-size);
+  }
+
+  :global(html):has(.dock[data-results="true"])::-webkit-scrollbar-track {
+    background: var(--dark);
+  }
+
+  :global(html):has(.dock[data-results="true"])::-webkit-scrollbar-thumb {
+    border-radius: 4px;
+    background: var(--scrollbar-thumb);
+  }
+
+  :global(html):has(.dock[data-results="true"])::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+  }
+}
+
+/* WebKit/Blink expose an exact pixel width and hover color. Firefox keeps its
+   standard thin scrollbar and uses the shared thumb color above. */
+@media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
+  @supports selector(::-webkit-scrollbar) {
+    :global(html):has(.dock[data-results="true"]) {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
   }
 }
