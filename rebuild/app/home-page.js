@@ -1328,7 +1328,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
 
   function runCommand(event) {
     event.preventDefault();
-    if (!signedIn || running) return;
+    if (running) return;
     if (!command.trim()) {
       const entry = commandEntryRef.current;
       if (entry && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -1348,6 +1348,17 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     if (!normalized || commandRequest.current) return;
     stopTyping();
     let requestedCommand = `/${normalized}`;
+    if (!signedIn) {
+      const isGettingStarted = command => command === "/gs" || command === "/getstarted";
+      const publicContinuation = isGettingStarted(definition?.command) &&
+        [definition.continueCommand ?? "/continue", definition.continueShortcut ?? "/c"].includes(requestedCommand);
+      const publicConfirmation = isGettingStarted(pendingCommand) && ["/y", "/n"].includes(requestedCommand);
+      if (!isGettingStarted(requestedCommand) && !publicContinuation && !publicConfirmation) {
+        appendResult({ error: "Sign in to run this command." });
+        setCommand("");
+        return;
+      }
+    }
     if ((definition?.type === "onboarding" || definition?.type === "addpayment") && [definition.continueCommand ?? "/continue", definition.continueShortcut ?? "/c"].includes(requestedCommand)) {
       const form = onboardingFormRef.current;
       const button = form?.querySelector('button[type="submit"]:enabled');
