@@ -117,7 +117,7 @@ body {
   font-family: var(--font-geist-sans);
   font-weight: var(--weight-regular);
   font-style: normal;
-  font-size: var(--font-size-16);
+  font-size: var(--font-size-14);
   color: var(--color-subtle-text);
   line-height: var(--body-line-height);
   overflow-wrap: anywhere;

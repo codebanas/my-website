@@ -731,7 +731,7 @@
 .commandScreen .cliError {
   margin-block-end: var(--error-message-gap);
   color: var(--color-subtle-text);
-  font-size: var(--font-size-16);
+  font-size: var(--font-size-14);
   font-weight: var(--weight-regular);
   line-height: var(--body-line-height);
 }

@@ -302,7 +302,7 @@
 .body .fieldError {
   margin: 0 0 var(--error-message-gap);
   color: var(--color-subtle-text);
-  font-size: var(--font-size-16);
+  font-size: var(--font-size-14);
   line-height: 24px;
 }
 
