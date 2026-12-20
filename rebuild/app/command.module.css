@@ -903,3 +903,19 @@
   filter: brightness(0) invert(98%);
   opacity: 0.6;
 }
+
+.commandSuggestions {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px 12px;
+  align-items: baseline;
+  color: var(--color-subtle-text);
+  font-size: var(--font-size-14);
+}
+.commandSuggestions > p {
+  grid-column: 1 / -1;
+  color: var(--color-secondary-text);
+}
+.commandSuggestion { display: contents; }
+.commandSuggestion button { justify-self: start; text-align: left; }
+.commandSuggestion span { min-width: 0; overflow-wrap: anywhere; }
