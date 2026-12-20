@@ -55,7 +55,7 @@
   --typebox-fill-opacity: 90%;
   --typebox-tint: color-mix(in srgb, var(--neutral-white) 7.65%, var(--dark));
   --typebox-surface: color-mix(in srgb, var(--typebox-tint) var(--typebox-fill-opacity), transparent);
-  --typebox-blur: 20px;
+  --typebox-blur: 5px;
   --results-clip-inset: 16px;
   --results-rest-gap: var(--command-section-gap);
   --command-content-width: 960px;
