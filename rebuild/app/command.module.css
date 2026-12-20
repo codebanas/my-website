@@ -285,7 +285,7 @@
 }
 
 .commandPrefix {
-  color: var(--muted-text);
+  color: var(--color-field-placeholder);
   user-select: none;
 }
 
@@ -327,11 +327,6 @@
   background: transparent;
   color: var(--color-text);
   outline: none;
-}
-
-.input::placeholder {
-  color: var(--muted-text);
-  opacity: 1;
 }
 
 .submit {
@@ -600,10 +595,8 @@
   margin: 0;
 }
 
-.commandLabel,
-.bracketField input::placeholder {
+.commandLabel {
   color: var(--muted-text);
-  opacity: 1;
 }
 
 .commandLabel,

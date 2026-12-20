@@ -16,6 +16,8 @@
   --color-heading-text: color-mix(in srgb, var(--neutral-white) 90%, transparent);
   --color-secondary-text: color-mix(in srgb, var(--neutral-white) 80%, transparent);
   --color-subtle-text: color-mix(in srgb, var(--neutral-white) 70%, transparent);
+  --color-field-placeholder: color-mix(in srgb, var(--neutral-white) 60%, transparent);
+  --field-icon-size: 20px;
   --color-interactive-hover: var(--neutral-white);
   --background-interactive-hover: color-mix(in srgb, var(--neutral-white) 8%, transparent);
   --highlight-neutral: color-mix(in srgb, var(--neutral-white) 16%, transparent);
@@ -99,6 +101,11 @@ body {
 }
 
 :where(button, input, select, textarea) { font: inherit; }
+
+:where(input, textarea)::placeholder {
+  color: var(--color-field-placeholder);
+  opacity: 1;
+}
 
 :where(h1, h2, h3, h4, h5, h6) {
   font-size: var(--heading-size);

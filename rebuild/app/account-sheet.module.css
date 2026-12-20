@@ -19,6 +19,7 @@
   --color-heading-text: color-mix(in srgb, var(--neutral-black) 90%, transparent);
   --color-secondary-text: color-mix(in srgb, var(--neutral-black) 72%, transparent);
   --color-subtle-text: color-mix(in srgb, var(--neutral-black) 60%, transparent);
+  --color-field-placeholder: color-mix(in srgb, var(--neutral-black) 60%, transparent);
   --color-muted-text: var(--color-secondary-text);
   --color-interactive-hover: var(--neutral-black);
   --color-feedback: var(--color-text);
@@ -166,7 +167,6 @@
 .form .primary { margin-top: 12px; }
 .form label { font-size: var(--font-size-12); line-height: 16px; font-weight: var(--weight-medium); }
 .form input { min-width: 0; height: 44px; padding: 0 12px; background: var(--control-surface); color: var(--color-text); }
-.form input::placeholder { color: var(--color-subtle-text); opacity: 1; }
 .form input:-webkit-autofill {
   -webkit-text-fill-color: var(--color-text);
   box-shadow: 0 0 0 1000px var(--control-surface) inset;
@@ -380,10 +380,10 @@
 .eyeButton:hover { color: var(--color-text); }
 .eyeIcon {
   display: block;
-  width: 24px;
-  height: 24px;
+  width: var(--field-icon-size);
+  height: var(--field-icon-size);
   background: currentColor;
-  mask: url("/icons/password-view-hide.svg") center / 24px 24px no-repeat;
+  mask: url("/icons/password-view-hide.svg") center / contain no-repeat;
 }
 .eyeIcon[data-visible="true"] {
   mask-image: url("/icons/password-view.svg");
@@ -426,11 +426,11 @@
 
 .emailAddressRow > span { min-width: 0; overflow-wrap: anywhere; }
 .editEmailIcon {
-  width: 24px;
-  height: 24px;
+  width: var(--field-icon-size);
+  height: var(--field-icon-size);
   display: block;
   background: currentColor;
-  mask: url("/icons/email-edit.svg") center / auto no-repeat;
+  mask: url("/icons/email-edit.svg") center / contain no-repeat;
 }
 .editEmail:hover { color: var(--color-heading-text); }
 .confirmationActions { display: grid; gap: 16px; }
