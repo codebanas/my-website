@@ -1019,10 +1019,10 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   const { signedIn, authError, verificationLinkUnavailable, verificationNotice, recoverySession, resetLinkUnavailable, verifiedWelcome, profileCode, profileCodeLoading, profileCodeError, completeSignup, dismissWelcome, retryProfileCode } = useAccount();
   const [previewTools, setPreviewTools] = useState(false);
   const [lightingOpen, setLightingOpen] = useState(false);
-  const [lighting, setLighting] = useState(lightingDefaults);
+  const [lightingOverride, setLightingOverride] = useState(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewScreen, setPreviewScreen] = useState("signup-email");
-  const [typeboxTrigger, setTypeboxTrigger] = useState(true);
+  const [triggerOverride, setTriggerOverride] = useState(null);
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
     setPreviewTools(query.get("editor") === "1" || query.get("onboardingPreview") === "1");
@@ -1052,7 +1052,9 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
       window.clearInterval(timer);
     };
   }, [signedIn]);
-  const popupTheme = usePopupTheme(previewTools || previewOpen || accountOpen || verifiedWelcome || Boolean(recoverySession || authError || verificationLinkUnavailable || resetLinkUnavailable));
+  const popupTheme = usePopupTheme();
+  const lighting = previewTools && lightingOverride !== null ? lightingOverride : popupTheme.lighting;
+  const typeboxTrigger = previewTools && triggerOverride !== null ? triggerOverride : popupTheme.typeboxTrigger;
   const [accountMode, setAccountMode] = useState(startInSignIn ? "login" : "signup");
   const accountButtonRef = useRef(null);
   useEffect(() => {
@@ -1570,13 +1572,13 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
         ) : <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} vaynOpen={showVayn} vaynClosing={vaynClosing} welcomeErased={welcomeErased} onWelcomeErased={setWelcomeErased} />}
           <section ref={commandPanelRef} className={styles.composer} aria-label="Codebanas CLI"
             onClickCapture={event => {
-              if (signedIn || !typeboxTrigger || accountButtonRef.current?.contains(event.target) || event.target.closest("[data-composer-toggle]")) return;
+              if (signedIn || !popupTheme.loaded || !typeboxTrigger || accountButtonRef.current?.contains(event.target) || event.target.closest("[data-composer-toggle]")) return;
               event.preventDefault();
               event.stopPropagation();
               setAccountOpen(true);
             }}
             onKeyDownCapture={event => {
-              if (!typeboxTrigger || signedIn || accountButtonRef.current?.contains(event.target) || event.target.closest("[data-composer-toggle]") || event.key === "Tab" || event.key === "Escape" ||
+              if (!popupTheme.loaded || !typeboxTrigger || signedIn || accountButtonRef.current?.contains(event.target) || event.target.closest("[data-composer-toggle]") || event.key === "Tab" || event.key === "Escape" ||
                   event.ctrlKey || event.metaKey || event.altKey ||
                   (event.key.length !== 1 && event.key !== "Enter")) return;
               event.preventDefault();
@@ -1708,7 +1710,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
       </main>
       {verificationNotice && <p className={styles.verificationNotice} role="status">{verificationNotice}</p>}
       {previewTools && <AccountPreviewControls screen={previewScreen} onScreenChange={setPreviewScreen} popupTheme={popupTheme}
-        onShow={() => setPreviewOpen(true)} triggerEnabled={typeboxTrigger} onTriggerChange={setTypeboxTrigger}
+        onShow={() => setPreviewOpen(true)} triggerEnabled={typeboxTrigger} onTriggerChange={setTriggerOverride}
         onLighting={() => {
           setLightingOpen(true);
           if (!showResults && !vaynOpen && !vaynClosing) {
@@ -1718,8 +1720,8 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
           }
         }}
         lightingPanel={lightingOpen ? <LightingSettings lighting={lighting}
-          onChange={(key, value) => setLighting(current => ({ ...current, [key]: value }))}
-          onReset={() => setLighting(lightingDefaults)}
+          onChange={(key, value) => setLightingOverride(current => ({ ...(current ?? popupTheme.lighting), [key]: value }))}
+          onReset={() => setLightingOverride(lightingDefaults)}
           onClose={() => setLightingOpen(false)} /> : null} />}
       {previewOpen && popupTheme.loaded && <AccountSheet popupTheme={popupTheme} previewScreen={previewScreen}
         onPreviewScreenChange={setPreviewScreen} onClose={() => setPreviewOpen(false)} />}

@@ -75,6 +75,7 @@ export function LightingSettings({ lighting, onChange, onReset, onClose }) {
         <h2 style={{ fontSize: "var(--heading-size)", margin: 0 }}>Vayn lighting</h2>
         <button type="button" onClick={onClose}>Back</button>
       </div>
+      <p style={{ color: "var(--color-secondary-text)", margin: "8px 0" }}>Preview only · Live publishing requires private Editor access.</p>
       {lightingGroups.map(([label, controls], index) => (
         <details key={label} open={index === 0 ? true : undefined} style={{ marginBlock: 12 }}>
           <summary style={{ cursor: "pointer", fontWeight: 600 }}>{label}</summary>
