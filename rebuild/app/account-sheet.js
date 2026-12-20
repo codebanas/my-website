@@ -192,7 +192,7 @@ export function useAccount() {
         await recoverUnavailableLink();
         return;
       }
-      if (failure && verifier) throw new Error("Sign-in couldn’t finish. Please try again.");
+      if (failure && verifier) throw new Error("Couldn’t sign in. Try again.");
       const session = await restoreSession();
       if (session) {
         setSignedIn(true);
@@ -229,7 +229,7 @@ export function useAccount() {
     }
     restore().catch(error => {
       localStorage.removeItem(sessionKey);
-      setAuthError(error.message || "Sign-in couldn’t finish. Please try again.");
+      setAuthError(error.message || "Couldn’t sign in. Try again.");
     });
   }, []);
 
@@ -240,7 +240,7 @@ const previewScreens = {
   "signup-email": "Sign up · Email and password",
   "confirm-email": "Sign up · Check your email",
   "verified-welcome": "Sign up · You’re in",
-  "unavailable-link": "Sign up · Link used or expired",
+  "unavailable-link": "Sign up · Verification link used or expired",
   "login-email": "Sign in · Email and password",
   "forgot-password": "Sign in · Forgot password",
   "recovery-sent": "Sign in · Reset link sent",
@@ -303,7 +303,7 @@ function RecoveryStatus({ error = false }) {
       <StatusBadge variant={error ? "warning" : "success"} label={error ? "Link expired" : "Success"} className={styles.headingBadge} />
       <div className={styles.recoveryCopy}>
         <h2 id="account-title" tabIndex={-1}>{error ? "Reset link expired" : "Password updated"}</h2>
-        <p>{error ? "This password reset link is invalid or has expired." : "Your new password is ready to use."}</p>
+        <p>{error ? "This reset link is invalid or has expired." : "Your new password is ready to use."}</p>
       </div>
     </header>
   );
@@ -502,9 +502,9 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
     try {
       await startAuth(emailConfirmation.email, undefined, true);
       waitForConfirmation(emailConfirmation.email);
-      setMessage("If your email still needs confirmation, a new link is on its way. If you already confirmed it, sign in below.");
+      setMessage("If your email still needs verification, a new verification link is on its way. If you already verified it, sign in below.");
     } catch (failure) {
-      setError(failure.message || "We couldn’t resend the link. Try again in a moment.");
+      setError(failure.message || "We couldn’t resend the verification link. Try again in a moment.");
     } finally {
       setPending("");
     }
@@ -543,9 +543,9 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
     if (isPreview || pending) return;
     const address = resetEmail.trim();
     if (recoveryView === "request") {
-      if (!address) return reportFields({ email: "Enter your email address." });
+      if (!address) return reportFields({ email: "Enter your email." });
       if (emailField.current?.validity.typeMismatch) {
-        return reportFields({ email: "Enter a valid email address, like you@example.com." });
+        return reportFields({ email: "Enter a valid email, like you@example.com." });
       }
     }
     if (resetRequest?.email.toLowerCase() === address.toLowerCase() && Date.now() < resetRequest.resendAt) {
@@ -613,8 +613,8 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
     setError("");
     const errors = {};
     if (!recoverySession) {
-      if (!email.trim()) errors.email = "Enter your email address.";
-      else if (emailField.current?.validity.typeMismatch) errors.email = "Enter a valid email address, like you@example.com.";
+      if (!email.trim()) errors.email = "Enter your email.";
+      else if (emailField.current?.validity.typeMismatch) errors.email = "Enter a valid email, like you@example.com.";
     }
     if (!password) errors.password = recoverySession ? "Enter a new password." : "Enter your password.";
     else if (!signIn && password.length < 8) errors.password = "Use at least 8 characters.";
@@ -660,7 +660,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
         case "email_address_invalid":
         case "validation_failed":
           if (failure.code === "email_address_invalid" || /email/i.test(failure.message)) {
-            reportFields({ email: "Enter a valid email address." });
+            reportFields({ email: "Enter a valid email." });
           } else {
             setError(failure.message);
           }
@@ -676,10 +676,10 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
           break;
         case "user_already_exists":
         case "email_exists":
-          reportFields({ email: "An account already uses this email. Try signing in." });
+          reportFields({ email: "An account already uses this email. Sign in instead." });
           break;
         case "email_not_confirmed":
-          reportFields({ email: "Confirm your email address before signing in." });
+          reportFields({ email: "Verify your email before you sign in." });
           break;
         default:
           setError(failure.message || "Something went wrong. Try again.");
@@ -756,7 +756,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
                   <p role="status">a reset link is on its way. Check spam too.</p>
                 </div>
               ) : (
-                <p>Enter the email address associated with your account and we’ll send you a reset link.</p>
+                <p>Enter the email associated with your account and we’ll send you a reset link.</p>
               )}
             </header>
             {recoveryView === "sent" ? <>
@@ -793,17 +793,17 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
           </> : showUnavailableLink ? <>
             <header>
               <StatusBadge variant="warning" label="Link expired" className={styles.headingBadge} />
-              <h2 id="account-title" tabIndex={-1}>Link already used or expired</h2>
+              <h2 id="account-title" tabIndex={-1}>Verification link already used or expired</h2>
               <p>This verification link can’t be used again. Sign in to access your account.</p>
             </header>
-            <a className={styles.loginLink} href="/sign-in" onClick={event => switchMode(event, "login")}>Log in</a>
+            <a className={styles.loginLink} href="/sign-in" onClick={event => switchMode(event, "login")}>Sign in</a>
             {emailConfirmation && <p className={styles.accountSwitch}>
-              Need a new link?{" "}
+              Need a new verification link?{" "}
               <button type="button" disabled={Boolean(pending) || resendSeconds > 0} onClick={() => {
                 setShowUnavailableLink(false);
                 resendConfirmation();
               }}>
-                {resendSeconds > 0 ? `Resend in ${resendSeconds}s` : "Resend verification"}
+                {resendSeconds > 0 ? `Resend in ${resendSeconds}s` : "Resend link"}
               </button>
             </p>}
           </> : emailConfirmation ? <>
@@ -831,7 +831,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
           <header>
             <h2 id="account-title" tabIndex={-1}>{recoverySession ? "Reset your password" : signIn ? "Sign in to Codebanas" : "Welcome to Codebanas"}</h2>
             <p>{recoverySession ? "Use at least 8 characters to secure your account."
-              : signIn ? "Enter your email and password to continue." : "Create an account to get started."}</p>
+              : signIn ? "Enter your email and password to sign in." : "Sign up to get started."}</p>
           </header>
           <form noValidate className={styles.form} onSubmit={event => { event.preventDefault(); if (isPreview && !signIn && !recoverySession) onPreviewScreenChange("confirm-email"); else submit(); }}>
             {!recoverySession && <>
@@ -862,7 +862,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
               </>}
             <button className={styles.primary} data-preview-interactive={isPreview && !signIn && !recoverySession || undefined} disabled={Boolean(pending)}>
               {pending === "email" ? "Please wait…" : recoverySession ? "Update password"
-                : signIn ? "Sign in" : "Continue"}
+                : signIn ? "Sign in" : "Sign up"}
             </button>
           </form>
           {error && <div className={styles.errorNotice} role="alert"><StatusBadge variant="error" label="Error" /><p className={styles.error}>{error}</p></div>}
@@ -871,7 +871,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
           {!recoverySession && <>
           <p className={styles.accountSwitch}>
             {signIn ? "New to Codebanas?" : "Already have an account?"}{" "}
-            <a href={signIn ? "/signup" : "/sign-in"} onClick={event => switchMode(event, signIn ? "signup" : "login")}>{signIn ? "Create an account" : "Sign in"}</a>
+            <a href={signIn ? "/signup" : "/sign-in"} onClick={event => switchMode(event, signIn ? "signup" : "login")}>{signIn ? "Sign up" : "Sign in"}</a>
           </p>
           {signIn && <p className={styles.accountSwitch}>
             Need help?{" "}

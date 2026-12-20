@@ -23,7 +23,7 @@ export default function Home() {
               <img src="/nav/profile-logo.svg" alt="" width={42} height={12} />
             </a>
             <button className="pill-button profile-button" type="button">
-              <span>Create an Account</span>
+              <span>Sign up</span>
               <img src="/nav/arrow-dark-circle.svg" alt="" width={16} height={16} />
             </button>
           </div>

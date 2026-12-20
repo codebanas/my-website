@@ -4,12 +4,12 @@ import { getQuickLinkCueState, getQuickLinkWindow, hasReachedPageEnd, quickLinks
 
 test("the initial window preserves the original three links", () => {
   const { start, end } = getQuickLinkWindow(0, quickLinks.length);
-  assert.deepEqual(quickLinks.slice(start, end), ["Home", "How It Works?", "Buy Me a Coffee"]);
+  assert.deepEqual(quickLinks.slice(start, end), ["Home", "How it works", "Buy me a coffee"]);
 });
 
 test("scrolling brings new links in as previous links leave the three-row window", () => {
   const { start, end } = getQuickLinkWindow(2, quickLinks.length);
-  assert.deepEqual(quickLinks.slice(start, end), ["How It Works?", "Buy Me a Coffee", "Community"]);
+  assert.deepEqual(quickLinks.slice(start, end), ["How it works", "Buy me a coffee", "Community"]);
   assert.ok(!quickLinks.slice(start, end).includes("Home"));
 });
 
@@ -21,7 +21,7 @@ test("every active link stays visible without empty rows at either end", () => {
     assert.ok(start >= 0 && end <= quickLinks.length);
   }
   const { start, end } = getQuickLinkWindow(quickLinks.length - 1, quickLinks.length);
-  assert.deepEqual(quickLinks.slice(start, end), ["Supporter Stories", "FAQs", "Contact"]);
+  assert.deepEqual(quickLinks.slice(start, end), ["Supporter stories", "FAQs", "Contact"]);
 });
 
 test("the quick-links final screen starts only at the end of page scrolling", () => {

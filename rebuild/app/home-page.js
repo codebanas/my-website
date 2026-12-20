@@ -11,7 +11,7 @@ import { usePopupTheme } from "./popup-theme";
 
 const VaynViewer = dynamic(() => import("./vayn-viewer"), { ssr: false });
 
-const menuItems = ["CLI Pricing", "What’s a CLI?", "Contact", "Legal"];
+const menuItems = ["CLI pricing", "What’s a CLI?", "Contact", "Legal"];
 const welcomeMessage = "Hello, what’s for today?";
 const readyMessage = "I'm ready";
 const typingMessage = "Typing...";
@@ -275,15 +275,15 @@ function ActionSpinner() {
 const plans = [
   { name: "Free", price: "$0", description: "Get started with the basic CLI and sign in with your email and password." },
   { name: "Plus", price: "$4.99", description: "Get next command suggestions and updates from your host." },
-  { name: "Pro", price: "$9.99", description: "Get everything in Plus, along with AI Mode for tasks inside Codebanas." },
+  { name: "Pro", price: "$9.99", description: "Get everything in Plus, along with AI mode for tasks inside Codebanas." },
 ];
 
 const planFeatures = [
-  { name: "Basic CLI Features", from: 0 },
-  { name: "Next Command Suggestions", from: 1 },
-  { name: "AI Mode", from: 2 },
-  { name: "Host Updates", from: 1 },
-  { name: "Email and Password Login", from: 0 },
+  { name: "Basic CLI features", from: 0 },
+  { name: "Next command suggestions", from: 1 },
+  { name: "AI mode", from: 2 },
+  { name: "Host updates", from: 1 },
+  { name: "Sign in with email and password", from: 0 },
 ];
 
 function PlansScreen() {
@@ -292,7 +292,7 @@ function PlansScreen() {
 
   const commandLabel = "/plans";
   const heading = "Find your Codebanas plan";
-  const intro = "Compare monthly plans for the CLI, from essential commands to AI Mode.";
+  const intro = "Compare monthly plans for the CLI, from essential commands to AI mode.";
   const monthly = "/monthly";
   const billingHeading = "Billing, cancellations, and refunds";
   const billing = "Paid plans renew monthly until canceled. Cancel before your next billing date to avoid the next charge. You’ll keep access through the end of your current billing period. We generally don’t refund partial months or unused time, except where required by law. If you were charged in error, contact ";
@@ -560,7 +560,7 @@ function getFieldIssue(input, label) {
     return { message: "Confirm your password." };
   }
   if (!validity.badInput && (validity.valueMissing || (input.required && !value))) {
-    const fieldName = input.type === "email" ? "email address" : label.toLowerCase();
+    const fieldName = input.type === "email" ? "email" : label.toLowerCase();
     return { message: `Enter your ${fieldName}.` };
   }
   if (input.type === "tel" && value) {
@@ -570,7 +570,7 @@ function getFieldIssue(input, label) {
     }
   }
   if (validity.typeMismatch && input.type === "email") {
-    return { message: "Enter a valid email address." };
+    return { message: "Enter a valid email." };
   }
   if (validity.typeMismatch && input.type === "url") {
     return { message: "Enter a valid URL, such as https://example.com." };
@@ -758,8 +758,8 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
       heading: "Let’s get you started.",
       instructions: "Enter your first and last name. You can update your profile anytime with",
       fields: [
-        { name: "first_name", label: "First Name", placeholder: "Alex", autoComplete: "given-name" },
-        { name: "last_name", label: "Last Name", placeholder: "Morgan", autoComplete: "family-name" },
+        { name: "first_name", label: "First name", placeholder: "Alex", autoComplete: "given-name" },
+        { name: "last_name", label: "Last name", placeholder: "Morgan", autoComplete: "family-name" },
       ].map(field => ({
         ...field,
         ...registeredFields.find(item => item.name.replace(/[-_]/g, "").toLowerCase() === field.name.replace("_", "")),
@@ -769,14 +769,14 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
     {
       heading: "When were you born?",
       instructions: "Enter your date of birth to confirm you’re 18 or older.",
-      fields: [{ name: "birth_date", label: "Date of Birth", type: "birthDate" }],
+      fields: [{ name: "birth_date", label: "Date of birth", type: "birthDate" }],
     },
     {
       heading: "How can we reach you?",
-      instructions: "Enter an email address and mobile number you can access to verify and recover your account.",
+      instructions: "Enter an email and mobile number you can access to verify and recover your account.",
       fields: [
         { name: "email", label: "Email", placeholder: "example@email.com", ...registeredFields.find(field => field.name === "email"), type: "email", autoComplete: "email" },
-        { name: "phone", label: "Mobile Number", placeholder: "+1 (555) 123-4567", type: "tel", autoComplete: "tel" },
+        { name: "phone", label: "Mobile number", placeholder: "+1 (555) 123-4567", type: "tel", autoComplete: "tel" },
       ],
     },
     {
@@ -784,7 +784,7 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
       instructions: "Choose a password with at least 8 characters, then enter it again to confirm.",
       fields: [
         { name: "password", label: "Password", placeholder: "••••••••", type: "password", autoComplete: "new-password", minLength: 8 },
-        { name: "confirm_password", label: "Confirm Password", placeholder: "••••••••", type: "password", autoComplete: "new-password" },
+        { name: "confirm_password", label: "Confirm password", placeholder: "••••••••", type: "password", autoComplete: "new-password" },
       ],
     },
   ];
@@ -1523,7 +1523,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                 <button type="button" className={styles.logOutButton} disabled={signingOut} onClick={() => {
                   setSigningOut(true);
                   void signOutAccount();
-                }}>{signingOut ? "Logging out…" : "Log out"}</button>
+                }}>{signingOut ? "Signing out…" : "Sign out"}</button>
               </li>}
             </ul>
         </section>
@@ -1558,9 +1558,9 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
               );
             })}
             {pendingCommand && (
-              <section ref={confirmationRef} className={styles.commandScreen} aria-label="Confirmation Dialog">
+              <section ref={confirmationRef} className={styles.commandScreen} aria-label="Confirmation dialog">
                 <div className={styles.commandIntro}>
-                  <p><TextHighlight text="Confirmation Dialog" /></p>
+                  <p><TextHighlight text="Confirmation dialog" /></p>
                   <h2>Leave this command?</h2>
                   <ConfirmationChoices onChoose={submitCommand} />
                 </div>
@@ -1593,7 +1593,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                       className={styles.input}
                       aria-label="Type command"
                       readOnly={!signedIn}
-                      placeholder="Type Command"
+                      placeholder="Type command"
                       rows={1}
                       value={command}
                       onChange={updateCommand}
@@ -1628,7 +1628,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                     onClick={clearCli}
                   >
                     <img src="/cli/clear.svg" width="16" height="16" alt="" />
-                    <span ref={clearLabelRef}>Clear Screen</span>
+                    <span ref={clearLabelRef}>Clear screen</span>
                   </button>
                 )}
               </div>
@@ -1641,7 +1641,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                     type="button"
                     aria-controls={showVayn ? "vayn-avatar" : undefined}
                     aria-expanded={vaynOpen}
-                    aria-label={vaynOpen ? "CLI Mode" : "AI Mode"}
+                    aria-label={vaynOpen ? "CLI mode" : "AI mode"}
                     onClick={() => {
                       setMenuView(null);
                       if (vaynClosing) return;
@@ -1676,7 +1676,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                         openAccountMode("login");
                       }
                     }}
-                  >{signedIn && profileCode ? <ProfileCodeBadge code={profileCode} compact /> : signedIn ? "Profile" : "Sign In"}</button>
+                  >{signedIn && profileCode ? <ProfileCodeBadge code={profileCode} compact /> : signedIn ? "Profile" : "Sign in"}</button>
                   <button
                     className={styles.appsButton}
                     data-composer-toggle
@@ -1701,7 +1701,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
               </div>
             </form>
             {!signedIn && !menuOpen && <p className={styles.codeAvailability}>
-              <span>Active Codes</span>
+              <span>Active codes</span>
               <strong>{availableCodes === null ? "—" : availableCodes.toLocaleString("en-US")}</strong>
             </p>}
           </section>

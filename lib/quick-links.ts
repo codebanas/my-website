@@ -1,11 +1,11 @@
 export const quickLinks = [
   "Home",
-  "How It Works?",
-  "Buy Me a Coffee",
+  "How it works",
+  "Buy me a coffee",
   "Community",
-  "Latest Updates",
-  "Our Story",
-  "Supporter Stories",
+  "Latest updates",
+  "Our story",
+  "Supporter stories",
   "FAQs",
   "Contact",
 ] as const;
