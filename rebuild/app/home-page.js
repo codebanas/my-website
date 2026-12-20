@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { gsap } from "gsap";
 import Navigation from "./navigation";
@@ -16,6 +16,16 @@ const welcomeMessage = "Hello, what’s for today?";
 const readyMessage = "I'm ready";
 const typingMessage = "Typing...";
 const typingIdleDelay = 1200;
+const CliCopyContext = createContext({});
+const useCliCopy = () => useContext(CliCopyContext);
+const fillCopy = (template, values) => (template ?? "").replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? ""));
+function getCommandHeaders() {
+  try {
+    const token = JSON.parse(localStorage.getItem("codebanas-auth-session") || "null")?.access_token;
+    return token ? { Authorization: "Bearer " + token } : {};
+  } catch { return {}; }
+}
+
 const scrambleLetters = "abcdefghijklmnopqrstuvwxyz".split("");
 
 function capitalizeFirstLetter(event) {
@@ -183,49 +193,44 @@ function useTypedLength(length, replayKey) {
   return visibleCharacters;
 }
 
-const addCardFields = [
-  { label: "Name on card", placeholder: "Alex Morgan" },
-  { label: "Card number", placeholder: "0000 0000 0000 0000", inputMode: "numeric" },
-  { label: "Expiry date", placeholder: "MM / YY", inputMode: "numeric" },
-  { label: "Security code", placeholder: "CVC", inputMode: "numeric", type: "password" },
-];
 
-function getCardFieldIssue(label, value, cardNumber) {
+
+function getCardFieldIssue(name, value, cardNumber, copy) {
   const input = value.trim();
   const americanExpress = /^3[47]/.test(cardNumber);
-  switch (label) {
-    case "Name on card":
-      return input ? "" : "Enter the name as it appears on your card.";
-    case "Card number": {
+  switch (name) {
+    case "card_name":
+      return input ? "" : copy.cardName;
+    case "card_number": {
       const digits = input.replace(/[ -]/g, "");
-      if (!input) return "Enter your card number.";
-      if (!/^\d{12,19}$/.test(digits)) return "Enter a valid card number.";
+      if (!input) return copy.cardNumber;
+      if (!/^\d{12,19}$/.test(digits)) return copy.validCardNumber;
       const supportedPrefix = /^(?:4|5[1-5]|2(?:22[1-9]|2[3-9]|[3-6]|7[01]|720)|3(?:[47]|0[0-5]|[689]|5)|6011|6[245])/;
-      if (!supportedPrefix.test(digits)) return "This card network isn’t supported. Try a different card.";
+      if (!supportedPrefix.test(digits)) return copy.unsupportedCard;
       // Some UnionPay numbers do not use a Luhn check digit.
       if (digits.startsWith("62")) return "";
       const checksum = Array.from(digits).reduce((sum, digit, index) => {
         const doubled = (digits.length - index) % 2 === 0 ? Number(digit) * 2 : Number(digit);
         return sum + (doubled > 9 ? doubled - 9 : doubled);
       }, 0);
-      return checksum % 10 === 0 ? "" : "Enter a valid card number.";
+      return checksum % 10 === 0 ? "" : copy.validCardNumber;
     }
-    case "Expiry date": {
-      if (!input) return "Enter your card’s expiry date.";
+    case "expiry_date": {
+      if (!input) return copy.cardExpiry;
       const match = /^(0[1-9]|1[0-2])\s*\/\s*(\d{2}|\d{4})$/.exec(input);
-      if (!match) return "Enter the expiry date as MM / YY.";
+      if (!match) return copy.validCardExpiry;
       const year = Number(match[2]) + (match[2].length === 2 ? 2000 : 0);
       const today = new Date();
       return year * 12 + Number(match[1]) < today.getFullYear() * 12 + today.getMonth() + 1
-        ? "This card has expired. Try a different card." : "";
+        ? copy.expiredCard : "";
     }
-    case "Security code":
-      if (!input) return "Enter your card’s security code.";
-      if (americanExpress) return /^\d{4}$/.test(input) ? "" : "Enter the 4-digit security code.";
+    case "security_code":
+      if (!input) return copy.cardSecurity;
+      if (americanExpress) return /^\d{4}$/.test(input) ? "" : copy.cardSecurity4;
       if (cardNumber.replace(/[ -]/g, "").length >= 12) {
-        return /^\d{3}$/.test(input) ? "" : "Enter the 3-digit security code.";
+        return /^\d{3}$/.test(input) ? "" : copy.cardSecurity3;
       }
-      return /^\d{3,4}$/.test(input) ? "" : "Enter a valid security code.";
+      return /^\d{3,4}$/.test(input) ? "" : copy.validCardSecurity;
     default:
       return "";
   }
@@ -276,19 +281,7 @@ function ActionSpinner() {
   return <img className={styles.commandSpinner} src="/cli/loading.svg" width="12" height="12" alt="" />;
 }
 
-const plans = [
-  { name: "Free", price: "$0", description: "Get started with the basic CLI and sign in with your email and password." },
-  { name: "Plus", price: "$4.99", description: "Get next command suggestions and updates from your host." },
-  { name: "Pro", price: "$9.99", description: "Get everything in Plus, along with AI mode for tasks inside Codebanas." },
-];
 
-const planFeatures = [
-  { name: "Basic CLI features", from: 0 },
-  { name: "Next command suggestions", from: 1 },
-  { name: "AI mode", from: 2 },
-  { name: "Host updates", from: 1 },
-  { name: "Sign in with email and password", from: 0 },
-];
 
 const commandActions = [
   { icon: "copy", label: "Copy" },
@@ -297,6 +290,32 @@ const commandActions = [
   { icon: "clear-screen", label: "Clear screen" },
   { icon: "delete-command", label: "Delete command" },
 ];
+
+function CommandSuggestions({ suggestions, onChoose }) {
+  const copy = useCliCopy();
+  const items = Array.isArray(suggestions) ? suggestions : [];
+  const heading = items.length ? (copy.suggestionsHeading ?? "") : "";
+  const length = heading.length + items.reduce((n, item) => n + item.command.length + item.description.length, 0);
+  let remaining = useTypedLength(length, suggestions);
+  function type(value) {
+    const visible = value.slice(0, Math.max(0, remaining));
+    remaining -= value.length;
+    return visible;
+  }
+  if (!items.length) return null;
+  return <div className={styles.commandSuggestions}>
+    <p>{type(heading)}</p>
+    {items.map(item => {
+      const typedCommand = type(item.command);
+      const typedDescription = type(item.description);
+      if (!typedCommand) return null;
+      return <div key={item.command} className={styles.commandSuggestion}>
+        <button type="button" className={styles.continueCommand} onClick={() => onChoose(item.command)} disabled={!onChoose || typedCommand !== item.command}>{typedCommand}</button>
+        <span>{typedDescription}</span>
+      </div>;
+    })}
+  </div>;
+}
 
 function CommandActions() {
   return (
@@ -310,23 +329,19 @@ function CommandActions() {
   );
 }
 
-function PlansScreen() {
+function PlansScreen({ definition, onSuggest }) {
+  const { plans, planFeatures, monthly, billingHeading, billing, support, billingEnd, featureLabel, includedLabel, yesLabel, noLabel, unavailableLabel, planSeparator } = definition;
   const id = useId();
   const [selected, setSelected] = useState(0);
 
-  const commandLabel = "/plans";
-  const heading = "Find your Codebanas plan";
-  const intro = "Compare monthly plans for the CLI, from essential commands to AI mode.";
-  const monthly = "/monthly";
-  const billingHeading = "Billing, cancellations, and refunds";
-  const billing = "Paid plans renew monthly until canceled. Cancel before your next billing date to avoid the next charge. You’ll keep access through the end of your current billing period. We generally don’t refund partial months or unused time, except where required by law. If you were charged in error, contact ";
-  const support = "support@codebanas.com";
-  const billingEnd = " so we can review it.";
-  const availability = (index, feature) => index >= feature.from ? "Yes" : "–";
+  const commandLabel = definition.command;
+  const heading = definition.heading;
+  const intro = definition.instructions;
+  const availability = (index, feature) => index >= feature.from ? yesLabel : unavailableLabel;
   const firstPlan = plans[0];
   const length = [
     commandLabel, heading, intro, ...plans.flatMap(({ price }) => [price, monthly]),
-    firstPlan.name, " - ", firstPlan.description, "Feature", "Included",
+    firstPlan.name, planSeparator, firstPlan.description, featureLabel, includedLabel,
     ...planFeatures.flatMap(feature => [feature.name, availability(0, feature)]),
     billingHeading, billing, support, billingEnd,
   ].join("").length;
@@ -389,17 +404,17 @@ function PlansScreen() {
           tabIndex={0}
         >
           {selected === index && <>
-            <p><strong>{typeText(name)}</strong>{typeText(" - ")}{typeText(description)}</p>
+            <p><strong>{typeText(name)}</strong>{typeText(planSeparator)}{typeText(description)}</p>
             <table className={styles.planFeatures}>
               <thead>
-                <tr><th scope="col">{typeText("Feature")}</th><th scope="col">{typeText("Included")}</th></tr>
+                <tr><th scope="col">{typeText(featureLabel)}</th><th scope="col">{typeText(includedLabel)}</th></tr>
               </thead>
               <tbody>
                 {planFeatures.map(feature => (
                   <tr key={feature.name}>
                     <th scope="row">{typeText(feature.name)}</th>
                     <td>
-                      {index >= feature.from ? typeText("Yes") : <><span aria-hidden="true">{typeText("–")}</span><span className={styles.screenReaderOnly}>No</span></>}
+                      {index >= feature.from ? typeText(yesLabel) : <><span aria-hidden="true">{typeText(unavailableLabel)}</span><span className={styles.screenReaderOnly}>{noLabel}</span></>}
                     </td>
                   </tr>
                 ))}
@@ -416,27 +431,28 @@ function PlansScreen() {
           {typeText(billingEnd)}
         </p>
       </section>
-      {finished && <CommandActions />}
+      {finished && <><CommandSuggestions suggestions={definition.suggestions} onChoose={onSuggest} /><CommandActions /></>}
     </section>
   );
 }
 
-function GuideScreen({ definition, active, formRef }) {
+function GuideScreen({ definition, active, formRef, onSuggest }) {
+  const copy = useCliCopy();
   const [checkingCard, setCheckingCard] = useState(false);
   const shakingFeedback = useRef(false);
   const [cardErrors, setCardErrors] = useState({});
   const cardNumberRef = useRef(null);
   const cardFieldId = useId();
 
-  function validateCardField(label, value) {
-    const issue = getCardFieldIssue(label, value, cardNumberRef.current?.value.trim() ?? "");
-    setCardErrors(previous => ({ ...previous, [label]: issue }));
+  function validateCardField(name, value) {
+    const issue = getCardFieldIssue(name, value, cardNumberRef.current?.value.trim() ?? "", copy);
+    setCardErrors(previous => ({ ...previous, [name]: issue }));
   }
 
   const addingCard = definition.type === "addpayment";
   const commandLabel = definition.command;
-  const fields = addingCard ? addCardFields : [];
-  const continueParts = addingCard ? ["Type or click ", "/c", " when finished to check your card details."] : [];
+  const fields = addingCard ? definition.fields : [];
+  const continueParts = addingCard ? definition.continueParts : [];
   const total = [commandLabel, definition.heading, definition.instructions,
     ...fields.flatMap(({ label, placeholder }) => [label, `[${placeholder}]`]),
     ...continueParts,
@@ -471,8 +487,8 @@ function GuideScreen({ definition, active, formRef }) {
 
     const inputs = form.querySelectorAll("input");
     const cardNumber = cardNumberRef.current?.value.trim() ?? "";
-    const errors = Object.fromEntries(fields.map(({ label }, index) => [
-      label, getCardFieldIssue(label, inputs[index].value, cardNumber),
+    const errors = Object.fromEntries(fields.map(({ name }, index) => [
+      name, getCardFieldIssue(name, inputs[index].value, cardNumber, copy),
     ]));
     setCardErrors(errors);
   }
@@ -487,8 +503,8 @@ function GuideScreen({ definition, active, formRef }) {
       {addingCard && (
         <form ref={formRef} inert={!active} className={styles.onboardingForm} onSubmit={checkCard} noValidate>
         <div className={styles.profileFields}>
-          {fields.map(({ label, placeholder, inputMode, type = "text" }, index) => {
-            const error = cardErrors[label];
+          {fields.map(({ name, label, placeholder, inputMode, type = "text" }, index) => {
+            const error = cardErrors[name];
             const errorId = `${cardFieldId}-${index}`;
             const typedLabel = typeText(label);
             const typedField = typeText(`[${placeholder}]`);
@@ -501,7 +517,7 @@ function GuideScreen({ definition, active, formRef }) {
                   <span className={styles.bracketField}>
                     <span aria-hidden="true">[</span>
                     <input
-                  ref={label === "Card number" ? cardNumberRef : undefined}
+                  ref={name === "card_number" ? cardNumberRef : undefined}
                   type={type}
                   inputMode={inputMode}
                   autoComplete="off"
@@ -509,12 +525,12 @@ function GuideScreen({ definition, active, formRef }) {
                   size={placeholder.length}
                   aria-invalid={error ? true : undefined}
                   aria-describedby={error ? errorId : undefined}
-                  onBlur={event => validateCardField(label, event.currentTarget.value)}
+                  onBlur={event => validateCardField(name, event.currentTarget.value)}
                   onInput={() => {
                     setCardErrors(previous => ({
                     ...previous,
-                    [label]: "",
-                    ...(label === "Card number" ? { "Security code": "" } : {}),
+                    [name]: "",
+                    ...(name === "card_number" ? { security_code: "" } : {}),
                     }));
                   }}
                 />
@@ -540,13 +556,13 @@ function GuideScreen({ definition, active, formRef }) {
         })()}
         </form>
       )}
-      {finished && <CommandActions />}
+      {finished && <><CommandSuggestions suggestions={definition.suggestions} onChoose={onSuggest} /><CommandActions /></>}
     </section>
   );
 }
 
 function ConfirmationChoices({ onChoose }) {
-  const parts = ["This command is still in progress. Type or click ", "/Y", " to leave and run your new command, or ", "/n", " to stay and finish."];
+  const { confirmationParts: parts = [] } = useCliCopy();
   const visible = useTypedLength(parts.join("").length, "confirmation");
   let remaining = visible;
 
@@ -577,54 +593,47 @@ function TypedMessage({ text, className, role = "status", feedback = false, id }
 }
 
 function CliError({ text, id }) {
-  return <TypedMessage id={id} className={styles.cliError} role="alert" text={`| ERROR: ${text.toUpperCase()}`} />;
+  const copy = useCliCopy();
+  return <TypedMessage id={id} className={styles.cliError} role="alert" text={`${copy.errorPrefix ?? ""}${String(text).toUpperCase()}`} />;
 }
 
-function getFieldIssue(input, label) {
+function getFieldIssue(input, label, copy) {
   const { validity } = input;
   const value = input.value.trim();
   if (input.name === "confirm_password" && !value) {
-    return { message: "Confirm your password." };
+    return { message: copy.confirmPassword };
   }
   if (!validity.badInput && (validity.valueMissing || (input.required && !value))) {
     const fieldName = input.type === "email" ? "email" : label.toLowerCase();
-    return { message: `Enter your ${fieldName}.` };
+    return { message: fillCopy(copy.requiredField, { field: fieldName }) };
   }
   if (input.type === "tel" && value) {
     const digits = value.replace(/\D/g, "");
     if (!/^\+?[\d\s().-]+$/.test(value) || digits.length < 7 || digits.length > 15) {
-      return { message: "Enter a valid mobile number, including the country code if needed." };
+      return { message: copy.validPhone };
     }
   }
   if (validity.typeMismatch && input.type === "email") {
-    return { message: "Enter a valid email." };
+    return { message: copy.validEmail };
   }
   if (validity.typeMismatch && input.type === "url") {
-    return { message: "Enter a valid URL, such as https://example.com." };
+    return { message: copy.validUrl };
   }
   if (input.name === "confirm_password" && input.value !== input.form.elements.namedItem("password").value) {
-    return { message: "Passwords do not match." };
+    return { message: copy.passwordMismatch };
   }
   const length = input.type === "password" ? Array.from(input.value).length : value.length;
   if (value && length < input.minLength) {
-    return { message: `Enter at least ${input.minLength} characters.` };
+    return { message: fillCopy(copy.minLength, { length: input.minLength }) };
   }
-  if (validity.badInput) return { message: `Enter a valid value for ${label.toLowerCase()}.` };
-  if (validity.tooLong) return { message: `Enter no more than ${input.maxLength} characters.` };
-  if (validity.rangeUnderflow) return { message: `Enter a value of ${input.min} or higher.` };
-  if (validity.rangeOverflow) return { message: `Enter a value of ${input.max} or lower.` };
-  return validity.valid ? null : { message: input.validationMessage };
+  if (validity.badInput) return { message: fillCopy(copy.invalidField, { field: label.toLowerCase() }) };
+  if (validity.tooLong) return { message: fillCopy(copy.maxLength, { length: input.maxLength }) };
+  if (validity.rangeUnderflow) return { message: fillCopy(copy.minValue, { value: input.min }) };
+  if (validity.rangeOverflow) return { message: fillCopy(copy.maxValue, { value: input.max }) };
+  return validity.valid ? null : { message: copy.invalidValue };
 }
 
-const birthDatePlaceholder = "[mm] / [dd] / [yyyy]";
-
-const birthDateParts = [
-  { name: "month", placeholder: "mm", label: "Month" },
-  { name: "day", placeholder: "dd", label: "Day" },
-  { name: "year", placeholder: "yyyy", label: "Year" },
-];
-
-function BirthDateField({ field, error, onError, onEdit }) {
+function BirthDateField({ field, error, onError, onEdit, birthDateParts }) {
   const errorId = useId();
 
   return (
@@ -706,6 +715,7 @@ function formatMobileInput(input) {
 }
 
 function ProfileField({ field, error, onError, onEdit }) {
+  const copy = useCliCopy();
   const edited = useRef(false);
   const errorId = useId();
   const type = field.type ?? (field.name === "email" ? "email" : "text");
@@ -723,7 +733,7 @@ function ProfileField({ field, error, onError, onEdit }) {
   function handleBlur(event) {
     if (!edited.current) return;
     edited.current = false;
-    onError(field.name, getFieldIssue(event.currentTarget, field.label)?.message ?? "");
+    onError(field.name, getFieldIssue(event.currentTarget, field.label, copy)?.message ?? "");
   }
 
   return (
@@ -762,7 +772,8 @@ function ProfileField({ field, error, onError, onEdit }) {
   );
 }
 
-function OnboardingScreen({ definition, formRef, onComplete, active }) {
+function OnboardingScreen({ definition, formRef, onComplete, active, onSuggest }) {
+  const copy = useCliCopy();
   const shakingFeedback = useRef(false);
   const [history, setHistory] = useState([]);
   const stepIndex = history.length;
@@ -774,51 +785,11 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
   const [continuing, setContinuing] = useState(false);
   const continueTimer = useRef(null);
   const ageCheck = useRef(null);
-  const commandName = "/getstarted";
-  const editCommand = "/p-e";
-  const continueCommand = definition.continueShortcut ?? "/c";
-  const continuation = "Type or click ";
-  const ending = " when finished to continue.";
-  const registeredFields = definition.fields ?? [];
-  const steps = [
-    {
-      heading: "Let’s get you started.",
-      instructions: "Enter your first and last name. You can update your profile anytime with",
-      fields: [
-        { name: "first_name", label: "First name", placeholder: "Alex", autoComplete: "given-name" },
-        { name: "last_name", label: "Last name", placeholder: "Morgan", autoComplete: "family-name" },
-      ].map(field => ({
-        ...field,
-        ...registeredFields.find(item => item.name.replace(/[-_]/g, "").toLowerCase() === field.name.replace("_", "")),
-        autoComplete: field.autoComplete,
-      })),
-    },
-    {
-      heading: "When were you born?",
-      instructions: "Enter your date of birth to confirm you’re 18 or older.",
-      fields: [{ name: "birth_date", label: "Date of birth", type: "birthDate" }],
-    },
-    {
-      heading: "How can we reach you?",
-      instructions: "Enter an email and mobile number you can access to verify and recover your account.",
-      fields: [
-        { name: "email", label: "Email", placeholder: "example@email.com", ...registeredFields.find(field => field.name === "email"), type: "email", autoComplete: "email" },
-        { name: "phone", label: "Mobile number", placeholder: "+1 (555) 123-4567", type: "tel", autoComplete: "tel" },
-      ],
-    },
-    {
-      heading: "Create your password.",
-      instructions: "Choose a password with at least 8 characters, then enter it again to confirm.",
-      fields: [
-        { name: "password", label: "Password", placeholder: "••••••••", type: "password", autoComplete: "new-password", minLength: 8 },
-        { name: "confirm_password", label: "Confirm password", placeholder: "••••••••", type: "password", autoComplete: "new-password" },
-      ],
-    },
-  ];
+  const commandName = definition.command;
+  const { editCommand, continuation, ending, steps, birthDatePlaceholder, birthDateParts, birthDateNoteLead, birthDateNoteTail } = definition;
+  const continueCommand = definition.continueShortcut;
   const step = steps[stepIndex];
   const showEditCommand = stepIndex === 0;
-  const birthDateNoteLead = "Use your actual date of birth";
-  const birthDateNoteTail = ". If it doesn’t match your ID, we may be unable to verify your age.";
   const showBirthDateNote = step.fields.some(field => field.type === "birthDate");
   const totalCharacters = [
     step.heading, step.instructions, showEditCommand ? editCommand : "",
@@ -902,7 +873,7 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
       field.name,
       field.type === "birthDate"
         ? ""
-        : getFieldIssue(form.elements.namedItem(field.name), field.label)?.message ?? "",
+        : getFieldIssue(form.elements.namedItem(field.name), field.label, copy)?.message ?? "",
     ]));
     setContinuing(true);
 
@@ -946,7 +917,7 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
           throw new Error("Age check failed");
         }
       } catch {
-        errors[birthDateField.name] = "Couldn’t check your age. Try again.";
+        errors[birthDateField.name] = copy.ageCheckFailed;
       }
       if (ageCheck.current !== check) return;
       ageCheck.current = null;
@@ -1015,7 +986,7 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
           <div className={styles.profileFields}>
             {fields.filter(field => field.typedLabel).map(field => {
               const Field = field.type === "birthDate" ? BirthDateField : ProfileField;
-              return <Field key={`${stepIndex}-${field.name}`} field={field} error={fieldErrors[field.name]} onError={updateFieldError} onEdit={clearFormFeedback} />;
+              return <Field key={`${stepIndex}-${field.name}`} field={field} birthDateParts={birthDateParts} error={fieldErrors[field.name]} onError={updateFieldError} onEdit={clearFormFeedback} />;
             })}
           </div>
         )}
@@ -1027,9 +998,9 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
             {endingText}
           </p>
         )}
-        {complete && <p><strong>Password</strong> [••••••••]</p>}
+        {complete && <p><strong>{definition.completedPasswordLabel}</strong> [{definition.completedPasswordMask}]</p>}
       </form>
-      {finished && <CommandActions />}
+      {finished && <><CommandSuggestions suggestions={definition.suggestions} onChoose={onSuggest} /><CommandActions /></>}
     </section>
     </>
   );
@@ -1044,6 +1015,16 @@ function HighlightChip({ text }) {
 }
 
 export default function HomePage({ startInSignIn = false, startInSignUp = false }) {
+  const [copy, setCopy] = useState({});
+  async function refreshCliCopy() {
+    const res = await fetch("/api/cli-command?copy=1", { cache: "no-store" });
+    if (!res.ok) throw new Error("CLI copy unavailable");
+    const value = await res.json();
+    setCopy(value);
+    return value;
+  }
+  useEffect(() => { void refreshCliCopy().catch(() => {}); }, []);
+
   const { signedIn, authError, verificationLinkUnavailable, verificationNotice, recoverySession, resetLinkUnavailable, verifiedWelcome, profileCode, profileCodeLoading, profileCodeError, completeSignup, dismissWelcome, retryProfileCode } = useAccount();
   const [previewTools, setPreviewTools] = useState(false);
   const [lightingOpen, setLightingOpen] = useState(false);
@@ -1376,18 +1357,11 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     const normalized = value.trim().replace(/^\//, "").toLowerCase();
     if (!normalized || commandRequest.current) return;
     stopTyping();
+    let currentCopy = copy;
+    if (!copy.errorPrefix) { try { currentCopy = await refreshCliCopy(); } catch { appendResult({ error: "Command registry unavailable. Try again." }); return; } }
     let requestedCommand = `/${normalized}`;
-    if (!signedIn) {
-      const isGettingStarted = command => command === "/gs" || command === "/getstarted";
-      const publicContinuation = isGettingStarted(definition?.command) &&
-        [definition.continueCommand ?? "/continue", definition.continueShortcut ?? "/c"].includes(requestedCommand);
-      const publicConfirmation = isGettingStarted(pendingCommand) && ["/y", "/n"].includes(requestedCommand);
-      if (!isGettingStarted(requestedCommand) && !publicContinuation && !publicConfirmation) {
-        appendResult({ error: "Sign in to run this command." });
-        setCommand("");
-        return;
-      }
-    }
+    if (requestedCommand === "/yes") requestedCommand = "/y";
+    if (requestedCommand === "/no") requestedCommand = "/n";
     if ((definition?.type === "onboarding" || definition?.type === "addpayment") && [definition.continueCommand ?? "/continue", definition.continueShortcut ?? "/c"].includes(requestedCommand)) {
       const form = onboardingFormRef.current;
       const button = form?.querySelector('button[type="submit"]:enabled');
@@ -1431,8 +1405,8 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
         appendResult({
           duplicateOf: activeResult.id,
           notice: activeResult.requiresCompletion && !activeResult.finished
-            ? "{{ This command is already active. Finish it or enter a different command. }}"
-            : "{{ This command is already open. Enter a different command to continue. }}",
+            ? currentCopy.duplicateActive
+            : currentCopy.duplicateOpen,
         });
       }
       setCommand("");
@@ -1448,7 +1422,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     setRunning(true);
     try {
       const params = new URLSearchParams({ command: requestedCommand });
-      const response = await fetch(`/api/cli-command?${params}`, { cache: "no-store", signal: request.signal });
+      const response = await fetch(`/api/cli-command?${params}`, { cache: "no-store", headers: getCommandHeaders(), signal: request.signal });
       const result = await response.json();
       if (commandRequest.current !== request) return;
       if (!response.ok) {
@@ -1458,10 +1432,10 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
         setActiveResultId(appendResult({ definition: result, requiresCompletion, requestedCommand }));
         setCommand("");
       } else {
-        appendResult({ error: result.message ?? "This command isn’t available in the CLI yet." });
+        appendResult({ error: result.message ?? currentCopy.notAvailable });
       }
     } catch {
-      if (commandRequest.current === request) appendResult({ error: "Couldn’t load the command. Try again." });
+      if (commandRequest.current === request) appendResult({ error: currentCopy.loadFailed });
     } finally {
       if (commandRequest.current === request) {
         commandRequest.current = null;
@@ -1503,7 +1477,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   }
 
   return (
-    <>
+    <CliCopyContext.Provider value={copy}>
       <Navigation
         menuOpen={menuOpen}
         menuButtonRef={menuButtonRef}
@@ -1559,15 +1533,16 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                   <TypedMessage key={result.id} id={`duplicate-command-notice-${result.id}`} className={styles.commandNotice} text={result.notice} />
                 );
               }
-              if (result.definition.command === "/plans") return <PlansScreen key={result.id} />;
+              if (result.definition.command === "/plans") return <PlansScreen key={result.id} definition={result.definition} onSuggest={submitCommand} />;
               if (result.definition.type === "help" || result.definition.type === "addpayment" || result.definition.type === "info") {
-                return <GuideScreen key={result.id} definition={result.definition} active={result.id === activeResultId} formRef={result.id === activeResultId ? onboardingFormRef : undefined} />;
+                return <GuideScreen key={result.id} definition={result.definition} onSuggest={submitCommand} active={result.id === activeResultId} formRef={result.id === activeResultId ? onboardingFormRef : undefined} />;
               }
               const active = result.id === activeResultId;
               return (
                 <OnboardingScreen
                   key={result.id}
                   definition={result.definition}
+                  onSuggest={submitCommand}
                   active={active}
                   formRef={active ? onboardingFormRef : undefined}
                   onComplete={() => setResults(previous => previous.map(entry =>
@@ -1577,10 +1552,10 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
               );
             })}
             {pendingCommand && (
-              <section ref={confirmationRef} className={styles.commandScreen} aria-label="Confirmation dialog">
+              <section ref={confirmationRef} className={styles.commandScreen} aria-label={copy.confirmationLabel}>
                 <div className={styles.commandIntro}>
-                  <p><TextHighlight text="Confirmation dialog" /></p>
-                  <h2>Leave this command?</h2>
+                  <p><TextHighlight text={copy.confirmationLabel} /></p>
+                  <h2>{copy.confirmationHeading}</h2>
                   <ConfirmationChoices onChoose={submitCommand} />
                 </div>
               </section>
@@ -1720,7 +1695,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
         <AccountSheet popupTheme={popupTheme} initialSignIn={accountMode === "login"} onModeChange={openAccountMode} recoverySession={recoverySession} resetLinkUnavailable={resetLinkUnavailable && !dismissedAuthError} unavailableLink={verificationLinkUnavailable && !dismissedAuthError} serverError={dismissedAuthError ? "" : authError}
           verifiedWelcome={verifiedWelcome} profileCode={profileCode} profileCodeError={profileCodeError} profileCodeLoading={profileCodeLoading} onRetryProfileCode={retryProfileCode} onSignupComplete={completeSignup} onClose={closeAccount} />
       )}
-    </>
+    </CliCopyContext.Provider>
   );
 }
 
