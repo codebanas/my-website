@@ -1577,7 +1577,6 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                     <textarea
                       className={styles.input}
                       aria-label="Type command"
-                      readOnly={!signedIn}
                       placeholder="Type command"
                       rows={1}
                       value={command}
