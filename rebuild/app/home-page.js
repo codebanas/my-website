@@ -320,11 +320,64 @@ function CommandActions({ suggestions, onChoose, currentCommand }) {
   const [expanded, setExpanded] = useState(false);
   const [animateReveal, setAnimateReveal] = useState(false);
   const hasOpened = useRef(false);
+  const groupRef = useRef(null);
+  const restAfterToggle = useRef(false);
   const suggestionsId = useId();
   const hasSuggestions = Array.isArray(suggestions) && suggestions.length > 0;
   const showSuggestions = currentCommand && expanded && hasSuggestions;
 
+  useLayoutEffect(() => {
+    if (!restAfterToggle.current) return;
+    restAfterToggle.current = false;
+    const group = groupRef.current;
+    const region = group?.closest(`.${styles.results}`);
+    const composer = region?.closest(`.${styles.dock}`)?.querySelector(`.${styles.composer}`);
+    if (!group || !region || !composer?.getClientRects().length) return;
+
+    // The explicit suggestions toggle owns the scroll position, rather than the
+    // command-typing auto-follow observer. Keep the same resting gap in both states.
+    region.dispatchEvent(new Event("command-suggestions-rest"));
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let frame = 0;
+    const started = performance.now();
+
+    function restSuggestions() {
+      const scroller = getResultsScroller(region);
+      const current = scroller.scrollTop;
+      const gap = Number.parseFloat(getComputedStyle(region).getPropertyValue("--results-rest-gap")) || 32;
+      const desiredBottom = composer.getBoundingClientRect().top - gap;
+      const delta = group.getBoundingClientRect().bottom - desiredBottom;
+      const max = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+      const target = Math.min(max, Math.max(0, current + delta));
+      const distance = target - current;
+      const elapsed = performance.now() - started;
+
+      // Follow the first reveal as its height expands, then finish at the resting gap.
+      if (reducedMotion || elapsed >= 560 || Math.abs(distance) <= 1) {
+        scroller.scrollTo({ top: target, behavior: "instant" });
+      } else {
+        scroller.scrollTo({ top: current + distance * 0.28, behavior: "instant" });
+      }
+      if (!reducedMotion && elapsed < 560) frame = requestAnimationFrame(restSuggestions);
+    }
+
+    function stop() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+
+    restSuggestions();
+    window.addEventListener("wheel", stop, { passive: true });
+    window.addEventListener("touchmove", stop, { passive: true });
+    return () => {
+      stop();
+      window.removeEventListener("wheel", stop);
+      window.removeEventListener("touchmove", stop);
+    };
+  }, [showSuggestions]);
+
   function toggleSuggestions() {
+    restAfterToggle.current = true;
     if (showSuggestions) {
       setExpanded(false);
       return;
@@ -335,7 +388,7 @@ function CommandActions({ suggestions, onChoose, currentCommand }) {
   }
 
   return (
-    <div className={styles.commandActionGroup}>
+    <div ref={groupRef} className={styles.commandActionGroup}>
       <div className={styles.commandActions} role="group" aria-label="Command actions">
         {commandActions.map(({ icon, label }) => (
           <button key={icon} type="button" disabled aria-label={label} title={label}>
@@ -1454,10 +1507,12 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     };
     window.addEventListener("wheel", stopFollowing, { passive: true });
     window.addEventListener("touchmove", stopFollowing, { passive: true });
+    resultsRegion.addEventListener("command-suggestions-rest", stopFollowing);
     return () => {
       stopFollowing();
       window.removeEventListener("wheel", stopFollowing);
       window.removeEventListener("touchmove", stopFollowing);
+      resultsRegion.removeEventListener("command-suggestions-rest", stopFollowing);
     };
   }, [results.length, pendingCommand]);
 
