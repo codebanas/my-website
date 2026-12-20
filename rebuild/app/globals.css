@@ -112,12 +112,14 @@ body {
 
 :where(button, input, select, textarea) { font: inherit; }
 
-/* Error copy uses the same regular-weight Geist family as ordinary body text. */
+/* Error copy follows the same neutral typography as the CLI command label. */
 .error-message {
   font-family: var(--font-geist-sans);
   font-weight: var(--weight-regular);
-  font-style: italic;
-  font-synthesis: style;
+  font-style: normal;
+  font-size: var(--font-size-16);
+  color: var(--color-subtle-text);
+  line-height: var(--body-line-height);
   overflow-wrap: anywhere;
 }
 .error-message[role="alert"]:not(p) {

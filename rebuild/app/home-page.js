@@ -304,7 +304,7 @@ function CommandSuggestions({ id, suggestions, onChoose, animate }) {
           {items.map(item => (
             <div key={item.command} className={styles.commandSuggestion}>
               <button type="button" className={styles.continueCommand} onClick={() => onChoose(item.command)} disabled={!onChoose}>{item.command}</button>
-              <span>{item.description}</span>
+              <span><CommandBodyText text={item.description} /></span>
             </div>
           ))}
         </div>
@@ -393,7 +393,7 @@ function PlansScreen({ definition, onSuggest, currentCommand }) {
       <header className={styles.commandIntro}>
         <p className={styles.commandLabel}>{typeText(commandLabel)}</p>
         <h1 id={`${id}-heading`} aria-label={heading}>{typeText(heading)}</h1>
-        <p>{typeText(intro)}</p>
+        <p><CommandBodyText text={typeText(intro)} /></p>
       </header>
       <div className={styles.planTabs} role="tablist" aria-label="Monthly plans">
         {plans.map(({ name, price }, index) => (
@@ -425,7 +425,7 @@ function PlansScreen({ definition, onSuggest, currentCommand }) {
           tabIndex={0}
         >
           {selected === index && <>
-            <p><strong>{typeText(name)}</strong>{typeText(planSeparator)}{typeText(description)}</p>
+            <p><strong>{typeText(name)}</strong>{typeText(planSeparator)}<CommandBodyText text={typeText(description)} /></p>
             <table className={styles.planFeatures}>
               <thead>
                 <tr><th scope="col">{typeText(featureLabel)}</th><th scope="col">{typeText(includedLabel)}</th></tr>
@@ -447,9 +447,9 @@ function PlansScreen({ definition, onSuggest, currentCommand }) {
       <section className={styles.commandIntro} aria-labelledby={`${id}-billing`}>
         <h2 id={`${id}-billing`}>{typeText(billingHeading)}</h2>
         <p>
-          {typeText(billing)}
+          <CommandBodyText text={typeText(billing)} />
           <HighlightChip text={typeText(support)} />
-          {typeText(billingEnd)}
+          <CommandBodyText text={typeText(billingEnd)} />
         </p>
       </section>
       {finished && <CommandActions suggestions={definition.suggestions} onChoose={onSuggest} currentCommand={currentCommand} />}
@@ -519,7 +519,7 @@ function GuideScreen({ definition, active, formRef, onSuggest }) {
       <div className={styles.commandIntro}>
         <p className={styles.commandLabel}>{commandText}</p>
         <h1 aria-label={definition.heading}>{heading}</h1>
-        <p aria-label={definition.instructions}>{body}</p>
+        <p aria-label={definition.instructions}><CommandBodyText text={body} /></p>
       </div>
       {addingCard && (
         <form ref={formRef} inert={!active} className={styles.onboardingForm} onSubmit={checkCard} noValidate>
@@ -567,9 +567,9 @@ function GuideScreen({ definition, active, formRef, onSuggest }) {
           return before && (
             <p className={styles.continueInstruction} aria-busy={checkingCard}>
               {checkingCard && <ActionSpinner />}
-              {before}
+              <CommandBodyText text={before} />
               {shortcut && <button type="submit" disabled={remaining < 0} className={styles.continueCommand}>{shortcut}</button>}
-              {after}
+              <CommandBodyText text={after} />
             </p>
           );
         })()}
@@ -590,7 +590,7 @@ function ConfirmationChoices({ onChoose }) {
       {parts.map((part, index) => {
         const typed = part.slice(0, Math.max(0, remaining));
         remaining -= part.length;
-        if (index !== 1 && index !== 3) return typed;
+        if (index !== 1 && index !== 3) return <CommandBodyText key={index} text={typed} />;
         if (!typed) return null;
         return <button key={part} type="button" className={styles.continueCommand} disabled={typed !== part} onClick={() => onChoose(part)}>{typed}</button>;
       })}
@@ -606,7 +606,7 @@ function TypedMessage({ text, className, role = "status", feedback = false, id }
   return (
     <p id={id} className={[className, feedback && styles.feedback].filter(Boolean).join(" ")} role={role}>
       <span className={styles.screenReaderOnly}>{message}</span>
-      <span aria-hidden="true">{characters.slice(0, visibleCharacters).join("")}</span>
+      <span aria-hidden="true">{role === "alert" ? characters.slice(0, visibleCharacters).join("") : <CommandBodyText text={characters.slice(0, visibleCharacters).join("")} />}</span>
     </p>
   );
 }
@@ -967,12 +967,12 @@ function OnboardingScreen({ definition, formRef, onComplete, active, onSuggest }
           {index === 0 && <p className={styles.commandLabel}>{commandName}</p>}
           <h2>{entry.heading}</h2>
           <p>
-            {entry.instructions}
+            <CommandBodyText text={entry.instructions} />
             {index === 0 && <> <HighlightChip text={editCommand} /></>}
           </p>
         </div>
         {entry.showBirthDateNote && (
-          <p><TextHighlight text={birthDateNoteLead} />{birthDateNoteTail}</p>
+          <p><TextHighlight text={birthDateNoteLead} /><CommandBodyText text={birthDateNoteTail} /></p>
         )}
         <div className={styles.profileFields}>
           {entry.entries.map(field => (
@@ -995,14 +995,14 @@ function OnboardingScreen({ definition, formRef, onComplete, active, onSuggest }
         {heading && <h1 aria-label={step.heading}>{heading}</h1>}
         {instructions && (
           <p>
-            {instructions}{" "}
+            <CommandBodyText text={instructions} />{" "}
             {editText && (
               <HighlightChip text={editText} />
             )}
           </p>
         )}
       </div>
-      {noteLead && <p><TextHighlight text={noteLead} />{noteTail}</p>}
+      {noteLead && <p><TextHighlight text={noteLead} /><CommandBodyText text={noteTail} /></p>}
       <form ref={formRef} inert={!active} className={styles.onboardingForm} autoComplete="on" noValidate onSubmit={continueOnboarding}>
         {!complete && fields.some(field => field.typedLabel) && (
           <div className={styles.profileFields}>
@@ -1015,9 +1015,9 @@ function OnboardingScreen({ definition, formRef, onComplete, active, onSuggest }
         {!complete && continuationText && (
           <p className={styles.continueInstruction} aria-busy={continuing}>
             {continuing && <ActionSpinner />}
-            {continuationText}
+            <CommandBodyText text={continuationText} />
             {continueText && <button type="submit" className={styles.continueCommand} disabled={!finished || continuing}>{continueText}</button>}
-            {endingText}
+            <CommandBodyText text={endingText} />
           </p>
         )}
         {complete && <p><strong>{definition.completedPasswordLabel}</strong> <span className={styles.inlineFieldValue}>{definition.completedPasswordMask}</span></p>}
@@ -1029,7 +1029,24 @@ function OnboardingScreen({ definition, formRef, onComplete, active, onSuggest }
 }
 
 function TextHighlight({ text }) {
-  return <span className={styles.textHighlight}>{`{{ ${text} }}`}</span>;
+  return <span className={styles.textHighlight}><CommandBodyText text={`{{ ${text} }}`} /></span>;
+}
+
+// Highlight command references in registry-supplied prose, including partial typed text.
+function CommandBodyText({ text }) {
+  const value = String(text ?? "");
+  const pattern = /(^|[\s([{"'“‘])(\/[A-Za-z][A-Za-z0-9_-]*)(?![A-Za-z0-9_/-])/g;
+  const nodes = [];
+  let cursor = 0;
+  for (const match of value.matchAll(pattern)) {
+    const start = match.index + match[1].length;
+    const end = start + match[2].length;
+    nodes.push(value.slice(cursor, start));
+    nodes.push(<HighlightChip key={start} text={match[2]} />);
+    cursor = end;
+  }
+  nodes.push(value.slice(cursor));
+  return <>{nodes}</>;
 }
 
 function HighlightChip({ text }) {
@@ -1576,7 +1593,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
             {pendingCommand && (
               <section ref={confirmationRef} className={styles.commandScreen} aria-label={copy.confirmationLabel}>
                 <div className={styles.commandIntro}>
-                  <p><TextHighlight text={copy.confirmationLabel} /></p>
+                  <p className={styles.commandLabel}>| {copy.confirmationLabel?.replace(/\b\w/g, letter => letter.toUpperCase())}</p>
                   <h2>{copy.confirmationHeading}</h2>
                   <ConfirmationChoices onChoose={submitCommand} />
                 </div>

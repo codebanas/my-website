@@ -692,7 +692,8 @@
   border-color: var(--neutral-focus);
 }
 
-.commandChip {
+.commandChip,
+.continueCommand {
   display: inline;
   padding: 0 4px;
   background: var(--highlight-neutral);
@@ -719,22 +720,20 @@
 }
 
 .continueCommand {
-  background: none;
   border: 0;
-  padding: 0;
-  font: inherit;
-  color: var(--color-text);
-  border-radius: 4px;
-  text-decoration: underline;
+  font-family: inherit;
+  line-height: inherit;
   cursor: pointer;
 }
+.continueCommand:disabled { cursor: default; }
 
 .cliError,
 .commandScreen .cliError {
   margin-block-end: var(--error-message-gap);
-  color: var(--color-feedback);
-  font-size: var(--font-size-12);
-  line-height: 1.5;
+  color: var(--color-subtle-text);
+  font-size: var(--font-size-16);
+  font-weight: var(--weight-regular);
+  line-height: var(--body-line-height);
 }
 
 .commandStatus {
@@ -823,7 +822,10 @@
   font-weight: var(--weight-regular);
 }
 
-.continueCommand:enabled:is(:hover, :focus-visible),
+.continueCommand:enabled:is(:hover, :focus-visible) {
+  color: var(--color-text);
+  background-color: var(--highlight-neutral);
+}
 .planTabs button:enabled:is(:hover, :focus-visible) {
   color: var(--color-interactive-hover);
   background-color: var(--background-interactive-hover);
