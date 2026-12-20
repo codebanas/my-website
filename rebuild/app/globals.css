@@ -60,6 +60,10 @@
   --nav-hit-size: 32px;
   --nav-icon-size: 16px;
   --nav-safe-top: env(safe-area-inset-top, 0px);
+  --nav-padding-top: 16px;
+  --nav-padding-bottom: 32px;
+  --nav-height: calc(var(--nav-padding-top) + var(--nav-hit-size) + var(--nav-padding-bottom) + var(--nav-safe-top));
+  --command-results-top: calc(var(--nav-height) + 24px);
   --nav-clearance: calc(72px + var(--nav-safe-top));
   --weight-thin: 100;
   --weight-extra-light: 200;

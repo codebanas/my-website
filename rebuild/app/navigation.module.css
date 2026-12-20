@@ -28,7 +28,7 @@
   gap: 12px;
   /* Align the painted icons, not the larger hit targets, to the page edge. */
   --nav-hit-inset: calc((var(--nav-hit-size) - var(--nav-icon-size)) / 2);
-  padding: calc(16px + var(--nav-safe-top)) max(calc(var(--page-edge-gutter) - var(--nav-hit-inset)), env(safe-area-inset-right, 0px)) 32px max(calc(var(--page-edge-gutter) - var(--nav-hit-inset)), env(safe-area-inset-left, 0px));
+  padding: calc(var(--nav-padding-top) + var(--nav-safe-top)) max(calc(var(--page-edge-gutter) - var(--nav-hit-inset)), env(safe-area-inset-right, 0px)) var(--nav-padding-bottom) max(calc(var(--page-edge-gutter) - var(--nav-hit-inset)), env(safe-area-inset-left, 0px));
 }
 
 .brand {

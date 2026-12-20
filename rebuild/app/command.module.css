@@ -519,7 +519,7 @@
   position: relative;
   inset: auto;
   min-height: 100dvh;
-  padding-block: var(--nav-clearance) max(24px, env(safe-area-inset-bottom));
+  padding-block: var(--command-results-top) max(24px, env(safe-area-inset-bottom));
 }
 
 .dock:has(.menu[hidden] + .results > .commandScreen) {
@@ -543,7 +543,7 @@
 .results {
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: flex-start;
   flex: 1 0 auto;
   min-width: 0;
   padding-inline: 16px;
@@ -585,7 +585,7 @@
 
 .commandScreen + .commandScreen {
   margin-block-start: 48px;
-  scroll-margin-block-start: var(--nav-clearance);
+  scroll-margin-block-start: var(--command-results-top);
 }
 
 .commandScreen p,

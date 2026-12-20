@@ -234,7 +234,7 @@ function getCardFieldIssue(label, value, cardNumber) {
 function revealValidationTarget(element) {
   const viewport = window.visualViewport;
   const nav = document.querySelector('nav[aria-label="Main navigation"]');
-  const top = (viewport?.offsetTop ?? 0) + 72 + (nav ? Math.max(0, parseFloat(getComputedStyle(nav).paddingTop) - 16) : 0);
+  const top = (nav?.getBoundingClientRect().bottom ?? (viewport?.offsetTop ?? 0) + 80) + 24;
   const viewportBottom = (viewport?.offsetTop ?? 0) + (viewport?.height ?? window.innerHeight);
   const panel = element.closest(`.${styles.dock}`)?.querySelector(`.${styles.panel}`);
   const panelTop = panel && getComputedStyle(panel).visibility === "visible"
@@ -1150,7 +1150,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
           const bounds = field.getBoundingClientRect();
           const visibleBottom = viewport.offsetTop + height - 24;
           const nav = document.querySelector('nav[aria-label="Main navigation"]');
-          const visibleTop = viewport.offsetTop + 80 + (nav ? Math.max(0, parseFloat(getComputedStyle(nav).paddingTop) - 16) : 0);
+          const visibleTop = (nav?.getBoundingClientRect().bottom ?? viewport.offsetTop + 80) + 24;
           const delta = bounds.bottom > visibleBottom ? bounds.bottom - visibleBottom :
             Math.min(0, bounds.top - visibleTop);
           if (delta) window.scrollBy({ top: delta, behavior: "instant" });
@@ -1294,7 +1294,9 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
       const dock = dockRef.current;
       if (!dock || dock.dataset.resultsEditing || !resultsRegion.getClientRects().length) return;
       const gap = Number.parseFloat(window.getComputedStyle(dock).rowGap) || 0;
-      const overlap = resultsRegion.getBoundingClientRect().bottom + gap - panel.getBoundingClientRect().top;
+      const lastResult = resultsRegion.lastElementChild;
+      if (!lastResult) return;
+      const overlap = lastResult.getBoundingClientRect().bottom + gap - panel.getBoundingClientRect().top;
       const scroller = document.scrollingElement;
       if (!scroller) return;
       target = Math.min(window.scrollY + Math.max(0, overlap), scroller.scrollHeight - scroller.clientHeight);
