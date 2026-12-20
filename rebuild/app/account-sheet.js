@@ -251,7 +251,7 @@ const previewScreens = {
   "status-badges": "Status badges · All variants",
 };
 
-export function AccountPreviewControls({ screen, onScreenChange, onShow, triggerEnabled, onTriggerChange, onLighting, lightingPanel, popupTheme }) {
+export function AccountPreviewControls({ screen, onScreenChange, onShow, onLighting, lightingPanel, popupTheme }) {
   return (
     <div className={styles.previewControls} data-floating={Boolean(onShow)} aria-label={onShow ? "Editor" : "Onboarding preview"}>
       {onShow && <strong style={lightingPanel ? { flexBasis: "100%" } : undefined}>Editor</strong>}
@@ -275,7 +275,6 @@ export function AccountPreviewControls({ screen, onScreenChange, onShow, trigger
         {popupTheme.loaded && !popupTheme.available && <span role="status">Live theme unavailable</span>}
       </div>}
       {onShow && <>
-        <label><input type="checkbox" checked={triggerEnabled} onChange={event => onTriggerChange(event.target.checked)} /> Open on typebox click (preview)</label>
         <button type="button" onClick={onShow}>Show popup</button>
         {onLighting && <button type="button" onClick={onLighting}>Vayn lighting</button>}
       </>}

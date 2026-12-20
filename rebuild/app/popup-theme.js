@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { lightingDefaults } from "./vayn-lighting";
 
-const url = "https://mzfeyfnshuvtscfqwtud.supabase.co/rest/v1/site_ui_settings?id=eq.1&select=popup_theme,typebox_trigger,vayn_lighting";
+const url = "https://mzfeyfnshuvtscfqwtud.supabase.co/rest/v1/site_ui_settings?id=eq.1&select=popup_theme,vayn_lighting";
 const headers = { apikey: "sb_publishable_E7jf_ZXQvNl7ul_kPgsooQ_jo2EpEpK", "Content-Type": "application/json" };
 const validTheme = value => value === "light" || value === "dark";
 
@@ -13,20 +13,18 @@ async function readTheme(init = {}) {
   const rows = await response.json();
   if (!validTheme(rows?.[0]?.popup_theme)) throw new Error("Theme setting unavailable.");
   const row = rows[0];
-  if (typeof row.typebox_trigger !== "boolean" || !row.vayn_lighting ||
+  if (!row.vayn_lighting ||
       Object.keys(lightingDefaults).some(key => typeof row.vayn_lighting[key] !== typeof lightingDefaults[key])) {
     throw new Error("Site settings unavailable.");
   }
-  return { theme: row.popup_theme, typeboxTrigger: row.typebox_trigger,
+  return { theme: row.popup_theme,
     lighting: Object.fromEntries(Object.keys(lightingDefaults).map(key => [key, row.vayn_lighting[key]])) };
 }
 
 export function usePopupTheme() {
   const [theme, setTheme] = useState("light");
-  const [typeboxTrigger, setTypeboxTrigger] = useState(true);
   const [lighting, setLighting] = useState(lightingDefaults);
   const applySettings = useCallback(settings => {
-    setTypeboxTrigger(settings.typeboxTrigger);
     setLighting(previous => Object.keys(lightingDefaults).every(key => previous[key] === settings.lighting[key]) ? previous : settings.lighting);
   }, []);
   const [loaded, setLoaded] = useState(false);
@@ -96,5 +94,5 @@ export function usePopupTheme() {
     }
   };
 
-  return { theme, typeboxTrigger, lighting, loaded, available, saving, error, toggle };
+  return { theme, lighting, loaded, available, saving, error, toggle };
 }

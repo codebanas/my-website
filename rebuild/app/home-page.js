@@ -1022,7 +1022,6 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   const [lightingOverride, setLightingOverride] = useState(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewScreen, setPreviewScreen] = useState("signup-email");
-  const [triggerOverride, setTriggerOverride] = useState(null);
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
     setPreviewTools(query.get("editor") === "1" || query.get("onboardingPreview") === "1");
@@ -1054,9 +1053,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   }, [signedIn]);
   const popupTheme = usePopupTheme();
   const lighting = previewTools && lightingOverride !== null ? lightingOverride : popupTheme.lighting;
-  const typeboxTrigger = previewTools && triggerOverride !== null ? triggerOverride : popupTheme.typeboxTrigger;
   const [accountMode, setAccountMode] = useState(startInSignIn ? "login" : "signup");
-  const accountButtonRef = useRef(null);
   useEffect(() => {
     function syncAccountRoute() {
       const path = window.location.pathname;
@@ -1331,7 +1328,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
 
   function runCommand(event) {
     event.preventDefault();
-    if (running) return;
+    if (!signedIn || running) return;
     if (!command.trim()) {
       const entry = commandEntryRef.current;
       if (entry && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -1570,21 +1567,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
             )}
           </div>
         ) : <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} vaynOpen={showVayn} vaynClosing={vaynClosing} welcomeErased={welcomeErased} onWelcomeErased={setWelcomeErased} />}
-          <section ref={commandPanelRef} className={styles.composer} aria-label="Codebanas CLI"
-            onClickCapture={event => {
-              if (signedIn || !popupTheme.loaded || !typeboxTrigger || accountButtonRef.current?.contains(event.target) || event.target.closest("[data-composer-toggle]")) return;
-              event.preventDefault();
-              event.stopPropagation();
-              setAccountOpen(true);
-            }}
-            onKeyDownCapture={event => {
-              if (!popupTheme.loaded || !typeboxTrigger || signedIn || accountButtonRef.current?.contains(event.target) || event.target.closest("[data-composer-toggle]") || event.key === "Tab" || event.key === "Escape" ||
-                  event.ctrlKey || event.metaKey || event.altKey ||
-                  (event.key.length !== 1 && event.key !== "Enter")) return;
-              event.preventDefault();
-              event.stopPropagation();
-              setAccountOpen(true);
-            }}>
+          <section ref={commandPanelRef} className={styles.composer} aria-label="Codebanas CLI">
 
             <form className={styles.panel} onSubmit={runCommand}>
               <div className={styles.composerTopRow}>
@@ -1664,7 +1647,6 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                   </button>
 
                   <button
-                    ref={accountButtonRef}
                     type="button"
                     className={styles.accountButton}
                     data-signed-in={signedIn}
@@ -1710,7 +1692,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
       </main>
       {verificationNotice && <p className={styles.verificationNotice} role="status">{verificationNotice}</p>}
       {previewTools && <AccountPreviewControls screen={previewScreen} onScreenChange={setPreviewScreen} popupTheme={popupTheme}
-        onShow={() => setPreviewOpen(true)} triggerEnabled={typeboxTrigger} onTriggerChange={setTriggerOverride}
+        onShow={() => setPreviewOpen(true)}
         onLighting={() => {
           setLightingOpen(true);
           if (!showResults && !vaynOpen && !vaynClosing) {
