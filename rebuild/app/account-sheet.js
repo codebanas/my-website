@@ -736,7 +736,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
                 {recoveryView === "sent" ? "Check your email" : "Forgot your password?"}
               </h2>
               {recoveryView === "sent" ? (
-                <p role="status">If an account exists for <strong className={styles.confirmationAddress}>{isPreview ? previewConfirmation.email : resetEmail}</strong>, a password reset link is on its way. Open it in this browser and check your spam folder if you don’t see it.</p>
+                <p role="status">If an account exists for <strong className={styles.confirmationAddress}>{isPreview ? previewConfirmation.email : resetEmail}</strong>, a reset link is on its way. Check spam too.</p>
               ) : (
                 <p>Enter the email address associated with your account and we’ll send you a reset link.</p>
               )}
