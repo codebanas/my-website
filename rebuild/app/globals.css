@@ -18,6 +18,7 @@
   --color-subtle-text: color-mix(in srgb, var(--neutral-white) 70%, transparent);
   --color-field-placeholder: color-mix(in srgb, var(--neutral-white) 60%, transparent);
   --field-icon-size: 20px;
+  --radius-pill: 999px;
   --color-interactive-hover: var(--neutral-white);
   --background-interactive-hover: color-mix(in srgb, var(--neutral-white) 8%, transparent);
   --highlight-neutral: color-mix(in srgb, var(--neutral-white) 16%, transparent);

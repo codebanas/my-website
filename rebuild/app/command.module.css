@@ -189,7 +189,7 @@
   min-width: 72px;
   padding: 0 12px;
   border: 1px solid var(--color-control-border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--highlight-neutral);
   cursor: pointer;
 }

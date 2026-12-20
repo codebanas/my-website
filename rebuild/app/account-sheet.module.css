@@ -172,7 +172,7 @@
   box-shadow: 0 0 0 1000px var(--control-surface) inset;
   caret-color: var(--color-text);
 }
-.primary { background: var(--command-blue); color: var(--primary-label); font-weight: var(--popup-button-weight); }
+.primary { border-radius: var(--radius-pill); background: var(--command-blue); color: var(--primary-label); font-weight: var(--popup-button-weight); }
 .primary:hover { background: var(--command-blue-hover); }
 .sheet .primary:disabled:not(.resendLink) { color: var(--primary-label); }
 
@@ -465,7 +465,7 @@
   align-items: center;
   box-sizing: border-box;
   padding: 4px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-surface-pill);
   box-shadow: inset 0 0 0 1px var(--neutral-border-strong);
 }
@@ -555,7 +555,7 @@
   overflow: hidden;
   background: color-mix(in srgb, var(--color-text) 8%, transparent);
   border: 1px solid var(--secondary-button-border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--color-heading-text);
   font: var(--weight-medium) var(--font-size-20) / 1 var(--font-geist-sans);
 }
