@@ -237,23 +237,15 @@ function getCardFieldIssue(name, value, cardNumber, copy) {
   }
 }
 
-function commandResultsGap() {
-  return Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--command-results-gap")) || 8;
-}
-
 function revealValidationTarget(element) {
-  const viewport = window.visualViewport;
-  const nav = document.querySelector('nav[aria-label="Main navigation"]');
-  const top = (nav?.getBoundingClientRect().bottom ?? (viewport?.offsetTop ?? 0) + 80) + commandResultsGap();
-  const viewportBottom = (viewport?.offsetTop ?? 0) + (viewport?.height ?? window.innerHeight);
-  const panel = element.closest(`.${styles.dock}`)?.querySelector(`.${styles.panel}`);
-  const panelTop = panel && getComputedStyle(panel).visibility === "visible"
-    ? panel.getBoundingClientRect().top
-    : viewportBottom;
-  const bottom = Math.min(viewportBottom, panelTop > top ? panelTop : viewportBottom) - 12;
+  const region = element.closest(`.${styles.results}`);
+  if (!region) return;
+  const frame = region.getBoundingClientRect();
   const bounds = element.getBoundingClientRect();
+  const top = frame.top + 4;
+  const bottom = frame.bottom - 12;
   const distance = bounds.top < top ? bounds.top - top : Math.max(0, bounds.bottom - bottom);
-  if (distance) window.scrollBy({ top: distance, behavior: "instant" });
+  if (distance) region.scrollBy({ top: distance, behavior: "instant" });
 }
 
 function shakeSideToSide(element, delay = 0) {
@@ -854,7 +846,12 @@ function OnboardingScreen({ definition, formRef, onComplete, active, onSuggest }
   useEffect(() => {
     if (stepIndex === 0 || !headingVisible) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    activeStepRef.current?.scrollIntoView({ block: "start", behavior: reducedMotion ? "instant" : "smooth" });
+    const activeStep = activeStepRef.current;
+    const region = activeStep?.closest(`.${styles.results}`);
+    if (region) region.scrollTo({
+      top: region.scrollTop + activeStep.getBoundingClientRect().top - region.getBoundingClientRect().top,
+      behavior: reducedMotion ? "instant" : "smooth",
+    });
   }, [stepIndex, headingVisible]);
 
   function clearFormFeedback() {
@@ -1192,26 +1189,18 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
       const field = touchInput.matches && onboardingFormRef.current?.contains(active) &&
         active.matches("input, textarea") ? active : null;
 
-      if (field) {
+      if (field && keyboardInset >= 80) {
         clearTimeout(restoreTimer);
         dock.dataset.resultsEditing = "true";
-        if (keyboardInset >= 80 && (field !== previousField || previousHeight === undefined || Math.abs(height - previousHeight) > 24)) {
-          const bounds = field.getBoundingClientRect();
-          const visibleBottom = viewport.offsetTop + height - 24;
-          const nav = document.querySelector('nav[aria-label="Main navigation"]');
-          const visibleTop = (nav?.getBoundingClientRect().bottom ?? viewport.offsetTop + 80) + commandResultsGap();
-          const delta = bounds.bottom > visibleBottom ? bounds.bottom - visibleBottom :
-            Math.min(0, bounds.top - visibleTop);
-          if (delta) window.scrollBy({ top: delta, behavior: "instant" });
+        if (field !== previousField || previousHeight === undefined || Math.abs(height - previousHeight) > 24) {
+          revealValidationTarget(field);
           previousHeight = height;
         }
-      } else if (dock.dataset.resultsEditing) {
+      } else if (dock.dataset.resultsEditing && keyboardInset < 80) {
         clearTimeout(restoreTimer);
-        if (keyboardInset < 80) {
-          restoreTimer = setTimeout(() => {
-            delete dock.dataset.resultsEditing;
-          }, 300);
-        }
+        restoreTimer = setTimeout(() => {
+          delete dock.dataset.resultsEditing;
+        }, 300);
       }
 
       if (!field || keyboardInset < 80) previousHeight = undefined;
@@ -1359,7 +1348,10 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   }
 
   useLayoutEffect(() => {
-    if (results.length === 0) window.scrollTo(0, 0);
+    if (results.length === 0) {
+      if (resultsRef.current) resultsRef.current.scrollTop = 0;
+      window.scrollTo(0, 0);
+    }
   }, [results.length]);
 
   function appendResult(result) {
@@ -1375,34 +1367,29 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
-    let target = window.scrollY;
+    let target = resultsRegion.scrollTop;
 
     function scrollTowardResult() {
       frame = 0;
-      const current = window.scrollY;
+      const current = resultsRegion.scrollTop;
       const distance = target - current;
       if (distance <= 0) return;
 
       const next = distance <= 2 ? target : current + distance * 0.24;
-      window.scrollTo({ top: next, behavior: "instant" });
-      if (next < target && window.scrollY > current) {
+      resultsRegion.scrollTo({ top: next, behavior: "instant" });
+      if (next < target && resultsRegion.scrollTop > current) {
         frame = requestAnimationFrame(scrollTowardResult);
       }
     }
 
+    const content = resultsRegion.firstElementChild;
     function revealLatestResult() {
       const dock = dockRef.current;
       if (!dock || dock.dataset.resultsEditing || !resultsRegion.getClientRects().length) return;
-      const gap = Number.parseFloat(window.getComputedStyle(dock).rowGap) || 0;
-      const lastResult = resultsRegion.lastElementChild;
-      if (!lastResult) return;
-      const overlap = lastResult.getBoundingClientRect().bottom + gap - panel.getBoundingClientRect().top;
-      const scroller = document.scrollingElement;
-      if (!scroller) return;
-      target = Math.min(window.scrollY + Math.max(0, overlap), scroller.scrollHeight - scroller.clientHeight);
+      target = Math.max(0, resultsRegion.scrollHeight - resultsRegion.clientHeight);
       if (reducedMotion.matches) {
-        window.scrollTo({ top: target, behavior: "instant" });
-      } else if (!frame && target - window.scrollY > 1) {
+        resultsRegion.scrollTo({ top: target, behavior: "instant" });
+      } else if (!frame && target - resultsRegion.scrollTop > 1) {
         frame = requestAnimationFrame(scrollTowardResult);
       }
     }
@@ -1410,6 +1397,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     revealLatestResult();
     const observer = new ResizeObserver(revealLatestResult);
     observer.observe(resultsRegion);
+    if (content) observer.observe(content);
     observer.observe(panel);
     const viewport = window.visualViewport;
     viewport?.addEventListener("resize", revealLatestResult);
@@ -1618,6 +1606,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
               setPendingCommand("");
             }
           }} className={styles.results} role="region" aria-label="Command results">
+            <div className={styles.resultContent}>
             {results.map(result => {
               if (result.error) return <CliError key={result.id} text={result.error} />;
               if (result.notice) {
@@ -1652,6 +1641,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                 </div>
               </section>
             )}
+            </div>
           </div>
         ) : <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} vaynOpen={showVayn} vaynClosing={vaynClosing} welcomeErased={welcomeErased} onWelcomeErased={setWelcomeErased} />}
           <section ref={commandPanelRef} className={styles.composer} aria-label="Codebanas CLI">
@@ -1760,7 +1750,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                 </div>
               </div>
             </form>
-            {!signedIn && !menuOpen && <p className={styles.codeAvailability}>
+            {!signedIn && !menuOpen && !showResults && <p className={styles.codeAvailability}>
               <span>Active codes</span>
               <strong>{availableCodes === null ? "—" : availableCodes.toLocaleString("en-US")}</strong>
             </p>}

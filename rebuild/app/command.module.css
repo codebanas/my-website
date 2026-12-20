@@ -376,7 +376,8 @@
 }
 
 @media (max-width: 640px) {
-  .dock[data-welcome="true"] {
+  .dock[data-welcome="true"],
+  .dock[data-results="true"] {
     width: calc(100% - 2 * var(--page-edge-gutter));
     padding-inline: 4px;
   }
@@ -492,46 +493,56 @@
   white-space: nowrap;
 }
 
-.dock[data-results="true"] {
-  box-sizing: border-box;
-  position: relative;
-  inset: auto;
-  min-height: 100vh;
-  min-height: 100dvh;
-  padding-block: var(--command-results-top) max(24px, env(safe-area-inset-bottom));
+/* Only the results region scrolls. The composer occupies its own bottom row,
+   so result content is clipped before it can reach or pass the typebox. */
+:global(html):has(.dock[data-results="true"]) {
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
-.dock[data-results="true"][data-command-screen="true"] {
-  row-gap: 48px;
+.dock[data-results="true"] {
+  box-sizing: border-box;
+  position: fixed;
+  inset-block: calc(var(--command-results-top) + var(--visual-viewport-top, 0px)) var(--dock-bottom);
+  min-height: 0;
+  max-height: none;
+  overflow: hidden;
+  row-gap: var(--content-group-gap);
 }
 
 .dock[data-results="true"] .composer {
-  position: sticky;
-  bottom: var(--dock-bottom);
-}
-
-.dock[data-results-editing] {
-  --dock-bottom: max(24px, env(safe-area-inset-bottom));
+  position: relative;
+  flex: 0 0 auto;
 }
 
 .dock[data-results-editing][data-results="true"] .composer {
-  position: static;
-  visibility: hidden;
+  display: none;
 }
 
 .results {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding-inline: 16px;
+  scroll-padding-block: 4px 12px;
+}
+
+.resultContent {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  flex: 1 0 auto;
   min-width: 0;
-  padding-inline: 16px;
 }
 
 @media (max-width: 1024px) {
   .results {
     padding-inline: 0;
+    scrollbar-width: none;
   }
+  .results::-webkit-scrollbar { display: none; }
 }
 
 .menu:not([hidden]) + .results {
@@ -549,22 +560,22 @@
 }
 
 .textHighlight,
-.results > .commandNotice {
+.resultContent > .commandNotice {
   color: var(--color-text);
   font-weight: var(--weight-regular);
 }
 
-.results > .commandNotice {
+.resultContent > .commandNotice {
   margin: 24px 0 0;
 }
 
-.results > .commandNotice + * {
+.resultContent > .commandNotice + * {
   margin-block-start: 48px;
 }
 
 .commandScreen + .commandScreen {
   margin-block-start: var(--command-section-gap);
-  scroll-margin-block-start: var(--command-results-top);
+  scroll-margin-block-start: 4px;
 }
 
 .commandScreen p,
