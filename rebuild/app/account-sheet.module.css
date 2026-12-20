@@ -33,7 +33,13 @@
 }
 
 .sheet {
-  --account-heading-gap: var(--heading-group-gap);
+  /* Auth popup retains its own typography and spacing. */
+  --heading-size: var(--font-size-24);
+  --heading-weight: var(--weight-medium);
+  --field-label-gap: 8px;
+  --form-field-gap: 16px;
+  --form-action-gap: 24px;
+  --account-heading-gap: 8px;
   --popup-button-weight: var(--weight-medium);
   --primary-label: var(--color-on-brand);
   --sheet-bottom: var(--visual-viewport-bottom, 0px);
@@ -108,7 +114,7 @@
   padding: 0;
 }
 
-.body h2 { margin: 0; font-size: var(--heading-size); font-weight: var(--heading-weight); letter-spacing: -.025em; line-height: var(--heading-line-height); }
+.body h2 { margin: 0; font-size: var(--heading-size); font-weight: var(--heading-weight); letter-spacing: -.025em; line-height: 1.2; }
 .body p { margin: 8px 0 0; line-height: 1.5; }
 
 .body {
@@ -122,7 +128,7 @@
 .body header {
   display: grid;
   gap: var(--account-heading-gap);
-  margin-bottom: var(--content-section-gap);
+  margin-bottom: clamp(32px, 3vw, 40px);
   text-align: center;
 }
 .body header p { margin: 0; }
@@ -466,19 +472,28 @@
 .themeSwitch:disabled { opacity: .5; cursor: wait; }
 
 
-/* Entry-screen groups share the universal content rhythm. */
+/* Roomier entry-screen element spacing. */
+
+.body[data-entry-screen="true"] header {
+  margin-bottom: 40px;
+}
 
 .body[data-entry-screen="true"] .accountSwitch {
-  margin-top: var(--content-section-gap);
+  margin-top: 24px;
 }
 .body[data-entry-screen="true"] .accountSwitch + .accountSwitch {
   margin-top: 4px;
 }
 
 .body[data-entry-screen="true"] .note {
-  margin-top: var(--content-section-gap);
+  margin-top: 40px;
 }
 
+@media (max-width: 760px) {
+  .body[data-entry-screen="true"] header {
+    margin-bottom: 32px;
+  }
+}
 
 
 .body { position: relative; }
