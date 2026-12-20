@@ -23,14 +23,14 @@
   }
 }
 
-.dock:has(.menu[hidden]) {
+.dock[data-menu-open="false"] {
   top: var(--dock-top);
   max-height: none;
   justify-content: flex-end;
   gap: 64px;
 }
 
-.dock[data-welcome="true"]:has(.menu[hidden]) {
+.dock[data-welcome="true"][data-menu-open="false"] {
   box-sizing: border-box;
   display: grid;
   grid-template-rows: minmax(min-content, 1fr) auto;
@@ -44,12 +44,12 @@
   scrollbar-width: none;
 }
 
-.dock[data-welcome="true"]:has(.menu[hidden]) .welcome {
+.dock[data-welcome="true"][data-menu-open="false"] .welcome {
   align-self: center;
   margin-block-start: clamp(0px, calc(var(--dock-height) - 460px), 48px);
 }
 
-.dock[data-welcome="true"]:has(.menu[hidden]) .composer {
+.dock[data-welcome="true"][data-menu-open="false"] .composer {
   align-self: end;
 }
 
@@ -85,7 +85,7 @@
 }
 
 @media (max-width: 640px) {
-  .dock[data-welcome="true"]:has(.menu[hidden]) {
+  .dock[data-welcome="true"][data-menu-open="false"] {
     gap: 32px;
   }
 
@@ -514,19 +514,20 @@
   white-space: nowrap;
 }
 
-.dock:has(.menu[hidden] + .results) {
+.dock[data-results="true"] {
   box-sizing: border-box;
   position: relative;
   inset: auto;
+  min-height: 100vh;
   min-height: 100dvh;
   padding-block: var(--command-results-top) max(24px, env(safe-area-inset-bottom));
 }
 
-.dock:has(.menu[hidden] + .results > .commandScreen) {
+.dock[data-results="true"][data-command-screen="true"] {
   row-gap: 48px;
 }
 
-.dock:has(.menu[hidden] + .results) .composer {
+.dock[data-results="true"] .composer {
   position: sticky;
   bottom: var(--dock-bottom);
 }
@@ -535,7 +536,7 @@
   --dock-bottom: max(24px, env(safe-area-inset-bottom));
 }
 
-.dock[data-results-editing]:has(.menu[hidden] + .results) .composer {
+.dock[data-results-editing][data-results="true"] .composer {
   position: static;
   visibility: hidden;
 }
