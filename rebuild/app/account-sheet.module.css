@@ -1,12 +1,6 @@
-@property --account-border-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
 .sheet[data-theme="dark"] {
   /* Darker popup surfaces derived from the same neutral palette. */
-  --color-surface-raised: color-mix(in srgb, var(--neutral-white) 3%, var(--dark));
+  --color-surface-raised: color-mix(in srgb, var(--neutral-white) 5%, var(--dark));
   --color-panel: var(--color-surface-raised);
   --color-surface-control: color-mix(in srgb, var(--neutral-white) 7%, var(--dark));
   --color-surface-hover: color-mix(in srgb, var(--neutral-white) 9%, var(--dark));
@@ -32,8 +26,7 @@
   --secondary-button-border: color-mix(in srgb, var(--neutral-black) 15%, transparent);
   --color-surface-raised: var(--light);
   --color-panel: var(--color-surface-raised);
-  --popup-border-rest: color-mix(in srgb, var(--neutral-black) 10%, var(--sheet-surface));
-  --popup-border-shine: color-mix(in srgb, var(--neutral-black) 4%, var(--sheet-surface));
+  --surface-border: 1px solid var(--neutral-border-soft);
   --color-surface-control: color-mix(in srgb, var(--neutral-black) 3%, var(--light));
   --color-surface-hover: color-mix(in srgb, var(--neutral-black) 5%, var(--neutral-white));
   --color-surface-pill: color-mix(in srgb, var(--neutral-black) 8%, var(--neutral-white));
@@ -46,8 +39,6 @@
   --primary-label: var(--color-on-brand);
   --sheet-bottom: var(--visual-viewport-bottom, 0px);
   --sheet-surface: var(--color-surface-raised);
-  --popup-border-rest: color-mix(in srgb, var(--neutral-white) 5%, var(--sheet-surface));
-  --popup-border-shine: color-mix(in srgb, var(--neutral-white) 16%, var(--sheet-surface));
   --control-surface: var(--color-surface-control);
   --control-hover: var(--color-surface-hover);
   --control-border: var(--color-control-border);
@@ -64,14 +55,8 @@
   margin: 0 auto var(--sheet-bottom);
   padding: 0;
   border: var(--surface-border);
-  border-color: transparent;
   border-radius: 24px 24px 0 0;
-  background:
-    linear-gradient(var(--sheet-surface), var(--sheet-surface)) padding-box,
-    conic-gradient(from var(--account-border-angle, 0deg),
-      var(--popup-border-rest) 0deg 240deg,
-      var(--popup-border-shine) 300deg,
-      var(--popup-border-rest) 360deg) border-box;
+  background: var(--sheet-surface);
   color: var(--color-text);
   overflow: auto;
   overscroll-behavior: contain;
@@ -80,13 +65,11 @@
 .sheet:focus { outline: none; }
 
 .sheet[open] {
-  animation: slide-up 420ms cubic-bezier(.22, .75, .24, 1) both,
-    popup-border-travel 6s linear infinite;
+  animation: slide-up 420ms cubic-bezier(.22, .75, .24, 1) both;
 }
 
 .sheet[data-closing="true"] {
-  animation: slide-down 280ms cubic-bezier(.4, 0, .7, .3) both,
-    popup-border-travel 6s linear infinite;
+  animation: slide-down 280ms cubic-bezier(.4, 0, .7, .3) both;
   pointer-events: none;
 }
 
@@ -237,10 +220,6 @@
 
 .confirmation { color: var(--color-text); }
 
-@keyframes popup-border-travel {
-  to { --account-border-angle: -360deg; }
-}
-
 @keyframes slide-up {
   from { transform: translateY(calc(100% + var(--sheet-bottom))); }
   to { transform: translateY(0); }
@@ -269,7 +248,12 @@
 
   .close:hover, .close:active { background: transparent; }
 
-  .sheet { width: 100%; }
+  .sheet {
+    width: 100%;
+    /* The screen edges replace the side and bottom borders on full-width sheets. */
+    border-inline: 0;
+    border-bottom: 0;
+  }
   .layout { padding-bottom: env(safe-area-inset-bottom); }
 }
 

@@ -153,3 +153,11 @@ body {
 :root {
   accent-color: var(--color-text);
 }
+
+/* Prevent Safari's automatic field-focus zoom without disabling pinch zoom.
+   Keep desktop field typography untouched, including compact CLI inputs. */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  :where(input:not([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="hidden"], [type="image"]), textarea, select, [contenteditable="true"]) {
+    font-size: var(--font-size-16) !important;
+  }
+}
