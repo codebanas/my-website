@@ -53,6 +53,7 @@
   --color-muted-text: var(--color-secondary-text);
   --color-control-border: color-mix(in srgb, var(--color-text) 10%, transparent);
   --color-feedback: var(--color-text);
+  --error-message-gap: 12px;
   --color-feedback-accent: #EADB99;
   --page-gutter: 32px;
   /* Visible edge alignment, independent of the centered content max-width. */
@@ -110,6 +111,18 @@ body {
 }
 
 :where(button, input, select, textarea) { font: inherit; }
+
+/* Error copy uses the same regular-weight Geist family as ordinary body text. */
+.error-message {
+  font-family: var(--font-geist-sans);
+  font-weight: var(--weight-regular);
+  font-style: italic;
+  font-synthesis: style;
+  overflow-wrap: anywhere;
+}
+.error-message[role="alert"]:not(p) {
+  margin-block-end: var(--error-message-gap);
+}
 
 :where(input, textarea)::placeholder {
   color: var(--color-field-placeholder);

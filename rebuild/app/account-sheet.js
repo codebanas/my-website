@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import styles from "./account-sheet.module.css";
 import StatusBadge from "./status-badge";
+import { formatErrorMessage } from "./error-message";
 
 const authUrl = "https://mzfeyfnshuvtscfqwtud.supabase.co/auth/v1";
 const publicKey = "sb_publishable_E7jf_ZXQvNl7ul_kPgsooQ_jo2EpEpK";
@@ -271,7 +272,7 @@ export function AccountPreviewControls({ screen, onScreenChange, onShow, onLight
           {popupTheme.theme === "dark" ? "Dark" : "Light"}
         </button>
         {popupTheme.saving && <span role="status">Saving…</span>}
-        {popupTheme.error && <span role="alert">{popupTheme.error}</span>}
+        {popupTheme.error && <span role="alert" className="error-message">{formatErrorMessage(popupTheme.error)}</span>}
         {popupTheme.loaded && !popupTheme.available && <span role="status">Live theme unavailable</span>}
       </div>}
       {onShow && <>
@@ -617,7 +618,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
 
   function fieldMessage(field) {
     if (!fieldErrors[field]) return null;
-    return <p id={`account-${field}-error`} className={styles.fieldError} role="alert">{fieldErrors[field] === "The email or password is incorrect." && <StatusBadge variant="error" label="Invalid credentials" className={styles.fieldBadge} />}{fieldErrors[field]}</p>;
+    return <p id={`account-${field}-error`} className={styles.fieldError} role="alert">{fieldErrors[field] === "The email or password is incorrect." && <StatusBadge variant="error" label="Invalid credentials" className={styles.fieldBadge} />}<span className="error-message">{formatErrorMessage(fieldErrors[field])}</span></p>;
   }
 
   async function submit() {
@@ -803,7 +804,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
                 </button>
               </form>
             )}
-            {error && <div className={styles.errorNotice} role="alert"><StatusBadge variant="error" label="Error" /><p className={styles.error}>{error}</p></div>}
+            {error && <div className={styles.errorNotice} role="alert"><StatusBadge variant="error" label="Error" /><p className={`${styles.error} error-message`}>{formatErrorMessage(error)}</p></div>}
             <p className={styles.accountSwitch}>
               <button type="button" disabled={Boolean(pending)} onClick={() => {
                 if (recoverySession || resetLinkUnavailable) window.location.assign("/sign-in");
@@ -852,7 +853,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
             <p className={styles.accountSwitch}>
               <a href="/sign-in" onClick={event => switchMode(event, "login")}>Back to sign in</a>
             </p>
-            {error && <div className={styles.errorNotice} role="alert"><StatusBadge variant="error" label="Error" /><p className={styles.error}>{error}</p></div>}
+            {error && <div className={styles.errorNotice} role="alert"><StatusBadge variant="error" label="Error" /><p className={`${styles.error} error-message`}>{formatErrorMessage(error)}</p></div>}
             {message && <p className={styles.confirmation} role="status">{message}</p>}
           </> : <>
           <header>
@@ -898,7 +899,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
                 : signIn ? "Sign in" : "Sign up"}
             </button>
           </form>
-          {error && <div className={styles.errorNotice} role="alert"><StatusBadge variant="error" label="Error" /><p className={styles.error}>{error}</p></div>}
+          {error && <div className={styles.errorNotice} role="alert"><StatusBadge variant="error" label="Error" /><p className={`${styles.error} error-message`}>{formatErrorMessage(error)}</p></div>}
           {message && <p className={styles.confirmation} role="status">{message}</p>}
           {recoverySession && <p className={styles.accountSwitch}><a href="/sign-in">Back to sign in</a></p>}
           {!recoverySession && <>

@@ -6,6 +6,7 @@ import { gsap } from "gsap";
 import Navigation from "./navigation";
 import AccountSheet, { AccountPreviewControls, ProfileCodeBadge, signOutAccount, useAccount } from "./account-sheet";
 import styles from "./command.module.css";
+import { formatErrorMessage } from "./error-message";
 import { lightingDefaults, LightingSettings } from "./vayn-lighting";
 import { usePopupTheme } from "./popup-theme";
 
@@ -612,7 +613,7 @@ function TypedMessage({ text, className, role = "status", feedback = false, id }
 
 function CliError({ text, id }) {
   const copy = useCliCopy();
-  return <TypedMessage id={id} className={styles.cliError} role="alert" text={`${copy.errorPrefix ?? ""}${String(text).toUpperCase()}`} />;
+  return <TypedMessage id={id} className={`${styles.cliError} error-message`} role="alert" text={formatErrorMessage(`${copy.errorPrefix ?? ""}${String(text).toUpperCase()}`)} />;
 }
 
 function getFieldIssue(input, label, copy) {
