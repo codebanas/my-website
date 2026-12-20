@@ -1177,7 +1177,8 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     const viewport = window.visualViewport;
     if (!viewport) return;
 
-    const rootStyle = document.documentElement.style;
+    const root = document.documentElement;
+    const rootStyle = root.style;
     const dock = dockRef.current;
     const touchInput = window.matchMedia("(any-pointer: coarse)");
     let frame = 0;
@@ -1227,6 +1228,13 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
       // or the document rubber-bands. Fixed chrome must not follow those offsets.
       // Only compensate when a text field actually opens the software keyboard.
       const keyboardOpen = editingText && keyboardInset >= 80;
+      // Keep the navbar hidden until the keyboard has actually receded,
+      // even when focus moves away before the native closing animation ends.
+      if (keyboardOpen || (root.dataset.mobileKeyboard === "true" && keyboardInset >= 80)) {
+        root.dataset.mobileKeyboard = "true";
+      } else {
+        delete root.dataset.mobileKeyboard;
+      }
       const top = keyboardOpen ? Math.min(keyboardInset, Math.max(0, viewport.offsetTop)) : 0;
       const bottom = keyboardOpen ? Math.max(0, keyboardInset - top) : 0;
       rootStyle.setProperty("--visual-viewport-top", `${top}px`);
@@ -1259,6 +1267,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
       window.removeEventListener("pageshow", scheduleViewportUpdate);
       window.removeEventListener("scroll", scheduleViewportUpdate);
       document.removeEventListener("visibilitychange", scheduleViewportUpdate);
+      delete root.dataset.mobileKeyboard;
       rootStyle.removeProperty("--visual-viewport-top");
       rootStyle.removeProperty("--visual-viewport-bottom");
     };

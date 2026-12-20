@@ -139,7 +139,28 @@
 }
 
 
-/* Keep the fixed bar on its own paint layer in mobile WebViews. */
+/* Keep the navbar fixed and animate its return after the mobile keyboard closes. */
 @media (any-pointer: coarse) {
-  .header { transform: translateZ(0); }
+  .header {
+    inset-block-start: 0;
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 240ms ease-out, transform 320ms cubic-bezier(.22, .75, .24, 1), visibility 0s;
+  }
+
+  :global(html[data-mobile-keyboard="true"]) .header {
+    opacity: 0;
+    transform: translate3d(0, -16px, 0);
+    pointer-events: none;
+    visibility: hidden;
+    transition: opacity 160ms ease-out, transform 160ms ease-out, visibility 0s 160ms;
+  }
+}
+
+@media (any-pointer: coarse) and (prefers-reduced-motion: reduce) {
+  .header, :global(html[data-mobile-keyboard="true"]) .header {
+    transform: none;
+    transition: none;
+  }
 }
