@@ -139,7 +139,7 @@
 }
 
 
-/* Keep the navbar fixed and animate its return after the mobile keyboard closes. */
+/* Hide on keyboard opening, reveal on an intentional swipe or keyboard dismissal. */
 @media (any-pointer: coarse) {
   .header {
     inset-block-start: 0;
@@ -150,6 +150,10 @@
   }
 
   :global(html[data-mobile-keyboard="true"]) .header {
+    inset-block-start: var(--visual-viewport-top, 0px);
+  }
+
+  :global(html[data-mobile-keyboard="true"]:not([data-keyboard-nav-revealed="true"])) .header {
     opacity: 0;
     transform: translate3d(0, -16px, 0);
     pointer-events: none;

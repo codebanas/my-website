@@ -1185,6 +1185,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     let restoreTimer;
     let previousField;
     let previousHeight;
+    let keyboardScrollStart = null;
 
     function updateResultsEditing(height, keyboardInset) {
       const active = document.activeElement;
@@ -1228,15 +1229,17 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
       // or the document rubber-bands. Fixed chrome must not follow those offsets.
       // Only compensate when a text field actually opens the software keyboard.
       const keyboardOpen = editingText && keyboardInset >= 80;
-      // Keep the navbar hidden until the keyboard has actually receded,
-      // even when focus moves away before the native closing animation ends.
-      if (keyboardOpen || (root.dataset.mobileKeyboard === "true" && keyboardInset >= 80)) {
+      // Latch the keyboard session until the native closing animation ends.
+      const keyboardVisible = keyboardOpen || (root.dataset.mobileKeyboard === "true" && keyboardInset >= 80);
+      if (keyboardVisible) {
         root.dataset.mobileKeyboard = "true";
       } else {
         delete root.dataset.mobileKeyboard;
+        delete root.dataset.keyboardNavRevealed;
+        keyboardScrollStart = null;
       }
-      const top = keyboardOpen ? Math.min(keyboardInset, Math.max(0, viewport.offsetTop)) : 0;
-      const bottom = keyboardOpen ? Math.max(0, keyboardInset - top) : 0;
+      const top = keyboardVisible ? Math.min(keyboardInset, Math.max(0, viewport.offsetTop)) : 0;
+      const bottom = keyboardVisible ? Math.max(0, keyboardInset - top) : 0;
       rootStyle.setProperty("--visual-viewport-top", `${top}px`);
       rootStyle.setProperty("--visual-viewport-bottom", `${bottom}px`);
       updateResultsEditing(viewport.height, keyboardInset);
@@ -1246,7 +1249,34 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
       if (!frame) frame = requestAnimationFrame(updateViewportInsets);
     }
 
+    // A deliberate vertical swipe reveals the nav while the keyboard stays open.
+    // Do not use viewport scroll alone: iOS scrolls automatically on field focus.
+    function startKeyboardScroll(event) {
+      keyboardScrollStart = event.touches.length === 1 && root.dataset.mobileKeyboard === "true"
+        ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
+    }
+
+    function revealKeyboardNav(event) {
+      if (!keyboardScrollStart || event.touches.length !== 1 || root.dataset.mobileKeyboard !== "true") return;
+      const touch = event.touches[0];
+      const dy = Math.abs(touch.clientY - keyboardScrollStart.y);
+      const dx = Math.abs(touch.clientX - keyboardScrollStart.x);
+      if (dy >= 12 && dy > dx) {
+        root.dataset.keyboardNavRevealed = "true";
+        keyboardScrollStart = null;
+        scheduleViewportUpdate();
+      }
+    }
+
+    function endKeyboardScroll() {
+      keyboardScrollStart = null;
+    }
+
     updateViewportInsets();
+    window.addEventListener("touchstart", startKeyboardScroll, { passive: true, capture: true });
+    window.addEventListener("touchmove", revealKeyboardNav, { passive: true, capture: true });
+    window.addEventListener("touchend", endKeyboardScroll, { passive: true, capture: true });
+    window.addEventListener("touchcancel", endKeyboardScroll, { passive: true, capture: true });
     viewport.addEventListener("resize", scheduleViewportUpdate);
     viewport.addEventListener("scroll", scheduleViewportUpdate);
     window.addEventListener("resize", scheduleViewportUpdate);
@@ -1257,6 +1287,10 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     document.addEventListener("focusout", scheduleViewportUpdate);
     return () => {
       cancelAnimationFrame(frame);
+      window.removeEventListener("touchstart", startKeyboardScroll, true);
+      window.removeEventListener("touchmove", revealKeyboardNav, true);
+      window.removeEventListener("touchend", endKeyboardScroll, true);
+      window.removeEventListener("touchcancel", endKeyboardScroll, true);
       clearTimeout(restoreTimer);
       delete dock.dataset.resultsEditing;
       document.removeEventListener("focusin", scheduleViewportUpdate);
@@ -1268,6 +1302,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
       window.removeEventListener("scroll", scheduleViewportUpdate);
       document.removeEventListener("visibilitychange", scheduleViewportUpdate);
       delete root.dataset.mobileKeyboard;
+      delete root.dataset.keyboardNavRevealed;
       rootStyle.removeProperty("--visual-viewport-top");
       rootStyle.removeProperty("--visual-viewport-bottom");
     };
