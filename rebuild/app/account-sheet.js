@@ -806,7 +806,6 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
                   </button>
                 </div>
               </div>
-              <p>Open the link to verify your email and finish creating your account.</p>
             </header>
             <div className={styles.confirmationActions}>
               <button type="button" className={styles.primary} onClick={openInbox}>Open email</button>
