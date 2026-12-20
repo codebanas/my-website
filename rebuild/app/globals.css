@@ -51,9 +51,9 @@
   --command-blue-hover: color-mix(in srgb, var(--brand-blue) 80%, var(--surface-dark));
   --secondary-button-border: color-mix(in srgb, var(--neutral-white) 15%, transparent);
   --color-panel: var(--surface-dark);
-  /* 20% neutral tint over #030303 reproduces the #141414 typebox surface. */
-  --typebox-fill-opacity: 20%;
-  --typebox-tint: color-mix(in srgb, var(--neutral-white) 34.4%, var(--dark));
+  /* 90% neutral tint over #030303 reproduces the #141414 typebox surface. */
+  --typebox-fill-opacity: 90%;
+  --typebox-tint: color-mix(in srgb, var(--neutral-white) 7.65%, var(--dark));
   --typebox-surface: color-mix(in srgb, var(--typebox-tint) var(--typebox-fill-opacity), transparent);
   --typebox-blur: 20px;
   --results-clip-inset: 16px;
