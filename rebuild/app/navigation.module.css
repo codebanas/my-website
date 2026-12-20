@@ -163,7 +163,7 @@
 }
 
 @media (any-pointer: coarse) and (prefers-reduced-motion: reduce) {
-  .header, :global(html[data-mobile-keyboard="true"]) .header {
+  .header, :global(html[data-mobile-keyboard="true"]:not([data-keyboard-nav-revealed="true"])) .header {
     transform: none;
     transition: none;
   }
