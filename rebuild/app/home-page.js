@@ -290,6 +290,26 @@ const planFeatures = [
   { name: "Sign in with email and password", from: 0 },
 ];
 
+const commandActions = [
+  { icon: "copy", label: "Copy" },
+  { icon: "bookmark", label: "Bookmark" },
+  { icon: "read-aloud", label: "Read aloud" },
+  { icon: "clear-screen", label: "Clear screen" },
+  { icon: "delete-command", label: "Delete command" },
+];
+
+function CommandActions() {
+  return (
+    <div className={styles.commandActions} role="group" aria-label="Command actions">
+      {commandActions.map(({ icon, label }) => (
+        <button key={icon} type="button" disabled aria-label={label} title={label}>
+          <img src={`/cli/command-actions/${icon}.svg`} width="24" height="24" alt="" />
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function PlansScreen() {
   const id = useId();
   const [selected, setSelected] = useState(0);
@@ -396,6 +416,7 @@ function PlansScreen() {
           {typeText(billingEnd)}
         </p>
       </section>
+      {finished && <CommandActions />}
     </section>
   );
 }
@@ -421,6 +442,7 @@ function GuideScreen({ definition, active, formRef }) {
     ...continueParts,
   ].reduce((length, text) => length + Array.from(text).length, 0);
   let remaining = useTypedLength(total, definition);
+  const finished = remaining >= total;
 
   function typeText(text) {
     const characters = Array.from(text);
@@ -518,6 +540,7 @@ function GuideScreen({ definition, active, formRef }) {
         })()}
         </form>
       )}
+      {finished && <CommandActions />}
     </section>
   );
 }
@@ -1006,6 +1029,7 @@ function OnboardingScreen({ definition, formRef, onComplete, active }) {
         )}
         {complete && <p><strong>Password</strong> [••••••••]</p>}
       </form>
+      {finished && <CommandActions />}
     </section>
     </>
   );
@@ -1106,7 +1130,6 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   const onboardingFormRef = useRef(null);
   const menuButtonRef = useRef(null);
   const menuTriggerRef = useRef(null);
-  const clearLabelRef = useRef(null);
   const dockRef = useRef(null);
 
   function openAccountMode(mode) {
@@ -1473,28 +1496,6 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     if (showResults) setWelcomeErased(false);
   }, [showResults]);
 
-  useLayoutEffect(() => {
-    if (!hasCommandOutput) return;
-    const label = clearLabelRef.current;
-    const motion = gsap.matchMedia();
-
-    motion.add("(prefers-reduced-motion: no-preference)", () => {
-      const interval = 10;
-      const halfFlip = 0.28;
-
-      gsap.timeline({ delay: interval, repeat: -1, repeatDelay: interval - 2 * halfFlip })
-        .to(label, { rotationX: 90, duration: halfFlip, ease: "power2.in" })
-        .fromTo(label, { rotationX: -90 }, {
-          rotationX: 0,
-          duration: halfFlip,
-          ease: "power2.out",
-          immediateRender: false,
-        });
-    });
-
-    return () => motion.revert();
-  }, [hasCommandOutput]);
-
   function toggleMenu(event) {
     if (!menuOpen) menuTriggerRef.current = event.currentTarget;
     setVaynOpen(false);
@@ -1624,16 +1625,6 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                     />
                   </div>
                 </div>
-                {hasCommandOutput && (
-                  <button
-                    className={styles.clearButton}
-                    type="button"
-                    onClick={clearCli}
-                  >
-                    <img src="/cli/clear.svg" width="16" height="16" alt="" />
-                    <span ref={clearLabelRef}>Clear screen</span>
-                  </button>
-                )}
               </div>
               <div className={styles.composerToolbar}>
                 <div className={styles.composerAccountActions}>
