@@ -1593,7 +1593,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
             {pendingCommand && (
               <section ref={confirmationRef} className={styles.commandScreen} aria-label={copy.confirmationLabel}>
                 <div className={styles.commandIntro}>
-                  <p className={styles.commandLabel}>| {copy.confirmationLabel?.replace(/\b\w/g, letter => letter.toUpperCase())}</p>
+                  <p className={styles.commandLabel}>{`| ${copy.confirmationLabel?.replace(/\b\w/g, letter => letter.toUpperCase()) ?? ""}`}</p>
                   <h2>{copy.confirmationHeading}</h2>
                   <ConfirmationChoices onChoose={submitCommand} />
                 </div>

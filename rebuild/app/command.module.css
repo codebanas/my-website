@@ -722,7 +722,7 @@
 .continueCommand {
   border: 0;
   font-family: inherit;
-  line-height: inherit;
+  line-height: 1.25;
   cursor: pointer;
 }
 .continueCommand:disabled { cursor: default; }
