@@ -26,12 +26,15 @@
 .nav {
   justify-content: space-between;
   gap: 12px;
-  padding: calc(16px + var(--nav-safe-top)) max(var(--page-gutter), env(safe-area-inset-right, 0px)) 32px max(var(--page-gutter), env(safe-area-inset-left, 0px));
+  /* Align the painted icons, not the larger hit targets, to the page edge. */
+  --nav-hit-inset: calc((var(--nav-hit-size) - var(--nav-icon-size)) / 2);
+  padding: calc(16px + var(--nav-safe-top)) max(calc(var(--page-edge-gutter) - var(--nav-hit-inset)), env(safe-area-inset-right, 0px)) 32px max(calc(var(--page-edge-gutter) - var(--nav-hit-inset)), env(safe-area-inset-left, 0px));
 }
 
 .brand {
-  min-width: 32px;
-  min-height: 32px;
+  min-width: var(--nav-hit-size);
+  min-height: var(--nav-hit-size);
+  justify-content: center;
   color: inherit;
   font-weight: var(--weight-medium);
   text-decoration: none;
@@ -40,9 +43,10 @@
 
 .logo {
   display: grid;
-  place-items: center;
-  flex: 0 0 16px;
-  height: 16px;
+  align-items: center;
+  justify-items: start;
+  flex: 0 0 var(--nav-icon-size);
+  height: var(--nav-icon-size);
 }
 
 .actions {
@@ -59,8 +63,8 @@
 }
 
 .menuToggle {
-  min-width: 32px;
-  min-height: 32px;
+  min-width: var(--nav-hit-size);
+  min-height: var(--nav-hit-size);
   justify-content: center;
   cursor: pointer;
 }
@@ -69,8 +73,8 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 16px;
-  height: 16px;
+  width: var(--nav-icon-size);
+  height: var(--nav-icon-size);
 }
 
 .menuIcon img {
@@ -104,7 +108,7 @@
 .brand:focus-visible,
 .menuToggle:focus-visible {
   outline: 2px solid currentColor;
-  outline-offset: 4px;
+  outline-offset: 0;
 }
 
 .brand,

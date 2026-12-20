@@ -404,12 +404,12 @@
 
 @media (max-width: 640px) {
   .dock[data-welcome="true"] {
-    width: calc(100% - 2 * var(--page-gutter) + 8px);
+    width: calc(100% - 2 * var(--page-edge-gutter));
     padding-inline: 4px;
   }
 
   .panel {
-    margin-inline: -4px;
+    margin-inline: calc(var(--page-edge-gutter) - var(--page-gutter));
   }
 
   .composer {

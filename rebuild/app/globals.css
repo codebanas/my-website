@@ -49,6 +49,10 @@
   --color-feedback: var(--color-text);
   --color-feedback-accent: #EADB99;
   --page-gutter: 32px;
+  /* Visible edge alignment, independent of the centered content max-width. */
+  --page-edge-gutter: var(--page-gutter);
+  --nav-hit-size: 32px;
+  --nav-icon-size: 16px;
   --nav-safe-top: env(safe-area-inset-top, 0px);
   --nav-clearance: calc(72px + var(--nav-safe-top));
   --weight-thin: 100;
@@ -71,6 +75,7 @@
 @media (max-width: 640px) {
   :root {
     --page-gutter: 16px;
+    --page-edge-gutter: calc(var(--page-gutter) - 4px);
     --text-size-32: var(--font-size-28);
     scrollbar-width: none;
   }
