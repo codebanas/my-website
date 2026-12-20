@@ -231,10 +231,14 @@ function getCardFieldIssue(label, value, cardNumber) {
   }
 }
 
+function commandResultsGap() {
+  return Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--command-results-gap")) || 8;
+}
+
 function revealValidationTarget(element) {
   const viewport = window.visualViewport;
   const nav = document.querySelector('nav[aria-label="Main navigation"]');
-  const top = (nav?.getBoundingClientRect().bottom ?? (viewport?.offsetTop ?? 0) + 80) + 24;
+  const top = (nav?.getBoundingClientRect().bottom ?? (viewport?.offsetTop ?? 0) + 80) + commandResultsGap();
   const viewportBottom = (viewport?.offsetTop ?? 0) + (viewport?.height ?? window.innerHeight);
   const panel = element.closest(`.${styles.dock}`)?.querySelector(`.${styles.panel}`);
   const panelTop = panel && getComputedStyle(panel).visibility === "visible"
@@ -1150,7 +1154,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
           const bounds = field.getBoundingClientRect();
           const visibleBottom = viewport.offsetTop + height - 24;
           const nav = document.querySelector('nav[aria-label="Main navigation"]');
-          const visibleTop = (nav?.getBoundingClientRect().bottom ?? viewport.offsetTop + 80) + 24;
+          const visibleTop = (nav?.getBoundingClientRect().bottom ?? viewport.offsetTop + 80) + commandResultsGap();
           const delta = bounds.bottom > visibleBottom ? bounds.bottom - visibleBottom :
             Math.min(0, bounds.top - visibleTop);
           if (delta) window.scrollBy({ top: delta, behavior: "instant" });
