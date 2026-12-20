@@ -994,3 +994,36 @@
 .commandSuggestion { display: contents; }
 .commandSuggestion button { justify-self: start; text-align: left; }
 .commandSuggestion span { min-width: 0; overflow-wrap: anywhere; }
+
+/* While the mobile software keyboard is showing, use the visual viewport's
+   document coordinates instead of fixed bottom offsets. This prevents Safari's
+   keyboard-induced layout panning from dragging the composer with the scroll. */
+@media (any-pointer: coarse) {
+  :global(html[data-mobile-keyboard="true"]) .dock[data-menu-open="false"] {
+    --keyboard-dock-clearance: var(--nav-clearance);
+    --dock-height: max(0px, calc(var(--keyboard-viewport-height, 100dvh) - var(--keyboard-dock-clearance) - 24px));
+    box-sizing: border-box;
+    position: absolute;
+    inset-block: calc(var(--keyboard-viewport-page-top, 0px) + var(--keyboard-dock-clearance)) auto;
+    height: var(--dock-height);
+    min-height: 0;
+    max-height: none;
+    overflow: hidden;
+  }
+
+  :global(html[data-mobile-keyboard="true"]) .dock[data-results="true"][data-menu-open="false"] {
+    --keyboard-dock-clearance: var(--command-results-top);
+  }
+
+  :global(html[data-mobile-keyboard="true"]) .dock[data-welcome="true"][data-menu-open="false"] {
+    grid-template-rows: minmax(0, 1fr) auto;
+    padding-block-start: 0;
+    gap: var(--content-group-gap);
+  }
+
+  :global(html[data-mobile-keyboard="true"]) .dock[data-welcome="true"][data-menu-open="false"] .welcome {
+    margin-block-start: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+}

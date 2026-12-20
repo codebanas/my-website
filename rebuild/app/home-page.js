@@ -1222,7 +1222,15 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
       const keyboardVisible = keyboardOpen || (root.dataset.mobileKeyboard === "true" && keyboardInset >= 80);
       if (keyboardVisible) {
         root.dataset.mobileKeyboard = "true";
+        // Anchor the entire dock to the actual visible document rectangle.
+        // iOS may pan the layout viewport while the software keyboard is up.
+        const pageTop = Number.isFinite(viewport.pageTop)
+          ? viewport.pageTop : window.scrollY + viewport.offsetTop;
+        rootStyle.setProperty("--keyboard-viewport-page-top", `${Math.max(0, pageTop)}px`);
+        rootStyle.setProperty("--keyboard-viewport-height", `${viewport.height}px`);
       } else {
+        rootStyle.removeProperty("--keyboard-viewport-page-top");
+        rootStyle.removeProperty("--keyboard-viewport-height");
         delete root.dataset.mobileKeyboard;
         delete root.dataset.keyboardNavRevealed;
         keyboardScrollStart = null;
@@ -1294,6 +1302,8 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
       delete root.dataset.keyboardNavRevealed;
       rootStyle.removeProperty("--visual-viewport-top");
       rootStyle.removeProperty("--visual-viewport-bottom");
+      rootStyle.removeProperty("--keyboard-viewport-page-top");
+      rootStyle.removeProperty("--keyboard-viewport-height");
     };
   }, []);
 
