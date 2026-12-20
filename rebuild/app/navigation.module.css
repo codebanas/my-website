@@ -1,5 +1,6 @@
 .header {
   position: fixed;
+  /* The offset is zero during normal scrolling, including mobile browser chrome changes. */
   inset: var(--visual-viewport-top, 0px) 0 auto;
   z-index: 10;
   background: linear-gradient(

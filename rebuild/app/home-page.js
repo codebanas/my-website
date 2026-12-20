@@ -1218,11 +1218,20 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     function updateViewportInsets() {
       frame = 0;
       const unzoomed = Math.abs(viewport.scale - 1) < 0.01;
-      const top = unzoomed ? Math.max(0, viewport.offsetTop) : 0;
-      const bottom = unzoomed ? Math.max(0, window.innerHeight - viewport.height - top) : 0;
+      const keyboardInset = unzoomed ? Math.max(0, window.innerHeight - viewport.height) : 0;
+      const active = document.activeElement;
+      const editingText = touchInput.matches && active?.matches(
+        'textarea, input:not([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="hidden"], [type="image"], [type="file"]), [contenteditable="true"]'
+      );
+      // iOS can report changing visualViewport offsets as browser chrome moves
+      // or the document rubber-bands. Fixed chrome must not follow those offsets.
+      // Only compensate when a text field actually opens the software keyboard.
+      const keyboardOpen = editingText && keyboardInset >= 80;
+      const top = keyboardOpen ? Math.min(keyboardInset, Math.max(0, viewport.offsetTop)) : 0;
+      const bottom = keyboardOpen ? Math.max(0, keyboardInset - top) : 0;
       rootStyle.setProperty("--visual-viewport-top", `${top}px`);
       rootStyle.setProperty("--visual-viewport-bottom", `${bottom}px`);
-      updateResultsEditing(viewport.height, unzoomed ? Math.max(0, window.innerHeight - viewport.height) : 0);
+      updateResultsEditing(viewport.height, keyboardInset);
     }
 
     function scheduleViewportUpdate() {
