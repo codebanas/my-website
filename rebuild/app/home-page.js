@@ -291,55 +291,65 @@ const commandActions = [
   { icon: "delete-command", label: "Delete command" },
 ];
 
-function CommandSuggestions({ id, suggestions, onChoose }) {
+function CommandSuggestions({ id, suggestions, onChoose, animate }) {
   const copy = useCliCopy();
   const items = Array.isArray(suggestions) ? suggestions : [];
-  const heading = items.length ? (copy.suggestionsHeading ?? "") : "";
-  const length = heading.length + items.reduce((n, item) => n + item.command.length + item.description.length, 0);
-  let remaining = useTypedLength(length, suggestions);
-  function type(value) {
-    const visible = value.slice(0, Math.max(0, remaining));
-    remaining -= value.length;
-    return visible;
-  }
   if (!items.length) return null;
-  return <div id={id} className={styles.commandSuggestions}>
-    <p>{type(heading)}</p>
-    {items.map(item => {
-      const typedCommand = type(item.command);
-      const typedDescription = type(item.description);
-      if (!typedCommand) return null;
-      return <div key={item.command} className={styles.commandSuggestion}>
-        <button type="button" className={styles.continueCommand} onClick={() => onChoose(item.command)} disabled={!onChoose || typedCommand !== item.command}>{typedCommand}</button>
-        <span>{typedDescription}</span>
-      </div>;
-    })}
-  </div>;
-}
-
-function CommandActions({ suggestions, onChoose }) {
-  const [expanded, setExpanded] = useState(false);
-  const suggestionsId = useId();
-  const hasSuggestions = Array.isArray(suggestions) && suggestions.length > 0;
-  const showSuggestions = expanded && hasSuggestions;
   return (
-    <div className={styles.commandActionGroup}>
-    <div className={styles.commandActions} role="group" aria-label="Command actions">
-      {commandActions.map(({ icon, label }) => (
-        <button key={icon} type="button" disabled aria-label={label} title={label}>
-          <img src={`/cli/command-actions/${icon}.svg`} width="24" height="24" alt="" />
-        </button>
-      ))}
-      <button type="button" disabled={!hasSuggestions} aria-label={showSuggestions ? "Hide suggested commands" : "Show suggested commands"} title={showSuggestions ? "Hide suggested commands" : "Show suggested commands"} aria-expanded={showSuggestions} aria-controls={showSuggestions ? suggestionsId : undefined} onClick={() => setExpanded(previous => !previous)}>
-        <img src="/cli/command-actions/lamp.svg" width="24" height="24" alt="" />
-      </button>
-    </div>
-      {showSuggestions && <CommandSuggestions id={suggestionsId} suggestions={suggestions} onChoose={onChoose} />}
+    <div id={id} className={styles.commandSuggestionReveal} data-animate={animate ? "true" : undefined}>
+      <div className={styles.commandSuggestionClip}>
+        <div className={styles.commandSuggestions}>
+          <p>{copy.suggestionsHeading ?? ""}</p>
+          {items.map(item => (
+            <div key={item.command} className={styles.commandSuggestion}>
+              <button type="button" className={styles.continueCommand} onClick={() => onChoose(item.command)} disabled={!onChoose}>{item.command}</button>
+              <span>{item.description}</span>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
 
-function PlansScreen({ definition, onSuggest }) {
+function CommandActions({ suggestions, onChoose, currentCommand }) {
+  const [expanded, setExpanded] = useState(false);
+  const [animateReveal, setAnimateReveal] = useState(false);
+  const hasOpened = useRef(false);
+  const suggestionsId = useId();
+  const hasSuggestions = Array.isArray(suggestions) && suggestions.length > 0;
+  const showSuggestions = currentCommand && expanded && hasSuggestions;
+
+  function toggleSuggestions() {
+    if (showSuggestions) {
+      setExpanded(false);
+      return;
+    }
+    setAnimateReveal(!hasOpened.current);
+    hasOpened.current = true;
+    setExpanded(true);
+  }
+
+  return (
+    <div className={styles.commandActionGroup}>
+      <div className={styles.commandActions} role="group" aria-label="Command actions">
+        {commandActions.map(({ icon, label }) => (
+          <button key={icon} type="button" disabled aria-label={label} title={label}>
+            <img src={`/cli/command-actions/${icon}.svg`} width="24" height="24" alt="" />
+          </button>
+        ))}
+        {currentCommand && (
+          <button type="button" disabled={!hasSuggestions} aria-label={showSuggestions ? "Hide suggested commands" : "Show suggested commands"} title={showSuggestions ? "Hide suggested commands" : "Show suggested commands"} aria-expanded={showSuggestions} aria-controls={showSuggestions ? suggestionsId : undefined} onClick={toggleSuggestions}>
+            <img src="/cli/command-actions/lamp.svg" width="24" height="24" alt="" />
+          </button>
+        )}
+      </div>
+      {showSuggestions && <CommandSuggestions id={suggestionsId} suggestions={suggestions} onChoose={onChoose} animate={animateReveal} />}
+    </div>
+  );
+}
+
+function PlansScreen({ definition, onSuggest, currentCommand }) {
   const { plans, planFeatures, monthly, billingHeading, billing, support, billingEnd, featureLabel, includedLabel, yesLabel, noLabel, unavailableLabel, planSeparator } = definition;
   const id = useId();
   const [selected, setSelected] = useState(0);
@@ -441,7 +451,7 @@ function PlansScreen({ definition, onSuggest }) {
           {typeText(billingEnd)}
         </p>
       </section>
-      {finished && <CommandActions suggestions={definition.suggestions} onChoose={onSuggest} />}
+      {finished && <CommandActions suggestions={definition.suggestions} onChoose={onSuggest} currentCommand={currentCommand} />}
     </section>
   );
 }
@@ -566,7 +576,7 @@ function GuideScreen({ definition, active, formRef, onSuggest }) {
         })()}
         </form>
       )}
-      {finished && <CommandActions suggestions={definition.suggestions} onChoose={onSuggest} />}
+      {finished && <CommandActions suggestions={definition.suggestions} onChoose={onSuggest} currentCommand={active} />}
     </section>
   );
 }
@@ -1010,7 +1020,7 @@ function OnboardingScreen({ definition, formRef, onComplete, active, onSuggest }
         )}
         {complete && <p><strong>{definition.completedPasswordLabel}</strong> [{definition.completedPasswordMask}]</p>}
       </form>
-      {finished && <CommandActions suggestions={definition.suggestions} onChoose={onSuggest} />}
+      {finished && <CommandActions suggestions={definition.suggestions} onChoose={onSuggest} currentCommand={active} />}
     </section>
     </>
   );
@@ -1543,7 +1553,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                   <TypedMessage key={result.id} id={`duplicate-command-notice-${result.id}`} className={styles.commandNotice} text={result.notice} />
                 );
               }
-              if (result.definition.command === "/plans") return <PlansScreen key={result.id} definition={result.definition} onSuggest={submitCommand} />;
+              if (result.definition.command === "/plans") return <PlansScreen key={result.id} definition={result.definition} onSuggest={submitCommand} currentCommand={result.id === activeResultId} />;
               if (result.definition.type === "help" || result.definition.type === "addpayment" || result.definition.type === "info") {
                 return <GuideScreen key={result.id} definition={result.definition} onSuggest={submitCommand} active={result.id === activeResultId} formRef={result.id === activeResultId ? onboardingFormRef : undefined} />;
               }

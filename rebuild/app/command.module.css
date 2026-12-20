@@ -922,7 +922,29 @@
   opacity: 0.6;
 }
 
+.commandSuggestionReveal {
+  display: grid;
+  grid-template-rows: 1fr;
+  min-width: 0;
+}
+.commandSuggestionClip {
+  min-height: 0;
+  overflow: hidden;
+}
+.commandSuggestionReveal[data-animate="true"] {
+  animation: commandSuggestionReveal 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes commandSuggestionReveal {
+  from { grid-template-rows: 0fr; opacity: 0; }
+  to { grid-template-rows: 1fr; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .commandSuggestionReveal[data-animate="true"] { animation: none; }
+}
+
 .commandSuggestions {
+  border-block-start: var(--surface-border);
+  padding-block-start: 12px;
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   gap: 8px 12px;
