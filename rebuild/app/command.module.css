@@ -78,10 +78,10 @@
   position: relative;
   margin: 0;
   color: var(--color-heading-text);
-  font-size: var(--heading-size);
-  font-weight: var(--heading-weight);
+  font-size: var(--font-size-28);
+  font-weight: var(--weight-regular);
   letter-spacing: -.02em;
-  line-height: var(--heading-line-height);
+  line-height: 32px;
 }
 
 @media (max-width: 640px) {
