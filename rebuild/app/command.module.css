@@ -172,6 +172,8 @@
 }
 
 .appsPanel {
+  /* Full-bleed scrollport: the first/last tile still rest on the panel padding. */
+  margin-inline: -12px;
   flex: 1 1 0;
   min-height: 0;
   display: flex;
@@ -188,7 +190,8 @@
 .appsHeader {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  margin-inline: 12px;
   gap: 12px;
   min-height: 32px;
   flex: none;
@@ -206,12 +209,6 @@
   display: block;
   filter: brightness(0) invert(98%);
   opacity: .9;
-}
-
-.appsHeaderDivider {
-  width: 1px;
-  height: 16px;
-  background: var(--neutral-border-strong);
 }
 
 .appSearchToggle {
@@ -241,7 +238,8 @@
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x mandatory;
-  scroll-padding-inline: 0;
+  padding-inline: 12px;
+  scroll-padding-inline: 12px;
   overscroll-behavior-inline: contain;
   scrollbar-width: none;
 }
@@ -256,13 +254,27 @@
   scroll-snap-align: start;
 }
 .appArtwork {
+  --app-tile-fill: var(--brand-blue);
+  --app-tile-ink: var(--neutral-white);
   box-sizing: border-box;
+  display: grid;
+  place-items: center;
   width: 160px;
   height: 160px;
   border-radius: 16px;
-  background: var(--background-interactive-hover);
+  background: var(--app-tile-fill);
+  color: var(--app-tile-ink);
   border: 1px solid var(--neutral-border-soft);
+  overflow: hidden;
 }
+.appArtwork[data-tone="green"] { --app-tile-fill: var(--color-vayn-accent); --app-tile-ink: #123d28; }
+.appArtwork[data-tone="yellow"] { --app-tile-fill: var(--color-feedback-accent); --app-tile-ink: #483916; }
+.appArtwork[data-tone="lilac"] { --app-tile-fill: #B9A7EB; --app-tile-ink: #352553; }
+.appArtwork[data-tone="coral"] { --app-tile-fill: #E9A49A; --app-tile-ink: #542D32; }
+.appArtwork[data-tone="teal"] { --app-tile-fill: #77D4C8; --app-tile-ink: #164740; }
+.appArtwork[data-tone="periwinkle"] { --app-tile-fill: #A3BBF2; --app-tile-ink: #263B78; }
+.appArtwork[data-tone="amber"] { --app-tile-fill: #E5B579; --app-tile-ink: #58391F; }
+.appArtwork svg { display: block; flex: none; }
 .appName {
   text-align: start;
   color: var(--color-heading-text);
@@ -286,7 +298,7 @@
   display: block;
   flex: none;
   align-self: center;
-  width: min(100%, 320px);
+  width: min(calc(100% - 24px), 320px);
   min-height: 28px;
   padding: 0;
   border: 0;
