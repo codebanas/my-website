@@ -1,7 +1,9 @@
 "use client";
 
 import { Fragment, createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import dynamic from "next/dynamic";
+import { getBirthDateError } from "./birth-date-validation";
 import { gsap } from "gsap";
 import Navigation from "./navigation";
 import AccountSheet, { AccountPreviewControls, ProfileCodeBadge, signOutAccount, useAccount } from "./account-sheet";
@@ -571,18 +573,30 @@ function PlansScreen({ definition, onSuggest, currentCommand }) {
   );
 }
 
-function useInlineFieldEditor({ initialValues = [], validate, onCommit, onEditingChange }) {
+function useInlineFieldEditor({ initialValues = [], check, validate, onCommit, onEditingChange }) {
   const ref = useRef(null);
   const version = useRef(0);
   const pending = useRef(false);
   const [hasValue, setHasValue] = useState(initialValues.some(value => Boolean(value)));
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [canSave, setCanSave] = useState(false);
   const inputs = () => [...(ref.current?.querySelectorAll("input") ?? [])];
+
+  function refreshEligibility() {
+    const elements = inputs();
+    setCanSave(elements.length > 0 && check(elements));
+  }
+
+  // Recheck after a sibling field changes as well (e.g. confirm password or CVV).
+  useLayoutEffect(() => {
+    if (editing && !busy) refreshEligibility();
+  });
 
   function onInput() {
     version.current += 1;
     setHasValue(inputs().some(input => Boolean(input.value.trim())));
+    if (editing && !busy) refreshEligibility();
   }
 
   function startEditing() {
@@ -600,12 +614,20 @@ function useInlineFieldEditor({ initialValues = [], validate, onCommit, onEditin
     event.stopPropagation();
     if (pending.current) return;
     if (!editing) {
-      startEditing();
-      requestAnimationFrame(() => inputs()[0]?.focus());
+      // Make a historical field writable before focusing it in the same user gesture.
+      flushSync(() => startEditing());
+      const input = inputs()[0];
+      if (input) {
+        input.focus();
+        input.select();
+      }
       return;
     }
     const elements = inputs();
-    if (!elements.length) return;
+    if (!elements.length || !check(elements)) {
+      refreshEligibility();
+      return;
+    }
     const currentVersion = version.current;
     pending.current = true;
     setBusy(true);
@@ -620,16 +642,18 @@ function useInlineFieldEditor({ initialValues = [], validate, onCommit, onEditin
       }
       onCommit?.(elements.map(input => input.value));
       setEditing(false);
+      setCanSave(false);
       onEditingChange?.(false);
     } finally {
       pending.current = false;
       setBusy(false);
     }
   }
-  return { ref, hasValue, editing, busy, onInput, onFieldInteraction, toggle };
+  return { ref, hasValue, editing, busy, canSave, onInput, onFieldInteraction, toggle };
 }
 
 function FieldEditButton({ editor, label, always = false }) {
+  if (editor.editing && !editor.canSave && !editor.busy) return null;
   if (!always && !editor.hasValue && !editor.editing) return null;
   const action = editor.editing ? "Save" : "Edit";
   return (
@@ -664,7 +688,10 @@ function CardField({ field, typedLabel, typedField, error, errorId, cardNumberRe
     onIssue(name, issue);
     return !issue;
   };
-  const editor = useInlineFieldEditor({ validate: ([input]) => validate(input) });
+  const editor = useInlineFieldEditor({
+    check: ([input]) => !getCardFieldIssue(name, input.value, cardNumberRef.current?.value.trim() ?? "", copy),
+    validate: ([input]) => validate(input),
+  });
   return (
     <div ref={editor.ref} onInput={editor.onInput} onPointerDown={editor.onFieldInteraction} onFocus={editor.onFieldInteraction} onClick={editor.onFieldInteraction} className={styles.profileField}>
       <div className={styles.fieldEditLine}>
@@ -862,6 +889,10 @@ function BirthDateField({ field, error, onError, onEdit, birthDateParts, initial
   const copy = useCliCopy();
   const editor = useInlineFieldEditor({
     initialValues, onCommit, onEditingChange,
+    check: elements => {
+      const values = Object.fromEntries(elements.map(input => [input.name, input.value]));
+      return !getBirthDateError([values.month, values.day, values.year]);
+    },
     validate: async elements => {
       const values = Object.fromEntries(elements.map(input => [input.name, input.value]));
       const issue = await getBirthDateIssue(values, copy);
@@ -959,6 +990,7 @@ function ProfileField({ field, error, onError, onEdit, initialValues = [], histo
   const minLength = isFirstName ? Math.max(2, field.minLength ?? 0) : field.minLength;
   const editor = useInlineFieldEditor({
     initialValues, onCommit, onEditingChange,
+    check: ([input]) => !getFieldIssue(input, field.label, copy),
     validate: ([input]) => {
       const issue = getFieldIssue(input, field.label, copy)?.message ?? "";
       onError(field.name, issue);
