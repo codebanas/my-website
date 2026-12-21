@@ -570,6 +570,113 @@ function PlansScreen({ definition, onSuggest, currentCommand }) {
   );
 }
 
+function useInlineFieldEditor({ initialValues = [], validate, onCommit, onEditingChange }) {
+  const ref = useRef(null);
+  const version = useRef(0);
+  const pending = useRef(false);
+  const [hasValue, setHasValue] = useState(initialValues.some(value => Boolean(value)));
+  const [editing, setEditing] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const inputs = () => [...(ref.current?.querySelectorAll("input") ?? [])];
+
+  function onInput() {
+    version.current += 1;
+    setHasValue(inputs().some(input => Boolean(input.value.trim())));
+  }
+
+  async function toggle(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (pending.current) return;
+    if (!editing) {
+      setEditing(true);
+      onEditingChange?.(true);
+      requestAnimationFrame(() => inputs()[0]?.focus());
+      return;
+    }
+    const elements = inputs();
+    if (!elements.length) return;
+    const currentVersion = version.current;
+    pending.current = true;
+    setBusy(true);
+    try {
+      const valid = await validate(elements);
+      if (version.current !== currentVersion || !ref.current?.isConnected) return;
+      if (!valid) {
+        revealValidationTarget(ref.current);
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) shakeSideToSide(ref.current);
+        elements[0]?.focus();
+        return;
+      }
+      onCommit?.(elements.map(input => input.value));
+      setEditing(false);
+      onEditingChange?.(false);
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
+  }
+  return { ref, hasValue, editing, busy, onInput, toggle };
+}
+
+function FieldEditButton({ editor, label, always = false }) {
+  if (!always && !editor.hasValue && !editor.editing) return null;
+  const action = editor.editing ? "Save" : "Edit";
+  return (
+    <button type="button" className={styles.fieldEditButton} aria-label={`${action} ${label}`} title={`${action} ${label}`} aria-busy={editor.busy} disabled={editor.busy} onClick={editor.toggle}>
+      {editor.busy ? <ActionSpinner /> : <img src={editor.editing ? "/cli/yes.svg" : "/icons/email-edit.svg"} width="16" height="16" alt="" />}
+    </button>
+  );
+}
+
+async function getBirthDateIssue(birthDate, copy, signal) {
+  try {
+    const response = await fetch("/api/onboarding/age", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(birthDate),
+      signal,
+    });
+    const result = await response.json();
+    if (response.status === 422 && result.error) return result.error;
+    if (!response.ok || result.eligible !== true) throw new Error("Age check failed");
+    return "";
+  } catch {
+    return copy.ageCheckFailed;
+  }
+}
+
+function CardField({ field, typedLabel, typedField, error, errorId, cardNumberRef, onIssue, onEdit }) {
+  const copy = useCliCopy();
+  const { name, label, placeholder, inputMode, type = "text" } = field;
+  const validate = input => {
+    const issue = getCardFieldIssue(name, input.value, cardNumberRef.current?.value.trim() ?? "", copy);
+    onIssue(name, issue);
+    return !issue;
+  };
+  const editor = useInlineFieldEditor({ validate: ([input]) => validate(input) });
+  return (
+    <div ref={editor.ref} onInput={editor.onInput} className={styles.profileField}>
+      <div className={styles.fieldEditLine}>
+        <label>
+          <strong>{typedLabel}</strong>
+          {typedField.endsWith("]") ? (
+            <span className={styles.bracketField}>
+              <input ref={name === "card_number" ? cardNumberRef : undefined} name={name}
+                type={type} inputMode={inputMode} autoComplete="off" placeholder={placeholder}
+                size={placeholder.length} aria-invalid={error ? true : undefined}
+                aria-describedby={error ? errorId : undefined}
+                onBlur={event => validate(event.currentTarget)} onInput={() => onEdit(name)} />
+            </span>
+          ) : <InlineFieldPreview text={typedField} />}
+        </label>
+        <FieldEditButton editor={editor} label={label} />
+      </div>
+      {error && <CliError id={errorId} text={error} />}
+    </div>
+  );
+}
+
 function GuideScreen({ definition, active, formRef, onSuggest }) {
   const copy = useCliCopy();
   const [checkingCard, setCheckingCard] = useState(false);
@@ -578,8 +685,7 @@ function GuideScreen({ definition, active, formRef, onSuggest }) {
   const cardNumberRef = useRef(null);
   const cardFieldId = useId();
 
-  function validateCardField(name, value) {
-    const issue = getCardFieldIssue(name, value, cardNumberRef.current?.value.trim() ?? "", copy);
+  function updateCardIssue(name, issue) {
     setCardErrors(previous => ({ ...previous, [name]: issue }));
   }
 
@@ -638,42 +744,16 @@ function GuideScreen({ definition, active, formRef, onSuggest }) {
       {addingCard && (
         <form ref={formRef} inert={!active} className={styles.onboardingForm} onSubmit={checkCard} noValidate>
         <div className={styles.profileFields}>
-          {fields.map(({ name, label, placeholder, inputMode, type = "text" }, index) => {
-            const error = cardErrors[name];
-            const errorId = `${cardFieldId}-${index}`;
+          {fields.map((field, index) => {
+            const { name, label, placeholder } = field;
             const typedLabel = typeText(label);
             const typedField = typeText(`[${placeholder}]`);
             if (!typedLabel) return null;
-            return (
-              <div key={label} className={styles.profileField}>
-              <label>
-                <strong>{typedLabel}</strong>
-                {typedField.endsWith("]") ? (
-                  <span className={styles.bracketField}>
-                    <input
-                  ref={name === "card_number" ? cardNumberRef : undefined}
-                  type={type}
-                  inputMode={inputMode}
-                  autoComplete="off"
-                  placeholder={placeholder}
-                  size={placeholder.length}
-                  aria-invalid={error ? true : undefined}
-                  aria-describedby={error ? errorId : undefined}
-                  onBlur={event => validateCardField(name, event.currentTarget.value)}
-                  onInput={() => {
-                    setCardErrors(previous => ({
-                    ...previous,
-                    [name]: "",
-                    ...(name === "card_number" ? { security_code: "" } : {}),
-                    }));
-                  }}
-                />
-                  </span>
-                ) : <InlineFieldPreview text={typedField} />}
-              </label>
-              {error && <CliError id={errorId} text={error} />}
-              </div>
-            );
+            return <CardField key={name} field={field} typedLabel={typedLabel} typedField={typedField}
+              error={cardErrors[name]} errorId={`${cardFieldId}-${index}`} cardNumberRef={cardNumberRef}
+              onIssue={updateCardIssue} onEdit={name => setCardErrors(previous => ({
+                ...previous, [name]: "", ...(name === "card_number" ? { security_code: "" } : {}),
+              }))} />;
           })}
         </div>
         <ContinueInstruction parts={actionParts} typedParts={actionParts.map(typeText)} busy={checkingCard} finished={finished} />
@@ -767,11 +847,21 @@ function InlineFieldPreview({ text }) {
   return <span className={styles.inlineFieldValue} aria-hidden="true">{value.slice(1)}</span>;
 }
 
-function BirthDateField({ field, error, onError, onEdit, birthDateParts }) {
+function BirthDateField({ field, error, onError, onEdit, birthDateParts, initialValues = [], historyMode = false, onCommit, onEditingChange }) {
   const errorId = useId();
+  const copy = useCliCopy();
+  const editor = useInlineFieldEditor({
+    initialValues, onCommit, onEditingChange,
+    validate: async elements => {
+      const values = Object.fromEntries(elements.map(input => [input.name, input.value]));
+      const issue = await getBirthDateIssue(values, copy);
+      onError(field.name, issue);
+      return !issue;
+    },
+  });
 
   return (
-    <div className={styles.profileField} role="group" aria-label={field.label}>
+    <div ref={editor.ref} onInput={editor.onInput} className={styles.profileField} role="group" aria-label={field.label}>
       <div className={styles.birthDateRow}>
         <strong>{field.typedLabel}</strong>
         <span className={styles.birthDateParts}>
@@ -783,8 +873,10 @@ function BirthDateField({ field, error, onError, onEdit, birthDateParts }) {
                 {partText.endsWith("]") ? (
                   <span className={styles.bracketField}>
                     <input
-                      id={`signup-bday-${part.name}`}
+                      id={`${errorId}-bday-${part.name}`}
                       name={part.name}
+                      defaultValue={initialValues[index] ?? ""}
+                      readOnly={editor.busy || (historyMode && !editor.editing)}
                       aria-label={part.label}
                       aria-invalid={error ? true : undefined}
                       aria-describedby={error ? errorId : undefined}
@@ -805,6 +897,7 @@ function BirthDateField({ field, error, onError, onEdit, birthDateParts }) {
             );
           })}
         </span>
+        <FieldEditButton editor={editor} label={field.label} always={historyMode} />
       </div>
       {error && <CliError id={errorId} text={error} />}
     </div>
@@ -847,13 +940,21 @@ function formatMobileInput(input) {
   input.setSelectionRange(position, position);
 }
 
-function ProfileField({ field, error, onError, onEdit }) {
+function ProfileField({ field, error, onError, onEdit, initialValues = [], historyMode = false, onCommit, onEditingChange }) {
   const copy = useCliCopy();
   const edited = useRef(false);
   const errorId = useId();
   const type = field.type ?? (field.name === "email" ? "email" : "text");
   const isFirstName = /^first[_-]?name$/i.test(field.name) || field.label.trim().toLowerCase() === "first name";
   const minLength = isFirstName ? Math.max(2, field.minLength ?? 0) : field.minLength;
+  const editor = useInlineFieldEditor({
+    initialValues, onCommit, onEditingChange,
+    validate: ([input]) => {
+      const issue = getFieldIssue(input, field.label, copy)?.message ?? "";
+      onError(field.name, issue);
+      return !issue;
+    },
+  });
 
   function handleInput(event) {
     if (type === "text") capitalizeFirstLetter(event);
@@ -870,14 +971,17 @@ function ProfileField({ field, error, onError, onEdit }) {
   }
 
   return (
-    <div className={styles.profileField}>
-      <label htmlFor={`signup-${field.autoComplete ?? field.name}-${field.name}`}>
+    <div ref={editor.ref} onInput={editor.onInput} className={styles.profileField}>
+      <div className={styles.fieldEditLine}>
+      <label htmlFor={`${errorId}-${field.name}`}>
         <strong>{field.typedLabel}</strong>
         {field.typedValue.endsWith("]") ? (
           <span className={styles.bracketField}>
             <input
-              id={`signup-${field.autoComplete ?? field.name}-${field.name}`}
+              id={`${errorId}-${field.name}`}
               name={field.name}
+              defaultValue={initialValues[0] ?? ""}
+              readOnly={historyMode && !editor.editing}
               size={field.placeholder.length}
               type={type}
               placeholder={field.placeholder}
@@ -898,8 +1002,26 @@ function ProfileField({ field, error, onError, onEdit }) {
           </span>
         ) : <InlineFieldPreview text={field.typedValue} />}
       </label>
+      <FieldEditButton editor={editor} label={field.label} always={historyMode} />
+      </div>
       {error && <CliError id={errorId} text={error} />}
     </div>
+  );
+}
+
+function HistoricalField({ field, values, birthDateParts, birthDatePlaceholder, active, onCommit, onEditingChange }) {
+  const [error, setError] = useState("");
+  const Field = field.type === "birthDate" ? BirthDateField : ProfileField;
+  // Passwords belong to the final credential step; never reveal prior secret values.
+  if (field.type === "password" || /password/i.test(field.name)) {
+    return <p><strong>{field.label}</strong>{" "}<span className={styles.inlineFieldValue}>••••••••</span></p>;
+  }
+  return (
+    <form inert={!active} onSubmit={event => event.preventDefault()} autoComplete="on" noValidate>
+      <Field field={{ ...field, typedLabel: field.label, typedValue: field.type === "birthDate" ? birthDatePlaceholder : `[${field.placeholder}]` }}
+        initialValues={values} historyMode birthDateParts={birthDateParts} error={error}
+        onError={(_, issue) => setError(issue)} onEdit={() => {}} onCommit={onCommit} onEditingChange={onEditingChange} />
+    </form>
   );
 }
 
@@ -907,6 +1029,8 @@ function OnboardingScreen({ definition, formRef, onComplete, active, onSuggest }
   const copy = useCliCopy();
   const shakingFeedback = useRef(false);
   const [history, setHistory] = useState([]);
+  const [historyEditing, setHistoryEditing] = useState({});
+  const hasHistoryEdit = Object.values(historyEditing).some(Boolean);
   const stepIndex = history.length;
   const activeStepRef = useRef(null);
   const [complete, setComplete] = useState(false);
@@ -995,7 +1119,7 @@ function OnboardingScreen({ definition, formRef, onComplete, active, onSuggest }
 
   async function continueOnboarding(event) {
     event.preventDefault();
-    if (!active || !finished || complete || shakingFeedback.current || continueTimer.current !== null || ageCheck.current) return;
+    if (!active || !finished || complete || hasHistoryEdit || shakingFeedback.current || continueTimer.current !== null || ageCheck.current) return;
 
     const form = event.currentTarget;
     const shake = shakeValidationFeedback(form);
@@ -1040,22 +1164,7 @@ function OnboardingScreen({ definition, formRef, onComplete, active, onSuggest }
       const check = new AbortController();
       ageCheck.current = check;
       const birthDate = Object.fromEntries(birthDateParts.map(({ name }) => [name, form.elements.namedItem(name).value]));
-      try {
-        const response = await fetch("/api/onboarding/age", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(birthDate),
-          signal: check.signal,
-        });
-        const result = await response.json();
-        if (response.status === 422 && result.error) {
-          errors[birthDateField.name] = result.error;
-        } else if (!response.ok || result.eligible !== true) {
-          throw new Error("Age check failed");
-        }
-      } catch {
-        errors[birthDateField.name] = copy.ageCheckFailed;
-      }
+      errors[birthDateField.name] = await getBirthDateIssue(birthDate, copy, check.signal);
       if (ageCheck.current !== check) return;
       ageCheck.current = null;
       finishStep();
@@ -1090,17 +1199,17 @@ function OnboardingScreen({ definition, formRef, onComplete, active, onSuggest }
           <p><TextHighlight text={birthDateNoteLead} /><CommandBodyText text={birthDateNoteTail} /></p>
         )}
         <div className={styles.profileFields}>
-          {entry.entries.map(field => (
-            <p key={field.name}>
-              <strong>{field.label}</strong>{" "}
-              {field.values.map((value, index) => (
-                <Fragment key={index}>
-                  {index > 0 && <span className={styles.partialField}> / </span>}
-                  <span className={styles.inlineFieldValue}>{value}</span>
-                </Fragment>
-              ))}
-            </p>
-          ))}
+          {entry.entries.map(field => {
+            const definitionField = steps[index].fields.find(candidate => candidate.name === field.name);
+            if (!definitionField) return null;
+            const key = `${index}-${field.name}`;
+            return <HistoricalField key={key} field={definitionField} values={field.values}
+              birthDateParts={birthDateParts} birthDatePlaceholder={birthDatePlaceholder} active={active && !continuing}
+              onEditingChange={editing => setHistoryEditing(previous => ({ ...previous, [key]: editing }))}
+              onCommit={values => setHistory(previous => previous.map((item, itemIndex) => itemIndex !== index ? item : ({
+                ...item, entries: item.entries.map(old => old.name === field.name ? { ...old, values } : old),
+              })))} />;
+          })}
         </div>
       </section>
     ))}
@@ -1127,7 +1236,7 @@ function OnboardingScreen({ definition, formRef, onComplete, active, onSuggest }
             })}
           </div>
         )}
-        {!complete && <ContinueInstruction parts={actionParts} typedParts={actionParts.map(typeText)} busy={continuing} finished={finished} />}
+        {!complete && <ContinueInstruction parts={actionParts} typedParts={actionParts.map(typeText)} busy={continuing} finished={finished && !hasHistoryEdit} />}
         {complete && <p><strong>{definition.completedPasswordLabel}</strong> <span className={styles.inlineFieldValue}>{definition.completedPasswordMask}</span></p>}
       </form>
       {finished && <CommandActions suggestions={definition.suggestions} onChoose={onSuggest} currentCommand={active} />}
@@ -1137,12 +1246,22 @@ function OnboardingScreen({ definition, formRef, onComplete, active, onSuggest }
 }
 
 function TextHighlight({ text }) {
-  return <span className={styles.textHighlight}><CommandBodyText text={`{{ ${text} }}`} /></span>;
+  return <span className={styles.textHighlight}><CommandBodyText text={text} /></span>;
 }
 
 // Highlight command references in registry-supplied prose, including partial typed text.
 function CommandBodyText({ text }) {
   const value = String(text ?? "");
+  // Registry copy may contain legacy double-brace emphasis markers.
+  if (value.includes("{{") || value.includes("}}")) {
+    return <>{value.split(/(\{\{[\s\S]*?(?:\}\}|$))/g).map((part, index) => {
+      if (part.startsWith("{{")) {
+        const content = part.slice(2).replace(/\}+$/, "").trim();
+        return content && <TextHighlight key={index} text={content} />;
+      }
+      return <CommandBodyText key={index} text={part.replaceAll("}}", "")} />;
+    })}</>;
+  }
   const pattern = /(^|[\s([{"'“‘])(\/[A-Za-z][A-Za-z0-9_-]*)(?![A-Za-z0-9_/-])/g;
   const nodes = [];
   let cursor = 0;

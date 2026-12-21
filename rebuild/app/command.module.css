@@ -586,6 +586,12 @@
   font-weight: var(--weight-regular);
 }
 
+.textHighlight {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--color-field-placeholder);
+}
+
 .resultContent > .commandNotice {
   margin: 24px 0 0;
 }
@@ -680,17 +686,16 @@
   gap: 4px;
 }
 
-/* Inline CLI fields use a dotted underline, without a surrounding box. */
+/* Compact inline CLI fields share the typebox surface and neutral border tokens. */
 .bracketField,
 .inlineFieldValue {
   box-sizing: border-box;
   min-width: 0;
   max-width: 100%;
-  padding: 0;
-  border: 0;
-  border-bottom: 1px dotted var(--color-field-placeholder);
-  border-radius: 0;
-  background: transparent;
+  padding: 0 4px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 4px;
+  background: var(--surface-dark);
   color: var(--color-text);
   font-size: var(--font-size-14);
   font-weight: var(--weight-regular);
@@ -722,7 +727,44 @@
   opacity: 1;
 }
 .bracketField:focus-within {
-  border-bottom-color: var(--color-text);
+  border-color: var(--neutral-focus);
+}
+
+.fieldEditLine {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+.fieldEditButton {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+.fieldEditButton img {
+  display: block;
+  margin: 0;
+  opacity: .7;
+}
+.fieldEditButton:enabled:is(:hover, :focus-visible) img {
+  opacity: 1;
+}
+.fieldEditButton:focus-visible {
+  outline: 1px solid var(--color-text);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.fieldEditButton:disabled {
+  cursor: default;
 }
 
 .commandChip,
