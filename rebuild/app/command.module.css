@@ -174,7 +174,106 @@
 .appsPanel {
   flex: 1 1 0;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   overflow-y: auto;
+  overflow-x: hidden;
+  padding-bottom: 16px;
+  scrollbar-width: none;
+}
+
+.appsPanel::-webkit-scrollbar { display: none; }
+
+.appsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 32px;
+  flex: none;
+}
+
+.appsHeading {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-heading-text);
+  font: var(--weight-regular) var(--font-size-14) / 20px var(--font-geist-sans);
+}
+
+.appsHeading img {
+  display: block;
+  filter: brightness(0) invert(98%);
+  opacity: .9;
+}
+
+.appsHeaderDivider {
+  width: 1px;
+  height: 16px;
+  background: var(--neutral-border-strong);
+}
+
+.appSearchToggle {
+  display: grid;
+  place-items: center;
+  width: var(--composer-icon-button-size);
+  height: var(--composer-icon-button-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  cursor: pointer;
+}
+
+.appSearchToggle img {
+  display: block;
+  opacity: .8;
+}
+.appSearchToggle:is(:hover, :active, :focus-visible, [aria-expanded="true"]) img { opacity: 1; }
+.appSearchToggle:focus-visible { outline: 2px solid var(--color-text); outline-offset: 2px; }
+
+.appsRail {
+  display: flex;
+  flex: none;
+  min-width: 0;
+  gap: 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+}
+.appsRail::-webkit-scrollbar { display: none; }
+.appsRail:focus-visible { outline: 1px solid var(--neutral-focus); outline-offset: -1px; }
+
+.appPreview {
+  display: grid;
+  grid-template-columns: 160px;
+  gap: 8px;
+  flex: 0 0 160px;
+  scroll-snap-align: start;
+}
+.appArtwork {
+  box-sizing: border-box;
+  width: 160px;
+  height: 160px;
+  border-radius: 16px;
+  background: var(--background-interactive-hover);
+  border: 1px solid var(--neutral-border-soft);
+}
+.appName {
+  text-align: start;
+  color: var(--color-heading-text);
+  font: var(--weight-regular) var(--font-size-14) / 20px var(--font-geist-sans);
+  overflow-wrap: anywhere;
+}
+.noApps { margin: 0; color: var(--color-subtle-text); font-size: var(--font-size-14); }
+
+.composerBody[data-apps-expanded="true"] {
+  border-top: 1px solid var(--neutral-border-soft);
+  padding-top: 12px;
 }
 
 .appsPanel[hidden],
@@ -185,7 +284,9 @@
 .appSearch {
   box-sizing: border-box;
   display: block;
-  width: 100%;
+  flex: none;
+  align-self: center;
+  width: min(100%, 320px);
   min-height: 28px;
   padding: 0;
   border: 0;
@@ -449,6 +550,10 @@
 .closeApps:is(:hover, :active, :focus-visible) {
   color: var(--color-text);
 }
+@media (hover: hover) and (pointer: fine) {
+  .closeApps:hover { background: var(--highlight-neutral); }
+}
+.closeApps:active { background: var(--highlight-neutral-pressed); }
 .closeApps:focus-visible {
   outline: 2px solid var(--color-text);
   outline-offset: 2px;
