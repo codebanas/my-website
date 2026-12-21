@@ -129,8 +129,9 @@
   --panel-radius: 20px;
   --app-tile-size: 80px;
   --app-drawer-padding: 12px;
-  --app-drawer-overlap: 20px;
-  --app-drawer-natural-height: calc(var(--app-tile-size) + 8px + 20px + 2 * var(--app-drawer-padding) + 2px);
+  --app-drawer-bottom-padding: 24px;
+  --app-drawer-overlap: 8px;
+  --app-drawer-natural-height: calc(var(--app-tile-size) + 8px + 20px + var(--app-drawer-padding) + var(--app-drawer-bottom-padding) + 2px);
   --app-drawer-visible-height: min(var(--app-drawer-natural-height), max(0px, calc(var(--dock-height) - 180px)));
   position: relative;
   isolation: isolate;
@@ -173,7 +174,7 @@
   border: var(--surface-border);
   border-radius: var(--panel-radius);
   background: var(--color-app-drawer);
-  padding-block: var(--app-drawer-padding) calc(var(--app-drawer-padding) + var(--app-drawer-overlap));
+  padding-block: var(--app-drawer-padding) calc(var(--app-drawer-bottom-padding) + var(--app-drawer-overlap));
   display: flex;
   flex-direction: column;
   overflow-y: auto;
@@ -271,6 +272,7 @@
 /* Match the normal tint over the dark page, but make it fully opaque while the drawer moves. */
 .panelAnchor[data-apps-pinned="true"] .panel {
   background: color-mix(in srgb, var(--typebox-tint) var(--typebox-fill-opacity), var(--dark));
+  box-shadow: var(--shadow-typebox-over-drawer);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
