@@ -138,8 +138,8 @@
   height: var(--panel-expanded-height);
 }
 
-.panelAnchor[data-apps-state="open"] :is(.commandField::after, .input) {
-  max-height: max(28px, calc(var(--panel-expanded-height) - 86px));
+.panelAnchor[data-apps-state="open"] .appsPanel {
+  overflow-y: auto;
 }
 
 .panelAnchor[data-apps-state="closing"] .panel {
@@ -177,8 +177,33 @@
   overflow-y: auto;
 }
 
-.appsPanel[hidden] {
+.appsPanel[hidden],
+.composerTopRow[hidden] {
   display: none;
+}
+
+.appSearch {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: var(--weight-regular) var(--font-size-16) / 28px var(--font-geist-sans);
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.appSearch::placeholder {
+  color: var(--color-field-placeholder);
+  opacity: 1;
+}
+.appSearch:focus-visible {
+  outline: 1px solid var(--neutral-focus);
+  outline-offset: -1px;
+  border-radius: 4px;
 }
 
 .composerBody {
@@ -276,12 +301,15 @@
 }
 .accountButton:active { background: var(--highlight-neutral-pressed); }
 .accountButton[aria-expanded="true"] { background: var(--highlight-neutral-active); }
-.appsButton[aria-expanded="true"] { background: var(--background-interactive-active); }
+.appsButton:is(:active, :focus-visible, [aria-expanded="true"]) {
+  color: var(--color-text);
+}
+.appsButton:is(:active, :focus-visible, [aria-expanded="true"]) img { opacity: 1; }
 @media (hover: hover) and (pointer: fine) {
-  .appsButton:hover:not([aria-expanded="true"]) { background: var(--background-interactive-hover); }
+  .appsButton:hover { color: var(--color-text); }
+  .appsButton:hover img { opacity: 1; }
   .aiButton:hover:not([aria-expanded="true"]) .aiModeIcon { background: var(--color-vayn-hover); }
 }
-.appsButton:active { background: var(--background-interactive-pressed); }
 .aiButton:active:not([aria-expanded="true"]) .aiModeIcon { background: var(--color-vayn-pressed); }
 
 /* Sign In is a quiet navigation text action; keep the Profile pill separate. */
@@ -403,6 +431,27 @@
 
 .submit:enabled {
   cursor: pointer;
+}
+
+.closeApps {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--composer-icon-button-size);
+  height: var(--composer-icon-button-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-muted-text);
+  cursor: pointer;
+}
+.closeApps:is(:hover, :active, :focus-visible) {
+  color: var(--color-text);
+}
+.closeApps:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
 }
 
 .submit:focus-visible {
