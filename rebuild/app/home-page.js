@@ -61,6 +61,14 @@ const appPreviews = [
   { id: "flux", name: "Flux", tone: "teal" },
   { id: "loom", name: "Loom", tone: "periwinkle" },
   { id: "sol", name: "Sol", tone: "amber" },
+  { id: "atlas", name: "Atlas", tone: "white" },
+  { id: "pulse", name: "Pulse", tone: "coral" },
+  { id: "nexus", name: "Nexus", tone: "blue" },
+  { id: "drift", name: "Drift", tone: "teal" },
+  { id: "halo", name: "Halo", tone: "lilac" },
+  { id: "echo", name: "Echo", tone: "periwinkle" },
+  { id: "grove", name: "Grove", tone: "green" },
+  { id: "spark", name: "Spark", tone: "yellow" },
 ];
 
 function AppPreviewMark({ id }) {
@@ -99,42 +107,111 @@ function AppPreviewMark({ id }) {
       <circle cx="48" cy="48" r="16" fill="currentColor" />
       {Array.from({ length: 12 }, (_, n) => <rect key={n} x="45" y="6" width="6" height="17" rx="3" fill="currentColor" transform={`rotate(${n * 30} 48 48)`} />)}
     </>,
+    atlas: <><circle cx="48" cy="48" r="35" fill="none" stroke="currentColor" strokeWidth="6"/><ellipse cx="48" cy="48" rx="16" ry="35" fill="none" stroke="currentColor" strokeWidth="5"/><path d="M15 48h66M22 30h52M22 66h52" stroke="currentColor" strokeWidth="5" fill="none"/></>,
+    pulse: <path d="M9 48h20l10-24 16 49 10-25h22" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round"/>,
+    nexus: <><path d="M18 18h60v60H18zM18 18l60 60M78 18 18 78" fill="none" stroke="currentColor" strokeWidth="6"/>{[[18,18],[78,18],[18,78],[78,78],[48,48]].map(([x,y])=><circle key={x+"-"+y} cx={x} cy={y} r="9" fill="currentColor"/>)}</>,
+    drift: <>{[24,48,72].map((y,i)=><path key={y} d={`M9 ${y} Q30 ${y-17} 48 ${y} T87 ${y}`} fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" opacity={1-i*.2}/>)}</>,
+    halo: <><ellipse cx="48" cy="48" rx="38" ry="22" transform="rotate(-35 48 48)" fill="none" stroke="currentColor" strokeWidth="7"/><circle cx="48" cy="48" r="19" fill="currentColor" opacity=".65"/></>,
+    echo: <>{[15,27,39].map((r,i)=><path key={r} d={`M34 ${48-r} A${r} ${r} 0 0 1 34 ${48+r}`} fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" opacity={1-i*.18}/>)}<circle cx="30" cy="48" r="8" fill="currentColor"/></>,
+    grove: <><path d="M48 12 18 54h17L16 78h64L61 54h17Z" fill="currentColor"/><path d="M48 60v24" stroke="currentColor" strokeWidth="7" strokeLinecap="round"/></>,
+    spark: <path d="M48 6 57 36 88 48 57 60 48 90 39 60 8 48 39 36Z" fill="currentColor"/>,
   };
   return <svg width="42" height="42" viewBox="0 0 96 96" fill="none" aria-hidden="true">{marks[id]}</svg>;
 }
 
-function AppsBrowser() {
+function AppsBrowser({ query }) {
   const railRef = useRef(null);
+  const lastPositions = useRef(new Map());
+  const initialized = useRef(false);
+  const apps = appPreviews.filter(app => app.name.toLowerCase().includes(query.trim().toLowerCase()));
+
+  // Keep the catalog's original order, smoothly moving matching tiles to the left.
+  useLayoutEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+    const tiles = [...rail.children];
+    const positions = new Map(tiles.map(tile => [tile.dataset.appId, tile.offsetLeft]));
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (initialized.current) {
+      rail.scrollLeft = 0;
+      for (const tile of tiles) {
+        gsap.killTweensOf(tile);
+        const old = lastPositions.current.get(tile.dataset.appId);
+        const x = old === undefined ? 0 : old - positions.get(tile.dataset.appId);
+        if (!reduceMotion) {
+          gsap.fromTo(tile, { x, opacity: old === undefined ? 0 : 1 }, { x: 0, opacity: 1, duration: .22, ease: "power2.out", clearProps: "transform,opacity" });
+        } else {
+          gsap.set(tile, { clearProps: "transform,opacity" });
+        }
+      }
+    }
+    initialized.current = true;
+    lastPositions.current = positions;
+  }, [query]);
 
   useEffect(() => {
     const rail = railRef.current;
     if (!rail) return;
-    let lastWheel = 0;
-    // Support a standard desktop mouse wheel in addition to native horizontal swipes.
+    let drag = null;
+    let wheelTimer;
     function onWheel(event) {
-      if (event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY) || !event.deltaY) return;
-      const direction = Math.sign(event.deltaY);
-      if (direction < 0 ? rail.scrollLeft <= 0 : rail.scrollLeft >= rail.scrollWidth - rail.clientWidth - 1) return;
+      if (event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY) || !event.deltaY || drag) return;
+      const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rail.clientWidth : 1);
+      if (delta < 0 ? rail.scrollLeft <= 0 : rail.scrollLeft >= rail.scrollWidth - rail.clientWidth - 1) return;
       event.preventDefault();
-      if (performance.now() - lastWheel < 160) return;
-      lastWheel = performance.now();
-      rail.scrollBy({ left: direction * 96, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+      rail.dataset.wheeling = "true";
+      rail.scrollLeft += delta;
+      clearTimeout(wheelTimer);
+      wheelTimer = setTimeout(() => { delete rail.dataset.wheeling; }, 140);
+    }
+    function onPointerDown(event) {
+      if (event.pointerType !== "mouse" || event.button !== 0 || rail.scrollWidth <= rail.clientWidth) return;
+      clearTimeout(wheelTimer);
+      delete rail.dataset.wheeling;
+      drag = { id: event.pointerId, x: event.clientX, left: rail.scrollLeft };
+      rail.dataset.dragging = "true";
+      rail.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    }
+    function onPointerMove(event) {
+      if (!drag || event.pointerId !== drag.id) return;
+      rail.scrollLeft = drag.left - (event.clientX - drag.x);
+    }
+    function endDrag(event) {
+      if (!drag || event.pointerId !== drag.id) return;
+      drag = null;
+      delete rail.dataset.dragging;
+      if (rail.hasPointerCapture(event.pointerId)) rail.releasePointerCapture(event.pointerId);
     }
     rail.addEventListener("wheel", onWheel, { passive: false });
-    return () => rail.removeEventListener("wheel", onWheel);
+    rail.addEventListener("pointerdown", onPointerDown);
+    rail.addEventListener("pointermove", onPointerMove);
+    rail.addEventListener("pointerup", endDrag);
+    rail.addEventListener("pointercancel", endDrag);
+    rail.addEventListener("lostpointercapture", endDrag);
+    return () => {
+      clearTimeout(wheelTimer);
+      rail.removeEventListener("wheel", onWheel);
+      rail.removeEventListener("pointerdown", onPointerDown);
+      rail.removeEventListener("pointermove", onPointerMove);
+      rail.removeEventListener("pointerup", endDrag);
+      rail.removeEventListener("pointercancel", endDrag);
+      rail.removeEventListener("lostpointercapture", endDrag);
+      gsap.killTweensOf([...rail.children]);
+    };
   }, []);
 
   return (
-      <div ref={railRef} className={styles.appsRail} role="region" aria-label="App previews" tabIndex={0}>
-        {appPreviews.map(app => (
-          <div key={app.id} className={styles.appPreview}>
-            <div className={styles.appArtwork} data-tone={app.tone} aria-hidden="true">
-              <AppPreviewMark id={app.id} />
-            </div>
-            <span className={styles.appName}>{app.name}</span>
+    <div ref={railRef} className={styles.appsRail} role="region" aria-label="App previews" tabIndex={0}>
+      {apps.map(app => (
+        <div key={app.id} data-app-id={app.id} className={styles.appPreview}>
+          <div className={styles.appArtwork} data-tone={app.tone} aria-hidden="true">
+            <AppPreviewMark id={app.id} />
           </div>
-        ))}
-      </div>
+          <span className={styles.appName}>{app.name}</span>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -1512,6 +1589,8 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   const [menuView, setMenuView] = useState(null);
   const menuOpen = menuView !== null;
   const [appsState, setAppsState] = useState("closed");
+  const [appQuery, setAppQuery] = useState("");
+  const appSearchRef = useRef(null);
   const appsExpanded = appsState === "opening" || appsState === "open";
   const appsPinned = appsState !== "closed";
   const appsButtonRef = useRef(null);
@@ -1746,7 +1825,9 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   function openApps() {
     if (menuOpen) setMenuView(null);
     if (appsState === "closed") {
+      setAppQuery("");
       setAppsState("opening");
+      if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) requestAnimationFrame(() => appSearchRef.current?.focus({ preventScroll: true }));
     } else if (appsState === "closing") {
       setAppsState("open");
     }
@@ -2123,7 +2204,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
               {appsPinned && (
                 <div className={styles.appsDrawerClip} aria-hidden={!appsExpanded} inert={!appsExpanded}>
                   <div ref={appsPanelRef} id="cli-apps" className={styles.appsPanel} role="region" aria-label="Apps">
-                    <AppsBrowser />
+                    <AppsBrowser query={appQuery} />
                   </div>
                 </div>
               )}
@@ -2131,6 +2212,12 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                 <div className={styles.composerBody}>
                   <div className={styles.composerTopRow}>
                     <div ref={commandEntryRef} className={styles.commandEntry}>
+                      {appsExpanded ? (
+                        <input ref={appSearchRef} className={styles.appQueryInput} type="search" aria-label="Search apps" placeholder="Search apps" value={appQuery}
+                          onChange={event => setAppQuery(event.target.value)}
+                          onKeyDown={event => { if (event.key === "Enter" && !event.nativeEvent.isComposing) event.preventDefault(); }}
+                          autoComplete="off" spellCheck={false} />
+                      ) : <>
                       <span className={styles.commandPrefix} data-active={commandFocused && (slashEntered || command.length > 0)} aria-hidden="true">/</span>
                       <div className={styles.commandField} data-command={command}>
                         <textarea
@@ -2163,6 +2250,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                           spellCheck={false}
                         />
                       </div>
+                      </>}
                     </div>
                   </div>
                   <div className={styles.composerToolbar}>
@@ -2219,7 +2307,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                         aria-controls="cli-apps"
                         onClick={openApps}
                       >
-                        <img src="/cli/apps.svg?v=6223-13" width="20" height="20" alt="" />
+                        <span className={styles.appsIcon} aria-hidden="true" />
                         <span>Apps</span>
                       </button>
                     </div>
