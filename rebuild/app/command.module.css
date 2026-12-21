@@ -142,7 +142,12 @@
 }
 
 .panelAnchor[data-apps-state="open"] {
-  --panel-expanded-height: max(var(--panel-rest-height), min(50dvh, var(--panel-max-height, var(--dock-height))));
+  /* Fit the header, 160px cards and names, 48px gaps, and footer.
+     Clamp on short viewports so the existing panel scroll remains available. */
+  --app-slide-gap: 48px;
+  --app-slide-height: calc(160px + 8px + 20px);
+  --panel-content-height: calc(24px + 2px + 2 * var(--composer-icon-button-size) + var(--app-slide-height) + 2 * var(--app-slide-gap) + 12px + 1px);
+  --panel-expanded-height: max(var(--panel-rest-height), min(var(--panel-content-height), var(--panel-max-height, var(--dock-height))));
 }
 
 .panelAnchor[data-apps-state="open"] .panel {
@@ -189,10 +194,10 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--app-slide-gap, 48px);
   overflow-y: auto;
   overflow-x: hidden;
-  padding-bottom: 16px;
+  padding-bottom: var(--app-slide-gap, 48px);
   scrollbar-width: none;
 }
 
