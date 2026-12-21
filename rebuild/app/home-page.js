@@ -286,26 +286,22 @@ function ActionSpinner() {
 }
 
 function inlineActionLead(text = "") {
-  return text.replace(/type or click\s+/gi, match => `${match.slice(0, 4)} `);
+  return text.replace(/type or click\s+/gi, match => `${match[0] === "T" ? "Click" : "click"} `);
+}
+
+function inlineContinueTail(text = "") {
+  return text.replace(/when finished to continue\./i, "when you’re ready to continue.");
 }
 
 function InlineCommandAction({ shortcut, typed, kind = "continue", busy = false, disabled = false, onChoose }) {
-  if (!typed) return null;
-  const label = `${{ continue: "Continue", yes: "Yes", no: "No" }[kind]} (${shortcut})`;
-  const complete = typed === shortcut;
+  if (!typed || typed !== shortcut) return null;
+  const label = { continue: "Continue", yes: "Yes", no: "No" }[kind];
   const type = onChoose ? "button" : "submit";
   const onClick = onChoose ? () => onChoose(shortcut) : undefined;
   return (
-    <>
-      <button type={type} className={styles.continueCommand} disabled={disabled || busy || !complete} onClick={onClick}>{typed}</button>
-      {complete && (
-        <span className={styles.inlineActionGroup}> or click{" "}
-          <button type={type} className={styles.continueIconButton} title={label} aria-label={label} aria-busy={busy} disabled={disabled || busy} onClick={onClick}>
-            {busy ? <ActionSpinner /> : <img src={`/cli/${kind}.svg`} width="16" height="16" alt="" />}
-          </button>
-        </span>
-      )}
-    </>
+    <button type={type} className={styles.continueIconButton} title={label} aria-label={label} aria-busy={busy} disabled={disabled || busy} onClick={onClick}>
+      {busy ? <ActionSpinner /> : <img src={`/cli/${kind}.svg`} width="16" height="16" alt="" />}
+    </button>
   );
 }
 
@@ -591,7 +587,7 @@ function GuideScreen({ definition, active, formRef, onSuggest }) {
   const commandLabel = definition.command;
   const fields = addingCard ? definition.fields : [];
   const continueParts = addingCard ? (definition.continueParts ?? ["Type or click ", definition.continueShortcut ?? "/c", " when finished to continue."]) : [];
-  const actionParts = continueParts.length ? [inlineActionLead(continueParts[0]), continueParts[1], continueParts[2]] : [];
+  const actionParts = continueParts.length ? [inlineActionLead(continueParts[0]), continueParts[1], inlineContinueTail(continueParts[2])] : [];
   const total = [commandLabel, definition.heading, definition.instructions,
     ...fields.flatMap(({ label, placeholder }) => [label, `[${placeholder}]`]),
     ...actionParts,
@@ -690,9 +686,12 @@ function GuideScreen({ definition, active, formRef, onSuggest }) {
 
 function ConfirmationChoices({ onChoose }) {
   const { confirmationParts = [] } = useCliCopy();
-  const parts = confirmationParts.map((part, index) => index === 0
-    ? inlineActionLead(part)
-    : index === 2 ? part.replace(/\bor\s*$/i, "or type ") : part);
+  const parts = confirmationParts.map((part, index) => {
+    if (index === 0) return inlineActionLead(part).replace(/^This command is still in progress\.\s*/i, "");
+    if (index === 2) return part.replace(/to leave and run your new command, or\s*/i, "to run the new command, or ");
+    if (index === 4) return part.replace(/to stay and finish\./i, "to finish this one.");
+    return part;
+  });
   const visible = useTypedLength(parts.join("").length, "confirmation");
   let remaining = visible;
 
@@ -919,7 +918,7 @@ function OnboardingScreen({ definition, formRef, onComplete, active, onSuggest }
   const ageCheck = useRef(null);
   const commandName = definition.command;
   const { editCommand, continuation, ending, steps, birthDatePlaceholder, birthDateParts, birthDateNoteLead, birthDateNoteTail } = definition;
-  const actionParts = [inlineActionLead(continuation ?? "Type or click "), definition.continueShortcut ?? "/c", ending ?? " when finished to continue."];
+  const actionParts = [inlineActionLead(continuation ?? "Type or click "), definition.continueShortcut ?? "/c", inlineContinueTail(ending ?? " when finished to continue.")];
   const step = steps[stepIndex];
   const showEditCommand = stepIndex === 0;
   const showBirthDateNote = step.fields.some(field => field.type === "birthDate");
