@@ -100,16 +100,11 @@ function AppPreviewMark({ id }) {
       {Array.from({ length: 12 }, (_, n) => <rect key={n} x="45" y="6" width="6" height="17" rx="3" fill="currentColor" transform={`rotate(${n * 30} 48 48)`} />)}
     </>,
   };
-  return <svg width="84" height="84" viewBox="0 0 96 96" fill="none" aria-hidden="true">{marks[id]}</svg>;
+  return <svg width="42" height="42" viewBox="0 0 96 96" fill="none" aria-hidden="true">{marks[id]}</svg>;
 }
 
 function AppsBrowser() {
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [query, setQuery] = useState("");
   const railRef = useRef(null);
-  const searchRef = useRef(null);
-  const toggleRef = useRef(null);
-  const apps = appPreviews.filter(app => app.name.toLowerCase().includes(query.trim().toLowerCase()));
 
   useEffect(() => {
     const rail = railRef.current;
@@ -123,41 +118,15 @@ function AppsBrowser() {
       event.preventDefault();
       if (performance.now() - lastWheel < 160) return;
       lastWheel = performance.now();
-      rail.scrollBy({ left: direction * 176, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+      rail.scrollBy({ left: direction * 96, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
     }
     rail.addEventListener("wheel", onWheel, { passive: false });
     return () => rail.removeEventListener("wheel", onWheel);
   }, []);
 
-  function toggleSearch() {
-    if (searchOpen) {
-      setSearchOpen(false);
-      setQuery("");
-      toggleRef.current?.focus({ preventScroll: true });
-    } else {
-      setSearchOpen(true);
-    }
-  }
-
   return (
-    <>
-      <div className={styles.appsHeader}>
-        <span className={styles.appsHeading}>
-          <img src="/cli/apps.svg?v=6223-13" width="20" height="20" alt="" />
-          <span>Apps</span>
-        </span>
-        {searchOpen && (
-          <input id="cli-app-search" ref={searchRef} className={styles.appSearch} type="search" aria-label="Search apps" placeholder="Search apps" autoComplete="off" spellCheck={false} autoFocus value={query}
-            onChange={event => { setQuery(event.target.value); railRef.current?.scrollTo({ left: 0 }); }}
-            onKeyDown={event => { if (event.key === "Enter" && !event.nativeEvent.isComposing) event.preventDefault(); }}
-          />
-        )}
-        <button ref={toggleRef} type="button" className={styles.appSearchToggle} aria-label={searchOpen ? "Hide app search" : "Search apps"} aria-expanded={searchOpen} aria-controls="cli-app-search" onClick={toggleSearch}>
-          <img src="/cli/app-search.svg" width="24" height="24" alt="" />
-        </button>
-      </div>
       <div ref={railRef} className={styles.appsRail} role="region" aria-label="App previews" tabIndex={0}>
-        {apps.map(app => (
+        {appPreviews.map(app => (
           <div key={app.id} className={styles.appPreview}>
             <div className={styles.appArtwork} data-tone={app.tone} aria-hidden="true">
               <AppPreviewMark id={app.id} />
@@ -165,9 +134,7 @@ function AppsBrowser() {
             <span className={styles.appName}>{app.name}</span>
           </div>
         ))}
-        {!apps.length && <p className={styles.noApps}>No apps found</p>}
       </div>
-    </>
   );
 }
 
@@ -1545,12 +1512,10 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   const [menuView, setMenuView] = useState(null);
   const menuOpen = menuView !== null;
   const [appsState, setAppsState] = useState("closed");
-  const [panelRestHeight, setPanelRestHeight] = useState(null);
   const appsExpanded = appsState === "opening" || appsState === "open";
   const appsPinned = appsState !== "closed";
   const appsButtonRef = useRef(null);
-  const panelFormRef = useRef(null);
-  const composerBodyRef = useRef(null);
+  const appsPanelRef = useRef(null);
   const [vaynOpen, setVaynOpen] = useState(false);
   const [vaynInitialized, setVaynInitialized] = useState(false);
   const [vaynClosing, setVaynClosing] = useState(false);
@@ -1752,47 +1717,35 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
 
   useEffect(() => {
     if (appsState !== "opening") return;
+    // Commit the drawer's hidden position before starting its slide.
+    void appsPanelRef.current?.offsetHeight;
     const frame = requestAnimationFrame(() => setAppsState("open"));
     return () => cancelAnimationFrame(frame);
   }, [appsState]);
 
   useEffect(() => {
     if (appsState !== "closing") return;
-    const panel = panelFormRef.current;
+    const panel = appsPanelRef.current;
     if (!panel) {
       setAppsState("closed");
-      setPanelRestHeight(null);
       return;
     }
     void panel.offsetHeight;
     const transitions = panel.getAnimations().filter(
-      animation => animation instanceof CSSTransition && animation.transitionProperty === "height",
+      animation => animation instanceof CSSTransition && animation.transitionProperty === "transform",
     );
     let cancelled = false;
     Promise.allSettled(transitions.map(transition => transition.finished)).then(() => {
       if (!cancelled) {
         setAppsState("closed");
-        setPanelRestHeight(null);
       }
     });
     return () => { cancelled = true; };
   }, [appsState]);
 
-  function measureRestingPanelHeight() {
-    const body = composerBodyRef.current;
-    const panel = panelFormRef.current;
-    if (!body || !panel) return panel?.getBoundingClientRect().height ?? 0;
-    const panelStyle = getComputedStyle(panel);
-    const verticalPadding = Number.parseFloat(panelStyle.paddingTop) + Number.parseFloat(panelStyle.paddingBottom);
-    const verticalBorder = Number.parseFloat(panelStyle.borderTopWidth) + Number.parseFloat(panelStyle.borderBottomWidth);
-    const minHeight = Number.parseFloat(panelStyle.minHeight) || 0;
-    return Math.max(minHeight, body.getBoundingClientRect().height + verticalPadding + verticalBorder);
-  }
-
   function openApps() {
     if (menuOpen) setMenuView(null);
     if (appsState === "closed") {
-      setPanelRestHeight(panelFormRef.current?.getBoundingClientRect().height ?? measureRestingPanelHeight());
       setAppsState("opening");
     } else if (appsState === "closing") {
       setAppsState("open");
@@ -1801,7 +1754,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
 
   function closeApps() {
     if (appsState === "closed" || appsState === "closing") return;
-    // The resting height was captured before opening; the search view has a different layout.
+    // Keep the typebox opaque until the drawer has slid behind it.
     setAppsState("closing");
     requestAnimationFrame(() => appsButtonRef.current?.focus({ preventScroll: true }));
   }
@@ -2166,20 +2119,17 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
               className={styles.panelAnchor}
               data-apps-pinned={appsPinned}
               data-apps-state={appsState}
-              style={panelRestHeight !== null ? { "--panel-rest-height": `${panelRestHeight}px` } : undefined}
             >
-              <form ref={panelFormRef} className={styles.panel} onSubmit={runCommand}>
-                <div
-                  id="cli-apps"
-                  className={styles.appsPanel}
-                  role="region"
-                  aria-label="Apps"
-                  hidden={!appsExpanded}
-                >
-                  {appsExpanded && <AppsBrowser />}
+              {appsPinned && (
+                <div className={styles.appsDrawerClip} aria-hidden={!appsExpanded} inert={!appsExpanded}>
+                  <div ref={appsPanelRef} id="cli-apps" className={styles.appsPanel} role="region" aria-label="Apps">
+                    <AppsBrowser />
+                  </div>
                 </div>
-                <div ref={composerBodyRef} className={styles.composerBody} data-apps-expanded={appsExpanded}>
-                  <div className={styles.composerTopRow} hidden={appsExpanded}>
+              )}
+              <form className={styles.panel} onSubmit={runCommand}>
+                <div className={styles.composerBody}>
+                  <div className={styles.composerTopRow}>
                     <div ref={commandEntryRef} className={styles.commandEntry}>
                       <span className={styles.commandPrefix} data-active={commandFocused && (slashEntered || command.length > 0)} aria-hidden="true">/</span>
                       <div className={styles.commandField} data-command={command}>
@@ -2259,7 +2209,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                           }
                         }}
                       >{signedIn && profileCode ? <ProfileCodeBadge code={profileCode} compact /> : signedIn ? "Profile" : "Sign in"}</button>
-                      {!appsExpanded && <button
+                      <button
                         ref={appsButtonRef}
                         className={styles.appsButton}
                         data-composer-toggle
@@ -2271,7 +2221,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                       >
                         <img src="/cli/apps.svg?v=6223-13" width="20" height="20" alt="" />
                         <span>Apps</span>
-                      </button>}
+                      </button>
                     </div>
                     <div className={styles.composerActions}>
                       {appsExpanded ? (
