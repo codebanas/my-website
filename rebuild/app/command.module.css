@@ -130,7 +130,6 @@
   --app-tile-size: 80px;
   --composer-group-gap: 28px;
   --app-group-gap: 32px;
-  --app-handle-gap: 12px;
   --app-drawer-natural-height: calc(var(--app-tile-size) + 8px + 20px);
   --app-drawer-visible-height: min(var(--app-drawer-natural-height), max(0px, calc(var(--dock-height) - 176px)));
   position: relative;
@@ -149,9 +148,13 @@
   transition: height 320ms cubic-bezier(0.22, 1, 0.36, 1), margin-block 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.panelAnchor[data-apps-state="opening"] .appsDrawerClip {
+  margin-block: 0 calc(-1 * var(--composer-group-gap));
+}
+
 .panelAnchor[data-apps-state="open"] .appsDrawerClip {
   height: var(--app-drawer-visible-height);
-  margin-block-start: calc(var(--app-handle-gap) - var(--composer-group-gap));
+  margin-block-start: 0;
   margin-block-end: calc(var(--app-group-gap) - var(--composer-group-gap));
 }
 
@@ -427,32 +430,6 @@
   flex: 1;
   min-width: 0;
 }
-.appsHandle {
-  display: grid;
-  place-items: center;
-  margin-inline: auto;
-  flex: none;
-  width: 64px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-heading-text);
-  cursor: grab;
-  touch-action: none;
-  -webkit-tap-highlight-color: transparent;
-}
-.appsHandle:active { cursor: grabbing; }
-.appsHandle span {
-  width: 40px;
-  height: 4px;
-  border-radius: var(--radius-pill);
-  background: currentColor;
-  transform: translateY(var(--handle-offset, 0px));
-  pointer-events: none;
-}
-.appsHandle:focus-visible { outline: 2px solid var(--neutral-focus); border-radius: 8px; }
-
 .appQueryInput {
   flex: 1;
   width: 100%;

@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, createContext, useContext, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import dynamic from "next/dynamic";
 import { getBirthDateError } from "./birth-date-validation";
@@ -1669,7 +1669,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   const [appSearchOpen, setAppSearchOpen] = useState(false);
   const appSearchRef = useRef(null);
   const appSearchButtonRef = useRef(null);
-  const appHandleGesture = useRef(null);
+  const appsBoxRef = useRef(null);
   const appsExpanded = appsState === "opening" || appsState === "open";
   const appsPinned = appsState !== "closed";
   const appsButtonRef = useRef(null);
@@ -1912,14 +1912,26 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     }
   }
 
-  function closeApps() {
+  const closeApps = useCallback((restoreFocus = true) => {
     if (appsState === "closed" || appsState === "closing") return;
     // Keep the typebox opaque until the app rail has finished collapsing.
     setAppSearchOpen(false);
     setAppQuery("");
     setAppsState("closing");
-    requestAnimationFrame(() => appsButtonRef.current?.focus({ preventScroll: true }));
-  }
+    if (restoreFocus) requestAnimationFrame(() => appsButtonRef.current?.focus({ preventScroll: true }));
+  }, [appsState]);
+
+  useEffect(() => {
+    if (!appsExpanded) return;
+    function closeOnOutsideClick(event) {
+      if (appsBoxRef.current && !event.composedPath().includes(appsBoxRef.current)) {
+        // Don't steal focus from whatever the user clicked.
+        closeApps(false);
+      }
+    }
+    window.addEventListener("click", closeOnOutsideClick, true);
+    return () => window.removeEventListener("click", closeOnOutsideClick, true);
+  }, [appsExpanded, closeApps]);
 
   function openAppSearch() {
     flushSync(() => setAppSearchOpen(true));
@@ -1930,19 +1942,6 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     setAppQuery("");
     setAppSearchOpen(false);
     requestAnimationFrame(() => appSearchButtonRef.current?.focus({ preventScroll: true }));
-  }
-
-  function finishAppHandle(event, cancelled = false) {
-    const gesture = appHandleGesture.current;
-    if (!gesture || gesture.id !== event.pointerId) return;
-    appHandleGesture.current = null;
-    const distance = event.clientY - gesture.y;
-    const sideways = Math.abs(event.clientX - gesture.x);
-    event.currentTarget.style.removeProperty("--handle-offset");
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-    if (!cancelled && (distance >= 32 && distance > sideways || Math.abs(distance) < 8 && sideways < 8)) closeApps();
   }
 
   useEffect(() => () => clearTimeout(typingTimer.current), []);
@@ -2306,28 +2305,10 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
               data-apps-pinned={appsPinned}
               data-apps-state={appsState}
             >
-              <form className={styles.panel} onSubmit={runCommand}>
+              <form ref={appsBoxRef} className={styles.panel} onSubmit={runCommand}>
                 <div className={styles.composerBody}>
-                  <div className={styles.composerTopRow}>
+                  {!appsExpanded && <div className={styles.composerTopRow}>
                     <div ref={commandEntryRef} className={styles.commandEntry}>
-                      {appsExpanded ? (
-                        <button type="button" className={styles.appsHandle} aria-label="Close apps"
-                          onPointerDown={event => {
-                            if (event.button !== 0 || !event.isPrimary) return;
-                            appHandleGesture.current = { id: event.pointerId, y: event.clientY, x: event.clientX };
-                            event.currentTarget.setPointerCapture(event.pointerId);
-                          }}
-                          onPointerMove={event => {
-                            if (appHandleGesture.current?.id !== event.pointerId) return;
-                            event.currentTarget.style.setProperty("--handle-offset", Math.min(16, Math.max(0, event.clientY - appHandleGesture.current.y) * .2) + "px");
-                          }}
-                          onPointerUp={finishAppHandle}
-                          onPointerCancel={event => finishAppHandle(event, true)}
-                          onLostPointerCapture={event => finishAppHandle(event, true)}
-                          onClick={event => { if (event.detail === 0) closeApps(); }}>
-                          <span aria-hidden="true" />
-                        </button>
-                      ) : <>
                       <span className={styles.commandPrefix} data-active={commandFocused && (slashEntered || command.length > 0)} aria-hidden="true">/</span>
                       <div className={styles.commandField} data-command={command}>
                         <textarea
@@ -2360,9 +2341,8 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                           spellCheck={false}
                         />
                       </div>
-                      </>}
                     </div>
-                  </div>
+                  </div>}
                   {appsPinned && (
                     <div ref={appsPanelRef} className={styles.appsDrawerClip} aria-hidden={!appsExpanded} inert={!appsExpanded}>
                       <div id="cli-apps" className={styles.appsPanel} role="region" aria-label="Apps">
@@ -2435,7 +2415,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                         aria-label="Apps menu"
                         aria-expanded={appsExpanded}
                         aria-controls="cli-apps"
-                        onClick={openApps}
+                        onClick={() => appsExpanded ? closeApps() : openApps()}
                       >
                         <span className={styles.appsIcon} aria-hidden="true" />
                         <span>Apps</span>
