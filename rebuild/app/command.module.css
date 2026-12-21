@@ -128,7 +128,7 @@
   --panel-inline-offset: 0px;
   --panel-radius: 20px;
   --app-tile-size: 80px;
-  --app-drawer-padding: 20px;
+  --app-drawer-padding: 12px;
   --app-drawer-overlap: 20px;
   --app-drawer-natural-height: calc(var(--app-tile-size) + 8px + 20px + 2 * var(--app-drawer-padding) + 2px);
   --app-drawer-visible-height: min(var(--app-drawer-natural-height), max(0px, calc(var(--dock-height) - 180px)));
@@ -172,7 +172,7 @@
   height: calc(var(--app-drawer-visible-height) + var(--app-drawer-overlap));
   border: var(--surface-border);
   border-radius: var(--panel-radius);
-  background: var(--typebox-tint);
+  background: var(--color-app-drawer);
   padding-block: var(--app-drawer-padding) calc(var(--app-drawer-padding) + var(--app-drawer-overlap));
   display: flex;
   flex-direction: column;
@@ -195,6 +195,7 @@
 }
 
 .appsRail {
+  position: relative;
   display: flex;
   flex: none;
   min-width: 0;
@@ -208,6 +209,11 @@
   scrollbar-width: none;
 }
 .appsRail::-webkit-scrollbar { display: none; }
+.appsRail[data-dragging], .appsRail[data-wheeling] { scroll-snap-type: none; }
+@media (hover: hover) and (pointer: fine) {
+  .appsRail { cursor: grab; user-select: none; }
+  .appsRail[data-dragging] { cursor: grabbing; }
+}
 .appsRail:focus-visible { outline: 1px solid var(--neutral-focus); outline-offset: -1px; }
 
 .appPreview {
@@ -218,7 +224,8 @@
   scroll-snap-align: start;
 }
 .appArtwork {
-  --app-tile-fill: var(--brand-blue);
+  --app-tile-base: var(--brand-blue);
+  --app-tile-fill: color-mix(in srgb, var(--app-tile-base) 88%, var(--neutral-white));
   --app-tile-ink: var(--neutral-white);
   box-sizing: border-box;
   display: grid;
@@ -231,16 +238,17 @@
   border: 1px solid var(--neutral-border-soft);
   overflow: hidden;
 }
-.appArtwork[data-tone="green"] { --app-tile-fill: var(--color-vayn-accent); --app-tile-ink: #123d28; }
-.appArtwork[data-tone="yellow"] { --app-tile-fill: var(--color-feedback-accent); --app-tile-ink: #483916; }
-.appArtwork[data-tone="lilac"] { --app-tile-fill: #B9A7EB; --app-tile-ink: #352553; }
-.appArtwork[data-tone="coral"] { --app-tile-fill: #E9A49A; --app-tile-ink: #542D32; }
-.appArtwork[data-tone="teal"] { --app-tile-fill: #77D4C8; --app-tile-ink: #164740; }
-.appArtwork[data-tone="periwinkle"] { --app-tile-fill: #A3BBF2; --app-tile-ink: #263B78; }
-.appArtwork[data-tone="amber"] { --app-tile-fill: #E5B579; --app-tile-ink: #58391F; }
+.appArtwork[data-tone="green"] { --app-tile-base: var(--color-vayn-accent); --app-tile-ink: #123d28; }
+.appArtwork[data-tone="yellow"] { --app-tile-base: var(--color-feedback-accent); --app-tile-ink: #483916; }
+.appArtwork[data-tone="lilac"] { --app-tile-base: #B9A7EB; --app-tile-ink: #352553; }
+.appArtwork[data-tone="coral"] { --app-tile-base: #E9A49A; --app-tile-ink: #542D32; }
+.appArtwork[data-tone="teal"] { --app-tile-base: #77D4C8; --app-tile-ink: #164740; }
+.appArtwork[data-tone="periwinkle"] { --app-tile-base: #A3BBF2; --app-tile-ink: #263B78; }
+.appArtwork[data-tone="amber"] { --app-tile-base: #E5B579; --app-tile-ink: #58391F; }
+.appArtwork[data-tone="white"] { --app-tile-base: var(--neutral-white); --app-tile-ink: var(--dark); }
 .appArtwork svg { display: block; flex: none; }
 .appName {
-  text-align: start;
+  text-align: center;
   color: var(--color-heading-text);
   font: var(--weight-regular) var(--font-size-14) / 20px var(--font-geist-sans);
   overflow-wrap: anywhere;
@@ -309,15 +317,14 @@
   font: var(--weight-regular) var(--font-size-14) / 20px var(--font-geist-sans);
   white-space: nowrap;
 }
-.appsButton img {
+.appsIcon {
   display: block;
+  flex: none;
   width: 20px;
   height: 20px;
-  filter: brightness(0) invert(98%);
-  opacity: .9;
-}
-.appsButton[aria-expanded="true"] img {
-  opacity: 1;
+  background-color: currentColor;
+  -webkit-mask: url("/cli/apps.svg?v=6223-13") center / contain no-repeat;
+  mask: url("/cli/apps.svg?v=6223-13") center / contain no-repeat;
 }
 .appsButton:focus-visible {
   outline: 2px solid var(--color-text);
@@ -347,15 +354,14 @@
 }
 .accountButton:active { background: var(--highlight-neutral-pressed); }
 .accountButton[aria-expanded="true"] { background: var(--highlight-neutral-active); }
-.appsButton:is(:active, :focus-visible, [aria-expanded="true"]) {
+.appsButton:is(:active, :focus-visible) {
   color: var(--color-text);
 }
-.appsButton:is(:active, :focus-visible, [aria-expanded="true"]) img { opacity: 1; }
 @media (hover: hover) and (pointer: fine) {
   .appsButton:hover { color: var(--color-text); }
-  .appsButton:hover img { opacity: 1; }
   .aiButton:hover:not([aria-expanded="true"]) .aiModeIcon { background: var(--color-vayn-hover); }
 }
+.appsButton[aria-expanded="true"] { color: var(--brand-blue); }
 .aiButton:active:not([aria-expanded="true"]) .aiModeIcon { background: var(--color-vayn-pressed); }
 
 /* Sign In is a quiet navigation text action; keep the Profile pill separate. */
@@ -414,6 +420,23 @@
   font-size: var(--font-size-16);
   line-height: 28px;
 }
+
+.appQueryInput {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.appQueryInput::placeholder { color: var(--color-field-placeholder); opacity: 1; }
 
 .commandPrefix {
   color: var(--color-field-placeholder);
