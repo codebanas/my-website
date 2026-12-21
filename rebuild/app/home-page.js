@@ -573,7 +573,7 @@ function PlansScreen({ definition, onSuggest, currentCommand }) {
   );
 }
 
-function useInlineFieldEditor({ initialValues = [], check, validate, onCommit, onEditingChange }) {
+function useInlineFieldEditor({ enabled = false, initialValues = [], check, validate, onCommit, onEditingChange }) {
   const ref = useRef(null);
   const version = useRef(0);
   const pending = useRef(false);
@@ -590,17 +590,18 @@ function useInlineFieldEditor({ initialValues = [], check, validate, onCommit, o
 
   // Recheck after a sibling field changes as well (e.g. confirm password or CVV).
   useLayoutEffect(() => {
-    if (editing && !busy) refreshEligibility();
+    if (enabled && editing && !busy) refreshEligibility();
   });
 
   function onInput() {
+    if (!enabled) return;
     version.current += 1;
     setHasValue(inputs().some(input => Boolean(input.value.trim())));
-    if (editing && !busy) refreshEligibility();
+    if (enabled && editing && !busy) refreshEligibility();
   }
 
   function startEditing() {
-    if (pending.current || editing) return;
+    if (!enabled || pending.current || editing) return;
     setEditing(true);
     onEditingChange?.(true);
   }
@@ -612,7 +613,7 @@ function useInlineFieldEditor({ initialValues = [], check, validate, onCommit, o
   async function toggle(event) {
     event.preventDefault();
     event.stopPropagation();
-    if (pending.current) return;
+    if (!enabled || pending.current) return;
     if (!editing) {
       // Make a historical field writable before focusing it in the same user gesture.
       flushSync(() => startEditing());
@@ -649,10 +650,11 @@ function useInlineFieldEditor({ initialValues = [], check, validate, onCommit, o
       setBusy(false);
     }
   }
-  return { ref, hasValue, editing, busy, canSave, onInput, onFieldInteraction, toggle };
+  return { enabled, ref, hasValue, editing, busy, canSave, onInput, onFieldInteraction, toggle };
 }
 
 function FieldEditButton({ editor, label, always = false }) {
+  if (!editor.enabled) return null;
   if (editor.editing && !editor.canSave && !editor.busy) return null;
   if (!always && !editor.hasValue && !editor.editing) return null;
   const action = editor.editing ? "Save" : "Edit";
@@ -680,7 +682,7 @@ async function getBirthDateIssue(birthDate, copy, signal) {
   }
 }
 
-function CardField({ field, typedLabel, typedField, error, errorId, cardNumberRef, onIssue, onEdit }) {
+function CardField({ field, typedLabel, typedField, error, errorId, cardNumberRef, onIssue, onEdit, completed }) {
   const copy = useCliCopy();
   const { name, label, placeholder, inputMode, type = "text" } = field;
   const validate = input => {
@@ -689,6 +691,7 @@ function CardField({ field, typedLabel, typedField, error, errorId, cardNumberRe
     return !issue;
   };
   const editor = useInlineFieldEditor({
+    enabled: completed,
     check: ([input]) => !getCardFieldIssue(name, input.value, cardNumberRef.current?.value.trim() ?? "", copy),
     validate: ([input]) => validate(input),
   });
@@ -701,13 +704,14 @@ function CardField({ field, typedLabel, typedField, error, errorId, cardNumberRe
             <span className={styles.bracketField}>
               <input ref={name === "card_number" ? cardNumberRef : undefined} name={name}
                 type={type} inputMode={inputMode} autoComplete="off" placeholder={placeholder}
+                readOnly={completed && !editor.editing}
                 size={placeholder.length} aria-invalid={error ? true : undefined}
                 aria-describedby={error ? errorId : undefined}
                 onBlur={event => validate(event.currentTarget)} onInput={() => onEdit(name)} />
             </span>
           ) : <InlineFieldPreview text={typedField} />}
         </label>
-        <FieldEditButton editor={editor} label={label} />
+        <FieldEditButton editor={editor} label={label} always={completed} />
       </div>
       {error && <CliError id={errorId} text={error} />}
     </div>
@@ -717,6 +721,7 @@ function CardField({ field, typedLabel, typedField, error, errorId, cardNumberRe
 function GuideScreen({ definition, active, formRef, onSuggest }) {
   const copy = useCliCopy();
   const [checkingCard, setCheckingCard] = useState(false);
+  const [cardCompleted, setCardCompleted] = useState(false);
   const shakingFeedback = useRef(false);
   const [cardErrors, setCardErrors] = useState({});
   const cardNumberRef = useRef(null);
@@ -769,6 +774,7 @@ function GuideScreen({ definition, active, formRef, onSuggest }) {
       name, getCardFieldIssue(name, inputs[index].value, cardNumber, copy),
     ]));
     setCardErrors(errors);
+    if (!Object.values(errors).some(Boolean)) setCardCompleted(true);
   }
 
   return (
@@ -786,7 +792,7 @@ function GuideScreen({ definition, active, formRef, onSuggest }) {
             const typedLabel = typeText(label);
             const typedField = typeText(`[${placeholder}]`);
             if (!typedLabel) return null;
-            return <CardField key={name} field={field} typedLabel={typedLabel} typedField={typedField}
+            return <CardField key={name} field={field} typedLabel={typedLabel} typedField={typedField} completed={cardCompleted}
               error={cardErrors[name]} errorId={`${cardFieldId}-${index}`} cardNumberRef={cardNumberRef}
               onIssue={updateCardIssue} onEdit={name => setCardErrors(previous => ({
                 ...previous, [name]: "", ...(name === "card_number" ? { security_code: "" } : {}),
@@ -888,7 +894,7 @@ function BirthDateField({ field, error, onError, onEdit, birthDateParts, initial
   const errorId = useId();
   const copy = useCliCopy();
   const editor = useInlineFieldEditor({
-    initialValues, onCommit, onEditingChange,
+    enabled: historyMode, initialValues, onCommit, onEditingChange,
     check: elements => {
       const values = Object.fromEntries(elements.map(input => [input.name, input.value]));
       return !getBirthDateError([values.month, values.day, values.year]);
@@ -989,7 +995,7 @@ function ProfileField({ field, error, onError, onEdit, initialValues = [], histo
   const isFirstName = /^first[_-]?name$/i.test(field.name) || field.label.trim().toLowerCase() === "first name";
   const minLength = isFirstName ? Math.max(2, field.minLength ?? 0) : field.minLength;
   const editor = useInlineFieldEditor({
-    initialValues, onCommit, onEditingChange,
+    enabled: historyMode, initialValues, onCommit, onEditingChange,
     check: ([input]) => !getFieldIssue(input, field.label, copy),
     validate: ([input]) => {
       const issue = getFieldIssue(input, field.label, copy)?.message ?? "";
