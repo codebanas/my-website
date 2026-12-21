@@ -803,19 +803,25 @@
   inline-size: 20px;
   block-size: 20px;
   padding: 0;
-  border: 1px solid color-mix(in srgb, var(--color-text) 36%, transparent);
+  /* Match the solid #F5F5F5 ink in the three CLI SVG assets. */
+  --inline-action-ink: #f5f5f5;
+  border: 1px solid var(--inline-action-ink);
   border-radius: var(--radius-pill);
   background: transparent;
-  color: var(--color-text);
+  color: var(--inline-action-ink);
   cursor: pointer;
 }
 .continueIconButton img {
   display: block;
   margin: 0;
 }
-.continueIconButton:enabled:is(:hover, :focus-visible) {
-  background: var(--background-interactive-hover);
-  border-color: var(--color-text);
+.continueIconButton:enabled:is(:hover, :active, :focus-visible) {
+  background: var(--inline-action-ink);
+  border-color: var(--inline-action-ink);
+  color: var(--color-dark-text);
+}
+.continueIconButton:enabled:is(:hover, :active, :focus-visible) img {
+  filter: brightness(0);
 }
 .continueIconButton:focus-visible {
   outline: 2px solid var(--color-text);
