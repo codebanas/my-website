@@ -146,16 +146,16 @@ function AppsBrowser() {
           <img src="/cli/apps.svg?v=6223-13" width="20" height="20" alt="" />
           <span>Apps</span>
         </span>
+        {searchOpen && (
+          <input id="cli-app-search" ref={searchRef} className={styles.appSearch} type="search" aria-label="Search apps" placeholder="Search apps" autoComplete="off" spellCheck={false} autoFocus value={query}
+            onChange={event => { setQuery(event.target.value); railRef.current?.scrollTo({ left: 0 }); }}
+            onKeyDown={event => { if (event.key === "Enter" && !event.nativeEvent.isComposing) event.preventDefault(); }}
+          />
+        )}
         <button ref={toggleRef} type="button" className={styles.appSearchToggle} aria-label={searchOpen ? "Hide app search" : "Search apps"} aria-expanded={searchOpen} aria-controls="cli-app-search" onClick={toggleSearch}>
           <img src="/cli/app-search.svg" width="24" height="24" alt="" />
         </button>
       </div>
-      {searchOpen && (
-        <input id="cli-app-search" ref={searchRef} className={styles.appSearch} type="search" aria-label="Search apps" placeholder="Find an app" autoComplete="off" spellCheck={false} autoFocus value={query}
-          onChange={event => { setQuery(event.target.value); railRef.current?.scrollTo({ left: 0 }); }}
-          onKeyDown={event => { if (event.key === "Enter" && !event.nativeEvent.isComposing) event.preventDefault(); }}
-        />
-      )}
       <div ref={railRef} className={styles.appsRail} role="region" aria-label="App previews" tabIndex={0}>
         {apps.map(app => (
           <div key={app.id} className={styles.appPreview}>
