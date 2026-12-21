@@ -127,35 +127,10 @@
 .panelAnchor {
   --panel-inline-offset: 0px;
   --panel-radius: 20px;
-  --app-tile-size: 80px;
   --composer-group-gap: 28px;
-  --app-group-gap: 32px;
-  --app-drawer-natural-height: calc(var(--app-tile-size) + 8px + 20px);
-  --app-drawer-visible-height: min(var(--app-drawer-natural-height), max(0px, calc(var(--dock-height) - 176px)));
   position: relative;
   isolation: isolate;
   min-inline-size: 0;
-}
-
-/* Integrated rail: one continuous composer surface, no dividing line. */
-.appsDrawerClip {
-  flex: none;
-  min-width: 0;
-  height: 0;
-  margin-inline: -12px;
-  margin-block: calc(-0.5 * var(--composer-group-gap));
-  overflow: hidden;
-  transition: height 320ms cubic-bezier(0.22, 1, 0.36, 1), margin-block 320ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.panelAnchor[data-apps-state="opening"] .appsDrawerClip {
-  margin-block: 0 calc(-1 * var(--composer-group-gap));
-}
-
-.panelAnchor[data-apps-state="open"] .appsDrawerClip {
-  height: var(--app-drawer-visible-height);
-  margin-block-start: 0;
-  margin-block-end: calc(var(--app-group-gap) - var(--composer-group-gap));
 }
 
 .panel {
@@ -175,52 +150,42 @@
   background: var(--color-panel);
 }
 
-.appsPanel {
-  box-sizing: border-box;
-  height: 100%;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-  overflow-x: hidden;
-  scrollbar-width: none;
-}
-
-.appsPanel::-webkit-scrollbar { display: none; }
-
-@media (prefers-reduced-motion: reduce) {
-  .appsDrawerClip { transition: none; }
-}
-
-.appsRail {
-  position: relative;
-  display: flex;
-  flex: none;
-  min-width: 0;
-  gap: 16px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  padding-inline: 12px;
-  scroll-padding-inline: 12px;
-  overscroll-behavior-inline: contain;
-  scrollbar-width: none;
-}
-.appsRail::-webkit-scrollbar { display: none; }
-.appsRail[data-dragging], .appsRail[data-wheeling] { scroll-snap-type: none; }
-@media (hover: hover) and (pointer: fine) {
-  .appsRail { cursor: grab; user-select: none; }
-  .appsRail[data-dragging] { cursor: grabbing; }
-}
-.appsRail:focus-visible { outline: 1px solid var(--neutral-focus); outline-offset: -1px; }
-
-.appPreview {
+.appsCatalog {
+  --app-tile-size: 40px;
   display: grid;
-  grid-template-columns: var(--app-tile-size);
-  gap: 8px;
-  flex: 0 0 var(--app-tile-size);
-  scroll-snap-align: start;
+  gap: 32px;
+  color: var(--color-text);
 }
+
+.appListGroup {
+  display: grid;
+  gap: 12px;
+}
+
+.appListGroup h2 {
+  margin: 0;
+  color: var(--color-heading-text);
+  font: var(--weight-semibold) var(--font-size-16) / 24px var(--font-geist-sans);
+}
+
+.appList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.appListRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding-block: 12px;
+}
+
+.appListRow + .appListRow {
+  border-block-start: 1px solid var(--color-control-border);
+}
+
 .appArtwork {
   --app-tile-base: var(--brand-blue);
   --app-tile-fill: color-mix(in srgb, var(--app-tile-base) 88%, var(--neutral-white));
@@ -230,7 +195,8 @@
   place-items: center;
   width: var(--app-tile-size);
   height: var(--app-tile-size);
-  border-radius: 16px;
+  flex: none;
+  border-radius: 8px;
   background: var(--app-tile-fill);
   color: var(--app-tile-ink);
   border: 1px solid var(--neutral-border-soft);
@@ -244,11 +210,10 @@
 .appArtwork[data-tone="periwinkle"] { --app-tile-base: #A3BBF2; --app-tile-ink: #263B78; }
 .appArtwork[data-tone="amber"] { --app-tile-base: #E5B579; --app-tile-ink: #58391F; }
 .appArtwork[data-tone="white"] { --app-tile-base: var(--neutral-white); --app-tile-ink: var(--dark); }
-.appArtwork svg { display: block; flex: none; }
+.appArtwork svg { display: block; flex: none; width: 24px; height: 24px; }
 .appName {
-  text-align: center;
-  color: var(--color-heading-text);
-  font: var(--weight-regular) var(--font-size-14) / 20px var(--font-geist-sans);
+  color: var(--color-text);
+  font: var(--weight-semibold) var(--font-size-14) / 20px var(--font-geist-sans);
   overflow-wrap: anywhere;
 }
 .composerBody {
@@ -264,13 +229,6 @@
     -webkit-backdrop-filter: blur(var(--typebox-blur));
     backdrop-filter: blur(var(--typebox-blur));
   }
-}
-
-/* Retain the normal typebox color while the integrated app rail is open. */
-.panelAnchor[data-apps-pinned="true"] .panel {
-  background: color-mix(in srgb, var(--typebox-tint) var(--typebox-fill-opacity), var(--dark));
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
 
 .composer {
@@ -613,14 +571,6 @@
     margin-inline: var(--panel-inline-offset);
   }
 
-  .appsPanel {
-    scrollbar-width: none;
-  }
-
-  .appsPanel::-webkit-scrollbar {
-    display: none;
-  }
-
   .composer {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -781,6 +731,8 @@
   padding-block-end: 0;
   scroll-padding-block-end: 12px;
 }
+
+.resultContent[hidden] { display: none; }
 
 .resultContent {
   display: flex;

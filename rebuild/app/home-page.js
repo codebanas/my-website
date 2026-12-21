@@ -119,174 +119,34 @@ function AppPreviewMark({ id }) {
   return <svg width="42" height="42" viewBox="0 0 96 96" fill="none" aria-hidden="true">{marks[id]}</svg>;
 }
 
-function AppsBrowser({ query }) {
-  const railRef = useRef(null);
-  const lastPositions = useRef(new Map());
-  const initialized = useRef(false);
-  const apps = appPreviews.filter(app => app.name.toLowerCase().includes(query.trim().toLowerCase()));
+function AppsBrowser({ query, catalogRef }) {
+  const filter = query.trim().toLowerCase();
+  const apps = appPreviews.filter(app => app.name.toLowerCase().includes(filter));
+  // Preview grouping until real app usage data is available.
+  const mostlyUsed = appPreviews.slice(0, 3).filter(app => app.name.toLowerCase().includes(filter));
 
-  // Keep the catalog's original order, smoothly moving matching tiles to the left.
-  useLayoutEffect(() => {
-    const rail = railRef.current;
-    if (!rail) return;
-    const tiles = [...rail.children];
-    const positions = new Map(tiles.map(tile => [tile.dataset.appId, tile.offsetLeft]));
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (initialized.current) {
-      rail.scrollLeft = 0;
-      for (const tile of tiles) {
-        gsap.killTweensOf(tile);
-        const old = lastPositions.current.get(tile.dataset.appId);
-        const x = old === undefined ? 0 : old - positions.get(tile.dataset.appId);
-        if (!reduceMotion) {
-          gsap.fromTo(tile, { x, opacity: old === undefined ? 0 : 1 }, { x: 0, opacity: 1, duration: .22, ease: "power2.out", clearProps: "transform,opacity" });
-        } else {
-          gsap.set(tile, { clearProps: "transform,opacity" });
-        }
-      }
-    }
-    initialized.current = true;
-    lastPositions.current = positions;
-  }, [query]);
-
-  useLayoutEffect(() => {
-    const rail = railRef.current;
-    if (!rail) return;
-    const desktop = window.matchMedia("(min-width: 641px) and (hover: hover) and (pointer: fine)");
-    let drag = null;
-    let settleTimer;
-    let wheelTimer;
-    let snapTween = null;
-
-    // Desktop is free-moving while scrubbing, with an eased settle after input stops.
-    // Touch keeps the native CSS snapping behavior.
-    function cancelSettle() {
-      clearTimeout(settleTimer);
-      snapTween?.kill();
-      snapTween = null;
-    }
-    function updateMode() {
-      cancelSettle();
-      rail.style.scrollSnapType = desktop.matches ? "none" : "";
-    }
-    function settle() {
-      if (!desktop.matches || drag || snapTween) return;
-      const max = Math.max(0, rail.scrollWidth - rail.clientWidth);
-      const tiles = [...rail.children];
-      if (!max || !tiles.length) return;
-      const current = rail.scrollLeft;
-      const padding = parseFloat(getComputedStyle(rail).scrollPaddingLeft) || 0;
-      const stops = tiles.map(tile => Math.max(0, Math.min(max, tile.offsetLeft - padding)));
-      const step = tiles.length > 1 ? tiles[1].offsetLeft - tiles[0].offsetLeft : tiles[0].offsetWidth;
-      // When the right edge is within the final app's pitch, settle the last tile
-      // against the right inset instead of trying to align another tile on the left.
-      const nearEnd = current > 0 && current >= Math.max(max / 2, max - step);
-      const target = nearEnd ? max : stops.reduce((best, stop) =>
-        Math.abs(stop - current) < Math.abs(best - current) ? stop : best, 0);
-      if (Math.abs(target - current) < 1) return;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        rail.scrollLeft = target;
-        return;
-      }
-      const position = { x: current };
-      snapTween = gsap.to(position, {
-        x: target,
-        duration: .65,
-        ease: "power3.out",
-        onUpdate: () => { rail.scrollLeft = position.x; },
-        onComplete: () => { snapTween = null; },
-      });
-    }
-    function queueSettle(delay = 180) {
-      clearTimeout(settleTimer);
-      settleTimer = setTimeout(settle, delay);
-    }
-    function onScroll() {
-      if (desktop.matches && !drag && !snapTween) queueSettle();
-    }
-    function onWheel(event) {
-      if (event.ctrlKey || drag) return;
-      if (!desktop.matches) {
-        if (event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY) || !event.deltaY) return;
-        const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rail.clientWidth : 1);
-        if (delta < 0 ? rail.scrollLeft <= 0 : rail.scrollLeft >= rail.scrollWidth - rail.clientWidth - 1) return;
-        event.preventDefault();
-        rail.dataset.wheeling = "true";
-        rail.scrollLeft += delta;
-        clearTimeout(wheelTimer);
-        wheelTimer = setTimeout(() => { delete rail.dataset.wheeling; }, 140);
-        return;
-      }
-      const delta = (Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY) *
-        (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rail.clientWidth : 1);
-      if (!delta) return;
-      cancelSettle();
-      const max = rail.scrollWidth - rail.clientWidth;
-      if (delta < 0 ? rail.scrollLeft <= 0 : rail.scrollLeft >= max - 1) {
-        queueSettle();
-        return;
-      }
-      event.preventDefault();
-      rail.scrollLeft += delta;
-      queueSettle();
-    }
-    function onPointerDown(event) {
-      if (event.pointerType !== "mouse" || event.button !== 0 || rail.scrollWidth <= rail.clientWidth) return;
-      cancelSettle();
-      clearTimeout(wheelTimer);
-      delete rail.dataset.wheeling;
-      drag = { id: event.pointerId, x: event.clientX, left: rail.scrollLeft };
-      rail.dataset.dragging = "true";
-      rail.setPointerCapture(event.pointerId);
-      event.preventDefault();
-    }
-    function onPointerMove(event) {
-      if (!drag || event.pointerId !== drag.id) return;
-      rail.scrollLeft = drag.left - (event.clientX - drag.x);
-    }
-    function endDrag(event) {
-      if (!drag || event.pointerId !== drag.id) return;
-      drag = null;
-      delete rail.dataset.dragging;
-      if (rail.hasPointerCapture(event.pointerId)) rail.releasePointerCapture(event.pointerId);
-      if (desktop.matches) queueSettle(80);
-    }
-    updateMode();
-    desktop.addEventListener("change", updateMode);
-    rail.addEventListener("scroll", onScroll, { passive: true });
-    rail.addEventListener("wheel", onWheel, { passive: false });
-    rail.addEventListener("pointerdown", onPointerDown);
-    rail.addEventListener("pointermove", onPointerMove);
-    rail.addEventListener("pointerup", endDrag);
-    rail.addEventListener("pointercancel", endDrag);
-    rail.addEventListener("lostpointercapture", endDrag);
-    return () => {
-      cancelSettle();
-      clearTimeout(wheelTimer);
-      delete rail.dataset.wheeling;
-      desktop.removeEventListener("change", updateMode);
-      rail.style.scrollSnapType = "";
-      rail.removeEventListener("scroll", onScroll);
-      rail.removeEventListener("wheel", onWheel);
-      rail.removeEventListener("pointerdown", onPointerDown);
-      rail.removeEventListener("pointermove", onPointerMove);
-      rail.removeEventListener("pointerup", endDrag);
-      rail.removeEventListener("pointercancel", endDrag);
-      rail.removeEventListener("lostpointercapture", endDrag);
-      delete rail.dataset.dragging;
-    };
-  }, [query]);
+  function renderGroup(title, id, entries) {
+    return (
+      <section className={styles.appListGroup} aria-labelledby={id}>
+        <h2 id={id}>{title}</h2>
+        <ul className={styles.appList}>
+          {entries.map(app => (
+            <li key={app.id} className={styles.appListRow}>
+              <div className={styles.appArtwork} data-tone={app.tone} aria-hidden="true">
+                <AppPreviewMark id={app.id} />
+              </div>
+              <span className={styles.appName}>{app.name}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
 
   return (
-    <div ref={railRef} className={styles.appsRail} role="region" aria-label="App previews" tabIndex={0}>
-      {apps.map(app => (
-        <div key={app.id} data-app-id={app.id} className={styles.appPreview}>
-          <div className={styles.appArtwork} data-tone={app.tone} aria-hidden="true">
-            <AppPreviewMark id={app.id} />
-          </div>
-          <span className={styles.appName}>{app.name}</span>
-        </div>
-      ))}
+    <div id="cli-apps" ref={catalogRef} className={styles.appsCatalog} role="region" aria-label="Apps">
+      {mostlyUsed.length > 0 && renderGroup("Mostly used", "apps-mostly-used", mostlyUsed)}
+      {apps.length > 0 && renderGroup("All apps", "apps-all", apps)}
     </div>
   );
 }
@@ -1664,16 +1524,16 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   const [dismissedAuthError, setDismissedAuthError] = useState(false);
   const [menuView, setMenuView] = useState(null);
   const menuOpen = menuView !== null;
-  const [appsState, setAppsState] = useState("closed");
+  const [appsExpanded, setAppsExpanded] = useState(false);
   const [appQuery, setAppQuery] = useState("");
   const [appSearchOpen, setAppSearchOpen] = useState(false);
   const appSearchRef = useRef(null);
   const appSearchButtonRef = useRef(null);
   const appsBoxRef = useRef(null);
-  const appsExpanded = appsState === "opening" || appsState === "open";
-  const appsPinned = appsState !== "closed";
   const appsButtonRef = useRef(null);
-  const appsPanelRef = useRef(null);
+  const appsCatalogRef = useRef(null);
+  const previousResultsScroll = useRef(null);
+  const restoredResultsScroll = useRef(false);
   const [vaynOpen, setVaynOpen] = useState(false);
   const [vaynInitialized, setVaynInitialized] = useState(false);
   const [vaynClosing, setVaynClosing] = useState(false);
@@ -1873,59 +1733,42 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [menuOpen]);
 
-  useEffect(() => {
-    if (appsState !== "opening") return;
-    // Commit the collapsed height before expanding the integrated app rail.
-    void appsPanelRef.current?.offsetHeight;
-    const frame = requestAnimationFrame(() => setAppsState("open"));
-    return () => cancelAnimationFrame(frame);
-  }, [appsState]);
-
-  useEffect(() => {
-    if (appsState !== "closing") return;
-    const panel = appsPanelRef.current;
-    if (!panel) {
-      setAppsState("closed");
-      return;
-    }
-    void panel.offsetHeight;
-    const transitions = panel.getAnimations().filter(
-      animation => animation instanceof CSSTransition && animation.transitionProperty === "height",
-    );
-    let cancelled = false;
-    Promise.allSettled(transitions.map(transition => transition.finished)).then(() => {
-      if (!cancelled) {
-        setAppsState("closed");
-      }
-    });
-    return () => { cancelled = true; };
-  }, [appsState]);
-
   function openApps() {
     if (menuOpen) setMenuView(null);
-    if (appsState === "closed") {
-      setAppQuery("");
-      setAppSearchOpen(false);
-      setAppsState("opening");
-    } else if (appsState === "closing") {
-      setAppsState("open");
-    }
+    if (resultsRef.current) previousResultsScroll.current = getResultsScroller(resultsRef.current).scrollTop;
+    else previousResultsScroll.current = null;
+    setAppQuery("");
+    setAppSearchOpen(false);
+    setAppsExpanded(true);
   }
 
   const closeApps = useCallback((restoreFocus = true) => {
-    if (appsState === "closed" || appsState === "closing") return;
-    // Keep the typebox opaque until the app rail has finished collapsing.
+    if (!appsExpanded) return;
     setAppSearchOpen(false);
     setAppQuery("");
-    setAppsState("closing");
+    setAppsExpanded(false);
     if (restoreFocus) requestAnimationFrame(() => appsButtonRef.current?.focus({ preventScroll: true }));
-  }, [appsState]);
+  }, [appsExpanded]);
+
+  useLayoutEffect(() => {
+    const region = resultsRef.current;
+    if (appsExpanded && region) {
+      getResultsScroller(region).scrollTo({ top: 0, behavior: "instant" });
+    } else if (previousResultsScroll.current !== null) {
+      if (region) {
+        getResultsScroller(region).scrollTo({ top: previousResultsScroll.current, behavior: "instant" });
+        restoredResultsScroll.current = true;
+      }
+      previousResultsScroll.current = null;
+    }
+  }, [appsExpanded]);
 
   useEffect(() => {
     if (!appsExpanded) return;
     function closeOnOutsideClick(event) {
-      if (appsBoxRef.current && !event.composedPath().includes(appsBoxRef.current)) {
-        // Don't steal focus from whatever the user clicked.
+      const path = event.composedPath();
+      if (appsBoxRef.current && !path.includes(appsBoxRef.current) &&
+          !path.includes(appsCatalogRef.current)) {
         closeApps(false);
       }
     }
@@ -2014,7 +1857,11 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   useLayoutEffect(() => {
     const resultsRegion = resultsRef.current;
     const panel = commandPanelRef.current;
-    if ((!results.length && !pendingCommand) || !resultsRegion || !panel) return;
+    if (appsExpanded || (!results.length && !pendingCommand) || !resultsRegion || !panel) return;
+    if (restoredResultsScroll.current) {
+      restoredResultsScroll.current = false;
+      return;
+    }
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
@@ -2069,7 +1916,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
       window.removeEventListener("touchmove", stopFollowing);
       resultsRegion.removeEventListener("command-suggestions-rest", stopFollowing);
     };
-  }, [results.length, pendingCommand]);
+  }, [results.length, pendingCommand, appsExpanded]);
 
   function runCommand(event) {
     event.preventDefault();
@@ -2181,7 +2028,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
 
   const commandActive = commandFocused || command.length > 0;
   const hasCommandOutput = results.length > 0;
-  const showResults = hasCommandOutput || running;
+  const showResults = hasCommandOutput || running || appsExpanded;
   const showVayn = (vaynOpen || vaynClosing) && !menuOpen && !showResults;
 
   useEffect(() => {
@@ -2261,7 +2108,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
               setPendingCommand("");
             }
           }} className={styles.results} role="region" aria-label="Command results">
-            <div className={styles.resultContent}>
+            <div className={styles.resultContent} hidden={appsExpanded}>
             {results.map(result => {
               if (result.error) return <CliError key={result.id} text={result.error} />;
               if (result.notice) {
@@ -2297,17 +2144,14 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
               </section>
             )}
             </div>
+            {appsExpanded && <AppsBrowser query={appQuery} catalogRef={appsCatalogRef} />}
           </div>
         ) : <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} vaynOpen={showVayn} vaynClosing={vaynClosing} welcomeErased={welcomeErased} onWelcomeErased={setWelcomeErased} />}
           <section ref={commandPanelRef} className={styles.composer} aria-label="Codebanas CLI">
-            <div
-              className={styles.panelAnchor}
-              data-apps-pinned={appsPinned}
-              data-apps-state={appsState}
-            >
+            <div className={styles.panelAnchor}>
               <form ref={appsBoxRef} className={styles.panel} onSubmit={runCommand}>
                 <div className={styles.composerBody}>
-                  {!appsExpanded && <div className={styles.composerTopRow}>
+                  <div className={styles.composerTopRow}>
                     <div ref={commandEntryRef} className={styles.commandEntry}>
                       <span className={styles.commandPrefix} data-active={commandFocused && (slashEntered || command.length > 0)} aria-hidden="true">/</span>
                       <div className={styles.commandField} data-command={command}>
@@ -2331,7 +2175,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                               event.currentTarget.form.requestSubmit();
                             }
                           }}
-                          onFocus={() => setCommandFocused(true)}
+                          onFocus={() => { if (appsExpanded) closeApps(false); setCommandFocused(true); }}
                           onBlur={() => {
                             setCommandFocused(false);
                             setSlashEntered(false);
@@ -2342,14 +2186,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                         />
                       </div>
                     </div>
-                  </div>}
-                  {appsPinned && (
-                    <div ref={appsPanelRef} className={styles.appsDrawerClip} aria-hidden={!appsExpanded} inert={!appsExpanded}>
-                      <div id="cli-apps" className={styles.appsPanel} role="region" aria-label="Apps">
-                        <AppsBrowser query={appQuery} />
-                      </div>
-                    </div>
-                  )}
+                  </div>
                   <div className={styles.composerToolbar} data-app-search={appsExpanded && appSearchOpen}>
                     <div className={styles.composerAccountActions}>
                       <button
@@ -2362,6 +2199,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                         aria-label={vaynOpen ? "CLI mode" : "AI mode"}
                         onClick={() => {
                           setMenuView(null);
+                          if (appsExpanded) closeApps(false);
                           if (vaynClosing) return;
                           if (showVayn && welcomeErased && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
                             setVaynClosing(true);
