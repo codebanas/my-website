@@ -10,7 +10,7 @@
   --font-size-32: 32px;
   --text-size-32: var(--font-size-32);
   /* A single achromatic black/white palette, with alpha-based text and overlays. */
-  --neutral-black: #030303;
+  --neutral-black: #000000;
   --neutral-white: #FAFAFA;
   --color-text: var(--neutral-white);
   --color-heading-text: color-mix(in srgb, var(--neutral-white) 90%, transparent);
@@ -31,9 +31,13 @@
   --form-action-gap: var(--content-group-gap);
   --radius-pill: 999px;
   --color-interactive-hover: var(--neutral-white);
-  --background-interactive-hover: color-mix(in srgb, var(--neutral-white) 8%, transparent);
-  --highlight-neutral: color-mix(in srgb, var(--neutral-white) 16%, transparent);
-  --highlight-neutral-hover: color-mix(in srgb, var(--neutral-white) 22%, transparent);
+  --background-interactive-hover: color-mix(in srgb, var(--neutral-white) 7%, transparent);
+  --background-interactive-pressed: color-mix(in srgb, var(--neutral-white) 11%, transparent);
+  --background-interactive-active: color-mix(in srgb, var(--neutral-white) 14%, transparent);
+  --highlight-neutral: color-mix(in srgb, var(--neutral-white) 12%, transparent);
+  --highlight-neutral-hover: color-mix(in srgb, var(--neutral-white) 18%, transparent);
+  --highlight-neutral-pressed: color-mix(in srgb, var(--neutral-white) 9%, transparent);
+  --highlight-neutral-active: color-mix(in srgb, var(--neutral-white) 21%, transparent);
   --neutral-selection: color-mix(in srgb, var(--neutral-white) 28%, transparent);
   --neutral-border-soft: color-mix(in srgb, var(--neutral-white) 8%, transparent);
   --neutral-border-strong: color-mix(in srgb, var(--neutral-white) 18%, transparent);
@@ -42,18 +46,23 @@
   --heading-weight: var(--weight-bold);
   --dark: var(--neutral-black);
   --light: var(--neutral-white);
-  --surface-dark: #141414;
-  --surface-border: 1px solid color-mix(in srgb, var(--neutral-white) 5%, transparent);
+  --surface-dark: #181818;
+  --surface-popup: #101010;
+  --surface-popup-control: #1a1a1a;
+  --surface-popup-control-hover: #202020;
+  --surface-border: 1px solid color-mix(in srgb, var(--neutral-white) 8%, transparent);
   --color-dark-text: var(--dark);
   --brand-blue: #2848c4;
-  --command-blue: color-mix(in srgb, var(--brand-blue) 72%, var(--surface-dark));
+  --command-blue: color-mix(in srgb, var(--brand-blue) 90%, var(--surface-dark));
   --color-on-brand: var(--neutral-white);
-  --command-blue-hover: color-mix(in srgb, var(--brand-blue) 80%, var(--surface-dark));
+  --command-blue-hover: color-mix(in srgb, var(--brand-blue) 92%, var(--neutral-white));
+  --command-blue-pressed: color-mix(in srgb, var(--brand-blue) 78%, var(--dark));
+  --command-blue-active: color-mix(in srgb, var(--brand-blue) 97%, var(--neutral-white));
   --secondary-button-border: color-mix(in srgb, var(--neutral-white) 15%, transparent);
   --color-panel: var(--surface-dark);
-  /* 95% neutral tint over #030303 reproduces the #141414 typebox surface. */
+  /* Keep the translucent composer close to its opaque fallback on the black canvas. */
   --typebox-fill-opacity: 95%;
-  --typebox-tint: color-mix(in srgb, var(--neutral-white) 7.25%, var(--dark));
+  --typebox-tint: #191919;
   --typebox-surface: color-mix(in srgb, var(--typebox-tint) var(--typebox-fill-opacity), transparent);
   --typebox-blur: 5px;
   --results-clip-inset: 16px;
@@ -65,12 +74,15 @@
   --color-surface-raised: var(--surface-dark);
   --color-surface-pill: color-mix(in srgb, var(--neutral-white) 9%, var(--dark));
   --color-surface-control: color-mix(in srgb, var(--neutral-white) 10%, var(--dark));
-  --color-surface-hover: color-mix(in srgb, var(--neutral-white) 13%, var(--dark));
+  --color-surface-hover: color-mix(in srgb, var(--neutral-white) 14%, var(--dark));
+  --color-surface-pressed: color-mix(in srgb, var(--neutral-white) 9%, var(--dark));
   --color-vayn-accent: #99eab2;
+  --color-vayn-hover: color-mix(in srgb, var(--color-vayn-accent) 88%, var(--neutral-white));
+  --color-vayn-pressed: color-mix(in srgb, var(--color-vayn-accent) 85%, var(--dark));
   --color-error-accent: #EA9999;
   --color-error-border: var(--color-error-accent);
   --color-muted-text: var(--color-secondary-text);
-  --color-control-border: color-mix(in srgb, var(--color-text) 10%, transparent);
+  --color-control-border: color-mix(in srgb, var(--color-text) 13%, transparent);
   --color-feedback: var(--color-text);
   --error-message-gap: 12px;
   --color-feedback-accent: #EADB99;
