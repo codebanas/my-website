@@ -747,13 +747,18 @@
   vertical-align: -1px;
 }
 
+.inlineActionGroup {
+  white-space: nowrap;
+}
+
 .continueIconButton {
   box-sizing: border-box;
-  display: inline-grid;
-  place-items: center;
-  justify-self: start;
-  inline-size: 36px;
-  block-size: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  inline-size: 20px;
+  block-size: 20px;
   padding: 0;
   border: 1px solid color-mix(in srgb, var(--color-text) 36%, transparent);
   border-radius: var(--radius-pill);
@@ -775,12 +780,6 @@
 }
 .continueIconButton:disabled {
   cursor: default;
-}
-@media (pointer: coarse) {
-  .continueIconButton {
-    inline-size: 40px;
-    block-size: 40px;
-  }
 }
 
 .continueCommand {

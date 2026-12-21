@@ -285,12 +285,40 @@ function ActionSpinner() {
   return <img className={styles.commandSpinner} src="/cli/loading.svg" width="12" height="12" alt="" />;
 }
 
-function ContinueButton({ busy = false, shortcut = "/c" }) {
-  const label = `Continue (${shortcut})`;
+function inlineActionLead(text = "") {
+  return text.replace(/type or click\s+/gi, match => `${match.slice(0, 4)} `);
+}
+
+function InlineCommandAction({ shortcut, typed, kind = "continue", busy = false, disabled = false, onChoose }) {
+  if (!typed) return null;
+  const label = `${{ continue: "Continue", yes: "Yes", no: "No" }[kind]} (${shortcut})`;
+  const complete = typed === shortcut;
+  const type = onChoose ? "button" : "submit";
+  const onClick = onChoose ? () => onChoose(shortcut) : undefined;
   return (
-    <button type="submit" className={styles.continueIconButton} title={label} aria-label={label} aria-busy={busy} disabled={busy}>
-      {busy ? <ActionSpinner /> : <img src="/cli/continue.svg" width="24" height="24" alt="" />}
-    </button>
+    <>
+      <button type={type} className={styles.continueCommand} disabled={disabled || busy || !complete} onClick={onClick}>{typed}</button>
+      {complete && (
+        <span className={styles.inlineActionGroup}> or click{" "}
+          <button type={type} className={styles.continueIconButton} title={label} aria-label={label} aria-busy={busy} disabled={disabled || busy} onClick={onClick}>
+            {busy ? <ActionSpinner /> : <img src={`/cli/${kind}.svg`} width="16" height="16" alt="" />}
+          </button>
+        </span>
+      )}
+    </>
+  );
+}
+
+function ContinueInstruction({ parts, typedParts, busy, finished }) {
+  const [, shortcut] = parts;
+  const [typedBefore, typedShortcut, typedAfter] = typedParts;
+  if (!typedBefore && !typedShortcut) return null;
+  return (
+    <p aria-busy={busy}>
+      <CommandBodyText text={typedBefore} />
+      <InlineCommandAction shortcut={shortcut} typed={typedShortcut} busy={busy} disabled={!finished} />
+      <CommandBodyText text={typedAfter} />
+    </p>
   );
 }
 
@@ -562,8 +590,11 @@ function GuideScreen({ definition, active, formRef, onSuggest }) {
   const addingCard = definition.type === "addpayment";
   const commandLabel = definition.command;
   const fields = addingCard ? definition.fields : [];
+  const continueParts = addingCard ? (definition.continueParts ?? ["Type or click ", definition.continueShortcut ?? "/c", " when finished to continue."]) : [];
+  const actionParts = continueParts.length ? [inlineActionLead(continueParts[0]), continueParts[1], continueParts[2]] : [];
   const total = [commandLabel, definition.heading, definition.instructions,
     ...fields.flatMap(({ label, placeholder }) => [label, `[${placeholder}]`]),
+    ...actionParts,
   ].reduce((length, text) => length + Array.from(text).length, 0);
   let remaining = useTypedLength(total, definition);
   const finished = remaining >= total;
@@ -649,7 +680,7 @@ function GuideScreen({ definition, active, formRef, onSuggest }) {
             );
           })}
         </div>
-        {finished && <ContinueButton busy={checkingCard} shortcut={definition.continueShortcut ?? "/c"} />}
+        <ContinueInstruction parts={actionParts} typedParts={actionParts.map(typeText)} busy={checkingCard} finished={finished} />
         </form>
       )}
       {finished && <CommandActions suggestions={definition.suggestions} onChoose={onSuggest} currentCommand={active} />}
@@ -658,7 +689,10 @@ function GuideScreen({ definition, active, formRef, onSuggest }) {
 }
 
 function ConfirmationChoices({ onChoose }) {
-  const { confirmationParts: parts = [] } = useCliCopy();
+  const { confirmationParts = [] } = useCliCopy();
+  const parts = confirmationParts.map((part, index) => index === 0
+    ? inlineActionLead(part)
+    : index === 2 ? part.replace(/\bor\s*$/i, "or type ") : part);
   const visible = useTypedLength(parts.join("").length, "confirmation");
   let remaining = visible;
 
@@ -668,8 +702,7 @@ function ConfirmationChoices({ onChoose }) {
         const typed = part.slice(0, Math.max(0, remaining));
         remaining -= part.length;
         if (index !== 1 && index !== 3) return <CommandBodyText key={index} text={typed} />;
-        if (!typed) return null;
-        return <button key={part} type="button" className={styles.continueCommand} disabled={typed !== part} onClick={() => onChoose(part)}>{typed}</button>;
+        return <InlineCommandAction key={index} shortcut={part} typed={typed} kind={index === 1 ? "yes" : "no"} onChoose={onChoose} />;
       })}
     </p>
   );
@@ -885,8 +918,8 @@ function OnboardingScreen({ definition, formRef, onComplete, active, onSuggest }
   const continueTimer = useRef(null);
   const ageCheck = useRef(null);
   const commandName = definition.command;
-  const { editCommand, steps, birthDatePlaceholder, birthDateParts, birthDateNoteLead, birthDateNoteTail } = definition;
-  const continueCommand = definition.continueShortcut;
+  const { editCommand, continuation, ending, steps, birthDatePlaceholder, birthDateParts, birthDateNoteLead, birthDateNoteTail } = definition;
+  const actionParts = [inlineActionLead(continuation ?? "Type or click "), definition.continueShortcut ?? "/c", ending ?? " when finished to continue."];
   const step = steps[stepIndex];
   const showEditCommand = stepIndex === 0;
   const showBirthDateNote = step.fields.some(field => field.type === "birthDate");
@@ -894,6 +927,7 @@ function OnboardingScreen({ definition, formRef, onComplete, active, onSuggest }
     step.heading, step.instructions, showEditCommand ? editCommand : "",
     showBirthDateNote ? birthDateNoteLead + birthDateNoteTail : "",
     ...step.fields.map(field => `${field.label} ${field.type === "birthDate" ? birthDatePlaceholder : `[${field.placeholder}]`}`),
+    ...actionParts,
   ].reduce((total, text) => total + Array.from(text).length, 0);
 
   const visibleCharacters = useTypedLength(totalCharacters, stepIndex);
@@ -1094,7 +1128,7 @@ function OnboardingScreen({ definition, formRef, onComplete, active, onSuggest }
             })}
           </div>
         )}
-        {!complete && finished && <ContinueButton busy={continuing} shortcut={continueCommand ?? "/c"} />}
+        {!complete && <ContinueInstruction parts={actionParts} typedParts={actionParts.map(typeText)} busy={continuing} finished={finished} />}
         {complete && <p><strong>{definition.completedPasswordLabel}</strong> <span className={styles.inlineFieldValue}>{definition.completedPasswordMask}</span></p>}
       </form>
       {finished && <CommandActions suggestions={definition.suggestions} onChoose={onSuggest} currentCommand={active} />}
