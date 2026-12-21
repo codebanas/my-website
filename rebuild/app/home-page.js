@@ -51,11 +51,57 @@ function capitalizeFirstLetter(event) {
   }
 }
 
-// Temporary app previews until the catalog and artwork are connected.
-const appPreviews = Array.from({ length: 8 }, (_, index) => ({
-  id: index + 1,
-  name: `App ${index + 1}`,
-}));
+// Illustrative concepts until the real app catalog is connected.
+const appPreviews = [
+  { id: "orbit", name: "Orbit", tone: "blue" },
+  { id: "bloom", name: "Bloom", tone: "green" },
+  { id: "relay", name: "Relay", tone: "yellow" },
+  { id: "prism", name: "Prism", tone: "lilac" },
+  { id: "ripple", name: "Ripple", tone: "coral" },
+  { id: "flux", name: "Flux", tone: "teal" },
+  { id: "loom", name: "Loom", tone: "periwinkle" },
+  { id: "sol", name: "Sol", tone: "amber" },
+];
+
+function AppPreviewMark({ id }) {
+  const marks = {
+    orbit: <>
+      <circle cx="48" cy="48" r="20" fill="currentColor" />
+      <ellipse cx="48" cy="48" rx="42" ry="19" transform="rotate(-40 48 48)" fill="none" stroke="currentColor" strokeWidth="5" />
+      <circle cx="77" cy="23" r="6" fill="currentColor" />
+    </>,
+    bloom: <>
+      {[0, 90, 180, 270].map(rotation => <path key={rotation} d="M48 48C14 48 11 13 31 13c17 0 23 19 17 35Z" fill="currentColor" transform={`rotate(${rotation} 48 48)`} />)}
+      <circle cx="48" cy="48" r="6" fill="var(--app-tile-fill)" />
+    </>,
+    relay: <>
+      <path d="M22 15h32L38 45h24L43 81H11l20-36H8Z" fill="currentColor" />
+      <path d="M66 15h22L72 45h16L68 81H47l21-39H50Z" fill="currentColor" opacity=".55" />
+    </>,
+    prism: <>
+      <path d="M48 9 84 75 48 60 12 75Z" fill="currentColor" />
+      <path d="M48 9v51L12 75Z" fill="var(--app-tile-fill)" opacity=".35" />
+      <path d="M48 66 84 81 48 88 12 81Z" fill="currentColor" opacity=".55" />
+    </>,
+    ripple: <>
+      {[12, 25, 38].map(radius => <circle key={radius} cx="48" cy="48" r={radius} fill="none" stroke="currentColor" strokeWidth="6" />)}
+      <circle cx="48" cy="48" r="3" fill="currentColor" />
+    </>,
+    flux: <>
+      <path d="M10 59c0-19 14-32 29-32 13 0 20 7 26 17 5 8 8 10 15 10h6v15h-7c-14 0-24-8-31-21-3-6-6-7-10-7-8 0-13 7-13 18v10H10Z" fill="currentColor" />
+      <path d="M86 37c0 19-14 32-29 32-13 0-20-7-26-17-5-8-8-10-15-10h-6V27h7c14 0 24 8 31 21 3 6 6 7 10 7 8 0 13-7 13-18V27h15Z" fill="currentColor" opacity=".55" />
+    </>,
+    loom: <>
+      {[0, 1, 2].map(n => <rect key={n} x={16 + n * 23} y="14" width="18" height="68" rx="9" fill="currentColor" opacity={1 - n * .18} transform="rotate(35 48 48)" />)}
+      {[0, 1, 2].map(n => <rect key={n} x={16 + n * 23} y="14" width="18" height="68" rx="9" fill="currentColor" opacity={.64 - n * .1} transform="rotate(-35 48 48)" />)}
+    </>,
+    sol: <>
+      <circle cx="48" cy="48" r="16" fill="currentColor" />
+      {Array.from({ length: 12 }, (_, n) => <rect key={n} x="45" y="6" width="6" height="17" rx="3" fill="currentColor" transform={`rotate(${n * 30} 48 48)`} />)}
+    </>,
+  };
+  return <svg width="84" height="84" viewBox="0 0 96 96" fill="none" aria-hidden="true">{marks[id]}</svg>;
+}
 
 function AppsBrowser() {
   const [searchOpen, setSearchOpen] = useState(false);
@@ -100,7 +146,6 @@ function AppsBrowser() {
           <img src="/cli/apps.svg" width="20" height="20" alt="" />
           <span>Apps</span>
         </span>
-        <span className={styles.appsHeaderDivider} aria-hidden="true" />
         <button ref={toggleRef} type="button" className={styles.appSearchToggle} aria-label={searchOpen ? "Hide app search" : "Search apps"} aria-expanded={searchOpen} aria-controls="cli-app-search" onClick={toggleSearch}>
           <img src="/cli/app-search.svg" width="24" height="24" alt="" />
         </button>
@@ -114,7 +159,9 @@ function AppsBrowser() {
       <div ref={railRef} className={styles.appsRail} role="region" aria-label="App previews" tabIndex={0}>
         {apps.map(app => (
           <div key={app.id} className={styles.appPreview}>
-            <div className={styles.appArtwork} aria-hidden="true" />
+            <div className={styles.appArtwork} data-tone={app.tone} aria-hidden="true">
+              <AppPreviewMark id={app.id} />
+            </div>
             <span className={styles.appName}>{app.name}</span>
           </div>
         ))}
