@@ -1619,6 +1619,101 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   const menuButtonRef = useRef(null);
   const menuTriggerRef = useRef(null);
   const dockRef = useRef(null);
+  const refreshIndicatorRef = useRef(null);
+
+  // Embedded browsers may not provide their own pull-to-refresh.
+  useEffect(() => {
+    if (!window.matchMedia("(any-pointer: coarse)").matches && !navigator.maxTouchPoints) return;
+    const indicator = refreshIndicatorRef.current;
+    if (!indicator) return;
+    const label = indicator.querySelector("span");
+    const threshold = 88;
+    let gesture = null;
+    let refreshTimer = null;
+
+    function showPullState(state, distance = 0) {
+      if (indicator.dataset.state !== state) {
+        indicator.dataset.state = state;
+        label.textContent = state === "ready" ? "Release to refresh" :
+          state === "refreshing" ? "Refreshing…" : state === "pulling" ? "Pull to refresh" : "";
+      }
+      indicator.style.setProperty("--refresh-pull", Math.min(56, distance * .38) + "px");
+    }
+
+    function blocked() {
+      return document.documentElement.dataset.mobileKeyboard === "true" ||
+        Boolean(document.querySelector('dialog[open], [aria-modal="true"]')) ||
+        Math.abs((window.visualViewport?.scale ?? 1) - 1) > .01;
+    }
+
+    function atTop(target) {
+      if ((document.scrollingElement?.scrollTop ?? window.scrollY) > 2) return false;
+      // A refresh must start at the top of every scrolling ancestor, including results.
+      for (let element = target; element && element !== document.documentElement; element = element.parentElement) {
+        const overflow = getComputedStyle(element).overflowY;
+        if ((overflow === "auto" || overflow === "scroll") && element.scrollTop > 2) return false;
+      }
+      return true;
+    }
+
+    function start(event) {
+      if (gesture) cancel();
+      if (refreshTimer !== null || event.touches.length !== 1 || blocked()) return;
+      const target = event.target;
+      if (!(target instanceof Element) || commandPanelRef.current?.contains(target) ||
+          target.closest('button, a, input, textarea, select, [contenteditable="true"], #vayn-avatar') ||
+          !atTop(target)) return;
+      const touch = event.touches[0];
+      gesture = { id: touch.identifier, x: touch.clientX, y: touch.clientY, distance: 0, pulling: false };
+    }
+
+    function cancel() {
+      gesture = null;
+      if (refreshTimer === null) showPullState("idle");
+    }
+
+    function move(event) {
+      if (!gesture) return;
+      if (event.touches.length !== 1 || blocked()) { cancel(); return; }
+      const touch = event.touches[0];
+      if (touch.identifier !== gesture.id) { cancel(); return; }
+      const dy = touch.clientY - gesture.y;
+      const dx = Math.abs(touch.clientX - gesture.x);
+      if (!gesture.pulling) {
+        if (dy < -8 || (dx > 10 && dx >= dy)) { cancel(); return; }
+        if (dy < 8 || dy < dx * 1.4) return;
+        if (!atTop(event.target)) { cancel(); return; }
+        gesture.pulling = true;
+      }
+      if (event.cancelable) event.preventDefault();
+      gesture.distance = Math.max(0, dy);
+      showPullState(gesture.distance >= threshold ? "ready" : "pulling", gesture.distance);
+    }
+
+    function end(event) {
+      if (!gesture) return;
+      const touch = Array.from(event.changedTouches).find(item => item.identifier === gesture.id);
+      const refresh = gesture.pulling && touch &&
+        gesture.distance >= threshold && touch.clientY - gesture.y >= threshold &&
+        event.touches.length === 0 && !blocked();
+      gesture = null;
+      if (!refresh) { showPullState("idle"); return; }
+      showPullState("refreshing", threshold);
+      refreshTimer = window.setTimeout(() => window.location.reload(), 120);
+    }
+
+    window.addEventListener("touchstart", start, { passive: true, capture: true });
+    window.addEventListener("touchmove", move, { passive: false, capture: true });
+    window.addEventListener("touchend", end, { passive: true, capture: true });
+    window.addEventListener("touchcancel", cancel, { passive: true, capture: true });
+    return () => {
+      window.removeEventListener("touchstart", start, true);
+      window.removeEventListener("touchmove", move, true);
+      window.removeEventListener("touchend", end, true);
+      window.removeEventListener("touchcancel", cancel, true);
+      if (refreshTimer !== null) clearTimeout(refreshTimer);
+    };
+  }, []);
 
   function openAccountMode(mode) {
     const path = mode === "login" ? "/sign-in" : "/signup";
@@ -2137,6 +2232,12 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
           }}
         />
       )}
+      <div ref={refreshIndicatorRef} className={styles.refreshIndicator} data-state="idle" role="status" aria-live="polite">
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M16.5 10a6.5 6.5 0 1 1-1.8-4.5L17 8M17 3.5V8h-4.5"/>
+        </svg>
+        <span />
+      </div>
       <main ref={dockRef} className={styles.dock} data-welcome={!showResults && !menuOpen} data-vayn={showVayn}
         data-menu-open={menuOpen} data-results={showResults && !menuOpen}
         data-command-screen={results.some(result => Boolean(result.definition)) || Boolean(pendingCommand)}>

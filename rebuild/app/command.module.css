@@ -1,3 +1,39 @@
+/* One refresh gesture on touch devices, not both browser and in-page refresh. */
+.refreshIndicator {
+  position: fixed;
+  inset-block-start: max(8px, var(--nav-clearance));
+  inset-inline-start: 50%;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: var(--surface-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-panel);
+  color: var(--color-muted-text);
+  font: var(--weight-regular) var(--font-size-12) / 16px var(--font-geist-sans);
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -8px);
+  pointer-events: none;
+}
+.refreshIndicator:not([data-state="idle"]) {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, var(--refresh-pull, 0px));
+}
+.refreshIndicator[data-state="ready"],
+.refreshIndicator[data-state="refreshing"] {
+  color: var(--color-text);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .refreshIndicator[data-state="refreshing"] svg {
+    animation: submitSpin 800ms linear infinite;
+  }
+}
+
 .dock {
   --composer-icon-button-size: 32px;
   --muted-text: var(--color-muted-text);
@@ -1496,5 +1532,11 @@
       scrollbar-width: auto;
       scrollbar-color: auto;
     }
+  }
+}
+
+@media (any-pointer: coarse) {
+  :global(html):has(.dock), :global(html):has(.dock[data-results="true"]) {
+    overscroll-behavior-y: none;
   }
 }
