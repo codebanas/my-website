@@ -113,6 +113,49 @@
   66.667%, 100% { clip-path: inset(0); }
 }
 
+.panelAnchor {
+  position: relative;
+  min-inline-size: 0;
+}
+
+.panelAnchor[data-apps-pinned="true"] {
+  height: var(--panel-rest-height);
+}
+
+.panelAnchor[data-apps-pinned="true"] .panel {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 1;
+  height: var(--panel-rest-height);
+}
+
+.panelAnchor[data-apps-state="open"] {
+  --panel-expanded-height: max(var(--panel-rest-height), min(50dvh, var(--panel-max-height, var(--dock-height))));
+}
+
+.panelAnchor[data-apps-state="open"] .panel {
+  height: var(--panel-expanded-height);
+}
+
+.panelAnchor[data-apps-state="open"] :is(.commandField::after, .input) {
+  max-height: max(28px, calc(var(--panel-expanded-height) - 86px));
+}
+
+.panelAnchor[data-apps-state="closing"] .panel {
+  height: var(--panel-rest-height);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panelAnchor[data-apps-pinned="true"] .panel {
+    transition: height 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+.dock[data-welcome="true"] .panelAnchor {
+  --panel-max-height: max(var(--panel-rest-height, 0px), calc(var(--dock-height) - 48px));
+}
+
 .panel {
   --muted-text: var(--color-heading-text);
   font-weight: var(--weight-regular);
@@ -121,10 +164,28 @@
   padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  justify-content: flex-end;
+  gap: 0;
   border: var(--surface-border);
   border-radius: 20px;
   background: var(--color-panel);
+}
+
+.appsPanel {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.appsPanel[hidden] {
+  display: none;
+}
+
+.composerBody {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
 }
 
 @supports ((-webkit-backdrop-filter: blur(20px)) or (backdrop-filter: blur(20px))) {
@@ -183,6 +244,9 @@
   height: 20px;
   filter: brightness(0) invert(98%);
   opacity: .9;
+}
+.appsButton[aria-expanded="true"] img {
+  opacity: 1;
 }
 .appsButton:focus-visible {
   outline: 2px solid var(--color-text);
@@ -390,6 +454,14 @@
 
   .panel {
     margin-inline: calc(var(--page-edge-gutter) - var(--page-gutter));
+  }
+
+  .appsPanel {
+    scrollbar-width: none;
+  }
+
+  .appsPanel::-webkit-scrollbar {
+    display: none;
   }
 
   .composer {

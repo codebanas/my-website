@@ -1424,6 +1424,13 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   const [dismissedAuthError, setDismissedAuthError] = useState(false);
   const [menuView, setMenuView] = useState(null);
   const menuOpen = menuView !== null;
+  const [appsState, setAppsState] = useState("closed");
+  const [panelRestHeight, setPanelRestHeight] = useState(null);
+  const appsExpanded = appsState === "opening" || appsState === "open";
+  const appsPinned = appsState !== "closed";
+  const appsButtonRef = useRef(null);
+  const panelFormRef = useRef(null);
+  const composerBodyRef = useRef(null);
   const [vaynOpen, setVaynOpen] = useState(false);
   const [vaynInitialized, setVaynInitialized] = useState(false);
   const [vaynClosing, setVaynClosing] = useState(false);
@@ -1611,10 +1618,15 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   }, []);
 
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!menuOpen && !appsExpanded) return;
 
     function closeOnEscape(event) {
-      if (event.key === "Escape") {
+      if (event.key !== "Escape") return;
+      if (appsExpanded) {
+        setPanelRestHeight(measureRestingPanelHeight());
+        setAppsState("closing");
+        appsButtonRef.current?.focus({ preventScroll: true });
+      } else if (menuOpen) {
         setMenuView(null);
         (menuTriggerRef.current || menuButtonRef.current)?.focus({ preventScroll: true });
       }
@@ -1622,7 +1634,67 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
 
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [menuOpen]);
+  }, [menuOpen, appsExpanded]);
+
+  useEffect(() => {
+    if (appsState !== "opening") return;
+    const frame = requestAnimationFrame(() => setAppsState("open"));
+    return () => cancelAnimationFrame(frame);
+  }, [appsState]);
+
+  useEffect(() => {
+    if (appsState !== "closing") return;
+    const panel = panelFormRef.current;
+    if (!panel) {
+      setAppsState("closed");
+      setPanelRestHeight(null);
+      return;
+    }
+    void panel.offsetHeight;
+    const transitions = panel.getAnimations().filter(
+      animation => animation instanceof CSSTransition && animation.transitionProperty === "height",
+    );
+    let cancelled = false;
+    Promise.allSettled(transitions.map(transition => transition.finished)).then(() => {
+      if (!cancelled) {
+        setAppsState("closed");
+        setPanelRestHeight(null);
+      }
+    });
+    return () => { cancelled = true; };
+  }, [appsState]);
+
+  function measureRestingPanelHeight() {
+    const body = composerBodyRef.current;
+    const panel = panelFormRef.current;
+    if (!body || !panel) return panel?.getBoundingClientRect().height ?? 0;
+    const panelStyle = getComputedStyle(panel);
+    const verticalPadding = Number.parseFloat(panelStyle.paddingTop) + Number.parseFloat(panelStyle.paddingBottom);
+    const verticalBorder = Number.parseFloat(panelStyle.borderTopWidth) + Number.parseFloat(panelStyle.borderBottomWidth);
+    const minHeight = Number.parseFloat(panelStyle.minHeight) || 0;
+    return Math.max(minHeight, body.getBoundingClientRect().height + verticalPadding + verticalBorder);
+  }
+
+  function openApps() {
+    if (menuOpen) setMenuView(null);
+    if (appsState === "closed") {
+      setPanelRestHeight(panelFormRef.current?.getBoundingClientRect().height ?? measureRestingPanelHeight());
+      setAppsState("opening");
+    } else if (appsState === "closing") {
+      setAppsState("open");
+    }
+  }
+
+  function closeApps() {
+    if (appsState === "closed" || appsState === "closing") return;
+    setPanelRestHeight(measureRestingPanelHeight());
+    setAppsState("closing");
+  }
+
+  function resetApps() {
+    setAppsState("closed");
+    setPanelRestHeight(null);
+  }
 
   useEffect(() => () => clearTimeout(typingTimer.current), []);
 
@@ -1658,6 +1730,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     setPendingCommand("");
     setVaynOpen(false);
     setMenuView(null);
+    resetApps();
   }
 
   // Reserve enough scroll space for the last result to clear the glass overlay,
@@ -1887,6 +1960,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
 
   function toggleMenu(event) {
     if (!menuOpen) menuTriggerRef.current = event.currentTarget;
+    resetApps();
     setVaynOpen(false);
     setMenuView(menuOpen ? null : "menu");
   }
@@ -1980,111 +2054,130 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
           </div>
         ) : <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} vaynOpen={showVayn} vaynClosing={vaynClosing} welcomeErased={welcomeErased} onWelcomeErased={setWelcomeErased} />}
           <section ref={commandPanelRef} className={styles.composer} aria-label="Codebanas CLI">
+            <div
+              className={styles.panelAnchor}
+              data-apps-pinned={appsPinned}
+              data-apps-state={appsState}
+              style={panelRestHeight !== null ? { "--panel-rest-height": `${panelRestHeight}px` } : undefined}
+            >
+              <form ref={panelFormRef} className={styles.panel} onSubmit={runCommand}>
+                <div
+                  id="cli-apps"
+                  className={styles.appsPanel}
+                  role="region"
+                  aria-label="Apps"
+                  hidden={!appsPinned}
+                />
+                <div ref={composerBodyRef} className={styles.composerBody}>
+                  <div className={styles.composerTopRow}>
+                    <div ref={commandEntryRef} className={styles.commandEntry}>
+                      <span className={styles.commandPrefix} data-active={commandFocused && (slashEntered || command.length > 0)} aria-hidden="true">/</span>
+                      <div className={styles.commandField} data-command={command}>
+                        <textarea
+                          className={styles.input}
+                          aria-label="Type command"
+                          placeholder="Type command"
+                          rows={1}
+                          value={command}
+                          onChange={updateCommand}
+                          onCompositionEnd={updateCommand}
+                          onKeyDown={event => {
+                            if (event.key === "/" && !event.nativeEvent.isComposing &&
+                                !event.ctrlKey && !event.metaKey && !event.altKey) {
+                              event.preventDefault();
+                              setSlashEntered(true);
+                              return;
+                            }
+                            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                              event.preventDefault();
+                              event.currentTarget.form.requestSubmit();
+                            }
+                          }}
+                          onFocus={() => setCommandFocused(true)}
+                          onBlur={() => {
+                            setCommandFocused(false);
+                            setSlashEntered(false);
+                            stopTyping();
+                          }}
+                          autoComplete="off"
+                          spellCheck={false}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <div className={styles.composerToolbar}>
+                    <div className={styles.composerAccountActions}>
+                      <button
+                        ref={aiButtonRef}
+                        className={styles.aiButton}
+                        data-composer-toggle
+                        type="button"
+                        aria-controls={showVayn ? "vayn-avatar" : undefined}
+                        aria-expanded={vaynOpen}
+                        aria-label={vaynOpen ? "CLI mode" : "AI mode"}
+                        onClick={() => {
+                          setMenuView(null);
+                          if (vaynClosing) return;
+                          if (showVayn && welcomeErased && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                            setVaynClosing(true);
+                            setVaynOpen(false);
+                            return;
+                          }
+                          setWelcomeErased(false);
+                          setVaynOpen(open => !open);
+                        }}
+                      >
+                        <span className={styles.aiModeIcon} aria-hidden="true">
+                          {vaynOpen ? "/" : <svg width="12" height="12" viewBox="51 140 134 134" fill="currentColor">
+                            <path d="M144,207L184.27,187.79L167.77,159.21L131,184.48L134.5,140L101.5,140L105,184.48L68.23,159.21L51.73,187.79L92,207L51.73,226.21L68.23,254.79L105,229.52L101.5,274L134.5,274L131,229.52L167.77,254.79L184.27,226.21Z" />
+                          </svg>}
+                        </span>
+                      </button>
 
-            <form className={styles.panel} onSubmit={runCommand}>
-              <div className={styles.composerTopRow}>
-                <div ref={commandEntryRef} className={styles.commandEntry}>
-                  <span className={styles.commandPrefix} data-active={commandFocused && (slashEntered || command.length > 0)} aria-hidden="true">/</span>
-                  <div className={styles.commandField} data-command={command}>
-                    <textarea
-                      className={styles.input}
-                      aria-label="Type command"
-                      placeholder="Type command"
-                      rows={1}
-                      value={command}
-                      onChange={updateCommand}
-                      onCompositionEnd={updateCommand}
-                      onKeyDown={event => {
-                        if (event.key === "/" && !event.nativeEvent.isComposing &&
-                            !event.ctrlKey && !event.metaKey && !event.altKey) {
-                          event.preventDefault();
-                          setSlashEntered(true);
-                          return;
-                        }
-                        if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-                          event.preventDefault();
-                          event.currentTarget.form.requestSubmit();
-                        }
-                      }}
-                      onFocus={() => setCommandFocused(true)}
-                      onBlur={() => {
-                        setCommandFocused(false);
-                        setSlashEntered(false);
-                        stopTyping();
-                      }}
-                      autoComplete="off"
-                      spellCheck={false}
-                    />
+                      <button
+                        type="button"
+                        className={styles.accountButton}
+                        data-signed-in={signedIn}
+                        aria-label={signedIn && profileCode ? `Profile, code ${profileCode}` : undefined}
+                        onClick={() => {
+                          if (signedIn) {
+                            setMenuView(null);
+                            setVaynOpen(false);
+                            submitCommand("/p-e");
+                          } else {
+                            openAccountMode("login");
+                          }
+                        }}
+                      >{signedIn && profileCode ? <ProfileCodeBadge code={profileCode} compact /> : signedIn ? "Profile" : "Sign in"}</button>
+                      <button
+                        ref={appsButtonRef}
+                        className={styles.appsButton}
+                        data-composer-toggle
+                        type="button"
+                        aria-label="Apps menu"
+                        aria-expanded={appsExpanded}
+                        aria-controls="cli-apps"
+                        onClick={() => {
+                          if (appsExpanded) closeApps();
+                          else openApps();
+                        }}
+                      >
+                        <img src="/cli/apps.svg" width="20" height="20" alt="" />
+                        <span>Apps</span>
+                      </button>
+                    </div>
+                    <div className={styles.composerActions}>
+                      <button className={styles.submit} type="submit" aria-label={running ? "Loading command" : "Run command"} aria-busy={running} disabled={running}>
+                        <svg className={styles.submitArrow} width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                          <path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                        <img className={styles.submitSpinner} src="/cli/loading.svg" width="12" height="12" alt="" />
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-              <div className={styles.composerToolbar}>
-                <div className={styles.composerAccountActions}>
-                  <button
-                    ref={aiButtonRef}
-                    className={styles.aiButton}
-                    data-composer-toggle
-                    type="button"
-                    aria-controls={showVayn ? "vayn-avatar" : undefined}
-                    aria-expanded={vaynOpen}
-                    aria-label={vaynOpen ? "CLI mode" : "AI mode"}
-                    onClick={() => {
-                      setMenuView(null);
-                      if (vaynClosing) return;
-                      if (showVayn && welcomeErased && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-                        setVaynClosing(true);
-                        setVaynOpen(false);
-                        return;
-                      }
-                      setWelcomeErased(false);
-                      setVaynOpen(open => !open);
-                    }}
-                  >
-                    <span className={styles.aiModeIcon} aria-hidden="true">
-                      {vaynOpen ? "/" : <svg width="12" height="12" viewBox="51 140 134 134" fill="currentColor">
-                        <path d="M144,207L184.27,187.79L167.77,159.21L131,184.48L134.5,140L101.5,140L105,184.48L68.23,159.21L51.73,187.79L92,207L51.73,226.21L68.23,254.79L105,229.52L101.5,274L134.5,274L131,229.52L167.77,254.79L184.27,226.21Z" />
-                      </svg>}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    className={styles.accountButton}
-                    data-signed-in={signedIn}
-                    aria-label={signedIn && profileCode ? `Profile, code ${profileCode}` : undefined}
-                    onClick={() => {
-                      if (signedIn) {
-                        setMenuView(null);
-                        setVaynOpen(false);
-                        submitCommand("/p-e");
-                      } else {
-                        openAccountMode("login");
-                      }
-                    }}
-                  >{signedIn && profileCode ? <ProfileCodeBadge code={profileCode} compact /> : signedIn ? "Profile" : "Sign in"}</button>
-                  <button
-                    className={styles.appsButton}
-                    data-composer-toggle
-                    type="button"
-                    aria-label="Apps menu"
-                    aria-expanded={menuOpen}
-                    aria-controls="cli-menu"
-                    onClick={toggleMenu}
-                  >
-                    <img src="/cli/apps.svg" width="20" height="20" alt="" />
-                    <span>Apps</span>
-                  </button>
-                </div>
-                <div className={styles.composerActions}>
-                  <button className={styles.submit} type="submit" aria-label={running ? "Loading command" : "Run command"} aria-busy={running} disabled={running}>
-                    <svg className={styles.submitArrow} width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                      <path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                    <img className={styles.submitSpinner} src="/cli/loading.svg" width="12" height="12" alt="" />
-                  </button>
-                </div>
-              </div>
-            </form>
+              </form>
+            </div>
             {!signedIn && !menuOpen && !showResults && <p className={styles.codeAvailability}>
               <span>Active codes</span>
               <strong>{availableCodes === null ? "—" : availableCodes.toLocaleString("en-US")}</strong>
