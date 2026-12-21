@@ -285,6 +285,15 @@ function ActionSpinner() {
   return <img className={styles.commandSpinner} src="/cli/loading.svg" width="12" height="12" alt="" />;
 }
 
+function ContinueButton({ busy = false, shortcut = "/c" }) {
+  const label = `Continue (${shortcut})`;
+  return (
+    <button type="submit" className={styles.continueIconButton} title={label} aria-label={label} aria-busy={busy} disabled={busy}>
+      {busy ? <ActionSpinner /> : <img src="/cli/continue.svg" width="24" height="24" alt="" />}
+    </button>
+  );
+}
+
 
 
 const commandActions = [
@@ -553,10 +562,8 @@ function GuideScreen({ definition, active, formRef, onSuggest }) {
   const addingCard = definition.type === "addpayment";
   const commandLabel = definition.command;
   const fields = addingCard ? definition.fields : [];
-  const continueParts = addingCard ? definition.continueParts : [];
   const total = [commandLabel, definition.heading, definition.instructions,
     ...fields.flatMap(({ label, placeholder }) => [label, `[${placeholder}]`]),
-    ...continueParts,
   ].reduce((length, text) => length + Array.from(text).length, 0);
   let remaining = useTypedLength(total, definition);
   const finished = remaining >= total;
@@ -574,7 +581,7 @@ function GuideScreen({ definition, active, formRef, onSuggest }) {
 
   async function checkCard(event) {
     event.preventDefault();
-    if (!active || remaining < 0 || shakingFeedback.current) return;
+    if (!active || !finished || shakingFeedback.current) return;
     const form = event.currentTarget;
     const shake = shakeValidationFeedback(form);
     if (shake) {
@@ -642,17 +649,7 @@ function GuideScreen({ definition, active, formRef, onSuggest }) {
             );
           })}
         </div>
-        {(() => {
-          const [before, shortcut, after] = continueParts.map(typeText);
-          return before && (
-            <p className={styles.continueInstruction} aria-busy={checkingCard}>
-              {checkingCard && <ActionSpinner />}
-              <CommandBodyText text={before} />
-              {shortcut && <button type="submit" disabled={remaining < 0} className={styles.continueCommand}>{shortcut}</button>}
-              <CommandBodyText text={after} />
-            </p>
-          );
-        })()}
+        {finished && <ContinueButton busy={checkingCard} shortcut={definition.continueShortcut ?? "/c"} />}
         </form>
       )}
       {finished && <CommandActions suggestions={definition.suggestions} onChoose={onSuggest} currentCommand={active} />}
@@ -888,7 +885,7 @@ function OnboardingScreen({ definition, formRef, onComplete, active, onSuggest }
   const continueTimer = useRef(null);
   const ageCheck = useRef(null);
   const commandName = definition.command;
-  const { editCommand, continuation, ending, steps, birthDatePlaceholder, birthDateParts, birthDateNoteLead, birthDateNoteTail } = definition;
+  const { editCommand, steps, birthDatePlaceholder, birthDateParts, birthDateNoteLead, birthDateNoteTail } = definition;
   const continueCommand = definition.continueShortcut;
   const step = steps[stepIndex];
   const showEditCommand = stepIndex === 0;
@@ -897,7 +894,6 @@ function OnboardingScreen({ definition, formRef, onComplete, active, onSuggest }
     step.heading, step.instructions, showEditCommand ? editCommand : "",
     showBirthDateNote ? birthDateNoteLead + birthDateNoteTail : "",
     ...step.fields.map(field => `${field.label} ${field.type === "birthDate" ? birthDatePlaceholder : `[${field.placeholder}]`}`),
-    continuation, continueCommand, ending,
   ].reduce((total, text) => total + Array.from(text).length, 0);
 
   const visibleCharacters = useTypedLength(totalCharacters, stepIndex);
@@ -925,9 +921,6 @@ function OnboardingScreen({ definition, formRef, onComplete, active, onSuggest }
     typedLabel: typeText(field.label),
     typedValue: typeText(` ${field.type === "birthDate" ? birthDatePlaceholder : `[${field.placeholder}]`}`),
   }));
-  const continuationText = typeText(continuation);
-  const continueText = typeText(continueCommand);
-  const endingText = typeText(ending);
   const finished = visibleCharacters >= totalCharacters;
 
   const headingVisible = Boolean(heading);
@@ -1101,14 +1094,7 @@ function OnboardingScreen({ definition, formRef, onComplete, active, onSuggest }
             })}
           </div>
         )}
-        {!complete && continuationText && (
-          <p className={styles.continueInstruction} aria-busy={continuing}>
-            {continuing && <ActionSpinner />}
-            <CommandBodyText text={continuationText} />
-            {continueText && <button type="submit" className={styles.continueCommand} disabled={!finished || continuing}>{continueText}</button>}
-            <CommandBodyText text={endingText} />
-          </p>
-        )}
+        {!complete && finished && <ContinueButton busy={continuing} shortcut={continueCommand ?? "/c"} />}
         {complete && <p><strong>{definition.completedPasswordLabel}</strong> <span className={styles.inlineFieldValue}>{definition.completedPasswordMask}</span></p>}
       </form>
       {finished && <CommandActions suggestions={definition.suggestions} onChoose={onSuggest} currentCommand={active} />}

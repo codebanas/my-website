@@ -747,8 +747,40 @@
   vertical-align: -1px;
 }
 
-.onboardingForm .continueInstruction {
-  margin-block-start: 0;
+.continueIconButton {
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  justify-self: start;
+  inline-size: 36px;
+  block-size: 36px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--color-text) 36%, transparent);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+.continueIconButton img {
+  display: block;
+  margin: 0;
+}
+.continueIconButton:enabled:is(:hover, :focus-visible) {
+  background: var(--background-interactive-hover);
+  border-color: var(--color-text);
+}
+.continueIconButton:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 4px;
+}
+.continueIconButton:disabled {
+  cursor: default;
+}
+@media (pointer: coarse) {
+  .continueIconButton {
+    inline-size: 40px;
+    block-size: 40px;
+  }
 }
 
 .continueCommand {
