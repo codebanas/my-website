@@ -125,54 +125,32 @@
 }
 
 .panelAnchor {
+  --panel-inline-offset: 0px;
+  --panel-radius: 20px;
+  --app-tile-size: 80px;
+  --app-drawer-padding: 20px;
+  --app-drawer-overlap: 20px;
+  --app-drawer-natural-height: calc(var(--app-tile-size) + 8px + 20px + 2 * var(--app-drawer-padding) + 2px);
+  --app-drawer-visible-height: min(var(--app-drawer-natural-height), max(0px, calc(var(--dock-height) - 180px)));
   position: relative;
+  isolation: isolate;
   min-inline-size: 0;
 }
 
-.panelAnchor[data-apps-pinned="true"] {
-  height: var(--panel-rest-height);
-}
-
-.panelAnchor[data-apps-pinned="true"] .panel {
+/* The drawer moves behind the stationary composer and is clipped at its base. */
+.appsDrawerClip {
   position: absolute;
-  inset-inline: 0;
+  z-index: 0;
+  inset-inline: calc(var(--panel-inline-offset) + 12px);
   bottom: 0;
-  z-index: 1;
-  height: var(--panel-rest-height);
-}
-
-.panelAnchor[data-apps-state="open"] {
-  /* Fit the header, 160px cards and names, 48px gaps, and footer.
-     Clamp on short viewports so the existing panel scroll remains available. */
-  --app-slide-gap: 48px;
-  --app-slide-height: calc(160px + 8px + 20px);
-  --panel-content-height: calc(24px + 2px + 2 * var(--composer-icon-button-size) + var(--app-slide-height) + 2 * var(--app-slide-gap) + 12px + 1px);
-  --panel-expanded-height: max(var(--panel-rest-height), min(var(--panel-content-height), var(--panel-max-height, var(--dock-height))));
-}
-
-.panelAnchor[data-apps-state="open"] .panel {
-  height: var(--panel-expanded-height);
-}
-
-.panelAnchor[data-apps-state="open"] .appsPanel {
-  overflow-y: auto;
-}
-
-.panelAnchor[data-apps-state="closing"] .panel {
-  height: var(--panel-rest-height);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .panelAnchor[data-apps-pinned="true"] .panel {
-    transition: height 320ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-}
-
-.dock[data-welcome="true"] .panelAnchor {
-  --panel-max-height: max(var(--panel-rest-height, 0px), calc(var(--dock-height) - 48px));
+  height: calc(100% + var(--app-drawer-visible-height));
+  overflow: hidden;
+  pointer-events: none;
 }
 
 .panel {
+  position: relative;
+  z-index: 1;
   --muted-text: var(--color-heading-text);
   font-weight: var(--weight-regular);
   box-sizing: border-box;
@@ -183,70 +161,38 @@
   justify-content: flex-end;
   gap: 0;
   border: var(--surface-border);
-  border-radius: 20px;
+  border-radius: var(--panel-radius);
   background: var(--color-panel);
 }
 
 .appsPanel {
-  /* Full-bleed scrollport: the first/last tile still rest on the panel padding. */
-  margin-inline: -12px;
-  flex: 1 1 0;
-  min-height: 0;
+  box-sizing: border-box;
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--app-drawer-visible-height) + var(--app-drawer-overlap));
+  border: var(--surface-border);
+  border-radius: var(--panel-radius);
+  background: var(--typebox-tint);
+  padding-block: var(--app-drawer-padding) calc(var(--app-drawer-padding) + var(--app-drawer-overlap));
   display: flex;
   flex-direction: column;
-  gap: var(--app-slide-gap, 48px);
   overflow-y: auto;
   overflow-x: hidden;
-  padding-bottom: var(--app-slide-gap, 48px);
   scrollbar-width: none;
+  transform: translateY(var(--app-drawer-visible-height));
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.panelAnchor[data-apps-state="open"] .appsPanel {
+  transform: translateY(0);
+  pointer-events: auto;
 }
 
 .appsPanel::-webkit-scrollbar { display: none; }
 
-.appsHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-inline: 12px;
-  gap: 20px;
-  min-height: 32px;
-  flex: none;
+@media (prefers-reduced-motion: reduce) {
+  .appsPanel { transition: none; }
 }
-
-.appsHeading {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 8px;
-  color: var(--color-heading-text);
-  font: var(--weight-regular) var(--font-size-14) / 20px var(--font-geist-sans);
-}
-
-.appsHeading img {
-  display: block;
-  filter: brightness(0) invert(98%);
-  opacity: .9;
-}
-
-.appSearchToggle {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: var(--composer-icon-button-size);
-  height: var(--composer-icon-button-size);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  cursor: pointer;
-}
-
-.appSearchToggle img {
-  display: block;
-  opacity: .8;
-}
-.appSearchToggle:is(:hover, :active, :focus-visible, [aria-expanded="true"]) img { opacity: 1; }
-.appSearchToggle:focus-visible { outline: 2px solid var(--color-text); outline-offset: 2px; }
 
 .appsRail {
   display: flex;
@@ -266,9 +212,9 @@
 
 .appPreview {
   display: grid;
-  grid-template-columns: 160px;
+  grid-template-columns: var(--app-tile-size);
   gap: 8px;
-  flex: 0 0 160px;
+  flex: 0 0 var(--app-tile-size);
   scroll-snap-align: start;
 }
 .appArtwork {
@@ -277,8 +223,8 @@
   box-sizing: border-box;
   display: grid;
   place-items: center;
-  width: 160px;
-  height: 160px;
+  width: var(--app-tile-size);
+  height: var(--app-tile-size);
   border-radius: 16px;
   background: var(--app-tile-fill);
   color: var(--app-tile-ink);
@@ -299,46 +245,6 @@
   font: var(--weight-regular) var(--font-size-14) / 20px var(--font-geist-sans);
   overflow-wrap: anywhere;
 }
-.noApps { margin: 0; color: var(--color-subtle-text); font-size: var(--font-size-14); }
-
-.composerBody[data-apps-expanded="true"] {
-  border-top: 1px solid var(--neutral-border-soft);
-  padding-top: 12px;
-}
-
-.appsPanel[hidden],
-.composerTopRow[hidden] {
-  display: none;
-}
-
-.appSearch {
-  box-sizing: border-box;
-  display: block;
-  flex: 1 1 0;
-  align-self: center;
-  min-width: 0;
-  width: 0;
-  min-height: 28px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-text);
-  font: var(--weight-regular) var(--font-size-16) / 28px var(--font-geist-sans);
-  outline: none;
-  appearance: none;
-  -webkit-appearance: none;
-}
-.appSearch::placeholder {
-  text-align: center;
-  color: var(--color-field-placeholder);
-  opacity: 1;
-}
-.appSearch:focus-visible {
-  outline: 1px solid var(--neutral-focus);
-  outline-offset: -1px;
-  border-radius: 4px;
-}
-
 .composerBody {
   flex: none;
   display: flex;
@@ -352,6 +258,13 @@
     -webkit-backdrop-filter: blur(var(--typebox-blur));
     backdrop-filter: blur(var(--typebox-blur));
   }
+}
+
+/* Match the normal tint over the dark page, but make it fully opaque while the drawer moves. */
+.panelAnchor[data-apps-pinned="true"] .panel {
+  background: color-mix(in srgb, var(--typebox-tint) var(--typebox-fill-opacity), var(--dark));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .composer {
@@ -647,8 +560,12 @@
     padding-inline: 4px;
   }
 
+  .panelAnchor {
+    --panel-inline-offset: calc(var(--page-edge-gutter) - var(--page-gutter));
+  }
+
   .panel {
-    margin-inline: calc(var(--page-edge-gutter) - var(--page-gutter));
+    margin-inline: var(--panel-inline-offset);
   }
 
   .appsPanel {
