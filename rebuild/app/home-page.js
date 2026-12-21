@@ -1872,7 +1872,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
 
   useEffect(() => {
     if (appsState !== "opening") return;
-    // Commit the drawer's hidden position before starting its slide.
+    // Commit the collapsed height before expanding the integrated app rail.
     void appsPanelRef.current?.offsetHeight;
     const frame = requestAnimationFrame(() => setAppsState("open"));
     return () => cancelAnimationFrame(frame);
@@ -1887,7 +1887,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     }
     void panel.offsetHeight;
     const transitions = panel.getAnimations().filter(
-      animation => animation instanceof CSSTransition && animation.transitionProperty === "transform",
+      animation => animation instanceof CSSTransition && animation.transitionProperty === "height",
     );
     let cancelled = false;
     Promise.allSettled(transitions.map(transition => transition.finished)).then(() => {
@@ -1911,7 +1911,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
 
   function closeApps() {
     if (appsState === "closed" || appsState === "closing") return;
-    // Keep the typebox opaque until the drawer has slid behind it.
+    // Keep the typebox opaque until the app rail has finished collapsing.
     setAppsState("closing");
     requestAnimationFrame(() => appsButtonRef.current?.focus({ preventScroll: true }));
   }
@@ -2277,14 +2277,14 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
               data-apps-pinned={appsPinned}
               data-apps-state={appsState}
             >
-              {appsPinned && (
-                <div className={styles.appsDrawerClip} aria-hidden={!appsExpanded} inert={!appsExpanded}>
-                  <div ref={appsPanelRef} id="cli-apps" className={styles.appsPanel} role="region" aria-label="Apps">
-                    <AppsBrowser query={appQuery} />
-                  </div>
-                </div>
-              )}
               <form className={styles.panel} onSubmit={runCommand}>
+                {appsPinned && (
+                  <div ref={appsPanelRef} className={styles.appsDrawerClip} aria-hidden={!appsExpanded} inert={!appsExpanded}>
+                    <div id="cli-apps" className={styles.appsPanel} role="region" aria-label="Apps">
+                      <AppsBrowser query={appQuery} />
+                    </div>
+                  </div>
+                )}
                 <div className={styles.composerBody}>
                   <div className={styles.composerTopRow}>
                     <div ref={commandEntryRef} className={styles.commandEntry}>

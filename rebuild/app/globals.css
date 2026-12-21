@@ -53,6 +53,7 @@
   --surface-border: 1px solid color-mix(in srgb, var(--neutral-white) 8%, transparent);
   --color-dark-text: var(--dark);
   --brand-blue: #2848c4;
+  --brand-blue-light: color-mix(in srgb, var(--brand-blue) 55%, var(--neutral-white));
   --command-blue: color-mix(in srgb, var(--brand-blue) 90%, var(--surface-dark));
   --color-on-brand: var(--neutral-white);
   --command-blue-hover: color-mix(in srgb, var(--brand-blue) 92%, var(--neutral-white));
@@ -63,8 +64,6 @@
   /* Keep the translucent composer close to its opaque fallback on the black canvas. */
   --typebox-fill-opacity: 95%;
   --typebox-tint: #191919;
-  --color-app-drawer: var(--typebox-tint);
-  --shadow-typebox-over-drawer: 0 -5px 10px -5px color-mix(in srgb, var(--neutral-black) 65%, transparent);
   --typebox-surface: color-mix(in srgb, var(--typebox-tint) var(--typebox-fill-opacity), transparent);
   --typebox-blur: 5px;
   --results-clip-inset: 16px;
