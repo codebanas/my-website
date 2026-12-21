@@ -122,8 +122,12 @@ function AppPreviewMark({ id }) {
 function AppsBrowser({ query, catalogRef }) {
   const [openedMenu, setOpenedMenu] = useState(null);
   const [copyFeedback, setCopyFeedback] = useState("");
+  const [allAppsExpanded, setAllAppsExpanded] = useState(false);
   const filter = query.trim().toLowerCase();
-  const apps = appPreviews.filter(app => app.name.toLowerCase().includes(filter));
+  const matchesQuery = app => app.name.toLowerCase().includes(filter);
+  // Filter the entire catalog first, never just the initially visible rows.
+  const apps = appPreviews.filter(matchesQuery);
+  const initialAppCount = 4;
 
   useEffect(() => {
     setOpenedMenu(null);
@@ -155,14 +159,10 @@ function AppsBrowser({ query, catalogRef }) {
     }
   }
   // Preview grouping until real app usage data is available.
-  const mostlyUsed = appPreviews.slice(0, 3).filter(app => app.name.toLowerCase().includes(filter));
+  const mostlyUsed = appPreviews.slice(0, 3).filter(matchesQuery);
 
-  function renderGroup(title, id, entries) {
-    return (
-      <section className={styles.appListGroup} aria-labelledby={id}>
-        <h2 id={id}>{title}</h2>
-        <ul className={styles.appList}>
-          {entries.map(app => {
+  function renderRows(id, entries) {
+    return entries.map(app => {
             const rowId = id + "-" + app.id;
             const menuOpen = openedMenu === rowId;
             return (
@@ -174,7 +174,7 @@ function AppsBrowser({ query, catalogRef }) {
                   <div className={styles.appNameLine}>
                     <span className={styles.appName}>{app.name}</span>
                     <span className={styles.appConceptMark} role="img" aria-label="Concept app" title="Concept app">
-                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                         <path d="M8 1.75 10.2 5.8 14.25 8 10.2 10.2 8 14.25 5.8 10.2 1.75 8 5.8 5.8 8 1.75Z" stroke="currentColor" strokeWidth="1.35" strokeLinejoin="round"/>
                       </svg>
                     </span>
@@ -196,8 +196,32 @@ function AppsBrowser({ query, catalogRef }) {
                 </div>
               </li>
             );
-          })}
-        </ul>
+    });
+  }
+
+  function renderGroup(title, id, entries, compact = false) {
+    const canExpand = compact && !filter && entries.length > initialAppCount;
+    const visible = canExpand ? entries.slice(0, initialAppCount) : entries;
+    const remaining = canExpand ? entries.slice(initialAppCount) : [];
+    const remainingNames = remaining.slice(0, 3).map(app => app.name).join(", ");
+    const extraCount = Math.max(0, remaining.length - 3);
+    return (
+      <section className={styles.appListGroup} aria-labelledby={id}>
+        <h2 id={id}>{title}</h2>
+        <ul className={styles.appList}>{renderRows(id, visible)}</ul>
+        {canExpand && <>
+          <button type="button" className={styles.appListDisclosure}
+            aria-expanded={allAppsExpanded} aria-controls={id + "-remaining"}
+            onClick={() => { setOpenedMenu(null); setAllAppsExpanded(expanded => !expanded); }}>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m6 4 4 4-4 4"/>
+            </svg>
+            <span>{allAppsExpanded ? "Show fewer apps" : `More apps: ${remainingNames}${extraCount ? ` and ${extraCount} more` : ""}`}</span>
+          </button>
+          <ul id={id + "-remaining"} className={styles.appList} hidden={!allAppsExpanded}>
+            {allAppsExpanded && renderRows(id, remaining)}
+          </ul>
+        </>}
       </section>
     );
   }
@@ -205,7 +229,7 @@ function AppsBrowser({ query, catalogRef }) {
   return (
     <div id="cli-apps" ref={catalogRef} className={styles.appsCatalog} role="region" aria-label="Apps">
       {mostlyUsed.length > 0 && renderGroup("Mostly used", "apps-mostly-used", mostlyUsed)}
-      {apps.length > 0 && renderGroup("All apps", "apps-all", apps)}
+      {apps.length > 0 && renderGroup("All apps", "apps-all", apps, true)}
     </div>
   );
 }
