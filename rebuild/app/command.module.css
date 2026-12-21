@@ -274,6 +274,15 @@
   background: var(--highlight-neutral-hover);
   color: var(--color-interactive-hover);
 }
+.accountButton:active { background: var(--highlight-neutral-pressed); }
+.accountButton[aria-expanded="true"] { background: var(--highlight-neutral-active); }
+.appsButton[aria-expanded="true"] { background: var(--background-interactive-active); }
+@media (hover: hover) and (pointer: fine) {
+  .appsButton:hover:not([aria-expanded="true"]) { background: var(--background-interactive-hover); }
+  .aiButton:hover:not([aria-expanded="true"]) .aiModeIcon { background: var(--color-vayn-hover); }
+}
+.appsButton:active { background: var(--background-interactive-pressed); }
+.aiButton:active:not([aria-expanded="true"]) .aiModeIcon { background: var(--color-vayn-pressed); }
 
 /* Sign In is a quiet navigation text action; keep the Profile pill separate. */
 .accountButton:focus-visible {
@@ -1019,8 +1028,9 @@
 
 .continueCommand:enabled:is(:hover, :focus-visible) {
   color: var(--color-text);
-  background-color: var(--highlight-neutral);
+  background-color: var(--highlight-neutral-hover);
 }
+.continueCommand:enabled:active { background-color: var(--highlight-neutral-pressed); }
 .planTabs button:enabled:is(:hover, :focus-visible) {
   color: var(--color-interactive-hover);
   background-color: var(--background-interactive-hover);
@@ -1037,6 +1047,9 @@
 .submit:enabled:is(:hover, :focus-visible) {
   background-color: var(--command-blue-hover);
 }
+.submit:enabled:active { background-color: var(--command-blue-pressed); }
+.planTabs button[aria-selected="true"] { background: var(--background-interactive-active); }
+.planTabs button:enabled:active { background: var(--background-interactive-pressed); }
 
 
 .verificationNotice {
@@ -1120,6 +1133,10 @@
 .commandActions button:not(:disabled) {
   cursor: pointer;
 }
+@media (hover: hover) and (pointer: fine) {
+  .commandActions button:enabled:hover img { opacity: 1; }
+}
+.commandActions button:enabled:active img { opacity: .75; }
 .commandActions button[aria-expanded="true"] img,
 .commandActions button:not(:disabled):focus-visible img {
   opacity: 0.9;
