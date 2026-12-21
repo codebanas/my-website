@@ -1,12 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-2 -1 18 18">
-<g id="logo">
-<path id="Rectangle 19" d="M0.823395 0H4.11698L3.29358 3.2H0L0.823395 0Z" fill="white"/>
-<path id="Rectangle 22" d="M2.47183 6.40015H5.76541L4.94202 9.60014H1.64844L2.47183 6.40015Z" fill="white"/>
-<path id="Rectangle 25" d="M4.11636 12.8H7.40995L6.58655 16H3.29297L4.11636 12.8Z" fill="white"/>
-<path id="Rectangle 20" d="M7.40738 0H10.701L9.87757 3.2H6.58398L7.40738 0Z" fill="white"/>
-<path id="Rectangle 23" d="M9.05582 6.40015H12.3494L11.526 9.60014H8.23242L9.05582 6.40015Z" fill="white"/>
-<path id="Rectangle 26" d="M10.7064 12.8H14L13.1766 16H9.88303L10.7064 12.8Z" fill="white"/>
-<rect id="Rectangle 21" y="3.20026" width="13.9977" height="3.2" fill="white"/>
-<rect id="Rectangle 24" y="9.6" width="13.9977" height="3.2" fill="white"/>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-1 -1 18.0001 18" fill="none">
+<path id="logo" d="M0.000137329 9.59985V12.7998L4.71081 12.8L3.76976 16H7.53394L8.47498 12.8H12.236L11.2949 16H15.0591L16.0001 12.8V9.59985L13.1763 9.59965L14.1172 6.39995H16.0001V3.19995L11.2975 3.19996L12.2384 0.000244141H8.47425L7.53328 3.19997L3.76417 3.2L4.70522 0H0.941043L0 3.2L0.000137329 6.39995L2.82776 6.39966L1.88672 9.59965L0.000137329 9.59985ZM10.3531 6.39995L9.41211 9.59965H5.65089L6.59185 6.39995H10.3531Z" fill-rule="evenodd" clip-rule="evenodd" fill="#FAFAFA"/>
 </svg>
