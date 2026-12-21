@@ -143,7 +143,7 @@ function AppsBrowser() {
     <>
       <div className={styles.appsHeader}>
         <span className={styles.appsHeading}>
-          <img src="/cli/apps.svg" width="20" height="20" alt="" />
+          <img src="/cli/apps.svg?v=6223-13" width="20" height="20" alt="" />
           <span>Apps</span>
         </span>
         <button ref={toggleRef} type="button" className={styles.appSearchToggle} aria-label={searchOpen ? "Hide app search" : "Search apps"} aria-expanded={searchOpen} aria-controls="cli-app-search" onClick={toggleSearch}>
@@ -2269,7 +2269,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                         aria-controls="cli-apps"
                         onClick={openApps}
                       >
-                        <img src="/cli/apps.svg" width="20" height="20" alt="" />
+                        <img src="/cli/apps.svg?v=6223-13" width="20" height="20" alt="" />
                         <span>Apps</span>
                       </button>}
                     </div>
