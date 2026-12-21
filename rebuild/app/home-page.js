@@ -149,23 +149,90 @@ function AppsBrowser({ query }) {
     lastPositions.current = positions;
   }, [query]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const rail = railRef.current;
     if (!rail) return;
+    const desktop = window.matchMedia("(min-width: 641px) and (hover: hover) and (pointer: fine)");
     let drag = null;
+    let settleTimer;
     let wheelTimer;
+    let snapTween = null;
+
+    // Desktop is free-moving while scrubbing, with an eased settle after input stops.
+    // Touch keeps the native CSS snapping behavior.
+    function cancelSettle() {
+      clearTimeout(settleTimer);
+      snapTween?.kill();
+      snapTween = null;
+    }
+    function updateMode() {
+      cancelSettle();
+      rail.style.scrollSnapType = desktop.matches ? "none" : "";
+    }
+    function settle() {
+      if (!desktop.matches || drag || snapTween) return;
+      const max = Math.max(0, rail.scrollWidth - rail.clientWidth);
+      const tiles = [...rail.children];
+      if (!max || !tiles.length) return;
+      const current = rail.scrollLeft;
+      const padding = parseFloat(getComputedStyle(rail).scrollPaddingLeft) || 0;
+      const stops = tiles.map(tile => Math.max(0, Math.min(max, tile.offsetLeft - padding)));
+      const step = tiles.length > 1 ? tiles[1].offsetLeft - tiles[0].offsetLeft : tiles[0].offsetWidth;
+      // When the right edge is within the final app's pitch, settle the last tile
+      // against the right inset instead of trying to align another tile on the left.
+      const nearEnd = current > 0 && current >= Math.max(max / 2, max - step);
+      const target = nearEnd ? max : stops.reduce((best, stop) =>
+        Math.abs(stop - current) < Math.abs(best - current) ? stop : best, 0);
+      if (Math.abs(target - current) < 1) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        rail.scrollLeft = target;
+        return;
+      }
+      const position = { x: current };
+      snapTween = gsap.to(position, {
+        x: target,
+        duration: .65,
+        ease: "power3.out",
+        onUpdate: () => { rail.scrollLeft = position.x; },
+        onComplete: () => { snapTween = null; },
+      });
+    }
+    function queueSettle(delay = 180) {
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(settle, delay);
+    }
+    function onScroll() {
+      if (desktop.matches && !drag && !snapTween) queueSettle();
+    }
     function onWheel(event) {
-      if (event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY) || !event.deltaY || drag) return;
-      const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rail.clientWidth : 1);
-      if (delta < 0 ? rail.scrollLeft <= 0 : rail.scrollLeft >= rail.scrollWidth - rail.clientWidth - 1) return;
+      if (event.ctrlKey || drag) return;
+      if (!desktop.matches) {
+        if (event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY) || !event.deltaY) return;
+        const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rail.clientWidth : 1);
+        if (delta < 0 ? rail.scrollLeft <= 0 : rail.scrollLeft >= rail.scrollWidth - rail.clientWidth - 1) return;
+        event.preventDefault();
+        rail.dataset.wheeling = "true";
+        rail.scrollLeft += delta;
+        clearTimeout(wheelTimer);
+        wheelTimer = setTimeout(() => { delete rail.dataset.wheeling; }, 140);
+        return;
+      }
+      const delta = (Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY) *
+        (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rail.clientWidth : 1);
+      if (!delta) return;
+      cancelSettle();
+      const max = rail.scrollWidth - rail.clientWidth;
+      if (delta < 0 ? rail.scrollLeft <= 0 : rail.scrollLeft >= max - 1) {
+        queueSettle();
+        return;
+      }
       event.preventDefault();
-      rail.dataset.wheeling = "true";
       rail.scrollLeft += delta;
-      clearTimeout(wheelTimer);
-      wheelTimer = setTimeout(() => { delete rail.dataset.wheeling; }, 140);
+      queueSettle();
     }
     function onPointerDown(event) {
       if (event.pointerType !== "mouse" || event.button !== 0 || rail.scrollWidth <= rail.clientWidth) return;
+      cancelSettle();
       clearTimeout(wheelTimer);
       delete rail.dataset.wheeling;
       drag = { id: event.pointerId, x: event.clientX, left: rail.scrollLeft };
@@ -182,7 +249,11 @@ function AppsBrowser({ query }) {
       drag = null;
       delete rail.dataset.dragging;
       if (rail.hasPointerCapture(event.pointerId)) rail.releasePointerCapture(event.pointerId);
+      if (desktop.matches) queueSettle(80);
     }
+    updateMode();
+    desktop.addEventListener("change", updateMode);
+    rail.addEventListener("scroll", onScroll, { passive: true });
     rail.addEventListener("wheel", onWheel, { passive: false });
     rail.addEventListener("pointerdown", onPointerDown);
     rail.addEventListener("pointermove", onPointerMove);
@@ -190,16 +261,21 @@ function AppsBrowser({ query }) {
     rail.addEventListener("pointercancel", endDrag);
     rail.addEventListener("lostpointercapture", endDrag);
     return () => {
+      cancelSettle();
       clearTimeout(wheelTimer);
+      delete rail.dataset.wheeling;
+      desktop.removeEventListener("change", updateMode);
+      rail.style.scrollSnapType = "";
+      rail.removeEventListener("scroll", onScroll);
       rail.removeEventListener("wheel", onWheel);
       rail.removeEventListener("pointerdown", onPointerDown);
       rail.removeEventListener("pointermove", onPointerMove);
       rail.removeEventListener("pointerup", endDrag);
       rail.removeEventListener("pointercancel", endDrag);
       rail.removeEventListener("lostpointercapture", endDrag);
-      gsap.killTweensOf([...rail.children]);
+      delete rail.dataset.dragging;
     };
-  }, []);
+  }, [query]);
 
   return (
     <div ref={railRef} className={styles.appsRail} role="region" aria-label="App previews" tabIndex={0}>
