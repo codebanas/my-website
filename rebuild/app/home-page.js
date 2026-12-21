@@ -297,12 +297,16 @@ function inlineContinueTail(text = "") {
 }
 
 function InlineCommandAction({ shortcut, typed, kind = "continue", busy = false, disabled = false, onChoose }) {
+  const [activated, setActivated] = useState(false);
   if (!typed || typed !== shortcut) return null;
   const label = { continue: "Continue", yes: "Yes", no: "No" }[kind];
   const type = onChoose ? "button" : "submit";
-  const onClick = onChoose ? () => onChoose(shortcut) : undefined;
+  function onClick() {
+    setActivated(true);
+    onChoose?.(shortcut);
+  }
   return (
-    <button type={type} className={styles.continueIconButton} title={label} aria-label={label} aria-busy={busy} disabled={disabled || busy} onClick={onClick}>
+    <button type={type} className={styles.continueIconButton} title={label} aria-label={label} aria-busy={busy} disabled={disabled || busy} data-activated={activated || undefined} onPointerLeave={() => setActivated(false)} onPointerEnter={() => setActivated(false)} onClick={onClick}>
       {busy ? <ActionSpinner /> : <img src={`/cli/${kind}.svg`} width="16" height="16" alt="" />}
     </button>
   );
