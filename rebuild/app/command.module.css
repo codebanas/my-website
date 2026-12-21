@@ -680,16 +680,17 @@
   gap: 4px;
 }
 
-/* Compact inline CLI fields share the typebox surface and neutral border tokens. */
+/* Inline CLI fields use a dotted underline, without a surrounding box. */
 .bracketField,
 .inlineFieldValue {
   box-sizing: border-box;
   min-width: 0;
   max-width: 100%;
-  padding: 0 4px;
-  border: 1px solid var(--color-control-border);
-  border-radius: 4px;
-  background: var(--surface-dark);
+  padding: 0;
+  border: 0;
+  border-bottom: 1px dotted var(--color-field-placeholder);
+  border-radius: 0;
+  background: transparent;
   color: var(--color-text);
   font-size: var(--font-size-14);
   font-weight: var(--weight-regular);
@@ -721,7 +722,7 @@
   opacity: 1;
 }
 .bracketField:focus-within {
-  border-color: var(--neutral-focus);
+  border-bottom-color: var(--color-text);
 }
 
 .commandChip,
