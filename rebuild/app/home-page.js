@@ -577,6 +577,7 @@ function useInlineFieldEditor({ enabled = false, initialValues = [], check, vali
   const ref = useRef(null);
   const version = useRef(0);
   const pending = useRef(false);
+  const editedSinceOpen = useRef(false);
   const [hasValue, setHasValue] = useState(initialValues.some(value => Boolean(value)));
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -585,7 +586,7 @@ function useInlineFieldEditor({ enabled = false, initialValues = [], check, vali
 
   function refreshEligibility() {
     const elements = inputs();
-    setCanSave(elements.length > 0 && check(elements));
+    setCanSave(editedSinceOpen.current && elements.length > 0 && check(elements));
   }
 
   // Recheck after a sibling field changes as well (e.g. confirm password or CVV).
@@ -595,6 +596,7 @@ function useInlineFieldEditor({ enabled = false, initialValues = [], check, vali
 
   function onInput() {
     if (!enabled) return;
+    editedSinceOpen.current = true;
     version.current += 1;
     setHasValue(inputs().some(input => Boolean(input.value.trim())));
     if (enabled && editing && !busy) refreshEligibility();
@@ -602,12 +604,22 @@ function useInlineFieldEditor({ enabled = false, initialValues = [], check, vali
 
   function startEditing() {
     if (!enabled || pending.current || editing) return;
+    editedSinceOpen.current = false;
+    setCanSave(false);
     setEditing(true);
     onEditingChange?.(true);
   }
 
   function onFieldInteraction(event) {
     if (event.target.tagName === "INPUT") startEditing();
+  }
+
+  function onFieldBlur(event) {
+    // An untouched edit can be left without needing a Save button.
+    if (!editing || pending.current || editedSinceOpen.current || ref.current?.contains(event.relatedTarget)) return;
+    setEditing(false);
+    setCanSave(false);
+    onEditingChange?.(false);
   }
 
   async function toggle(event) {
@@ -625,7 +637,7 @@ function useInlineFieldEditor({ enabled = false, initialValues = [], check, vali
       return;
     }
     const elements = inputs();
-    if (!elements.length || !check(elements)) {
+    if (!editedSinceOpen.current || !elements.length || !check(elements)) {
       refreshEligibility();
       return;
     }
@@ -642,6 +654,7 @@ function useInlineFieldEditor({ enabled = false, initialValues = [], check, vali
         return;
       }
       onCommit?.(elements.map(input => input.value));
+      editedSinceOpen.current = false;
       setEditing(false);
       setCanSave(false);
       onEditingChange?.(false);
@@ -650,7 +663,7 @@ function useInlineFieldEditor({ enabled = false, initialValues = [], check, vali
       setBusy(false);
     }
   }
-  return { enabled, ref, hasValue, editing, busy, canSave, onInput, onFieldInteraction, toggle };
+  return { enabled, ref, hasValue, editing, busy, canSave, onInput, onFieldInteraction, onFieldBlur, toggle };
 }
 
 function FieldEditButton({ editor, label, always = false }) {
@@ -696,7 +709,7 @@ function CardField({ field, typedLabel, typedField, error, errorId, cardNumberRe
     validate: ([input]) => validate(input),
   });
   return (
-    <div ref={editor.ref} onInput={editor.onInput} onPointerDown={editor.onFieldInteraction} onFocus={editor.onFieldInteraction} onClick={editor.onFieldInteraction} className={styles.profileField}>
+    <div ref={editor.ref} onInput={editor.onInput} onPointerDown={editor.onFieldInteraction} onFocus={editor.onFieldInteraction} onClick={editor.onFieldInteraction} onBlur={editor.onFieldBlur} className={styles.profileField}>
       <div className={styles.fieldEditLine}>
         <label>
           <strong>{typedLabel}</strong>
@@ -908,7 +921,7 @@ function BirthDateField({ field, error, onError, onEdit, birthDateParts, initial
   });
 
   return (
-    <div ref={editor.ref} onInput={editor.onInput} onPointerDown={editor.onFieldInteraction} onFocus={editor.onFieldInteraction} onClick={editor.onFieldInteraction} className={styles.profileField} role="group" aria-label={field.label}>
+    <div ref={editor.ref} onInput={editor.onInput} onPointerDown={editor.onFieldInteraction} onFocus={editor.onFieldInteraction} onClick={editor.onFieldInteraction} onBlur={editor.onFieldBlur} className={styles.profileField} role="group" aria-label={field.label}>
       <div className={styles.birthDateRow}>
         <strong>{field.typedLabel}</strong>
         <SegmentedFields className={styles.birthDateParts}>
@@ -1019,7 +1032,7 @@ function ProfileField({ field, error, onError, onEdit, initialValues = [], histo
   }
 
   return (
-    <div ref={editor.ref} onInput={editor.onInput} onPointerDown={editor.onFieldInteraction} onFocus={editor.onFieldInteraction} onClick={editor.onFieldInteraction} className={styles.profileField}>
+    <div ref={editor.ref} onInput={editor.onInput} onPointerDown={editor.onFieldInteraction} onFocus={editor.onFieldInteraction} onClick={editor.onFieldInteraction} onBlur={editor.onFieldBlur} className={styles.profileField}>
       <div className={styles.fieldEditLine}>
       <label htmlFor={`${errorId}-${field.name}`}>
         <strong>{field.typedLabel}</strong>
