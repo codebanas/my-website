@@ -6,6 +6,7 @@ import { gsap } from "gsap";
 import Navigation from "./navigation";
 import AccountSheet, { AccountPreviewControls, ProfileCodeBadge, signOutAccount, useAccount } from "./account-sheet";
 import styles from "./command.module.css";
+import SegmentedFields from "./segmented-fields";
 import { formatErrorMessage } from "./error-message";
 import { lightingDefaults, LightingSettings } from "./vayn-lighting";
 import { usePopupTheme } from "./popup-theme";
@@ -873,7 +874,7 @@ function BirthDateField({ field, error, onError, onEdit, birthDateParts, initial
     <div ref={editor.ref} onInput={editor.onInput} onPointerDown={editor.onFieldInteraction} onFocus={editor.onFieldInteraction} onClick={editor.onFieldInteraction} className={styles.profileField} role="group" aria-label={field.label}>
       <div className={styles.birthDateRow}>
         <strong>{field.typedLabel}</strong>
-        <span className={styles.birthDateParts}>
+        <SegmentedFields className={styles.birthDateParts}>
           {field.typedValue.trimStart().split(" /").map((partText, index) => {
             const part = birthDateParts[index];
             return (
@@ -905,7 +906,7 @@ function BirthDateField({ field, error, onError, onEdit, birthDateParts, initial
               </Fragment>
             );
           })}
-        </span>
+        </SegmentedFields>
         <FieldEditButton editor={editor} label={field.label} always={historyMode} />
       </div>
       {error && <CliError id={errorId} text={error} />}
