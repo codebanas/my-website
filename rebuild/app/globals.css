@@ -63,7 +63,8 @@
   /* Keep the translucent composer close to its opaque fallback on the black canvas. */
   --typebox-fill-opacity: 95%;
   --typebox-tint: #191919;
-  --color-app-drawer: color-mix(in srgb, var(--typebox-tint) 64%, var(--dark));
+  --color-app-drawer: var(--typebox-tint);
+  --shadow-typebox-over-drawer: 0 -5px 10px -5px color-mix(in srgb, var(--neutral-black) 65%, transparent);
   --typebox-surface: color-mix(in srgb, var(--typebox-tint) var(--typebox-fill-opacity), transparent);
   --typebox-blur: 5px;
   --results-clip-inset: 16px;
