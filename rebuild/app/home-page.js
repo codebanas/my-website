@@ -1548,17 +1548,18 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
       if (!frame) frame = requestAnimationFrame(updateViewportInsets);
     }
 
-    // A deliberate vertical swipe reveals the nav while the keyboard stays open.
+    // Reveal only when deliberately scrolling toward the top (finger moves down).
     // Do not use viewport scroll alone: iOS scrolls automatically on field focus.
     function startKeyboardScroll(event) {
-      keyboardScrollStart = event.touches.length === 1 && root.dataset.mobileKeyboard === "true"
+      keyboardScrollStart = event.touches.length === 1 &&
+        root.dataset.mobileKeyboard === "true" && !commandPanelRef.current?.contains(event.target)
         ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
     }
 
     function revealKeyboardNav(event) {
       if (!keyboardScrollStart || event.touches.length !== 1 || root.dataset.mobileKeyboard !== "true") return;
       const touch = event.touches[0];
-      const dy = Math.abs(touch.clientY - keyboardScrollStart.y);
+      const dy = touch.clientY - keyboardScrollStart.y;
       const dx = Math.abs(touch.clientX - keyboardScrollStart.x);
       if (dy >= 12 && dy > dx) {
         root.dataset.keyboardNavRevealed = "true";
