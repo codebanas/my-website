@@ -17,6 +17,17 @@
   max-height: var(--dock-height);
 }
 
+/* Keep the interactive composer in front of the Vayn overlay on every viewport.
+   Empty space remains transparent to pointer/touch input for the 3D model. */
+.dock[data-vayn="true"] {
+  z-index: 3;
+  pointer-events: none;
+}
+
+.dock[data-vayn="true"] .composer {
+  pointer-events: auto;
+}
+
 @media (max-width: 1024px) {
   .dock {
     max-width: none;
