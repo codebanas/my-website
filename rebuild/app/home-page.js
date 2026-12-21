@@ -966,6 +966,7 @@ function BirthDateField({ field, error, onError, onEdit, birthDateParts, initial
 
 function formatMobileNumber(value) {
   const digits = value.replace(/\D/g, "");
+  if (!digits) return "";
   const explicitInternational = value.trimStart().startsWith("+");
   if (explicitInternational && digits && !digits.startsWith("1")) return value.trim();
   // Accept national input or an already-prefixed US/NANP number without doubling +1.
@@ -1046,7 +1047,7 @@ function ProfileField({ field, error, onError, onEdit, initialValues = [], histo
             <input
               id={`${errorId}-${field.name}`}
               name={field.name}
-              defaultValue={fixed ? field.fixedValue : (initialValues[0] ?? (type === "tel" ? "+1" : ""))}
+              defaultValue={fixed ? field.fixedValue : (initialValues[0] ?? "")}
               readOnly={fixed || (historyMode && !editor.editing)}
               tabIndex={fixed ? -1 : undefined}
               size={field.placeholder.length}
