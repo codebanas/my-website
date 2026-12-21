@@ -130,6 +130,7 @@
   --app-tile-size: 80px;
   --composer-group-gap: 28px;
   --app-group-gap: 32px;
+  --app-handle-gap: 12px;
   --app-drawer-natural-height: calc(var(--app-tile-size) + 8px + 20px);
   --app-drawer-visible-height: min(var(--app-drawer-natural-height), max(0px, calc(var(--dock-height) - 176px)));
   position: relative;
@@ -150,7 +151,8 @@
 
 .panelAnchor[data-apps-state="open"] .appsDrawerClip {
   height: var(--app-drawer-visible-height);
-  margin-block: calc(var(--app-group-gap) - var(--composer-group-gap));
+  margin-block-start: calc(var(--app-handle-gap) - var(--composer-group-gap));
+  margin-block-end: calc(var(--app-group-gap) - var(--composer-group-gap));
 }
 
 .panel {
@@ -414,12 +416,42 @@
   line-height: 28px;
 }
 
-.appSearchField {
+.appSearchSlot {
   flex: 1;
   min-width: 0;
-  position: relative;
   display: flex;
+  align-items: center;
+  gap: 8px;
 }
+.composerToolbar[data-app-search="true"] .composerAccountActions {
+  flex: 1;
+  min-width: 0;
+}
+.appsHandle {
+  display: grid;
+  place-items: center;
+  margin-inline: auto;
+  flex: none;
+  width: 64px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-heading-text);
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.appsHandle:active { cursor: grabbing; }
+.appsHandle span {
+  width: 40px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: currentColor;
+  transform: translateY(var(--handle-offset, 0px));
+  pointer-events: none;
+}
+.appsHandle:focus-visible { outline: 2px solid var(--neutral-focus); border-radius: 8px; }
 
 .appQueryInput {
   flex: 1;
@@ -431,26 +463,13 @@
   border: 0;
   background: transparent;
   color: var(--color-text);
-  font: inherit;
+  font: var(--weight-regular) var(--font-size-16) / 28px var(--font-geist-sans);
   outline: none;
   appearance: none;
   -webkit-appearance: none;
 }
-.appQueryInput::placeholder { color: transparent; opacity: 0; }
+.appQueryInput::placeholder { color: var(--color-field-placeholder); opacity: 1; }
 .appQueryInput::-webkit-search-cancel-button { display: none; }
-.appSearchPlaceholder {
-  position: absolute;
-  inset-inline-start: 0;
-  top: 0;
-  height: 28px;
-  display: none;
-  align-items: center;
-  gap: 6px;
-  font: inherit;
-  color: var(--color-field-placeholder);
-  pointer-events: none;
-}
-.appQueryInput:placeholder-shown + .appSearchPlaceholder { display: inline-flex; }
 .clearAppSearch {
   flex: none;
   height: 28px;
@@ -528,7 +547,7 @@
   cursor: pointer;
 }
 
-.closeApps {
+.closeApps, .searchAppsToggle {
   display: grid;
   place-items: center;
   flex: none;
@@ -541,14 +560,14 @@
   color: var(--color-muted-text);
   cursor: pointer;
 }
-.closeApps:is(:hover, :active, :focus-visible) {
+.closeApps:is(:hover, :active, :focus-visible), .searchAppsToggle:is(:hover, :active, :focus-visible) {
   color: var(--color-text);
 }
 @media (hover: hover) and (pointer: fine) {
   .closeApps:hover { background: var(--highlight-neutral); }
 }
 .closeApps:active { background: var(--highlight-neutral-pressed); }
-.closeApps:focus-visible {
+.closeApps:focus-visible, .searchAppsToggle:focus-visible {
   outline: 2px solid var(--color-text);
   outline-offset: 2px;
 }

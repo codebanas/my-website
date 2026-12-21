@@ -1666,7 +1666,10 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   const menuOpen = menuView !== null;
   const [appsState, setAppsState] = useState("closed");
   const [appQuery, setAppQuery] = useState("");
+  const [appSearchOpen, setAppSearchOpen] = useState(false);
   const appSearchRef = useRef(null);
+  const appSearchButtonRef = useRef(null);
+  const appHandleGesture = useRef(null);
   const appsExpanded = appsState === "opening" || appsState === "open";
   const appsPinned = appsState !== "closed";
   const appsButtonRef = useRef(null);
@@ -1902,8 +1905,8 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     if (menuOpen) setMenuView(null);
     if (appsState === "closed") {
       setAppQuery("");
+      setAppSearchOpen(false);
       setAppsState("opening");
-      if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) requestAnimationFrame(() => appSearchRef.current?.focus({ preventScroll: true }));
     } else if (appsState === "closing") {
       setAppsState("open");
     }
@@ -1912,8 +1915,34 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   function closeApps() {
     if (appsState === "closed" || appsState === "closing") return;
     // Keep the typebox opaque until the app rail has finished collapsing.
+    setAppSearchOpen(false);
+    setAppQuery("");
     setAppsState("closing");
     requestAnimationFrame(() => appsButtonRef.current?.focus({ preventScroll: true }));
+  }
+
+  function openAppSearch() {
+    flushSync(() => setAppSearchOpen(true));
+    appSearchRef.current?.focus({ preventScroll: true });
+  }
+
+  function closeAppSearch() {
+    setAppQuery("");
+    setAppSearchOpen(false);
+    requestAnimationFrame(() => appSearchButtonRef.current?.focus({ preventScroll: true }));
+  }
+
+  function finishAppHandle(event, cancelled = false) {
+    const gesture = appHandleGesture.current;
+    if (!gesture || gesture.id !== event.pointerId) return;
+    appHandleGesture.current = null;
+    const distance = event.clientY - gesture.y;
+    const sideways = Math.abs(event.clientX - gesture.x);
+    event.currentTarget.style.removeProperty("--handle-offset");
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    if (!cancelled && (distance >= 32 && distance > sideways || Math.abs(distance) < 8 && sideways < 8)) closeApps();
   }
 
   useEffect(() => () => clearTimeout(typingTimer.current), []);
@@ -2282,28 +2311,22 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                   <div className={styles.composerTopRow}>
                     <div ref={commandEntryRef} className={styles.commandEntry}>
                       {appsExpanded ? (
-                        <>
-                          <div className={styles.appSearchField}>
-                            <input ref={appSearchRef} className={styles.appQueryInput} type="search" aria-label="Search apps" placeholder="Search apps" value={appQuery}
-                              onChange={event => setAppQuery(event.target.value)}
-                              onKeyDown={event => { if (event.key === "Enter" && !event.nativeEvent.isComposing) event.preventDefault(); }}
-                              autoComplete="off" spellCheck={false} />
-                            <span className={styles.appSearchPlaceholder} aria-hidden="true">
-                              Search apps
-                              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-                                <circle cx="7" cy="7" r="4.5" />
-                                <path d="m10.3 10.3 3.2 3.2" />
-                              </svg>
-                            </span>
-                          </div>
-                          {appQuery.length > 0 && (
-                            <button type="button" className={styles.clearAppSearch}
-                              onMouseDown={event => event.preventDefault()}
-                              onClick={() => { setAppQuery(""); appSearchRef.current?.focus({ preventScroll: true }); }}>
-                              Clear
-                            </button>
-                          )}
-                        </>
+                        <button type="button" className={styles.appsHandle} aria-label="Close apps"
+                          onPointerDown={event => {
+                            if (event.button !== 0 || !event.isPrimary) return;
+                            appHandleGesture.current = { id: event.pointerId, y: event.clientY, x: event.clientX };
+                            event.currentTarget.setPointerCapture(event.pointerId);
+                          }}
+                          onPointerMove={event => {
+                            if (appHandleGesture.current?.id !== event.pointerId) return;
+                            event.currentTarget.style.setProperty("--handle-offset", Math.min(16, Math.max(0, event.clientY - appHandleGesture.current.y) * .2) + "px");
+                          }}
+                          onPointerUp={finishAppHandle}
+                          onPointerCancel={event => finishAppHandle(event, true)}
+                          onLostPointerCapture={event => finishAppHandle(event, true)}
+                          onClick={event => { if (event.detail === 0) closeApps(); }}>
+                          <span aria-hidden="true" />
+                        </button>
                       ) : <>
                       <span className={styles.commandPrefix} data-active={commandFocused && (slashEntered || command.length > 0)} aria-hidden="true">/</span>
                       <div className={styles.commandField} data-command={command}>
@@ -2347,7 +2370,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                       </div>
                     </div>
                   )}
-                  <div className={styles.composerToolbar}>
+                  <div className={styles.composerToolbar} data-app-search={appsExpanded && appSearchOpen}>
                     <div className={styles.composerAccountActions}>
                       <button
                         ref={aiButtonRef}
@@ -2391,6 +2414,19 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                           }
                         }}
                       >{signedIn && profileCode ? <ProfileCodeBadge code={profileCode} compact /> : signedIn ? "Profile" : "Sign in"}</button>
+                      {appsExpanded && appSearchOpen ? (
+                        <div className={styles.appSearchSlot}>
+                          <input ref={appSearchRef} className={styles.appQueryInput} type="search" aria-label="Search apps" placeholder="Search apps" value={appQuery}
+                            onChange={event => setAppQuery(event.target.value)}
+                            onKeyDown={event => { if (event.key === "Enter" && !event.nativeEvent.isComposing) event.preventDefault(); }}
+                            autoComplete="off" spellCheck={false} />
+                          {appQuery.length > 0 && (
+                            <button type="button" className={styles.clearAppSearch}
+                              onMouseDown={event => event.preventDefault()}
+                              onClick={() => { setAppQuery(""); appSearchRef.current?.focus({ preventScroll: true }); }}>Clear</button>
+                          )}
+                        </div>
+                      ) : (
                       <button
                         ref={appsButtonRef}
                         className={styles.appsButton}
@@ -2404,14 +2440,24 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                         <span className={styles.appsIcon} aria-hidden="true" />
                         <span>Apps</span>
                       </button>
+                      )}
                     </div>
                     <div className={styles.composerActions}>
                       {appsExpanded ? (
-                        <button className={styles.closeApps} type="button" onClick={closeApps} aria-label="Close apps">
+                        appSearchOpen ? (
+                        <button className={styles.closeApps} type="button" onClick={closeAppSearch} aria-label="Close app search">
                           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
                             <path d="m4 4 8 8m0-8-8 8" />
                           </svg>
                         </button>
+                        ) : (
+                          <button ref={appSearchButtonRef} className={styles.searchAppsToggle} type="button" onClick={openAppSearch} aria-label="Search apps">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" aria-hidden="true">
+                              <circle cx="8.5" cy="8.5" r="5.5" />
+                              <path d="m12.5 12.5 4.2 4.2" />
+                            </svg>
+                          </button>
+                        )
                       ) : (
                       <button className={styles.submit} type="submit" aria-label={running ? "Loading command" : "Run command"} aria-busy={running} disabled={running}>
                         <svg className={styles.submitArrow} width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
