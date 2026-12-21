@@ -816,13 +816,23 @@
   display: block;
   margin: 0;
 }
-.continueIconButton:enabled:is(:hover, :active, :focus-visible) {
+.continueIconButton:enabled:active {
   background: var(--inline-action-ink);
   border-color: var(--inline-action-ink);
   color: var(--color-dark-text);
 }
-.continueIconButton:enabled:is(:hover, :active, :focus-visible) img {
+.continueIconButton:enabled:active img {
   filter: brightness(0);
+}
+@media (hover: hover) and (pointer: fine) {
+  .continueIconButton:enabled:hover:not([data-activated="true"]) {
+    background: var(--inline-action-ink);
+    border-color: var(--inline-action-ink);
+    color: var(--color-dark-text);
+  }
+  .continueIconButton:enabled:hover:not([data-activated="true"]) img {
+    filter: brightness(0);
+  }
 }
 .continueIconButton:focus-visible {
   outline: 2px solid var(--color-text);
