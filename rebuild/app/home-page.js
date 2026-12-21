@@ -634,7 +634,7 @@ function FieldEditButton({ editor, label, always = false }) {
   const action = editor.editing ? "Save" : "Edit";
   return (
     <button type="button" className={styles.fieldEditButton} aria-label={`${action} ${label}`} title={`${action} ${label}`} aria-busy={editor.busy} disabled={editor.busy} onClick={editor.toggle}>
-      {editor.busy ? <ActionSpinner /> : <img src={editor.editing ? "/cli/yes.svg" : "/icons/email-edit.svg"} width="18" height="18" alt="" />}
+      {editor.busy ? <ActionSpinner /> : <img src={editor.editing ? "/cli/save.svg" : "/icons/email-edit.svg"} width="18" height="18" alt="" />}
     </button>
   );
 }
