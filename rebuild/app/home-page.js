@@ -53,22 +53,22 @@ function capitalizeFirstLetter(event) {
 
 // Illustrative concepts until the real app catalog is connected.
 const appPreviews = [
-  { id: "orbit", name: "Orbit", tone: "blue" },
-  { id: "bloom", name: "Bloom", tone: "green" },
-  { id: "relay", name: "Relay", tone: "yellow" },
-  { id: "prism", name: "Prism", tone: "lilac" },
-  { id: "ripple", name: "Ripple", tone: "coral" },
-  { id: "flux", name: "Flux", tone: "teal" },
-  { id: "loom", name: "Loom", tone: "periwinkle" },
-  { id: "sol", name: "Sol", tone: "amber" },
-  { id: "atlas", name: "Atlas", tone: "white" },
-  { id: "pulse", name: "Pulse", tone: "coral" },
-  { id: "nexus", name: "Nexus", tone: "blue" },
-  { id: "drift", name: "Drift", tone: "teal" },
-  { id: "halo", name: "Halo", tone: "lilac" },
-  { id: "echo", name: "Echo", tone: "periwinkle" },
-  { id: "grove", name: "Grove", tone: "green" },
-  { id: "spark", name: "Spark", tone: "yellow" },
+  { id: "orbit", name: "Orbit", tone: "blue", category: "Productivity", publisher: "Codebanas" },
+  { id: "bloom", name: "Bloom", tone: "green", category: "Lifestyle", publisher: "Codebanas" },
+  { id: "relay", name: "Relay", tone: "yellow", category: "Automation", publisher: "Codebanas" },
+  { id: "prism", name: "Prism", tone: "lilac", category: "Design", publisher: "Codebanas" },
+  { id: "ripple", name: "Ripple", tone: "coral", category: "Communication", publisher: "Codebanas" },
+  { id: "flux", name: "Flux", tone: "teal", category: "Workflow", publisher: "Codebanas" },
+  { id: "loom", name: "Loom", tone: "periwinkle", category: "Creative tools", publisher: "Codebanas" },
+  { id: "sol", name: "Sol", tone: "amber", category: "Daily planning", publisher: "Codebanas" },
+  { id: "atlas", name: "Atlas", tone: "white", category: "Discovery", publisher: "Codebanas" },
+  { id: "pulse", name: "Pulse", tone: "coral", category: "Analytics", publisher: "Codebanas" },
+  { id: "nexus", name: "Nexus", tone: "blue", category: "Workspace", publisher: "Codebanas" },
+  { id: "drift", name: "Drift", tone: "teal", category: "Focus", publisher: "Codebanas" },
+  { id: "halo", name: "Halo", tone: "lilac", category: "Personal tools", publisher: "Codebanas" },
+  { id: "echo", name: "Echo", tone: "periwinkle", category: "Audio", publisher: "Codebanas" },
+  { id: "grove", name: "Grove", tone: "green", category: "Organization", publisher: "Codebanas" },
+  { id: "spark", name: "Spark", tone: "yellow", category: "Ideas", publisher: "Codebanas" },
 ];
 
 function AppPreviewMark({ id }) {
@@ -120,8 +120,40 @@ function AppPreviewMark({ id }) {
 }
 
 function AppsBrowser({ query, catalogRef }) {
+  const [openedMenu, setOpenedMenu] = useState(null);
+  const [copyFeedback, setCopyFeedback] = useState("");
   const filter = query.trim().toLowerCase();
   const apps = appPreviews.filter(app => app.name.toLowerCase().includes(filter));
+
+  useEffect(() => {
+    setOpenedMenu(null);
+    setCopyFeedback("");
+  }, [query]);
+
+  useEffect(() => {
+    if (!openedMenu) return;
+    function dismissMenu(event) {
+      if (!event.target.closest?.("[data-app-actions]")) setOpenedMenu(null);
+    }
+    function onEscape(event) {
+      if (event.key === "Escape") setOpenedMenu(null);
+    }
+    document.addEventListener("pointerdown", dismissMenu);
+    document.addEventListener("keydown", onEscape);
+    return () => {
+      document.removeEventListener("pointerdown", dismissMenu);
+      document.removeEventListener("keydown", onEscape);
+    };
+  }, [openedMenu]);
+
+  async function copyAppName(name) {
+    try {
+      await navigator.clipboard.writeText(name);
+      setCopyFeedback("Copied");
+    } catch {
+      setCopyFeedback("Could not copy");
+    }
+  }
   // Preview grouping until real app usage data is available.
   const mostlyUsed = appPreviews.slice(0, 3).filter(app => app.name.toLowerCase().includes(filter));
 
@@ -130,14 +162,41 @@ function AppsBrowser({ query, catalogRef }) {
       <section className={styles.appListGroup} aria-labelledby={id}>
         <h2 id={id}>{title}</h2>
         <ul className={styles.appList}>
-          {entries.map(app => (
-            <li key={app.id} className={styles.appListRow}>
-              <div className={styles.appArtwork} data-tone={app.tone} aria-hidden="true">
-                <AppPreviewMark id={app.id} />
-              </div>
-              <span className={styles.appName}>{app.name}</span>
-            </li>
-          ))}
+          {entries.map(app => {
+            const rowId = id + "-" + app.id;
+            const menuOpen = openedMenu === rowId;
+            return (
+              <li key={app.id} className={styles.appListRow}>
+                <div className={styles.appArtwork} data-tone={app.tone} aria-hidden="true">
+                  <AppPreviewMark id={app.id} />
+                </div>
+                <div className={styles.appRowDetails}>
+                  <div className={styles.appNameLine}>
+                    <span className={styles.appName}>{app.name}</span>
+                    <span className={styles.appConceptMark} role="img" aria-label="Concept app" title="Concept app">
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M8 1.75 10.2 5.8 14.25 8 10.2 10.2 8 14.25 5.8 10.2 1.75 8 5.8 5.8 8 1.75Z" stroke="currentColor" strokeWidth="1.35" strokeLinejoin="round"/>
+                      </svg>
+                    </span>
+                  </div>
+                  <span className={styles.appMetadata}>{app.category}<span aria-hidden="true"> · </span>By {app.publisher}</span>
+                </div>
+                <div className={styles.appRowActions} data-app-actions>
+                  <button type="button" className={styles.appMoreButton} aria-label={`More options for ${app.name}`} aria-expanded={menuOpen} aria-controls={rowId + "-options"} onClick={() => {
+                    setCopyFeedback("");
+                    setOpenedMenu(menuOpen ? null : rowId);
+                  }}>
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <circle cx="5" cy="10" r="1.35"/><circle cx="10" cy="10" r="1.35"/><circle cx="15" cy="10" r="1.35"/>
+                    </svg>
+                  </button>
+                  {menuOpen && <div id={rowId + "-options"} className={styles.appOptions} role="group" aria-label={app.name + " options"}>
+                    <button type="button" onClick={() => void copyAppName(app.name)}>{copyFeedback || "Copy app name"}</button>
+                  </div>}
+                </div>
+              </li>
+            );
+          })}
         </ul>
       </section>
     );
