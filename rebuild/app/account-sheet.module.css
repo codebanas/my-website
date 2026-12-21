@@ -1,9 +1,9 @@
 .sheet[data-theme="dark"] {
   /* Darker popup surfaces derived from the same neutral palette. */
-  --color-surface-raised: color-mix(in srgb, var(--neutral-white) 5%, var(--dark));
+  --color-surface-raised: var(--surface-popup);
   --color-panel: var(--color-surface-raised);
-  --color-surface-control: color-mix(in srgb, var(--neutral-white) 7%, var(--dark));
-  --color-surface-hover: color-mix(in srgb, var(--neutral-white) 9%, var(--dark));
+  --color-surface-control: var(--surface-popup-control);
+  --color-surface-hover: var(--surface-popup-control-hover);
 }
 
 .sheet[data-theme="light"] {
@@ -19,6 +19,8 @@
   --color-feedback: var(--color-text);
   --color-error-border: #b42318;
   --highlight-neutral: color-mix(in srgb, var(--neutral-black) 8%, transparent);
+  --highlight-neutral-pressed: color-mix(in srgb, var(--neutral-black) 14%, transparent);
+  --color-surface-pressed: color-mix(in srgb, var(--neutral-black) 9%, var(--light));
   --neutral-border-soft: color-mix(in srgb, var(--neutral-black) 10%, transparent);
   --neutral-border-strong: color-mix(in srgb, var(--neutral-black) 24%, transparent);
   --neutral-focus: color-mix(in srgb, var(--neutral-black) 48%, transparent);
@@ -162,7 +164,8 @@
   caret-color: var(--color-text);
 }
 .primary { border-radius: var(--radius-pill); background: var(--command-blue); color: var(--primary-label); font-weight: var(--popup-button-weight); }
-.primary:hover { background: var(--command-blue-hover); }
+.primary:enabled:hover { background: var(--command-blue-hover); }
+.primary:enabled:active { background: var(--command-blue-pressed); }
 .sheet .primary:disabled:not(.resendLink) { color: var(--primary-label); }
 
 .modalHeader {
@@ -191,6 +194,7 @@
 }
 
 .close:hover { background: var(--highlight-neutral); color: var(--color-interactive-hover); }
+.close:active { background: var(--highlight-neutral-pressed); }
 .body .accountSwitch {
   margin: 16px 0 0;
   text-align: center;
@@ -278,6 +282,7 @@
   font-weight: var(--popup-button-weight);
 }
 .loginLink:hover { background: var(--command-blue-hover); }
+.loginLink:active { background: var(--command-blue-pressed); }
 
 
 .form input[aria-invalid="true"] {
@@ -426,6 +431,7 @@
   text-decoration: none;
 }
 .primary.resendLink:enabled:hover { background: var(--color-surface-hover); }
+.primary.resendLink:enabled:active { background: var(--color-surface-pressed); }
 .sheet .resendLink:disabled { cursor: default; color: var(--color-subtle-text); }
 
 /* Theme switch is available on both Editor surfaces. */
@@ -462,7 +468,7 @@
   transition: transform 180ms ease;
 }
 .themeSwitch[aria-checked="true"] .switchTrack {
-  background: var(--command-blue);
+  background: var(--command-blue-active);
   box-shadow: none;
 }
 .themeSwitch[aria-checked="true"] .switchTrack > span {
