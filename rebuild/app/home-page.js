@@ -51,6 +51,79 @@ function capitalizeFirstLetter(event) {
   }
 }
 
+// Temporary app previews until the catalog and artwork are connected.
+const appPreviews = Array.from({ length: 8 }, (_, index) => ({
+  id: index + 1,
+  name: `App ${index + 1}`,
+}));
+
+function AppsBrowser() {
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const railRef = useRef(null);
+  const searchRef = useRef(null);
+  const toggleRef = useRef(null);
+  const apps = appPreviews.filter(app => app.name.toLowerCase().includes(query.trim().toLowerCase()));
+
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+    let lastWheel = 0;
+    // Support a standard desktop mouse wheel in addition to native horizontal swipes.
+    function onWheel(event) {
+      if (event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY) || !event.deltaY) return;
+      const direction = Math.sign(event.deltaY);
+      if (direction < 0 ? rail.scrollLeft <= 0 : rail.scrollLeft >= rail.scrollWidth - rail.clientWidth - 1) return;
+      event.preventDefault();
+      if (performance.now() - lastWheel < 160) return;
+      lastWheel = performance.now();
+      rail.scrollBy({ left: direction * 176, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    }
+    rail.addEventListener("wheel", onWheel, { passive: false });
+    return () => rail.removeEventListener("wheel", onWheel);
+  }, []);
+
+  function toggleSearch() {
+    if (searchOpen) {
+      setSearchOpen(false);
+      setQuery("");
+      toggleRef.current?.focus({ preventScroll: true });
+    } else {
+      setSearchOpen(true);
+    }
+  }
+
+  return (
+    <>
+      <div className={styles.appsHeader}>
+        <span className={styles.appsHeading}>
+          <img src="/cli/apps.svg" width="20" height="20" alt="" />
+          <span>Apps</span>
+        </span>
+        <span className={styles.appsHeaderDivider} aria-hidden="true" />
+        <button ref={toggleRef} type="button" className={styles.appSearchToggle} aria-label={searchOpen ? "Hide app search" : "Search apps"} aria-expanded={searchOpen} aria-controls="cli-app-search" onClick={toggleSearch}>
+          <img src="/cli/app-search.svg" width="24" height="24" alt="" />
+        </button>
+      </div>
+      {searchOpen && (
+        <input id="cli-app-search" ref={searchRef} className={styles.appSearch} type="search" aria-label="Search apps" placeholder="Find an app" autoComplete="off" spellCheck={false} autoFocus value={query}
+          onChange={event => { setQuery(event.target.value); railRef.current?.scrollTo({ left: 0 }); }}
+          onKeyDown={event => { if (event.key === "Enter" && !event.nativeEvent.isComposing) event.preventDefault(); }}
+        />
+      )}
+      <div ref={railRef} className={styles.appsRail} role="region" aria-label="App previews" tabIndex={0}>
+        {apps.map(app => (
+          <div key={app.id} className={styles.appPreview}>
+            <div className={styles.appArtwork} aria-hidden="true" />
+            <span className={styles.appName}>{app.name}</span>
+          </div>
+        ))}
+        {!apps.length && <p className={styles.noApps}>No apps found</p>}
+      </div>
+    </>
+  );
+}
+
 function WelcomeHeading({ commandActive, isTyping, vaynOpen, onWelcomeErased }) {
   const textRef = useRef(null);
   const animationRef = useRef(null);
@@ -1683,7 +1756,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     if (appsState === "closed" || appsState === "closing") return;
     // The resting height was captured before opening; the search view has a different layout.
     setAppsState("closing");
-    appsButtonRef.current?.focus({ preventScroll: true });
+    requestAnimationFrame(() => appsButtonRef.current?.focus({ preventScroll: true }));
   }
 
   useEffect(() => () => clearTimeout(typingTimer.current), []);
@@ -2056,19 +2129,9 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                   aria-label="Apps"
                   hidden={!appsExpanded}
                 >
-                  <input
-                    className={styles.appSearch}
-                    type="search"
-                    aria-label="Search apps"
-                    placeholder="Find an app"
-                    autoComplete="off"
-                    spellCheck={false}
-                    onKeyDown={event => {
-                      if (event.key === "Enter" && !event.nativeEvent.isComposing) event.preventDefault();
-                    }}
-                  />
+                  {appsExpanded && <AppsBrowser />}
                 </div>
-                <div ref={composerBodyRef} className={styles.composerBody}>
+                <div ref={composerBodyRef} className={styles.composerBody} data-apps-expanded={appsExpanded}>
                   <div className={styles.composerTopRow} hidden={appsExpanded}>
                     <div ref={commandEntryRef} className={styles.commandEntry}>
                       <span className={styles.commandPrefix} data-active={commandFocused && (slashEntered || command.length > 0)} aria-hidden="true">/</span>
@@ -2149,7 +2212,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                           }
                         }}
                       >{signedIn && profileCode ? <ProfileCodeBadge code={profileCode} compact /> : signedIn ? "Profile" : "Sign in"}</button>
-                      <button
+                      {!appsExpanded && <button
                         ref={appsButtonRef}
                         className={styles.appsButton}
                         data-composer-toggle
@@ -2161,7 +2224,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                       >
                         <img src="/cli/apps.svg" width="20" height="20" alt="" />
                         <span>Apps</span>
-                      </button>
+                      </button>}
                     </div>
                     <div className={styles.composerActions}>
                       {appsExpanded ? (
