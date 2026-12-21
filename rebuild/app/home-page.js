@@ -873,7 +873,7 @@ function getFieldIssue(input, label, copy) {
   }
   if (input.type === "tel" && value) {
     const digits = value.replace(/\D/g, "");
-    if (!/^\+?[\d\s().-]+$/.test(value) || digits.length < 7 || digits.length > 15) {
+    if (!/^\+1[\d\s().-]*$/.test(value) || !/^1[2-9]\d{2}[2-9]\d{6}$/.test(digits)) {
       return { message: copy.validPhone };
     }
   }
@@ -966,12 +966,15 @@ function BirthDateField({ field, error, onError, onEdit, birthDateParts, initial
 
 function formatMobileNumber(value) {
   const digits = value.replace(/\D/g, "");
-  if (!digits) return value.trimStart().startsWith("+") ? "+" : "";
-  if (!digits.startsWith("1") || digits.length > 11) return `+${digits}`;
+  const explicitInternational = value.trimStart().startsWith("+");
+  if (explicitInternational && digits && !digits.startsWith("1")) return value.trim();
+  // Accept national input or an already-prefixed US/NANP number without doubling +1.
+  const national = digits.startsWith("1") ? digits.slice(1) : digits;
+  if (national.length > 10) return `+1 ${national}`;
 
-  const area = digits.slice(1, 4);
-  const prefix = digits.slice(4, 7);
-  const line = digits.slice(7);
+  const area = national.slice(0, 3);
+  const prefix = national.slice(3, 6);
+  const line = national.slice(6);
   if (!area) return "+1";
   if (!prefix) return `+1 (${area}`;
   return `+1 (${area}) ${prefix}${line ? `-${line}` : ""}`;
@@ -990,7 +993,8 @@ function formatMobileInput(input) {
     return;
   }
 
-  const digitsBeforeCaret = value.slice(0, caret).replace(/\D/g, "").length;
+  const prefixAdded = !value.replace(/\D/g, "").startsWith("1") && formatted.startsWith("+1");
+  const digitsBeforeCaret = value.slice(0, caret).replace(/\D/g, "").length + Number(prefixAdded);
   let position = 0;
   let digitsSeen = 0;
   while (position < formatted.length && digitsSeen < digitsBeforeCaret) {
@@ -1005,10 +1009,11 @@ function ProfileField({ field, error, onError, onEdit, initialValues = [], histo
   const edited = useRef(false);
   const errorId = useId();
   const type = field.type ?? (field.name === "email" ? "email" : "text");
+  const fixed = typeof field.fixedValue === "string";
   const isFirstName = /^first[_-]?name$/i.test(field.name) || field.label.trim().toLowerCase() === "first name";
   const minLength = isFirstName ? Math.max(2, field.minLength ?? 0) : field.minLength;
   const editor = useInlineFieldEditor({
-    enabled: historyMode, initialValues, onCommit, onEditingChange,
+    enabled: historyMode && !fixed, initialValues, onCommit, onEditingChange,
     check: ([input]) => !getFieldIssue(input, field.label, copy),
     validate: ([input]) => {
       const issue = getFieldIssue(input, field.label, copy)?.message ?? "";
@@ -1041,8 +1046,9 @@ function ProfileField({ field, error, onError, onEdit, initialValues = [], histo
             <input
               id={`${errorId}-${field.name}`}
               name={field.name}
-              defaultValue={initialValues[0] ?? ""}
-              readOnly={historyMode && !editor.editing}
+              defaultValue={fixed ? field.fixedValue : (initialValues[0] ?? (type === "tel" ? "+1" : ""))}
+              readOnly={fixed || (historyMode && !editor.editing)}
+              tabIndex={fixed ? -1 : undefined}
               size={field.placeholder.length}
               type={type}
               placeholder={field.placeholder}
