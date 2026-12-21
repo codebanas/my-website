@@ -584,13 +584,22 @@ function useInlineFieldEditor({ initialValues = [], validate, onCommit, onEditin
     setHasValue(inputs().some(input => Boolean(input.value.trim())));
   }
 
+  function startEditing() {
+    if (pending.current || editing) return;
+    setEditing(true);
+    onEditingChange?.(true);
+  }
+
+  function onFieldInteraction(event) {
+    if (event.target.tagName === "INPUT") startEditing();
+  }
+
   async function toggle(event) {
     event.preventDefault();
     event.stopPropagation();
     if (pending.current) return;
     if (!editing) {
-      setEditing(true);
-      onEditingChange?.(true);
+      startEditing();
       requestAnimationFrame(() => inputs()[0]?.focus());
       return;
     }
@@ -616,7 +625,7 @@ function useInlineFieldEditor({ initialValues = [], validate, onCommit, onEditin
       setBusy(false);
     }
   }
-  return { ref, hasValue, editing, busy, onInput, toggle };
+  return { ref, hasValue, editing, busy, onInput, onFieldInteraction, toggle };
 }
 
 function FieldEditButton({ editor, label, always = false }) {
@@ -656,7 +665,7 @@ function CardField({ field, typedLabel, typedField, error, errorId, cardNumberRe
   };
   const editor = useInlineFieldEditor({ validate: ([input]) => validate(input) });
   return (
-    <div ref={editor.ref} onInput={editor.onInput} className={styles.profileField}>
+    <div ref={editor.ref} onInput={editor.onInput} onPointerDown={editor.onFieldInteraction} onFocus={editor.onFieldInteraction} onClick={editor.onFieldInteraction} className={styles.profileField}>
       <div className={styles.fieldEditLine}>
         <label>
           <strong>{typedLabel}</strong>
@@ -861,7 +870,7 @@ function BirthDateField({ field, error, onError, onEdit, birthDateParts, initial
   });
 
   return (
-    <div ref={editor.ref} onInput={editor.onInput} className={styles.profileField} role="group" aria-label={field.label}>
+    <div ref={editor.ref} onInput={editor.onInput} onPointerDown={editor.onFieldInteraction} onFocus={editor.onFieldInteraction} onClick={editor.onFieldInteraction} className={styles.profileField} role="group" aria-label={field.label}>
       <div className={styles.birthDateRow}>
         <strong>{field.typedLabel}</strong>
         <span className={styles.birthDateParts}>
@@ -971,7 +980,7 @@ function ProfileField({ field, error, onError, onEdit, initialValues = [], histo
   }
 
   return (
-    <div ref={editor.ref} onInput={editor.onInput} className={styles.profileField}>
+    <div ref={editor.ref} onInput={editor.onInput} onPointerDown={editor.onFieldInteraction} onFocus={editor.onFieldInteraction} onClick={editor.onFieldInteraction} className={styles.profileField}>
       <div className={styles.fieldEditLine}>
       <label htmlFor={`${errorId}-${field.name}`}>
         <strong>{field.typedLabel}</strong>
