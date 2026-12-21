@@ -2289,10 +2289,28 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                   <div className={styles.composerTopRow}>
                     <div ref={commandEntryRef} className={styles.commandEntry}>
                       {appsExpanded ? (
-                        <input ref={appSearchRef} className={styles.appQueryInput} type="search" aria-label="Search apps" placeholder="Search apps" value={appQuery}
-                          onChange={event => setAppQuery(event.target.value)}
-                          onKeyDown={event => { if (event.key === "Enter" && !event.nativeEvent.isComposing) event.preventDefault(); }}
-                          autoComplete="off" spellCheck={false} />
+                        <>
+                          <div className={styles.appSearchField}>
+                            <input ref={appSearchRef} className={styles.appQueryInput} type="search" aria-label="Search apps" placeholder="Search apps" value={appQuery}
+                              onChange={event => setAppQuery(event.target.value)}
+                              onKeyDown={event => { if (event.key === "Enter" && !event.nativeEvent.isComposing) event.preventDefault(); }}
+                              autoComplete="off" spellCheck={false} />
+                            <span className={styles.appSearchPlaceholder} aria-hidden="true">
+                              Search apps
+                              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                                <circle cx="7" cy="7" r="4.5" />
+                                <path d="m10.3 10.3 3.2 3.2" />
+                              </svg>
+                            </span>
+                          </div>
+                          {appQuery.length > 0 && (
+                            <button type="button" className={styles.clearAppSearch}
+                              onMouseDown={event => event.preventDefault()}
+                              onClick={() => { setAppQuery(""); appSearchRef.current?.focus({ preventScroll: true }); }}>
+                              Clear
+                            </button>
+                          )}
+                        </>
                       ) : <>
                       <span className={styles.commandPrefix} data-active={commandFocused && (slashEntered || command.length > 0)} aria-hidden="true">/</span>
                       <div className={styles.commandField} data-command={command}>

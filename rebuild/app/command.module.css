@@ -412,6 +412,13 @@
   line-height: 28px;
 }
 
+.appSearchField {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  display: flex;
+}
+
 .appQueryInput {
   flex: 1;
   width: 100%;
@@ -427,7 +434,33 @@
   appearance: none;
   -webkit-appearance: none;
 }
-.appQueryInput::placeholder { color: var(--color-field-placeholder); opacity: 1; }
+.appQueryInput::placeholder { color: transparent; opacity: 0; }
+.appQueryInput::-webkit-search-cancel-button { display: none; }
+.appSearchPlaceholder {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  height: 28px;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  color: var(--color-field-placeholder);
+  pointer-events: none;
+}
+.appQueryInput:placeholder-shown + .appSearchPlaceholder { display: inline-flex; }
+.clearAppSearch {
+  flex: none;
+  height: 28px;
+  margin-inline-start: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-muted-text);
+  font: var(--weight-regular) var(--font-size-14) / 20px var(--font-geist-sans);
+  cursor: pointer;
+}
+.clearAppSearch:hover, .clearAppSearch:focus-visible { color: var(--color-text); }
 
 .commandPrefix {
   color: var(--color-field-placeholder);
