@@ -2278,13 +2278,6 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
               data-apps-state={appsState}
             >
               <form className={styles.panel} onSubmit={runCommand}>
-                {appsPinned && (
-                  <div ref={appsPanelRef} className={styles.appsDrawerClip} aria-hidden={!appsExpanded} inert={!appsExpanded}>
-                    <div id="cli-apps" className={styles.appsPanel} role="region" aria-label="Apps">
-                      <AppsBrowser query={appQuery} />
-                    </div>
-                  </div>
-                )}
                 <div className={styles.composerBody}>
                   <div className={styles.composerTopRow}>
                     <div ref={commandEntryRef} className={styles.commandEntry}>
@@ -2347,6 +2340,13 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                       </>}
                     </div>
                   </div>
+                  {appsPinned && (
+                    <div ref={appsPanelRef} className={styles.appsDrawerClip} aria-hidden={!appsExpanded} inert={!appsExpanded}>
+                      <div id="cli-apps" className={styles.appsPanel} role="region" aria-label="Apps">
+                        <AppsBrowser query={appQuery} />
+                      </div>
+                    </div>
+                  )}
                   <div className={styles.composerToolbar}>
                     <div className={styles.composerAccountActions}>
                       <button
