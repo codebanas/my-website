@@ -1618,23 +1618,17 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   }, []);
 
   useEffect(() => {
-    if (!menuOpen && !appsExpanded) return;
+    if (!menuOpen) return;
 
     function closeOnEscape(event) {
       if (event.key !== "Escape") return;
-      if (appsExpanded) {
-        setPanelRestHeight(measureRestingPanelHeight());
-        setAppsState("closing");
-        appsButtonRef.current?.focus({ preventScroll: true });
-      } else if (menuOpen) {
-        setMenuView(null);
-        (menuTriggerRef.current || menuButtonRef.current)?.focus({ preventScroll: true });
-      }
+      setMenuView(null);
+      (menuTriggerRef.current || menuButtonRef.current)?.focus({ preventScroll: true });
     }
 
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [menuOpen, appsExpanded]);
+  }, [menuOpen]);
 
   useEffect(() => {
     if (appsState !== "opening") return;
@@ -1687,13 +1681,9 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
 
   function closeApps() {
     if (appsState === "closed" || appsState === "closing") return;
-    setPanelRestHeight(measureRestingPanelHeight());
+    // The resting height was captured before opening; the search view has a different layout.
     setAppsState("closing");
-  }
-
-  function resetApps() {
-    setAppsState("closed");
-    setPanelRestHeight(null);
+    appsButtonRef.current?.focus({ preventScroll: true });
   }
 
   useEffect(() => () => clearTimeout(typingTimer.current), []);
@@ -1730,7 +1720,6 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     setPendingCommand("");
     setVaynOpen(false);
     setMenuView(null);
-    resetApps();
   }
 
   // Reserve enough scroll space for the last result to clear the glass overlay,
@@ -1826,7 +1815,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
 
   function runCommand(event) {
     event.preventDefault();
-    if (running) return;
+    if (running || appsExpanded) return;
     if (!command.trim()) {
       const entry = commandEntryRef.current;
       if (entry && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -1960,7 +1949,6 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
 
   function toggleMenu(event) {
     if (!menuOpen) menuTriggerRef.current = event.currentTarget;
-    resetApps();
     setVaynOpen(false);
     setMenuView(menuOpen ? null : "menu");
   }
@@ -2066,10 +2054,22 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                   className={styles.appsPanel}
                   role="region"
                   aria-label="Apps"
-                  hidden={!appsPinned}
-                />
+                  hidden={!appsExpanded}
+                >
+                  <input
+                    className={styles.appSearch}
+                    type="search"
+                    aria-label="Search apps"
+                    placeholder="Find an app"
+                    autoComplete="off"
+                    spellCheck={false}
+                    onKeyDown={event => {
+                      if (event.key === "Enter" && !event.nativeEvent.isComposing) event.preventDefault();
+                    }}
+                  />
+                </div>
                 <div ref={composerBodyRef} className={styles.composerBody}>
-                  <div className={styles.composerTopRow}>
+                  <div className={styles.composerTopRow} hidden={appsExpanded}>
                     <div ref={commandEntryRef} className={styles.commandEntry}>
                       <span className={styles.commandPrefix} data-active={commandFocused && (slashEntered || command.length > 0)} aria-hidden="true">/</span>
                       <div className={styles.commandField} data-command={command}>
@@ -2157,22 +2157,27 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                         aria-label="Apps menu"
                         aria-expanded={appsExpanded}
                         aria-controls="cli-apps"
-                        onClick={() => {
-                          if (appsExpanded) closeApps();
-                          else openApps();
-                        }}
+                        onClick={openApps}
                       >
                         <img src="/cli/apps.svg" width="20" height="20" alt="" />
                         <span>Apps</span>
                       </button>
                     </div>
                     <div className={styles.composerActions}>
+                      {appsExpanded ? (
+                        <button className={styles.closeApps} type="button" onClick={closeApps} aria-label="Close apps">
+                          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
+                            <path d="m4 4 8 8m0-8-8 8" />
+                          </svg>
+                        </button>
+                      ) : (
                       <button className={styles.submit} type="submit" aria-label={running ? "Loading command" : "Run command"} aria-busy={running} disabled={running}>
                         <svg className={styles.submitArrow} width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                           <path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
                         <img className={styles.submitSpinner} src="/cli/loading.svg" width="12" height="12" alt="" />
                       </button>
+                      )}
                     </div>
                   </div>
                 </div>
