@@ -1180,7 +1180,7 @@
 }
 .continueCommand:disabled { cursor: default; }
 
-.cliError,
+.cliError:global(.error-message),
 .commandScreen .cliError {
   margin-block-end: var(--error-message-gap);
   color: var(--color-subtle-text);
