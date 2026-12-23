@@ -58,7 +58,7 @@ export default function InventoryPanel({ onClose }) {
   }
 
   return (
-    <section id="inventory-panel" className={styles.inventoryPanel} role="region" aria-labelledby="inventory-heading"
+    <section id="inventory-panel" className={styles.inventoryPanel} role="region" aria-label={chosen ? `Inventory: ${chosen.label}` : "Inventory"}
       onKeyDown={event => {
         if (event.key === "Escape") {
           event.preventDefault();
@@ -67,13 +67,21 @@ export default function InventoryPanel({ onClose }) {
           else onClose();
         }
       }}>
-      <header className={styles.inventoryHeader}>
+      <header className={styles.inventoryHeader} data-search={!chosen}>
         {chosen && (
-          <button ref={backRef} className={styles.inventoryIconButton} type="button" aria-label="Back to filters" onClick={goBack}>
+          <button ref={backRef} className={styles.inventoryIconButton} type="button" aria-label="Back to inventory" onClick={goBack}>
             <span className={styles.inventoryBack}><Icon name="chevron" /></span>
           </button>
         )}
-        <h2 id="inventory-heading">{chosen ? chosen.label : "Filters"}</h2>
+        {chosen ? <h2>{chosen.label}</h2> : (
+          <div className={styles.inventorySearch}>
+            <input ref={searchRef} type="search" aria-label="Search inventory" placeholder="Search inventory"
+              value={query} autoComplete="off" onChange={event => setQuery(event.target.value)}
+              onKeyDown={event => { if (event.key === "Enter") event.preventDefault(); }} />
+            {query && <button className={styles.inventoryIconButton} type="button" aria-label="Clear inventory search"
+              onClick={() => { setQuery(""); searchRef.current?.focus(); }}><Icon name="close" /></button>}
+          </div>
+        )}
         <button ref={closeRef} className={styles.inventoryIconButton} type="button" aria-label="Close Inventory" onClick={onClose}>
           <Icon name="close" />
         </button>
@@ -107,14 +115,6 @@ export default function InventoryPanel({ onClose }) {
         </div>
       ) : (
         <div className={styles.inventoryContent}>
-          <div className={styles.inventorySearch}>
-            <input ref={searchRef} type="search" aria-label="Search attributes" placeholder="Search attributes..."
-              value={query} autoComplete="off" onChange={event => setQuery(event.target.value)}
-              onKeyDown={event => { if (event.key === "Enter") event.preventDefault(); }} />
-            {query ? <button className={styles.inventoryIconButton} type="button" aria-label="Clear attribute search"
-              onClick={() => { setQuery(""); searchRef.current?.focus(); }}><Icon name="close" /></button> : <Icon name="search" />}
-          </div>
-          <div className={styles.inventorySectionLabel}>User attributes</div>
           <ul className={styles.inventoryRows} aria-label="User attributes">
             {visible.map(attribute => {
               const count = (criteria[attribute.id] ?? []).length;

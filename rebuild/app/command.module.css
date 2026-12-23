@@ -1643,6 +1643,11 @@
   border-bottom: var(--surface-border);
   gap: 8px;
 }
+.inventoryHeader[data-search="true"] {
+  padding: 24px 12px 24px 20px;
+  border-bottom: 0;
+  align-items: center;
+}
 .inventoryHeader h2 {
   flex: 1;
   min-width: 0;
@@ -1691,17 +1696,13 @@
   scrollbar-width: none;
 }
 .inventoryContent::-webkit-scrollbar, .inventoryDetail::-webkit-scrollbar { display: none; }
+.inventoryContent { padding-top: 0; }
 .inventorySearch {
   display: flex;
+  flex: 1;
+  min-width: 0;
   align-items: center;
   gap: 8px;
-  min-height: 36px;
-  box-sizing: border-box;
-  padding: 0 8px 0 12px;
-  margin: 0 4px 8px;
-  border: 1px solid var(--color-control-border);
-  border-radius: 8px;
-  color: var(--color-subtle-text);
 }
 .inventorySearch input, .inventoryValueInput {
   flex: 1;
@@ -1713,11 +1714,21 @@
   outline: none;
   font: inherit;
 }
-.inventorySearch input::-webkit-search-cancel-button { display: none; }
-.inventorySearch:focus-within {
-  border-color: var(--neutral-border-strong);
-  box-shadow: 0 0 0 1px var(--neutral-focus);
+.inventorySearch input {
+  padding: 0;
+  min-height: 32px;
+  font-size: var(--font-size-28);
+  font-weight: var(--weight-regular);
+  letter-spacing: -.02em;
+  line-height: 32px;
+  appearance: none;
+  -webkit-appearance: none;
 }
+.inventorySearch input::placeholder {
+  color: var(--color-field-placeholder);
+  opacity: 1;
+}
+.inventorySearch input::-webkit-search-cancel-button { display: none; }
 .inventorySectionLabel {
   display: block;
   margin: 0;
