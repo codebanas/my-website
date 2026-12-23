@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-23 — Inventory empty state and disclosure correction
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/inventory-panel.js`, `rebuild/app/command.module.css`, `rebuild/public/cli/inventory/empty.svg`, removed `rebuild/public/cli/inventory/delete-key-label.svg`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** `4cc8f5769f5d4d69e5d08caf78a32769a1ca9541`
+- **Summary:** Remove visible Delete control and unused asset, preserve physical Delete scoped to search. Hide only Ask Vayn placeholder when searching, restore on clear/close. Correct disclosure arrow to up when collapsed and down when expanded. Display supplied original 80px-square empty artwork centered above No matching attributes with 12px gap, 16px top/side and 24px bottom padding. Preview and production READY. Live desktop verified both rotations, absence of key, artwork rendered/loaded at 80px, placeholder opacity 0 while searching and 1 after physical Delete, and restored seven rows. Mobile not independently tested; no backend changes.
+
 ## 2026-12-23 — Inventory disclosure and Delete key
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/home-page.js`, `rebuild/app/inventory-panel.js`, `rebuild/app/command.module.css`, `rebuild/public/cli/inventory/delete-key-label.svg`, `TASKS.md`, `CHANGELOG.md`
