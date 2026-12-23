@@ -10,12 +10,14 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-- [ ] **Vayn phonetic intent recognition** — *ChatGPT* — local phonetic, safety, and regression checks passed; production verification pending.
+*None currently in progress.*
 
 ## Pending Tasks
 *None currently pending.*
 
 ## Completed Tasks
+- [x] **Vayn phonetic intent recognition** — *ChatGPT* (2026-12-23) — Commit: `7920778f425ad80e1f39934f78844c8cd5c6ea92`
+  - Production READY; live `Kriat n akount` opened `/getstarted` and displayed the first/last name fields. No form submitted. Canonical phonetic normalization and privacy regression checks passed. Existing workflow, UI, and free plan preserved.
 - [x] **Vayn V2 production inference verification** — *ChatGPT* (2026-12-23) — Commit: `8a23a9ab5487f0bded4c01215991844aad681400`
   - Production deployment READY. Live submission of `Cret n acc` opened `/getstarted` after disabling extended reasoning. Local V1 cannot resolve this phrase, so the live result verifies the Gemma fallback. No account data submitted. 45 phrase, 18 workflow and provider mock checks passed. Free plan retained.
 - [x] **Vayn V2 — Gemma 4 cloud-assisted intent recognition** — *ChatGPT* (2026-12-23) — Commit: `932fe3bf2f498421ecb1eddb331a430e933e17bf`
