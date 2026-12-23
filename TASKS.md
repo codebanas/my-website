@@ -13,14 +13,16 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 *None currently in progress.*
 
 ## Pending Tasks
-- [ ] **Merge shared AI team workflow rules into `AGENTS.md`** — *Unassigned*
-  - Preserve existing `AGENTS.md` contents (`SHA: 27def8d8e9478f2e61ae5371c04c04d2d2a26b57`) and append the ChatGPT / Gemini / Antigravity shared-team workflow, Codebanas design system rules, and safety/branching standards.
-- [ ] **Optional cleanup in `codebanas/Codebanas-App`** — *Unassigned*
-  - Remove or leave the `CHANGELOG.md` and `TASKS.md` files created during initial setup (commit `b12c1c2535192adb3951ae9903f12229dabc3d91`) if you only want shared memory tracked on `my-website`.
+*None currently pending.*
 
 ## Completed Tasks
+- [x] **Merge shared AI team workflow rules into `AGENTS.md`** — *ChatGPT* (2026-12-22) — Commit: `1169238ce79bb9c70a9b9410a6e26db34870731f`
+  - Preserved all existing website rules verbatim and appended cross-agent synchronization, task coordination, branching, verification, security, and reporting instructions. No website code or design was changed.
+- [x] **Retain mobile app shared-memory files** — *User / ChatGPT* (2026-12-22)
+  - Leave `codebanas/Codebanas-App` documentation intact for future mobile development; do not mix its rules with this website.
 - [x] **Initialize shared project memory (`CHANGELOG.md` and `TASKS.md`) on `codebanas/my-website`** — *Gemini* (2026-12-22)
   - Created `CHANGELOG.md` and `TASKS.md` in the repository root without modifying website code or overwriting `AGENTS.md`.
 
 ## Known Issues & Notes
-- `AGENTS.md` already exists in the repository root (`SHA: 27def8d8e9478f2e61ae5371c04c04d2d2a26b57`), but its full text body was not returned by the GitHub MCP `get_file_contents` tool in Gemini's session. It was intentionally left untouched to avoid overwriting existing instructions.
+- Gemini initially could not read the full `AGENTS.md`. ChatGPT subsequently retrieved it and completed the workflow merge without removing existing preferences.
+- All three agents must read the latest shared files to stay synchronized; private chat sessions and uncommitted work are not automatically shared.
