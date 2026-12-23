@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-23 — Inventory 128px monochrome outline
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/inventory-panel.js`, `rebuild/app/command.module.css`, `rebuild/public/cli/inventory/empty.svg`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** `0f9f46ae9681821f39c46098db88ad347ae3d6c7`
+- **Summary:** Preserve all 27 original path geometries; use internal luminance mask so 14 original black shapes are transparent cutouts. Render as a 128px square decorative CSS mask with background var(--color-text), no separate hardcoded visible color, cache-busted URL. Preserve spacing and search motion. Locally rendered in Inkscape at 128px and verified alpha transparency and visual outline on panel color. Merged into main. Preview and production GitHub Vercel checks failed due account build rate limit; no new deployment or live/mobile verification. No plan changes. AI team should pull main, deploy when capacity returns and verify live before reporting completion.
+
 ## 2026-12-23 — Inventory search motion
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/inventory-panel.js`, `rebuild/app/command.module.css`, `TASKS.md`, `CHANGELOG.md`
