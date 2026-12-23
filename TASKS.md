@@ -10,7 +10,7 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-*None currently in progress.*
+- [ ] **Inventory search motion** — *ChatGPT* — `chatgpt/inventory-search-motion`: animate empty composer collapse and restoration, smooth result-height changes, preserve drafts and reduced-motion preference.
 
 ## Pending Tasks
 *None currently pending.*
