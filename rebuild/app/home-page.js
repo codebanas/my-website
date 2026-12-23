@@ -1813,6 +1813,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
       }
       return;
     }
+    setInventoryOpen(false);
     setMenuView(null);
     setHasSubmitted(true);
     stopTyping();
@@ -2082,8 +2083,15 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
         ) : <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} />}
           <section ref={commandPanelRef} className={styles.composer} aria-label="Codebanas Vayn">
             <div className={styles.panelAnchor}>
-              <form className={styles.panel} data-inventory-open={inventoryOpen} onSubmit={inventoryOpen ? event => event.preventDefault() : runCommand}>
-                {inventoryOpen ? <InventoryPanel onClose={closeInventory} /> : <div className={styles.composerBody}>
+              <form className={styles.panel} data-inventory-open={inventoryOpen} onSubmit={runCommand}
+                onKeyDown={event => {
+                  if (inventoryOpen && event.key === "Escape" && !event.defaultPrevented) {
+                    event.preventDefault();
+                    closeInventory();
+                  }
+                }}>
+                {inventoryOpen && <InventoryPanel onClose={closeInventory} />}
+                <div className={styles.composerBody}>
                   <div className={styles.composerTopRow}>
                     <div ref={commandEntryRef} className={styles.commandEntry}>
                       <div className={styles.commandField} data-command={command}>
@@ -2124,11 +2132,12 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                             setMenuView(null);
                             submitCommand("/p-e");
                           } else {
+                            setInventoryOpen(false);
                             openAccountMode("login");
                           }
                         }}
                       >{signedIn && profileCode ? <ProfileCodeBadge code={profileCode} compact /> : signedIn ? "Profile" : "Sign in"}</button>
-                      <button ref={inventoryButtonRef} className={styles.appsButton} type="button" aria-expanded={false} onClick={openInventory}>
+                      <button ref={inventoryButtonRef} className={styles.appsButton} type="button" aria-expanded={inventoryOpen} aria-controls={inventoryOpen ? "inventory-panel" : undefined} onClick={inventoryOpen ? closeInventory : openInventory}>
                         <span className={styles.appsIcon} aria-hidden="true" />
                         <span>Inventory</span>
                       </button>
@@ -2142,7 +2151,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                       </button>
                     </div>
                   </div>
-                </div>}
+                </div>
               </form>
             </div>
             {!signedIn && !menuOpen && !showResults && <p className={styles.codeAvailability}>
