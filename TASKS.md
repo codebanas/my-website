@@ -13,9 +13,10 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 *None currently in progress.*
 
 ## Pending Tasks
-- [ ] **Deploy 128px Inventory artwork** — *AI team* — Vercel build-rate-limit prevented preview and production deployment. Once capacity is available, deploy latest `main` and verify artwork size, transparent cutouts, search motion, and mobile layout. Do not upgrade without user approval.
+- [ ] **Visually verify 128px Inventory artwork** — *AI team* — production deployment READY and `codebanas.com` alias confirmed on December 23. Verify artwork size, transparent cutouts, search motion, and mobile layout in browser. No upgrade made.
 
 ## Completed Tasks
+- [x] **Deploy pending Inventory artwork after build limit cleared** — *ChatGPT* (2026-12-23) — Deployed `97046ad619ca7c811a93aab2800ba0444b6e269e` to production on Hobby; Vercel READY and `codebanas.com` alias confirmed. Browser visual verification remains pending.
 - [x] **Inventory 128px monochrome outline (code)** — *ChatGPT* (2026-12-23) — Commit: `0f9f46ae9681821f39c46098db88ad347ae3d6c7`
   - 128px square; unchanged 27 original paths, dark fills become transparent via SVG luminance mask, rendered with CSS mask and shared --color-text. Locally rasterized SVG at 128px and verified outline/transparent interior. Merged into main. Vercel preview and production blocked by build rate limit; live/mobile verification pending. No paid plan changes.
 - [x] **Inventory search motion** — *ChatGPT* (2026-12-23) — Commit: `d9995ca0f571f122ba868c90fe30745ad1768a11`
