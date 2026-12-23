@@ -20,3 +20,25 @@
 - Use `--color-text` (`#F5F5F5`) as the shared text color. Body text, command labels, and pricing labels use 16px regular. Headings use the shared 16px size at semibold. Command labels and `/monthly` use 60% opacity. Preserve error typography and color.
 
 - Follow a strict 4px layout grid for all Codebanas designs: use multiples of 4px (0, 4, 8, 12, 16, 20, 24, 28, 32, etc.) for padding, margins, gaps, fixed component sizes and corner radii. Preserve intentional typography sizes, proportional artwork, 1px borders, focus indicators, optical alignment, responsive/fluid sizing and fully rounded pills; these are not layout-grid violations. Before implementing future design requests that conflict with the 4px grid, tell the user the proposed value is off-grid and suggest the nearest suitable grid value. Do not silently introduce off-grid layout values.
+
+## Shared AI development workflow (ChatGPT, Gemini, Antigravity)
+
+Scope: this repository (`codebanas/my-website`) is the Next.js website; keep the separate `codebanas/Codebanas-App` mobile project and its instructions separate. GitHub is the shared source of truth for this website, not any one assistant's chat history. Preserve the project preferences above and use existing tokens and components; do not import conflicting mobile design rules.
+
+### Before starting work
+- Check the current branch, latest remote commits, working tree status and any uncommitted work. Synchronize with the latest changes without discarding local work, forcing a push or resetting others' changes. If repository access or synchronization is unavailable, stop and explain the blocker rather than assuming the latest state.
+- Read `AGENTS.md`, `CHANGELOG.md`, and `TASKS.md` from the current repository. Inspect the relevant implementation and recent changes before editing.
+- Check ongoing tasks, open work and affected files for overlap. Record the task, responsible AI, scope and branch in `TASKS.md` when starting work; coordinate or report conflicts instead of overwriting another agent's work.
+- Use a separate branch (and an isolated worktree when available) for simultaneous coding tasks. Reconcile against the latest upstream before merging; never merge another agent's work without appropriate authorization.
+
+### While working
+- Preserve approved designs, existing behavior and shared Codebanas design rules. Do not revert other agents' changes without authorization. Reuse shared components and tokens and avoid duplicate implementations or unnecessary dependencies.
+- Keep changes scoped to the task. Protect secrets, credentials and personal data; never put them in repository memory files, logs or commits. Use least privilege and appropriate development/test environments for database or deployment changes.
+- When encountering a conflict, unclear requirement, or risky production change, report it instead of silently overriding project state. Do not bypass safeguards.
+
+### After completing work
+- Run relevant tests and validation; review the resulting diff, including design rules, before committing. Report any verification that could not be performed.
+- Update `TASKS.md` with completed, pending, ongoing or blocked status, responsible AI, and next steps. Update `CHANGELOG.md` with the date, responsible AI, affected files, summary and commit reference (a follow-up or relevant code commit reference if a changelog commit cannot reference itself).
+- When the user establishes a new permanent website preference, append or carefully merge it into `AGENTS.md` without removing unrelated rules.
+- Commit and push authorized changes under the existing project preference above; do not bypass branch protection or publish unapproved changes. Verify deployment when applicable and report what changed, what was tested, and unresolved issues.
+- These shared files are the cross-agent project memory. Read their current versions when resuming work; private chats and uncommitted changes are not automatically synchronized. Do not claim access, synchronization, tests, or deployment success unless actually verified.
