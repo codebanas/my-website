@@ -10,12 +10,14 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-- **Vayn-only interface and Inventory label** — *ChatGPT* — Branch: `chatgpt/vayn-only`; scope: homepage, intro/typing interaction, remove concept Apps catalog and adapt intent routing.
+*None currently in progress.*
 
 ## Pending Tasks
 *None currently pending.*
 
 ## Completed Tasks
+- [x] **Vayn-only interface and Inventory label** — *ChatGPT* (2026-12-22) — Commit: `f165843e7ce8b3d937abafbc1a248b13b2e99bb8`
+  - Removed the mode switch and concept-app catalog, moved the account/Inventory controls to the left, introduced the two-second greeting and legacy heading states, and made submissions switch immediately to results. Inventory is a placeholder availability notice, not a mock catalog. 45 phrase and 18 workflow checks passed; Vercel preview READY.
 - [x] **Vayn V1 — local intent classifier** — *ChatGPT* — Commit: `36b202fb0d681a52076ae8d048b1efd7b12b0feb`
   - Trained an original linear model on 830 synthetic examples; 45 phrase regression tests and 13 workflow checks passed. Preview build READY. Vayn mode resolves five CLI command categories and Apps, defers uncertain requests, and preserves explicit commands, access checks, confirmation and form validation. No external AI API or new data storage. Browser end-to-end verification remains to be checked independently.
 - [x] **Reduce browser tab favicon logo size** — *ChatGPT* (2026-12-22) — Commit: `99b7bf4f5dd6401a1ea77f948468e5e62de0f876`
