@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-23 — Gemma production inference follow-up
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/vayn-ai/gemma-server.mjs`, `evaluate-cloud.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** `c9c4f92bcff8ea4cbbd69971915ff510072a2795`
+- **Summary:** First production test of "Cret n acc" returned clarification. Disable extended reasoning using documented Gemma settings, allow up to 64 completion tokens, and log only fixed failure categories and HTTP status (no input, credentials or provider body). Local 45 phrase, 18 workflow and provider mock checks passed; live retest pending.
+
 ## 2026-12-23 — Vayn V2 cloud-assisted intent recognition
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/home-page.js`, `rebuild/app/vayn-ai/cloud-intent.mjs`, `gemma-server.mjs`, `evaluate-cloud.mjs`, `rebuild/app/api/vayn/intent/route.js`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`

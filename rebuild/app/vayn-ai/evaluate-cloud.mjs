@@ -30,7 +30,8 @@ const fetcher = async (url, options) => {
   const body = JSON.parse(options.body);
   assert.equal(body.messages[1].content, "cret n acc");
   assert.equal(body.store, false);
-  assert.equal(body.max_completion_tokens, 24);
+  assert.equal(body.max_completion_tokens, 64);
+  assert.deepEqual(body.chat_template_kwargs, { enable_thinking: false });
   return Response.json({ success:true, result:{ choices:[{message:{content:"signup"}}] } });
 };
 assert.equal(await classifyWithGemma(sample,{accountId,apiToken,fetcher}),"signup");
