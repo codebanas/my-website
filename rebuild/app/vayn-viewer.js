@@ -32,7 +32,7 @@ function colorWithOpacity(hex, percent) {
   return hex + Math.round(percent * 2.55).toString(16).padStart(2, "0");
 }
 
-export default function VaynViewer({ active, panelRef, canRise, closing, onClose, lighting }) {
+export default function VaynViewer({ active, panelRef, canRise, closing, lighting }) {
   const overlayRef = useRef(null);
   const faceRef = useRef(null);
   const poseRef = useRef({ pitch: 0, yaw: 0, blink: 0, spin: 0 });
@@ -118,15 +118,6 @@ export default function VaynViewer({ active, panelRef, canRise, closing, onClose
       viewport?.removeEventListener("scroll", schedulePlacement);
     };
   }, [panelRef, active, canRise]);
-
-  useEffect(() => {
-    if (!active) return;
-    function escape(event) {
-      if (event.key === "Escape" && !event.defaultPrevented) onClose();
-    }
-    window.addEventListener("keydown", escape);
-    return () => window.removeEventListener("keydown", escape);
-  }, [active, onClose]);
 
   useEffect(() => {
     const form = panelRef.current?.querySelector("form");
