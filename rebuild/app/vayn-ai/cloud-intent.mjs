@@ -25,6 +25,6 @@ export function cloudIntentResult(label) {
 
 export function mayUseCloud(input, local, context = {}) {
   return local.kind === "clarify" && ["uncertain", "outside-scope"].includes(local.reason) &&
-    !context.pendingConfirmation && !context.unfinishedWorkflow && !context.canContinue &&
+    !context.pendingConfirmation &&
     cloudIntentText(input) !== null;
 }
