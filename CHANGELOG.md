@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-23 — Vayn phonetic intent recognition
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/vayn-ai/cloud-intent.mjs`, `evaluate-cloud.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** `0f226424e5314b3bf7425c99a69eeb7fd72f59f1`
+- **Summary:** Add conservative, unambiguous phonetic matching against an approved action vocabulary before sending cloud requests. Canonicalize unknown spellings locally; never transmit unmatched tokens. Recheck safety filters on canonical text. Added synthetic pronunciation/spelling and sensitive/out-of-scope regression fixtures; 45 phrase, 18 workflow and provider mock tests passed. No UI, credential, workflow or billing changes. Production retest pending.
+
 ## 2026-12-23 — Gemma production inference follow-up
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/vayn-ai/gemma-server.mjs`, `evaluate-cloud.mjs`, `TASKS.md`, `CHANGELOG.md`
