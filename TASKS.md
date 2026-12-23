@@ -10,13 +10,14 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-- [ ] **Reduce browser tab favicon logo size** — *ChatGPT* — Branch: `chatgpt/favicon-tab-size`
-  - Increase transparent padding in the light, dark, and automatic favicon SVGs, preserving the original mark and colors; update theme favicon cache version. Gemini's requested change was not present on GitHub at task start.
+*None currently in progress.*
 
 ## Pending Tasks
 *None currently pending.*
 
 ## Completed Tasks
+- [x] **Reduce browser tab favicon logo size** — *ChatGPT* (2026-12-22) — Commit: `99b7bf4f5dd6401a1ea77f948468e5e62de0f876`
+  - Reduced the logo's canvas coverage from about 89% to 80% in all three favicon SVGs, keeping paths and colors unchanged. Versioned both theme URLs to refresh browser caches. Verified exact remote asset contents; production deployment verification follows.
 - [x] **Merge shared AI team workflow rules into `AGENTS.md`** — *ChatGPT* (2026-12-22) — Commit: `1169238ce79bb9c70a9b9410a6e26db34870731f`
   - Preserved all existing website rules verbatim and appended cross-agent synchronization, task coordination, branching, verification, security, and reporting instructions. No website code or design was changed.
 - [x] **Retain mobile app shared-memory files** — *User / ChatGPT* (2026-12-22)
