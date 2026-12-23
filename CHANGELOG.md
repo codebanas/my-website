@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-23 — Inventory above composer controls
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/home-page.js`, `rebuild/app/command.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** `e516989572adf6ffe3eb0c8a19d519703a876315`
+- **Summary:** Inventory expands above the original composer body on the same surface instead of replacing it. Preserves draft and bottom controls, adds Inventory toggle and active highlight; command submission or sign-in closes the panel. Search and detail logic remain unchanged. Preview and production READY. Live desktop confirmed identical message/Inventory/submit coordinates, draft retention, search, and toggle closure. Mobile not independently tested. No backend changes.
+
 ## 2026-12-23 — Inventory search heading
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/inventory-panel.js`, `rebuild/app/command.module.css`, `TASKS.md`, `CHANGELOG.md`
