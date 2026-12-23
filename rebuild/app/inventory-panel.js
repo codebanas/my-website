@@ -77,7 +77,7 @@ export default function InventoryPanel({ onClose }) {
   }
 
   return (
-    <section id="inventory-panel" className={styles.inventoryPanel} role="region" aria-label={chosen ? `Inventory: ${chosen.label}` : "Inventory"}
+    <section id="inventory-panel" className={styles.inventoryPanel} data-search-active={!chosen && query.length > 0} role="region" aria-label={chosen ? `Inventory: ${chosen.label}` : "Inventory"}
       onKeyDown={event => {
         if (event.key === "Escape") {
           event.preventDefault();
@@ -97,10 +97,6 @@ export default function InventoryPanel({ onClose }) {
             <input ref={searchRef} type="search" aria-label="Search inventory" placeholder="Search inventory"
               value={query} autoComplete="off" onChange={event => setQuery(event.target.value)}
               onKeyDown={handleSearchKey} />
-            {query && <button className={styles.inventoryClearKey} type="button" aria-label="Clear inventory search"
-              aria-keyshortcuts="Delete" title="Clear search (Delete)" onClick={clearSearch} onKeyDown={handleSearchKey}>
-              <span aria-hidden="true" />
-            </button>}
           </div>
         )}
       </header>
@@ -148,7 +144,12 @@ export default function InventoryPanel({ onClose }) {
               </li>;
             })}
           </ul>
-          {visible.length === 0 && <p className={styles.inventoryNote} role="status">No matching attributes.</p>}
+          {visible.length === 0 && (
+            <div className={styles.inventoryEmpty} role="status">
+              <img src="/cli/inventory/empty.svg" width="80" height="80" alt="" />
+              <p>No matching attributes.</p>
+            </div>
+          )}
         </div>
       )}
     </section>

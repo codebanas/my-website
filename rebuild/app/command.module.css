@@ -1630,10 +1630,10 @@
   background: currentColor;
   -webkit-mask: url("/cli/inventory/chevron.svg") center / contain no-repeat;
   mask: url("/cli/inventory/chevron.svg") center / contain no-repeat;
-  transform: rotate(90deg);
+  transform: rotate(-90deg);
 }
 .appsButton[aria-expanded="true"] .inventoryToggleChevron {
-  transform: rotate(-90deg);
+  transform: rotate(90deg);
 }
 .dock[data-welcome="true"][data-inventory="true"] {
   --vayn-welcome-space: 0px;
@@ -1661,7 +1661,7 @@
   gap: 8px;
 }
 .inventoryHeader[data-search="true"] {
-  padding: 24px 12px 24px 20px;
+  padding: 24px 20px;
   border-bottom: 0;
   align-items: center;
 }
@@ -1714,6 +1714,25 @@
 }
 .inventoryContent::-webkit-scrollbar, .inventoryDetail::-webkit-scrollbar { display: none; }
 .inventoryContent { padding-top: 0; }
+.panel:has(.inventoryPanel[data-search-active="true"]) .input::placeholder {
+  opacity: 0;
+}
+.inventoryEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 16px 24px;
+  text-align: center;
+  color: var(--color-subtle-text);
+}
+.inventoryEmpty img {
+  display: block;
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+}
+.inventoryEmpty p { margin: 0; }
 .inventorySearch {
   display: flex;
   flex: 1;
@@ -1746,40 +1765,6 @@
   opacity: 1;
 }
 .inventorySearch input::-webkit-search-cancel-button { display: none; }
-.inventoryClearKey {
-  flex: none;
-  display: grid;
-  place-items: stretch;
-  box-sizing: border-box;
-  height: 28px;
-  width: auto;
-  aspect-ratio: 146 / 88;
-  padding: 0;
-  border: 1px solid var(--neutral-border-strong);
-  border-radius: 4px;
-  background: var(--color-surface-control);
-  box-shadow: inset 0 -2px 0 var(--dark);
-  color: var(--color-text);
-  cursor: pointer;
-}
-.inventoryClearKey > span {
-  display: block;
-  background: currentColor;
-  -webkit-mask: url("/cli/inventory/delete-key-label.svg") center / 100% 100% no-repeat;
-  mask: url("/cli/inventory/delete-key-label.svg") center / 100% 100% no-repeat;
-}
-@media (hover: hover) and (pointer: fine) {
-  .inventoryClearKey:hover { background: var(--color-surface-hover); }
-}
-.inventoryClearKey:active {
-  background: var(--color-surface-pressed);
-  box-shadow: inset 0 1px 0 var(--dark);
-  transform: translateY(1px);
-}
-.inventoryClearKey:focus-visible {
-  outline: 2px solid var(--color-text);
-  outline-offset: 2px;
-}
 .inventorySectionLabel {
   display: block;
   margin: 0;
