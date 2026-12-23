@@ -10,7 +10,7 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-*None currently in progress.*
+- [ ] **Vayn V2 production inference verification** — *ChatGPT* — branch `chatgpt/vayn-gemma-reliability`; first live test returned clarification; adjust model settings and re-test.
 
 ## Pending Tasks
 *None currently pending.*
