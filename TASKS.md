@@ -10,7 +10,7 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-*None currently in progress.*
+- [ ] **Inventory search heading** — *ChatGPT* — `chatgpt/inventory-search-heading`: remove redundant labels and boxed search; retain filtering, close, and row behavior.
 
 ## Pending Tasks
 *None currently pending.*
