@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-22 — Vayn-only interface and Inventory
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/home-page.js`, `rebuild/app/vayn-viewer.js`, `rebuild/app/vayn-ai/*`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** `f165843e7ce8b3d937abafbc1a248b13b2e99bb8` (homepage), `8b9f021e8c0b5d2419e6f79268a458c9928ce03b` (intent routing)
+- **Summary:** Vayn is the only mode; removed the CLI switch and illustrative Apps screen, renamed the control Inventory and kept availability feedback until real inventory is built. Reused intro/ready/typing headings, introduced a two-second greeting, and moved directly to the results layout on submissions. Existing explicit commands, authentication, approvals and forms remain intact. 45 phrase and 18 workflow checks passed; preview build READY.
+
 ## 2026-12-22 — Vayn V1 browser-local AI
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/vayn-ai/*`, `rebuild/app/home-page.js`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`
