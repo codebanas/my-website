@@ -7,7 +7,7 @@ const labels = Object.freeze({
   payment: "/addpayment",
   plans: "/plans",
   help: "/help",
-  apps: "apps",
+  apps: "inventory",
 });
 const unknown = (reason = "uncertain") => ({ kind: "clarify", reason });
 const normalize = text => String(text ?? "").toLowerCase().trim().replace(/[’']/g, "");
@@ -82,12 +82,13 @@ export function resolveVaynIntent(input, context = {}) {
   }
   // Do not classify explicit confirmations, transactions or requests for private data.
   if (/^(?:yes|no|y|n)$|\b(?:pay|send money|transfer|balance|claim|withdraw|refund|private data)\b/.test(text)) return unknown();
+  if (/^(?:(?:open|show|view|browse)(?: me)?(?: the| my)? )?inventory$/.test(text)) return context.unfinishedWorkflow ? unknown("finish-flow") : {kind:"inventory"};
   if (!isInScope(text)) return unknown("outside-scope");
   const predictions = predictIntent(text);
   const best = predictions[0], second = predictions[1];
   if (!best || best.intent === "unknown" || best.score < 0.50 || best.score - (second?.score ?? 0) < 0.27) return unknown();
   if (!Object.hasOwn(labels, best.intent)) return unknown();
-  if (best.intent === "apps") return context.unfinishedWorkflow ? unknown("finish-flow") : {kind:"apps"};
+  if (best.intent === "apps") return context.unfinishedWorkflow ? unknown("finish-flow") : {kind:"inventory"};
   return { kind:"command", command:labels[best.intent] };
 }
 
@@ -95,6 +96,7 @@ export function resolveVaynIntent(input, context = {}) {
 // Natural language cannot synthesize confirmations or privileged commands.
 export function resolveVaynSubmission(input, context = {}) {
   const text = String(input ?? "").trim();
+  if (/^\/(?:inventory|apps)$/i.test(text)) return context.pendingConfirmation ? unknown("confirmation") : context.unfinishedWorkflow ? unknown("finish-flow") : {kind:"inventory"};
   if (/^\/[a-z][a-z0-9_-]*(\([a-z][a-z0-9_-]*\))?$/i.test(text)) {
     return {kind:"command", command:text.toLowerCase()};
   }
