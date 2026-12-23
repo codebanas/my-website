@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import styles from "./command.module.css";
 
 const attributes = [
@@ -24,6 +24,8 @@ export default function InventoryPanel({ onClose }) {
   const [value, setValue] = useState("");
   const backRef = useRef(null);
   const searchRef = useRef(null);
+  const contentRef = useRef(null);
+  const resultsRef = useRef(null);
   const rowRefs = useRef({});
   const restoreRow = useRef(null);
   const chosen = attributes.find(attribute => attribute.id === selected);
@@ -42,6 +44,22 @@ export default function InventoryPanel({ onClose }) {
       rowRefs.current[attributes[0].id]?.focus({ preventScroll: true });
     }
   }, [selected]);
+
+  // Measure the natural result height independently of the scrolling viewport.
+  // Explicit heights allow filtering and clearing to animate without guessing
+  // row sizes, including when narrow screens wrap labels.
+  useLayoutEffect(() => {
+    const content = contentRef.current;
+    const results = resultsRef.current;
+    if (!content || !results) return;
+    const measure = () => {
+      content.style.setProperty("--inventory-results-height", `${results.offsetHeight}px`);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(results);
+    return () => observer.disconnect();
+  }, [selected, visible.length]);
 
   function clearSearch() {
     setQuery("");
@@ -128,28 +146,30 @@ export default function InventoryPanel({ onClose }) {
           <p className={styles.inventoryNote}>Inventory data isn’t connected yet. Filter values stay in this panel until you close it.</p>
         </div>
       ) : (
-        <div className={styles.inventoryContent}>
-          <ul className={styles.inventoryRows} aria-label="User attributes">
-            {visible.map(attribute => {
-              const count = (criteria[attribute.id] ?? []).length;
-              return <li key={attribute.id}>
-                <button ref={element => { rowRefs.current[attribute.id] = element; }} className={styles.inventoryRow}
-                  type="button" onClick={() => { setValue(""); setSelected(attribute.id); }}
-                  aria-label={count ? `${attribute.label}, ${count} selected` : attribute.label}>
-                  <Icon name={attribute.id} />
-                  <span className={styles.inventoryRowLabel}>{attribute.label}</span>
-                  {count > 0 && <span className={styles.inventoryCount} aria-hidden="true">{count}</span>}
-                  <Icon name="chevron" />
-                </button>
-              </li>;
-            })}
-          </ul>
-          {visible.length === 0 && (
-            <div className={styles.inventoryEmpty} role="status">
-              <img src="/cli/inventory/empty.svg" width="80" height="80" alt="" />
-              <p>No matching attributes.</p>
-            </div>
-          )}
+        <div ref={contentRef} className={styles.inventoryContent}>
+          <div ref={resultsRef} className={styles.inventoryResults}>
+            <ul className={styles.inventoryRows} aria-label="User attributes">
+              {visible.map(attribute => {
+                const count = (criteria[attribute.id] ?? []).length;
+                return <li key={attribute.id}>
+                  <button ref={element => { rowRefs.current[attribute.id] = element; }} className={styles.inventoryRow}
+                    type="button" onClick={() => { setValue(""); setSelected(attribute.id); }}
+                    aria-label={count ? `${attribute.label}, ${count} selected` : attribute.label}>
+                    <Icon name={attribute.id} />
+                    <span className={styles.inventoryRowLabel}>{attribute.label}</span>
+                    {count > 0 && <span className={styles.inventoryCount} aria-hidden="true">{count}</span>}
+                    <Icon name="chevron" />
+                  </button>
+                </li>;
+              })}
+            </ul>
+            {visible.length === 0 && (
+              <div className={styles.inventoryEmpty} role="status">
+                <img src="/cli/inventory/empty.svg" width="80" height="80" alt="" />
+                <p>No matching attributes.</p>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </section>
