@@ -10,12 +10,14 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-- [ ] **Inventory 128px monochrome outline** — *ChatGPT* — `chatgpt/inventory-outline-art`: make empty illustration pure shared white with transparent cutouts, 128px.
+*None currently in progress.*
 
 ## Pending Tasks
-*None currently pending.*
+- [ ] **Deploy 128px Inventory artwork** — *AI team* — Vercel build-rate-limit prevented preview and production deployment. Once capacity is available, deploy latest `main` and verify artwork size, transparent cutouts, search motion, and mobile layout. Do not upgrade without user approval.
 
 ## Completed Tasks
+- [x] **Inventory 128px monochrome outline (code)** — *ChatGPT* (2026-12-23) — Commit: `0f9f46ae9681821f39c46098db88ad347ae3d6c7`
+  - 128px square; unchanged 27 original paths, dark fills become transparent via SVG luminance mask, rendered with CSS mask and shared --color-text. Locally rasterized SVG at 128px and verified outline/transparent interior. Merged into main. Vercel preview and production blocked by build rate limit; live/mobile verification pending. No paid plan changes.
 - [x] **Inventory search motion** — *ChatGPT* (2026-12-23) — Commit: `d9995ca0f571f122ba868c90fe30745ad1768a11`
   - Empty Ask Vayn row and 28px gap collapse/fade during search and restore smoothly on clear; existing drafts remain visible. Natural result height measured with ResizeObserver and animated over 240ms; toolbar remains fixed. Reduced-motion support. Preview and production READY. Live desktop measured intermediate frame and 28→0→28px row/gap, fade 1→0→1, results 264→48→264px and unchanged toolbar Y=826; checked draft retained, empty art message and all seven rows restored. Mobile not independently tested. No backend changes.
 - [x] **Inventory search empty state and chevron correction** — *ChatGPT* (2026-12-23) — Commit: `4cc8f5769f5d4d69e5d08caf78a32769a1ca9541`
