@@ -8,6 +8,7 @@ import { gsap } from "gsap";
 import Navigation from "./navigation";
 import AccountSheet, { AccountPreviewControls, ProfileCodeBadge, signOutAccount, useAccount } from "./account-sheet";
 import styles from "./command.module.css";
+import InventoryPanel from "./inventory-panel";
 import SegmentedFields from "./segmented-fields";
 import { formatErrorMessage } from "./error-message";
 import { lightingDefaults, LightingSettings } from "./vayn-lighting";
@@ -1363,6 +1364,15 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [vaynInitialized, setVaynInitialized] = useState(false);
   const [command, setCommand] = useState("");
+  const [inventoryOpen, setInventoryOpen] = useState(false);
+  const inventoryButtonRef = useRef(null);
+  const restoreInventoryFocus = useRef(false);
+  useEffect(() => {
+    if (!inventoryOpen && restoreInventoryFocus.current) {
+      restoreInventoryFocus.current = false;
+      inventoryButtonRef.current?.focus({ preventScroll: true });
+    }
+  }, [inventoryOpen]);
   const commandEntryRef = useRef(null);
   const [commandFocused, setCommandFocused] = useState(false);
   const [commandTyping, setCommandTyping] = useState(false);
@@ -1651,13 +1661,21 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   }, [menuOpen]);
 
   function openInventory() {
-     if (running || pendingCommand) return;
-     setMenuView(null);
-     setHasSubmitted(true);
-     appendResult({ notice: activeResult?.requiresCompletion && !activeResult.finished
-      ? "Finish your current command before opening Inventory."
-       : "Inventory is not available yet." });
-   }
+    if (running || commandRequest.current || pendingCommand) return;
+    setMenuView(null);
+    if (activeResult?.requiresCompletion && !activeResult.finished) {
+      appendResult({ notice: "Finish your current command before opening Inventory." });
+      return;
+    }
+    stopTyping();
+    setCommandFocused(false);
+    setInventoryOpen(true);
+  }
+
+  function closeInventory() {
+    restoreInventoryFocus.current = true;
+    setInventoryOpen(false);
+  }
 
 
   useEffect(() => () => clearTimeout(typingTimer.current), []);
@@ -1686,6 +1704,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     setActiveResultId(null);
     setPendingCommand("");
     setHasSubmitted(false);
+    setInventoryOpen(false);
     setMenuView(null);
   }
 
@@ -1858,6 +1877,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   async function submitCommand(value) {
     const normalized = value.trim().replace(/^\//, "").toLowerCase();
     if (!normalized || commandRequest.current) return;
+    setInventoryOpen(false);
     setMenuView(null);
     setHasSubmitted(true);
     stopTyping();
@@ -1959,6 +1979,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
 
   function toggleMenu(event) {
     if (!menuOpen) menuTriggerRef.current = event.currentTarget;
+    setInventoryOpen(false);
     setMenuView(menuOpen ? null : "menu");
   }
 
@@ -1985,7 +2006,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
         <span />
       </div>
       <main ref={dockRef} className={styles.dock} data-welcome={!showResults && !menuOpen} data-vayn={showVayn}
-        data-menu-open={menuOpen} data-results={showResults && !menuOpen}
+        data-menu-open={menuOpen} data-results={showResults && !menuOpen} data-inventory={inventoryOpen}
         data-command-screen={results.some(result => Boolean(result.definition)) || Boolean(pendingCommand)}>
         <section id="cli-menu" className={styles.menu} aria-labelledby="cli-menu-heading" hidden={!menuOpen}>
             <h2 id="cli-menu-heading">Menu</h2>
@@ -2061,8 +2082,8 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
         ) : <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} />}
           <section ref={commandPanelRef} className={styles.composer} aria-label="Codebanas Vayn">
             <div className={styles.panelAnchor}>
-              <form className={styles.panel} onSubmit={runCommand}>
-                <div className={styles.composerBody}>
+              <form className={styles.panel} data-inventory-open={inventoryOpen} onSubmit={inventoryOpen ? event => event.preventDefault() : runCommand}>
+                {inventoryOpen ? <InventoryPanel onClose={closeInventory} /> : <div className={styles.composerBody}>
                   <div className={styles.composerTopRow}>
                     <div ref={commandEntryRef} className={styles.commandEntry}>
                       <div className={styles.commandField} data-command={command}>
@@ -2107,7 +2128,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                           }
                         }}
                       >{signedIn && profileCode ? <ProfileCodeBadge code={profileCode} compact /> : signedIn ? "Profile" : "Sign in"}</button>
-                      <button className={styles.appsButton} type="button" onClick={openInventory}>
+                      <button ref={inventoryButtonRef} className={styles.appsButton} type="button" aria-expanded={false} onClick={openInventory}>
                         <span className={styles.appsIcon} aria-hidden="true" />
                         <span>Inventory</span>
                       </button>
@@ -2121,7 +2142,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                       </button>
                     </div>
                   </div>
-                </div>
+                </div>}
               </form>
             </div>
             {!signedIn && !menuOpen && !showResults && <p className={styles.codeAvailability}>
