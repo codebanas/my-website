@@ -16,7 +16,7 @@ import { resolveVaynSubmission } from "./vayn-ai/intent-engine.mjs";
 
 const VaynViewer = dynamic(() => import("./vayn-viewer"), { ssr: false });
 
-const menuItems = ["CLI pricing", "What’s a CLI?", "Contact", "Legal"];
+const menuItems = ["Pricing", "What’s Vayn?", "Contact", "Legal"];
 const welcomeMessage = "Hello, what’s for today?";
 const readyMessage = "I'm ready";
 const typingMessage = "Typing...";
@@ -52,304 +52,55 @@ function capitalizeFirstLetter(event) {
   }
 }
 
-// Illustrative concepts until the real app catalog is connected.
-const appPreviews = [
-  { id: "orbit", name: "Orbit", tone: "blue", category: "Productivity", publisher: "Codebanas" },
-  { id: "bloom", name: "Bloom", tone: "green", category: "Lifestyle", publisher: "Codebanas" },
-  { id: "relay", name: "Relay", tone: "yellow", category: "Automation", publisher: "Codebanas" },
-  { id: "prism", name: "Prism", tone: "lilac", category: "Design", publisher: "Codebanas" },
-  { id: "ripple", name: "Ripple", tone: "coral", category: "Communication", publisher: "Codebanas" },
-  { id: "flux", name: "Flux", tone: "teal", category: "Workflow", publisher: "Codebanas" },
-  { id: "loom", name: "Loom", tone: "periwinkle", category: "Creative tools", publisher: "Codebanas" },
-  { id: "sol", name: "Sol", tone: "amber", category: "Daily planning", publisher: "Codebanas" },
-  { id: "atlas", name: "Atlas", tone: "white", category: "Discovery", publisher: "Codebanas" },
-  { id: "pulse", name: "Pulse", tone: "coral", category: "Analytics", publisher: "Codebanas" },
-  { id: "nexus", name: "Nexus", tone: "blue", category: "Workspace", publisher: "Codebanas" },
-  { id: "drift", name: "Drift", tone: "teal", category: "Focus", publisher: "Codebanas" },
-  { id: "halo", name: "Halo", tone: "lilac", category: "Personal tools", publisher: "Codebanas" },
-  { id: "echo", name: "Echo", tone: "periwinkle", category: "Audio", publisher: "Codebanas" },
-  { id: "grove", name: "Grove", tone: "green", category: "Organization", publisher: "Codebanas" },
-  { id: "spark", name: "Spark", tone: "yellow", category: "Ideas", publisher: "Codebanas" },
-];
-
-function AppPreviewMark({ id }) {
-  const marks = {
-    orbit: <>
-      <circle cx="48" cy="48" r="20" fill="currentColor" />
-      <ellipse cx="48" cy="48" rx="42" ry="19" transform="rotate(-40 48 48)" fill="none" stroke="currentColor" strokeWidth="5" />
-      <circle cx="77" cy="23" r="6" fill="currentColor" />
-    </>,
-    bloom: <>
-      {[0, 90, 180, 270].map(rotation => <path key={rotation} d="M48 48C14 48 11 13 31 13c17 0 23 19 17 35Z" fill="currentColor" transform={`rotate(${rotation} 48 48)`} />)}
-      <circle cx="48" cy="48" r="6" fill="var(--app-tile-fill)" />
-    </>,
-    relay: <>
-      <path d="M22 15h32L38 45h24L43 81H11l20-36H8Z" fill="currentColor" />
-      <path d="M66 15h22L72 45h16L68 81H47l21-39H50Z" fill="currentColor" opacity=".55" />
-    </>,
-    prism: <>
-      <path d="M48 9 84 75 48 60 12 75Z" fill="currentColor" />
-      <path d="M48 9v51L12 75Z" fill="var(--app-tile-fill)" opacity=".35" />
-      <path d="M48 66 84 81 48 88 12 81Z" fill="currentColor" opacity=".55" />
-    </>,
-    ripple: <>
-      {[12, 25, 38].map(radius => <circle key={radius} cx="48" cy="48" r={radius} fill="none" stroke="currentColor" strokeWidth="6" />)}
-      <circle cx="48" cy="48" r="3" fill="currentColor" />
-    </>,
-    flux: <>
-      <path d="M10 59c0-19 14-32 29-32 13 0 20 7 26 17 5 8 8 10 15 10h6v15h-7c-14 0-24-8-31-21-3-6-6-7-10-7-8 0-13 7-13 18v10H10Z" fill="currentColor" />
-      <path d="M86 37c0 19-14 32-29 32-13 0-20-7-26-17-5-8-8-10-15-10h-6V27h7c14 0 24 8 31 21 3 6 6 7 10 7 8 0 13-7 13-18V27h15Z" fill="currentColor" opacity=".55" />
-    </>,
-    loom: <>
-      {[0, 1, 2].map(n => <rect key={n} x={16 + n * 23} y="14" width="18" height="68" rx="9" fill="currentColor" opacity={1 - n * .18} transform="rotate(35 48 48)" />)}
-      {[0, 1, 2].map(n => <rect key={n} x={16 + n * 23} y="14" width="18" height="68" rx="9" fill="currentColor" opacity={.64 - n * .1} transform="rotate(-35 48 48)" />)}
-    </>,
-    sol: <>
-      <circle cx="48" cy="48" r="16" fill="currentColor" />
-      {Array.from({ length: 12 }, (_, n) => <rect key={n} x="45" y="6" width="6" height="17" rx="3" fill="currentColor" transform={`rotate(${n * 30} 48 48)`} />)}
-    </>,
-    atlas: <><circle cx="48" cy="48" r="35" fill="none" stroke="currentColor" strokeWidth="6"/><ellipse cx="48" cy="48" rx="16" ry="35" fill="none" stroke="currentColor" strokeWidth="5"/><path d="M15 48h66M22 30h52M22 66h52" stroke="currentColor" strokeWidth="5" fill="none"/></>,
-    pulse: <path d="M9 48h20l10-24 16 49 10-25h22" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round"/>,
-    nexus: <><path d="M18 18h60v60H18zM18 18l60 60M78 18 18 78" fill="none" stroke="currentColor" strokeWidth="6"/>{[[18,18],[78,18],[18,78],[78,78],[48,48]].map(([x,y])=><circle key={x+"-"+y} cx={x} cy={y} r="9" fill="currentColor"/>)}</>,
-    drift: <>{[24,48,72].map((y,i)=><path key={y} d={`M9 ${y} Q30 ${y-17} 48 ${y} T87 ${y}`} fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" opacity={1-i*.2}/>)}</>,
-    halo: <><ellipse cx="48" cy="48" rx="38" ry="22" transform="rotate(-35 48 48)" fill="none" stroke="currentColor" strokeWidth="7"/><circle cx="48" cy="48" r="19" fill="currentColor" opacity=".65"/></>,
-    echo: <>{[15,27,39].map((r,i)=><path key={r} d={`M34 ${48-r} A${r} ${r} 0 0 1 34 ${48+r}`} fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" opacity={1-i*.18}/>)}<circle cx="30" cy="48" r="8" fill="currentColor"/></>,
-    grove: <><path d="M48 12 18 54h17L16 78h64L61 54h17Z" fill="currentColor"/><path d="M48 60v24" stroke="currentColor" strokeWidth="7" strokeLinecap="round"/></>,
-    spark: <path d="M48 6 57 36 88 48 57 60 48 90 39 60 8 48 39 36Z" fill="currentColor"/>,
-  };
-  return <svg width="42" height="42" viewBox="0 0 96 96" fill="none" aria-hidden="true">{marks[id]}</svg>;
-}
-
-function AppsBrowser({ query, catalogRef }) {
-  const [openedMenu, setOpenedMenu] = useState(null);
-  const [copyFeedback, setCopyFeedback] = useState("");
-  const [allAppsExpanded, setAllAppsExpanded] = useState(false);
-  const filter = query.trim().toLowerCase();
-  const matchesQuery = app => app.name.toLowerCase().includes(filter);
-  // Filter the entire catalog first, never just the initially visible rows.
-  const apps = appPreviews.filter(matchesQuery);
-  const initialAppCount = 4;
-
-  useEffect(() => {
-    setOpenedMenu(null);
-    setCopyFeedback("");
-  }, [query]);
-
-  useEffect(() => {
-    if (!openedMenu) return;
-    function dismissMenu(event) {
-      if (!event.target.closest?.("[data-app-actions]")) setOpenedMenu(null);
-    }
-    function onEscape(event) {
-      if (event.key === "Escape") setOpenedMenu(null);
-    }
-    document.addEventListener("pointerdown", dismissMenu);
-    document.addEventListener("keydown", onEscape);
-    return () => {
-      document.removeEventListener("pointerdown", dismissMenu);
-      document.removeEventListener("keydown", onEscape);
-    };
-  }, [openedMenu]);
-
-  async function copyAppName(name) {
-    try {
-      await navigator.clipboard.writeText(name);
-      setCopyFeedback("Copied");
-    } catch {
-      setCopyFeedback("Could not copy");
-    }
-  }
-  // Preview grouping until real app usage data is available.
-  const mostlyUsed = appPreviews.slice(0, 3).filter(matchesQuery);
-
-  function renderRows(id, entries) {
-    return entries.map(app => {
-            const rowId = id + "-" + app.id;
-            const menuOpen = openedMenu === rowId;
-            return (
-              <li key={app.id} className={styles.appListRow}>
-                <div className={styles.appArtwork} data-tone={app.tone} aria-hidden="true">
-                  <AppPreviewMark id={app.id} />
-                </div>
-                <div className={styles.appRowDetails}>
-                  <div className={styles.appNameLine}>
-                    <span className={styles.appName}>{app.name}</span>
-                    <span className={styles.appConceptMark} role="img" aria-label="Concept app" title="Concept app">
-                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                        <path d="M8 1.75 10.2 5.8 14.25 8 10.2 10.2 8 14.25 5.8 10.2 1.75 8 5.8 5.8 8 1.75Z" stroke="currentColor" strokeWidth="1.35" strokeLinejoin="round"/>
-                      </svg>
-                    </span>
-                  </div>
-                  <span className={styles.appMetadata}>{app.category}<span aria-hidden="true"> · </span>By {app.publisher}</span>
-                </div>
-                <div className={styles.appRowActions} data-app-actions>
-                  <button type="button" className={styles.appMoreButton} aria-label={`More options for ${app.name}`} aria-expanded={menuOpen} aria-controls={rowId + "-options"} onClick={() => {
-                    setCopyFeedback("");
-                    setOpenedMenu(menuOpen ? null : rowId);
-                  }}>
-                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                      <circle cx="5" cy="10" r="1.35"/><circle cx="10" cy="10" r="1.35"/><circle cx="15" cy="10" r="1.35"/>
-                    </svg>
-                  </button>
-                  {menuOpen && <div id={rowId + "-options"} className={styles.appOptions} role="group" aria-label={app.name + " options"}>
-                    <button type="button" onClick={() => void copyAppName(app.name)}>{copyFeedback || "Copy app name"}</button>
-                  </div>}
-                </div>
-              </li>
-            );
-    });
-  }
-
-  function renderGroup(title, id, entries, compact = false) {
-    const canExpand = compact && !filter && entries.length > initialAppCount;
-    const visible = canExpand ? entries.slice(0, initialAppCount) : entries;
-    const remaining = canExpand ? entries.slice(initialAppCount) : [];
-    const remainingNames = remaining.slice(0, 3).map(app => app.name).join(", ");
-    const extraCount = Math.max(0, remaining.length - 3);
-    return (
-      <section className={styles.appListGroup} aria-labelledby={id}>
-        <h2 id={id}>{title}</h2>
-        <ul className={styles.appList}>{renderRows(id, visible)}</ul>
-        {canExpand && <>
-          <button type="button" className={styles.appListDisclosure}
-            aria-expanded={allAppsExpanded} aria-controls={id + "-remaining"}
-            onClick={() => { setOpenedMenu(null); setAllAppsExpanded(expanded => !expanded); }}>
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="m6 4 4 4-4 4"/>
-            </svg>
-            <span>{allAppsExpanded ? "Show fewer apps" : `More apps: ${remainingNames}${extraCount ? ` and ${extraCount} more` : ""}`}</span>
-          </button>
-          <ul id={id + "-remaining"} className={styles.appList} hidden={!allAppsExpanded}>
-            {allAppsExpanded && renderRows(id, remaining)}
-          </ul>
-        </>}
-      </section>
-    );
-  }
-
-  return (
-    <div id="cli-apps" ref={catalogRef} className={styles.appsCatalog} role="region" aria-label="Apps">
-      {mostlyUsed.length > 0 && renderGroup("Mostly used", "apps-mostly-used", mostlyUsed)}
-      {apps.length > 0 && renderGroup("All apps", "apps-all", apps, true)}
-    </div>
-  );
-}
-
-function WelcomeHeading({ commandActive, isTyping, vaynOpen, onWelcomeErased }) {
+function WelcomeHeading({ commandActive, isTyping }) {
+  const [introduced, setIntroduced] = useState(false);
   const textRef = useRef(null);
-  const animationRef = useRef(null);
-  const eraseRef = useRef(null);
 
-  useLayoutEffect(() => {
-    const text = textRef.current;
-    const flickerFrames = Array(4).fill(welcomeMessage);
-    const eraseFrames = Array.from({ length: welcomeMessage.length - 1 }, (_, frame) => welcomeMessage.slice(0, -(frame + 1)));
-    const scrambleFrames = [...flickerFrames, ...eraseFrames];
-    const readyFrames = Array.from({ length: readyMessage.length + 1 }, (_, length) => readyMessage.slice(0, length));
-    const frames = [welcomeMessage, ...scrambleFrames, ...readyFrames];
-    const position = { frame: 0 };
-
-    const animation = gsap.to(position, {
-      paused: true,
-      frame: frames.length - 1,
-      duration: 0.28,
-      ease: "none",
-      onStart: () => {
-        scrambleFrames.forEach((frame, index) => {
-          frames[index + 1] = frame.replace(/[a-z]/gi, () => gsap.utils.random(scrambleLetters));
-        });
-      },
-      onUpdate: () => {
-        const frame = frames[Math.round(position.frame)];
-        if (text.textContent !== frame) text.textContent = frame;
-      },
-    });
-    animationRef.current = animation;
-    return () => animation.kill();
+  useEffect(() => {
+    const timer = window.setTimeout(() => setIntroduced(true), 2000);
+    return () => window.clearTimeout(timer);
   }, []);
 
+  const headingMessage = commandActive ? readyMessage : introduced ? welcomeMessage : "Hello, I’m Vayn";
   useLayoutEffect(() => {
-    const animation = animationRef.current;
+    const text = textRef.current;
+    const previous = text.textContent;
+    if (previous === headingMessage) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      animation.pause().progress(commandActive ? 1 : 0);
-    } else if (commandActive) {
-      animation.play();
-    } else if (animation.progress() > 0) {
-      animation.reverse();
-    } else {
-      animation.pause();
-    }
-  }, [commandActive]);
-
-  const headingMessage = commandActive ? readyMessage : welcomeMessage;
-
-  useLayoutEffect(() => {
-    if (!vaynOpen) return;
-    const target = eraseRef.current;
-    const message = isTyping ? typingMessage : textRef.current.textContent;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      onWelcomeErased(true);
+      text.textContent = headingMessage;
       return;
     }
-    target.textContent = message;
-    const position = { length: message.length };
-    const erase = gsap.to(position, {
-      length: 0,
-      duration: .18,
+    const scramble = Array.from({ length: 4 }, () =>
+      previous.replace(/[a-z]/gi, () => gsap.utils.random(scrambleLetters)));
+    const erase = Array.from({ length: previous.length }, (_, i) => previous.slice(0, -(i + 1)));
+    const reveal = Array.from({ length: headingMessage.length }, (_, i) => headingMessage.slice(0, i + 1));
+    const frames = [previous, ...scramble, ...erase, ...reveal];
+    const position = { frame: 0 };
+    const animation = gsap.to(position, {
+      frame: frames.length - 1,
+      duration: .28,
       ease: "none",
-      onUpdate: () => { target.textContent = message.slice(0, Math.round(position.length)); },
-      onComplete: () => onWelcomeErased(true),
+      onUpdate: () => { text.textContent = frames[Math.round(position.frame)]; },
+      onComplete: () => { text.textContent = headingMessage; },
     });
-    return () => erase.kill();
-  }, [vaynOpen, onWelcomeErased]); // Capture the visible heading when Vayn opens.
+    return () => animation.kill();
+  }, [headingMessage]);
 
   return (
-    <h1 id="welcome-heading" aria-hidden={vaynOpen} aria-label={isTyping ? typingMessage : headingMessage}>
+    <h1 id="welcome-heading" aria-label={isTyping ? typingMessage : headingMessage}>
       <span className={styles.headingPlaceholder} aria-hidden="true">{welcomeMessage}</span>
-      <span className={styles.headingText} ref={textRef} aria-hidden="true" hidden={isTyping || vaynOpen}>{welcomeMessage}</span>
-      {vaynOpen && <span className={styles.headingText} ref={eraseRef} aria-hidden="true" />}
-      {isTyping && !vaynOpen && (
-        <span className={styles.headingText} aria-hidden="true">
-          Typing<span className={styles.typingDots}>...</span>
-        </span>
-      )}
+      <span className={styles.headingText} ref={textRef} aria-hidden="true" hidden={isTyping}>Hello, I’m Vayn</span>
+      {isTyping && <span className={styles.headingText} aria-hidden="true">
+        Typing<span className={styles.typingDots}>...</span>
+      </span>}
     </h1>
   );
 }
 
-function VaynHeading({ closing }) {
-  const text = useRef(null);
-  useLayoutEffect(() => {
-    if (!closing) return;
-    const target = text.current;
-    const greeting = "Hi, I’m Vayn.";
-    const position = { length: greeting.length };
-    const erase = gsap.to(position, {
-      length: 0,
-      duration: .18,
-      ease: "none",
-      onUpdate: () => { target.textContent = greeting.slice(0, Math.round(position.length)); },
-    });
-    return () => {
-      erase.kill();
-      target.textContent = greeting;
-    };
-  }, [closing]);
-
-  return (
-    <h1 id="welcome-heading" aria-label="Hi, I’m Vayn.">
-      <span className={styles.headingPlaceholder} aria-hidden="true">Hi, I’m Vayn.</span>
-      <span ref={text} className={styles.headingText} aria-hidden="true">Hi, I’m Vayn.</span>
-    </h1>
-  );
-}
-
-function Welcome({ commandActive, isTyping, vaynOpen, vaynClosing, welcomeErased, onWelcomeErased }) {
+function Welcome({ commandActive, isTyping }) {
   return (
     <section className={styles.welcome} aria-labelledby="welcome-heading">
-      {vaynOpen && welcomeErased
-        ? <VaynHeading closing={vaynClosing} />
-        : <WelcomeHeading commandActive={commandActive} isTyping={isTyping} vaynOpen={vaynOpen} onWelcomeErased={onWelcomeErased} />}
+      <WelcomeHeading commandActive={commandActive} isTyping={isTyping} />
     </section>
   );
 }
@@ -1608,25 +1359,11 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   const [dismissedAuthError, setDismissedAuthError] = useState(false);
   const [menuView, setMenuView] = useState(null);
   const menuOpen = menuView !== null;
-  const [appsExpanded, setAppsExpanded] = useState(false);
-  const [appQuery, setAppQuery] = useState("");
-  const [appSearchOpen, setAppSearchOpen] = useState(false);
-  const appSearchRef = useRef(null);
-  const appSearchButtonRef = useRef(null);
-  const appsBoxRef = useRef(null);
-  const appsButtonRef = useRef(null);
-  const appsCatalogRef = useRef(null);
-  const previousResultsScroll = useRef(null);
-  const restoredResultsScroll = useRef(false);
-  const [vaynOpen, setVaynOpen] = useState(false);
+  const [hasSubmitted, setHasSubmitted] = useState(false);
   const [vaynInitialized, setVaynInitialized] = useState(false);
-  const [vaynClosing, setVaynClosing] = useState(false);
-  const [welcomeErased, setWelcomeErased] = useState(false);
-  const aiButtonRef = useRef(null);
   const [command, setCommand] = useState("");
   const commandEntryRef = useRef(null);
   const [commandFocused, setCommandFocused] = useState(false);
-  const [slashEntered, setSlashEntered] = useState(false);
   const [commandTyping, setCommandTyping] = useState(false);
   const [results, setResults] = useState([]);
   const [activeResultId, setActiveResultId] = useState(null);
@@ -1912,59 +1649,15 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [menuOpen]);
 
-  function openApps() {
-    if (menuOpen) setMenuView(null);
-    if (resultsRef.current) previousResultsScroll.current = getResultsScroller(resultsRef.current).scrollTop;
-    else previousResultsScroll.current = null;
-    setAppQuery("");
-    setAppSearchOpen(false);
-    setAppsExpanded(true);
-  }
+  function openInventory() {
+     if (running || pendingCommand) return;
+     setMenuView(null);
+     setHasSubmitted(true);
+     appendResult({ notice: activeResult?.requiresCompletion && !activeResult.finished
+      ? "Finish your current command before opening Inventory."
+       : "Inventory is not available yet." });
+   }
 
-  const closeApps = useCallback((restoreFocus = true) => {
-    if (!appsExpanded) return;
-    setAppSearchOpen(false);
-    setAppQuery("");
-    setAppsExpanded(false);
-    if (restoreFocus) requestAnimationFrame(() => appsButtonRef.current?.focus({ preventScroll: true }));
-  }, [appsExpanded]);
-
-  useLayoutEffect(() => {
-    const region = resultsRef.current;
-    if (appsExpanded && region) {
-      getResultsScroller(region).scrollTo({ top: 0, behavior: "instant" });
-    } else if (previousResultsScroll.current !== null) {
-      if (region) {
-        getResultsScroller(region).scrollTo({ top: previousResultsScroll.current, behavior: "instant" });
-        restoredResultsScroll.current = true;
-      }
-      previousResultsScroll.current = null;
-    }
-  }, [appsExpanded]);
-
-  useEffect(() => {
-    if (!appsExpanded) return;
-    function closeOnOutsideClick(event) {
-      const path = event.composedPath();
-      if (appsBoxRef.current && !path.includes(appsBoxRef.current) &&
-          !path.includes(appsCatalogRef.current)) {
-        closeApps(false);
-      }
-    }
-    window.addEventListener("click", closeOnOutsideClick, true);
-    return () => window.removeEventListener("click", closeOnOutsideClick, true);
-  }, [appsExpanded, closeApps]);
-
-  function openAppSearch() {
-    flushSync(() => setAppSearchOpen(true));
-    appSearchRef.current?.focus({ preventScroll: true });
-  }
-
-  function closeAppSearch() {
-    setAppQuery("");
-    setAppSearchOpen(false);
-    requestAnimationFrame(() => appSearchButtonRef.current?.focus({ preventScroll: true }));
-  }
 
   useEffect(() => () => clearTimeout(typingTimer.current), []);
 
@@ -1974,13 +1667,6 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   }
 
   function updateCommand(event) {
-    const input = event.currentTarget;
-    if (!vaynOpen && !event.nativeEvent.isComposing && input.value.includes("/")) {
-      const cursor = input.value.slice(0, input.selectionStart).replaceAll("/", "").length;
-      input.value = input.value.replaceAll("/", "");
-      input.setSelectionRange(cursor, cursor);
-      setSlashEntered(true);
-    }
     capitalizeFirstLetter(event);
     setCommand(event.currentTarget.value);
     setCommandTyping(true);
@@ -1998,7 +1684,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     setResults([]);
     setActiveResultId(null);
     setPendingCommand("");
-    setVaynOpen(false);
+    setHasSubmitted(false);
     setMenuView(null);
   }
 
@@ -2036,11 +1722,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   useLayoutEffect(() => {
     const resultsRegion = resultsRef.current;
     const panel = commandPanelRef.current;
-    if (appsExpanded || (!results.length && !pendingCommand) || !resultsRegion || !panel) return;
-    if (restoredResultsScroll.current) {
-      restoredResultsScroll.current = false;
-      return;
-    }
+    if ((!results.length && !pendingCommand) || !resultsRegion || !panel) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
@@ -2095,11 +1777,11 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
       window.removeEventListener("touchmove", stopFollowing);
       resultsRegion.removeEventListener("command-suggestions-rest", stopFollowing);
     };
-  }, [results.length, pendingCommand, appsExpanded]);
+   }, [results.length, pendingCommand]);
 
   function runCommand(event) {
     event.preventDefault();
-    if (running || appsExpanded) return;
+    if (running) return;
     if (!command.trim()) {
       const entry = commandEntryRef.current;
       if (entry && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -2111,10 +1793,9 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
       }
       return;
     }
-    if (!vaynOpen) {
-      void submitCommand(command);
-      return;
-    }
+    setMenuView(null);
+    setHasSubmitted(true);
+    stopTyping();
     const intent = resolveVaynSubmission(command, {
       pendingConfirmation: Boolean(pendingCommand),
       canContinue: Boolean(definition && activeResult && !activeResult.finished &&
@@ -2126,10 +1807,8 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
       return;
     }
     setCommand("");
-    setSlashEntered(false);
-    stopTyping();
-    if (intent.kind === "apps") {
-      openApps();
+    if (intent.kind === "inventory") {
+       openInventory();
       return;
     }
     if (intent.reason === "confirmation") {
@@ -2140,13 +1819,15 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     appendResult({ notice: intent.reason === "no-active-form"
       ? "There isn’t an active form to continue."
       : intent.reason === "finish-flow"
-      ? "Finish your current command before opening Apps."
-      : "I can help with Codebanas accounts, profiles, payment methods, plans, commands and apps. Try rephrasing your request." });
+       ? "Finish your current command before opening Inventory."
+      : "I can help with Codebanas accounts, profiles, payment methods, plans, commands and inventory. Try rephrasing your request." });
   }
 
   async function submitCommand(value) {
     const normalized = value.trim().replace(/^\//, "").toLowerCase();
     if (!normalized || commandRequest.current) return;
+    setMenuView(null);
+    setHasSubmitted(true);
     stopTyping();
     let currentCopy = copy;
     if (!copy.errorPrefix) { try { currentCopy = await refreshCliCopy(); } catch { appendResult({ error: "Command registry unavailable. Try again." }); return; } }
@@ -2237,33 +1918,15 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
 
   const commandActive = commandFocused || command.length > 0;
   const hasCommandOutput = results.length > 0;
-  const showResults = hasCommandOutput || running || appsExpanded;
-  const showVayn = (vaynOpen || vaynClosing) && !menuOpen && !showResults;
+  const showResults = hasSubmitted || hasCommandOutput || running;
+  const showVayn = !menuOpen && !showResults;
 
-  useEffect(() => {
+   useEffect(() => {
     if (showVayn) setVaynInitialized(true);
   }, [showVayn]);
 
-  useEffect(() => {
-    if (!vaynClosing) return;
-    if (menuOpen || showResults) {
-      setVaynClosing(false);
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      setVaynClosing(false);
-      setWelcomeErased(false);
-    }, 320);
-    return () => window.clearTimeout(timer);
-  }, [vaynClosing, menuOpen, showResults]);
-
-  useEffect(() => {
-    if (showResults) setWelcomeErased(false);
-  }, [showResults]);
-
   function toggleMenu(event) {
     if (!menuOpen) menuTriggerRef.current = event.currentTarget;
-    setVaynOpen(false);
     setMenuView(menuOpen ? null : "menu");
   }
 
@@ -2279,12 +1942,8 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
           active={showVayn}
           panelRef={commandPanelRef}
           lighting={lighting}
-          canRise={welcomeErased}
-          closing={vaynClosing}
-          onClose={() => {
-            setVaynOpen(false);
-            aiButtonRef.current?.focus({ preventScroll: true });
-          }}
+          canRise={showVayn}
+          closing={false}
         />
       )}
       <div ref={refreshIndicatorRef} className={styles.refreshIndicator} data-state="idle" role="status" aria-live="polite">
@@ -2323,7 +1982,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
               setPendingCommand("");
             }
           }} className={styles.results} role="region" aria-label="Command results">
-            <div className={styles.resultContent} hidden={appsExpanded}>
+             <div className={styles.resultContent}>
             {results.map(result => {
               if (result.error) return <CliError key={result.id} text={result.error} />;
               if (result.notice) {
@@ -2359,41 +2018,32 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
               </section>
             )}
             </div>
-            {appsExpanded && <AppsBrowser query={appQuery} catalogRef={appsCatalogRef} />}
           </div>
-        ) : <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} vaynOpen={showVayn} vaynClosing={vaynClosing} welcomeErased={welcomeErased} onWelcomeErased={setWelcomeErased} />}
-          <section ref={commandPanelRef} className={styles.composer} aria-label="Codebanas CLI">
+        ) : <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} />}
+          <section ref={commandPanelRef} className={styles.composer} aria-label="Codebanas Vayn">
             <div className={styles.panelAnchor}>
-              <form ref={appsBoxRef} className={styles.panel} onSubmit={runCommand}>
+              <form className={styles.panel} onSubmit={runCommand}>
                 <div className={styles.composerBody}>
                   <div className={styles.composerTopRow}>
                     <div ref={commandEntryRef} className={styles.commandEntry}>
-                      <span className={styles.commandPrefix} data-active={commandFocused && (slashEntered || command.length > 0)} aria-hidden="true">{vaynOpen ? "" : "/"}</span>
                       <div className={styles.commandField} data-command={command}>
                         <textarea
                           className={styles.input}
-                          aria-label={vaynOpen ? "Ask Vayn about Codebanas" : "Type command"}
-                          placeholder={vaynOpen ? "Ask Vayn" : "Type command"}
+                          aria-label="Ask Vayn about Codebanas"
+                          placeholder="Ask Vayn"
                           rows={1}
                           value={command}
                           onChange={updateCommand}
                           onCompositionEnd={updateCommand}
                           onKeyDown={event => {
-                            if (!vaynOpen && event.key === "/" && !event.nativeEvent.isComposing &&
-                                !event.ctrlKey && !event.metaKey && !event.altKey) {
-                              event.preventDefault();
-                              setSlashEntered(true);
-                              return;
-                            }
                             if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
                               event.preventDefault();
                               event.currentTarget.form.requestSubmit();
                             }
                           }}
-                          onFocus={() => { if (appsExpanded) closeApps(false); setCommandFocused(true); }}
+                          onFocus={() => setCommandFocused(true)}
                           onBlur={() => {
                             setCommandFocused(false);
-                            setSlashEntered(false);
                             stopTyping();
                           }}
                           autoComplete="off"
@@ -2402,36 +2052,8 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                       </div>
                     </div>
                   </div>
-                  <div className={styles.composerToolbar} data-app-search={appsExpanded && appSearchOpen}>
+                  <div className={styles.composerToolbar}>
                     <div className={styles.composerAccountActions}>
-                      <button
-                        ref={aiButtonRef}
-                        className={styles.aiButton}
-                        data-composer-toggle
-                        type="button"
-                        aria-controls={showVayn ? "vayn-avatar" : undefined}
-                        aria-expanded={vaynOpen}
-                        aria-label={vaynOpen ? "CLI mode" : "AI mode"}
-                        onClick={() => {
-                          setMenuView(null);
-                          if (appsExpanded) closeApps(false);
-                          if (vaynClosing) return;
-                          if (showVayn && welcomeErased && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-                            setVaynClosing(true);
-                            setVaynOpen(false);
-                            return;
-                          }
-                          setWelcomeErased(false);
-                          setVaynOpen(open => !open);
-                        }}
-                      >
-                        <span className={styles.aiModeIcon} aria-hidden="true">
-                          {vaynOpen ? "/" : <svg width="12" height="12" viewBox="51 140 134 134" fill="currentColor">
-                            <path d="M144,207L184.27,187.79L167.77,159.21L131,184.48L134.5,140L101.5,140L105,184.48L68.23,159.21L51.73,187.79L92,207L51.73,226.21L68.23,254.79L105,229.52L101.5,274L134.5,274L131,229.52L167.77,254.79L184.27,226.21Z" />
-                          </svg>}
-                        </span>
-                      </button>
-
                       <button
                         type="button"
                         className={styles.accountButton}
@@ -2440,65 +2062,24 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                         onClick={() => {
                           if (signedIn) {
                             setMenuView(null);
-                            setVaynOpen(false);
                             submitCommand("/p-e");
                           } else {
                             openAccountMode("login");
                           }
                         }}
                       >{signedIn && profileCode ? <ProfileCodeBadge code={profileCode} compact /> : signedIn ? "Profile" : "Sign in"}</button>
-                      {appsExpanded && appSearchOpen ? (
-                        <div className={styles.appSearchSlot}>
-                          <input ref={appSearchRef} className={styles.appQueryInput} type="search" aria-label="Search apps" placeholder="Search apps" value={appQuery}
-                            onChange={event => setAppQuery(event.target.value)}
-                            onKeyDown={event => { if (event.key === "Enter" && !event.nativeEvent.isComposing) event.preventDefault(); }}
-                            autoComplete="off" spellCheck={false} />
-                          {appQuery.length > 0 && (
-                            <button type="button" className={styles.clearAppSearch}
-                              onMouseDown={event => event.preventDefault()}
-                              onClick={() => { setAppQuery(""); appSearchRef.current?.focus({ preventScroll: true }); }}>Clear</button>
-                          )}
-                        </div>
-                      ) : (
-                      <button
-                        ref={appsButtonRef}
-                        className={styles.appsButton}
-                        data-composer-toggle
-                        type="button"
-                        aria-label="Apps menu"
-                        aria-expanded={appsExpanded}
-                        aria-controls="cli-apps"
-                        onClick={() => appsExpanded ? closeApps() : openApps()}
-                      >
+                      <button className={styles.appsButton} type="button" onClick={openInventory}>
                         <span className={styles.appsIcon} aria-hidden="true" />
-                        <span>Apps</span>
+                        <span>Inventory</span>
                       </button>
-                      )}
                     </div>
                     <div className={styles.composerActions}>
-                      {appsExpanded ? (
-                        appSearchOpen ? (
-                        <button className={styles.closeApps} type="button" onClick={closeAppSearch} aria-label="Close app search">
-                          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
-                            <path d="m4 4 8 8m0-8-8 8" />
-                          </svg>
-                        </button>
-                        ) : (
-                          <button ref={appSearchButtonRef} className={styles.searchAppsToggle} type="button" onClick={openAppSearch} aria-label="Search apps">
-                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" aria-hidden="true">
-                              <circle cx="8.5" cy="8.5" r="5.5" />
-                              <path d="m12.5 12.5 4.2 4.2" />
-                            </svg>
-                          </button>
-                        )
-                      ) : (
                       <button className={styles.submit} type="submit" aria-label={running ? "Loading command" : "Run command"} aria-busy={running} disabled={running}>
                         <svg className={styles.submitArrow} width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                           <path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
                         <img className={styles.submitSpinner} src="/cli/loading.svg" width="12" height="12" alt="" />
                       </button>
-                      )}
                     </div>
                   </div>
                 </div>
@@ -2515,11 +2096,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
         onShow={() => setPreviewOpen(true)}
         onLighting={() => {
           setLightingOpen(true);
-          if (!showResults && !vaynOpen && !vaynClosing) {
-            setMenuView(null);
-            setWelcomeErased(false);
-            setVaynOpen(true);
-          }
+          if (!showResults) setMenuView(null);
         }}
         lightingPanel={lightingOpen ? <LightingSettings lighting={lighting}
           onChange={(key, value) => setLightingOverride(current => ({ ...(current ?? popupTheme.lighting), [key]: value }))}
