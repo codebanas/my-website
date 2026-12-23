@@ -10,7 +10,7 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-*None currently in progress.*
+- [ ] **Inventory search empty state and chevron correction** — *ChatGPT* — `chatgpt/inventory-empty-state`: remove Delete artwork, hide composer placeholder during search, reverse chevron, add empty-state artwork.
 
 ## Pending Tasks
 *None currently pending.*
