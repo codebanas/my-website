@@ -10,7 +10,7 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-*None currently in progress.*
+- [ ] **Inventory chevron and Delete key** — *ChatGPT* — `chatgpt/inventory-chevron-clear-key`: remove active/hover highlight and top X, add disclosure chevron and scoped keyboard/click clear key.
 
 ## Pending Tasks
 *None currently pending.*

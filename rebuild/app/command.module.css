@@ -459,14 +459,9 @@
 }
 .accountButton:active { background: var(--highlight-neutral-pressed); }
 .accountButton[aria-expanded="true"] { background: var(--highlight-neutral-active); }
-.appsButton:is(:active, :focus-visible) {
-  color: var(--color-text);
-}
 @media (hover: hover) and (pointer: fine) {
-  .appsButton:hover { color: var(--color-text); }
   .aiButton:hover:not([aria-expanded="true"]) .aiModeIcon { background: var(--color-vayn-hover); }
 }
-.appsButton[aria-expanded="true"] { color: var(--brand-blue-light); }
 .aiButton:active:not([aria-expanded="true"]) .aiModeIcon { background: var(--color-vayn-pressed); }
 
 /* Sign In is a quiet navigation text action; keep the Profile pill separate. */
@@ -1627,8 +1622,18 @@
 .panel[data-inventory-open="true"] .input {
   max-height: max(28px, min(112px, calc(var(--dock-height) - 240px)));
 }
-.appsButton[aria-expanded="true"] {
-  background: var(--background-interactive-active);
+.inventoryToggleChevron {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: url("/cli/inventory/chevron.svg") center / contain no-repeat;
+  mask: url("/cli/inventory/chevron.svg") center / contain no-repeat;
+  transform: rotate(90deg);
+}
+.appsButton[aria-expanded="true"] .inventoryToggleChevron {
+  transform: rotate(-90deg);
 }
 .dock[data-welcome="true"][data-inventory="true"] {
   --vayn-welcome-space: 0px;
@@ -1741,6 +1746,40 @@
   opacity: 1;
 }
 .inventorySearch input::-webkit-search-cancel-button { display: none; }
+.inventoryClearKey {
+  flex: none;
+  display: grid;
+  place-items: stretch;
+  box-sizing: border-box;
+  height: 28px;
+  width: auto;
+  aspect-ratio: 146 / 88;
+  padding: 0;
+  border: 1px solid var(--neutral-border-strong);
+  border-radius: 4px;
+  background: var(--color-surface-control);
+  box-shadow: inset 0 -2px 0 var(--dark);
+  color: var(--color-text);
+  cursor: pointer;
+}
+.inventoryClearKey > span {
+  display: block;
+  background: currentColor;
+  -webkit-mask: url("/cli/inventory/delete-key-label.svg") center / 100% 100% no-repeat;
+  mask: url("/cli/inventory/delete-key-label.svg") center / 100% 100% no-repeat;
+}
+@media (hover: hover) and (pointer: fine) {
+  .inventoryClearKey:hover { background: var(--color-surface-hover); }
+}
+.inventoryClearKey:active {
+  background: var(--color-surface-pressed);
+  box-shadow: inset 0 1px 0 var(--dark);
+  transform: translateY(1px);
+}
+.inventoryClearKey:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
 .inventorySectionLabel {
   display: block;
   margin: 0;
@@ -1789,7 +1828,6 @@
     color: var(--color-text);
     background: var(--background-interactive-hover);
   }
-  .appsButton:hover { background: var(--background-interactive-hover); }
 }
 .inventoryRow:active, .inventoryIconButton:active, .inventoryAddButton:enabled:active {
   background: var(--background-interactive-pressed);

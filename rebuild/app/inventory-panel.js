@@ -22,7 +22,6 @@ export default function InventoryPanel({ onClose }) {
   const [selected, setSelected] = useState(null);
   const [criteria, setCriteria] = useState({});
   const [value, setValue] = useState("");
-  const closeRef = useRef(null);
   const backRef = useRef(null);
   const searchRef = useRef(null);
   const rowRefs = useRef({});
@@ -37,8 +36,28 @@ export default function InventoryPanel({ onClose }) {
     else if (restoreRow.current) {
       (rowRefs.current[restoreRow.current] || searchRef.current)?.focus({ preventScroll: true });
       restoreRow.current = null;
-    } else closeRef.current?.focus({ preventScroll: true });
+    } else if (window.matchMedia("(pointer: fine)").matches) {
+      searchRef.current?.focus({ preventScroll: true });
+    } else {
+      rowRefs.current[attributes[0].id]?.focus({ preventScroll: true });
+    }
   }, [selected]);
+
+  function clearSearch() {
+    setQuery("");
+    searchRef.current?.focus({ preventScroll: true });
+  }
+
+  function handleSearchKey(event) {
+    if (event.key === "Enter" && event.currentTarget === searchRef.current) {
+      event.preventDefault();
+    }
+    if (event.nativeEvent.isComposing) return;
+    if (event.key === "Delete" && query && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
+      event.preventDefault();
+      clearSearch();
+    }
+  }
 
   function goBack() {
     restoreRow.current = selected;
@@ -77,14 +96,13 @@ export default function InventoryPanel({ onClose }) {
           <div className={styles.inventorySearch}>
             <input ref={searchRef} type="search" aria-label="Search inventory" placeholder="Search inventory"
               value={query} autoComplete="off" onChange={event => setQuery(event.target.value)}
-              onKeyDown={event => { if (event.key === "Enter") event.preventDefault(); }} />
-            {query && <button className={styles.inventoryIconButton} type="button" aria-label="Clear inventory search"
-              onClick={() => { setQuery(""); searchRef.current?.focus(); }}><Icon name="close" /></button>}
+              onKeyDown={handleSearchKey} />
+            {query && <button className={styles.inventoryClearKey} type="button" aria-label="Clear inventory search"
+              aria-keyshortcuts="Delete" title="Clear search (Delete)" onClick={clearSearch} onKeyDown={handleSearchKey}>
+              <span aria-hidden="true" />
+            </button>}
           </div>
         )}
-        <button ref={closeRef} className={styles.inventoryIconButton} type="button" aria-label="Close Inventory" onClick={onClose}>
-          <Icon name="close" />
-        </button>
       </header>
       {chosen ? (
         <div className={styles.inventoryDetail}>
