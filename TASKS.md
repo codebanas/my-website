@@ -10,7 +10,7 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-*None currently in progress.*
+- [ ] **Vayn cloud-assisted intent recognition (Gemma 4)** — *ChatGPT* (2026-12-23) — Branch: `chatgpt/vayn-gemma-intent`. Scope: Vayn intent fallback, server route, safety tests and shared workflow; no design or database changes.
 
 ## Pending Tasks
 *None currently pending.*
