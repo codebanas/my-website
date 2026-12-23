@@ -13,6 +13,7 @@ import { formatErrorMessage } from "./error-message";
 import { lightingDefaults, LightingSettings } from "./vayn-lighting";
 import { usePopupTheme } from "./popup-theme";
 import { resolveVaynSubmission } from "./vayn-ai/intent-engine.mjs";
+import { cloudIntentText, cloudIntentResult, mayUseCloud } from "./vayn-ai/cloud-intent.mjs";
 
 const VaynViewer = dynamic(() => import("./vayn-viewer"), { ssr: false });
 
@@ -1779,9 +1780,9 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     };
    }, [results.length, pendingCommand]);
 
-  function runCommand(event) {
+  async function runCommand(event) {
     event.preventDefault();
-    if (running) return;
+    if (running || commandRequest.current) return;
     if (!command.trim()) {
       const entry = commandEntryRef.current;
       if (entry && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -1799,12 +1800,41 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     // Echo only composer submissions in this in-memory conversation, not form fields or logs.
     appendResult({ userMessage: command });
     setCommand("");
-    const intent = resolveVaynSubmission(command, {
+    const context = {
       pendingConfirmation: Boolean(pendingCommand),
       canContinue: Boolean(definition && activeResult && !activeResult.finished &&
         ["onboarding", "addpayment"].includes(definition.type) && onboardingFormRef.current),
       unfinishedWorkflow: Boolean(activeResult?.requiresCompletion && !activeResult.finished),
-    });
+    };
+    let intent = resolveVaynSubmission(command, context);
+    if (mayUseCloud(command, intent, context)) {
+      const request = new AbortController();
+      commandRequest.current = request;
+      setRunning(true);
+      const timeout = setTimeout(() => request.abort(), 9500);
+      try {
+        const response = await fetch("/api/vayn/intent", {
+          method: "POST", cache: "no-store",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: cloudIntentText(command) }),
+          signal: request.signal,
+        });
+        if (response.ok) {
+          const { label } = await response.json();
+          intent = cloudIntentResult(label) ?? intent;
+        }
+      } catch {
+        // The local clarification remains available when inference fails.
+      } finally {
+        clearTimeout(timeout);
+        if (commandRequest.current === request) {
+          commandRequest.current = null;
+          setRunning(false);
+        } else {
+          return; // The conversation was cleared while inference was pending.
+        }
+      }
+    }
     if (intent.kind === "command") {
       void submitCommand(intent.command);
       return;
