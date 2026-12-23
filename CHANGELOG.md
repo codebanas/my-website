@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-23 — Inventory search motion
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/inventory-panel.js`, `rebuild/app/command.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** `d9995ca0f571f122ba868c90fe30745ad1768a11`
+- **Summary:** Animate the empty Vayn input row and its 28px toolbar gap to zero while Inventory searches, then restore smoothly on clearing. 240ms easing for layout and 140/180ms opacity, delay visibility until collapse finishes to remove hidden field from keyboard navigation. Do not hide or erase existing drafts. Natural Inventory result height measured independently using ResizeObserver, animate 240ms without fixed row-height assumptions; bottom-align during resizing while preserving scrolling. Respect prefers-reduced-motion. Preview and production READY. Desktop live measurement confirms intermediate transition, row/gap 28→0→28px, opacity 1→0→1, results 264→48→264px, toolbar y=826 throughout; no-results and draft preservation verified, all seven rows restored. Mobile not independently tested. No backend, model, or billing changes. Gemini and Antigravity should pull latest main and read shared files before editing; keep the corrected Inventory arrows, original empty art and no visible Delete control.
+
 ## 2026-12-23 — Inventory empty state and disclosure correction
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/inventory-panel.js`, `rebuild/app/command.module.css`, `rebuild/public/cli/inventory/empty.svg`, removed `rebuild/public/cli/inventory/delete-key-label.svg`, `TASKS.md`, `CHANGELOG.md`
