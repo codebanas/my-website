@@ -10,12 +10,14 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-- [ ] **Inventory search motion** — *ChatGPT* — `chatgpt/inventory-search-motion`: animate empty composer collapse and restoration, smooth result-height changes, preserve drafts and reduced-motion preference.
+*None currently in progress.*
 
 ## Pending Tasks
 *None currently pending.*
 
 ## Completed Tasks
+- [x] **Inventory search motion** — *ChatGPT* (2026-12-23) — Commit: `d9995ca0f571f122ba868c90fe30745ad1768a11`
+  - Empty Ask Vayn row and 28px gap collapse/fade during search and restore smoothly on clear; existing drafts remain visible. Natural result height measured with ResizeObserver and animated over 240ms; toolbar remains fixed. Reduced-motion support. Preview and production READY. Live desktop measured intermediate frame and 28→0→28px row/gap, fade 1→0→1, results 264→48→264px and unchanged toolbar Y=826; checked draft retained, empty art message and all seven rows restored. Mobile not independently tested. No backend changes.
 - [x] **Inventory search empty state and chevron correction** — *ChatGPT* (2026-12-23) — Commit: `4cc8f5769f5d4d69e5d08caf78a32769a1ca9541`
   - Removed Delete key and asset without replacement, retained physical Delete search clear. Hide Ask Vayn placeholder during nonempty Inventory search, restore on clearing. Chevron points up collapsed/down expanded. Centered original 80px empty SVG and message using 12px gap and 4px grid padding. Preview and production READY; live desktop verified rotation, no key, exact artwork load and size, hidden/restored placeholder, clear and rows. Mobile not independently tested.
 - [x] **Inventory chevron and Delete key** — *ChatGPT* (2026-12-23) — Commit: `10c30aa1a6c102476c9b416cb9c897c4614f0918`
