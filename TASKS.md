@@ -10,7 +10,7 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-*None currently in progress.*
+- [ ] **Vayn phonetic intent recognition** — *ChatGPT* — local phonetic, safety, and regression checks passed; production verification pending.
 
 ## Pending Tasks
 *None currently pending.*
