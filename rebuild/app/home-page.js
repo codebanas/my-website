@@ -1796,6 +1796,9 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     setMenuView(null);
     setHasSubmitted(true);
     stopTyping();
+    // Echo only composer submissions in this in-memory conversation, not form fields or logs.
+    appendResult({ userMessage: command });
+    setCommand("");
     const intent = resolveVaynSubmission(command, {
       pendingConfirmation: Boolean(pendingCommand),
       canContinue: Boolean(definition && activeResult && !activeResult.finished &&
@@ -1806,7 +1809,6 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
       void submitCommand(intent.command);
       return;
     }
-    setCommand("");
     if (intent.kind === "inventory") {
        openInventory();
       return;
@@ -1984,6 +1986,13 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
           }} className={styles.results} role="region" aria-label="Command results">
              <div className={styles.resultContent}>
             {results.map(result => {
+              if (typeof result.userMessage === "string") {
+                return (
+                  <div key={result.id} className={styles.userMessageRow} role="group" aria-label="Your message">
+                    <p className={styles.userMessage} dir="auto">{result.userMessage}</p>
+                  </div>
+                );
+              }
               if (result.error) return <CliError key={result.id} text={result.error} />;
               if (result.notice) {
                 return (
