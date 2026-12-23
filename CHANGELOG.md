@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-22 — Vayn V1 browser-local AI
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/vayn-ai/*`, `rebuild/app/home-page.js`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** `36b202fb0d681a52076ae8d048b1efd7b12b0feb` (runtime integration)
+- **Summary:** Trained a seven-class linear intent classifier on 830 synthetic examples, with JS inference from learned weights, scope filtering, and ambiguity safeguards. Vayn mode maps text to existing signup, profile edit, add payment, plans, help and Apps flows; explicit slash commands and active-form validation remain intact. 45 phrase checks and 13 context/command assertions passed locally, and Vercel preview build was READY. No external AI API, database migration or natural-language data collection; general-purpose Q&A and automatic learning remain out of scope.
+
 ## 2026-12-22 — Smaller browser tab favicon
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/public/favicon-dark.svg`, `rebuild/public/favicon-light.svg`, `rebuild/app/icon.svg`, `rebuild/app/theme-favicon.js`, `TASKS.md`, `CHANGELOG.md`
