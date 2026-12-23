@@ -10,12 +10,14 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-- [ ] **Inventory search heading** — *ChatGPT* — `chatgpt/inventory-search-heading`: remove redundant labels and boxed search; retain filtering, close, and row behavior.
+*None currently in progress.*
 
 ## Pending Tasks
 *None currently pending.*
 
 ## Completed Tasks
+- [x] **Inventory search heading** — *ChatGPT* (2026-12-23) — Commit: `7b6809348748249685dd5cf8169862ba8751a896`
+  - Removed boxed search, visible Filters and User attributes labels, divider and idle search icon. Editable 28px Search inventory placeholder, shared placeholder color, 24px vertical padding. Preview and production READY; desktop verified open, search, clear, layout and close. No backend changes or mobile interaction testing.
 - [x] **Inventory expanded typebox** — *ChatGPT* (2026-12-23) — Commit: `8b77438946132f5b723b293295fc1fbecf7c1589`
   - Preview and production READY. Live desktop verified open, original icons, row hover, search/clear, attribute details, add value and count, back, X and Escape closure, draft preservation and restored focus. Local filter state resets on closure; no inventory data source connected. Responsive CSS implemented; mobile interactions not independently tested.
 - [x] **Vayn phonetic intent recognition** — *ChatGPT* (2026-12-23) — Commit: `7920778f425ad80e1f39934f78844c8cd5c6ea92`
