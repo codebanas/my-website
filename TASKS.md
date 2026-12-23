@@ -10,7 +10,7 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-*None currently in progress.*
+- [ ] **Inventory above composer controls** — *ChatGPT* — `chatgpt/inventory-above-composer`: expand upward without replacing any default typebox elements.
 
 ## Pending Tasks
 *None currently pending.*
