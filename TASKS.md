@@ -10,12 +10,14 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-- [ ] **Inventory search empty state and chevron correction** — *ChatGPT* — `chatgpt/inventory-empty-state`: remove Delete artwork, hide composer placeholder during search, reverse chevron, add empty-state artwork.
+*None currently in progress.*
 
 ## Pending Tasks
 *None currently pending.*
 
 ## Completed Tasks
+- [x] **Inventory search empty state and chevron correction** — *ChatGPT* (2026-12-23) — Commit: `4cc8f5769f5d4d69e5d08caf78a32769a1ca9541`
+  - Removed Delete key and asset without replacement, retained physical Delete search clear. Hide Ask Vayn placeholder during nonempty Inventory search, restore on clearing. Chevron points up collapsed/down expanded. Centered original 80px empty SVG and message using 12px gap and 4px grid padding. Preview and production READY; live desktop verified rotation, no key, exact artwork load and size, hidden/restored placeholder, clear and rows. Mobile not independently tested.
 - [x] **Inventory chevron and Delete key** — *ChatGPT* (2026-12-23) — Commit: `10c30aa1a6c102476c9b416cb9c897c4614f0918`
   - Removed active/hover highlight and top X; reused row arrow as down/up disclosure. Added supplied Delete artwork adapted to shared colors and 28px proportional keycap. Preview and production READY; live desktop verified transparent button, up/down rotation, search filtering, keyboard Delete and click clearing, restored rows and focus, and 28px key height. Mobile not independently tested. No backend changes.
 - [x] **Inventory above composer controls** — *ChatGPT* (2026-12-23) — Commit: `e516989572adf6ffe3eb0c8a19d519703a876315`
