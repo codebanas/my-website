@@ -10,12 +10,14 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-- [ ] **Vayn V2 production inference verification** — *ChatGPT* — first live test returned clarification; reasoning disabled and safe failure categories added, all local checks passed; live retest pending.
+*None currently in progress.*
 
 ## Pending Tasks
 *None currently pending.*
 
 ## Completed Tasks
+- [x] **Vayn V2 production inference verification** — *ChatGPT* (2026-12-23) — Commit: `8a23a9ab5487f0bded4c01215991844aad681400`
+  - Production deployment READY. Live submission of `Cret n acc` opened `/getstarted` after disabling extended reasoning. Local V1 cannot resolve this phrase, so the live result verifies the Gemma fallback. No account data submitted. 45 phrase, 18 workflow and provider mock checks passed. Free plan retained.
 - [x] **Vayn V2 — Gemma 4 cloud-assisted intent recognition** — *ChatGPT* (2026-12-23) — Commit: `932fe3bf2f498421ecb1eddb331a430e933e17bf`
   - Local V1 first; constrained unresolved phrases can call Workers AI through a server-only endpoint. Strict label allowlist, limited vocabulary, no conversation/form data, no logs, bounded request body and timeout, per-instance burst limit, fail-closed clarification. Existing authorization/confirmation and UI remain intact. Local 45 phrase, 18 workflow and cloud mock tests passed. Production credentials configured; preview inference and live provider test require deployment. No paid plan.
 - [x] **Vayn submitted-message bubble** — *ChatGPT* (2026-12-22) — Commit: `6151057d135120b14a061cf8d66fb3fa9fa55e1e`
