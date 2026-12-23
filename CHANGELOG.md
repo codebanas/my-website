@@ -1,0 +1,30 @@
+# Changelog
+
+All notable changes to **Codebanas** (`codebanas/my-website`) are documented in this file.
+Maintained by the shared AI development team: **ChatGPT**, **Gemini**, and **Antigravity**.
+
+## Format
+Each entry records:
+- **Date** (YYYY-MM-DD)
+- **Responsible AI** (`ChatGPT` | `Gemini` | `Antigravity` | `User`)
+- **Affected Files**
+- **Commit Reference**
+- **Summary**
+
+---
+
+## 2026-12-22
+- **Responsible AI:** Gemini
+- **Affected Files:** `CHANGELOG.md`, `TASKS.md`
+- **Commit:** Pending (initial shared memory setup for `codebanas/my-website`)
+- **Summary:** Established shared AI team project memory files (`CHANGELOG.md` and `TASKS.md`) in the repository root. Preserved existing `AGENTS.md` untouched (SHA `27def8d8e9478f2e61ae5371c04c04d2d2a26b57`). No website code was modified.
+
+## Recent Website Commits (Pre-Setup Reference)
+- `a0965c69ec8343e2040fce25328f525db4eff920` (2026-12-22) — Ensure standalone command errors also use 12px
+- `48316b9d933a69733026238b310393c39bb7d1aa` (2026-12-22) — Set command result error text to 12px
+- `589087340db286f5476827f448b30f9074c233ae` (2026-12-21) — Improve catalog readability and add expandable All apps list
+- `4528fb216b72439bec9298b4a589c13532947b30` (2026-12-21) — Restore mobile pull-to-refresh for embedded browsers
+- `99934f3a0d3ac7d22b3d157d0c100a114d354bf4` (2026-12-21) — Add app categories, publishers and row actions to catalog
+- `7d84beda764a296be1425cbf8da4c9ac943d6315` (2026-12-21) — Move apps catalog into command results with grouped list
+- `47a2fae24e44e968bc810d39a96891b6c9942e43` (2026-12-21) — Close app drawer with Apps toggle or outside click
+- `815c88436da16a5ba473830e727545930aa8fecf` (2026-12-21) — Add drawer grab handle and toggle inline app search
