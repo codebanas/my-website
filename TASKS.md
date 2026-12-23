@@ -10,12 +10,14 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-- [ ] **Inventory expanded typebox** — *ChatGPT* — implemented and original assets verified; preview and production interaction verification pending.
+*None currently in progress.*
 
 ## Pending Tasks
 *None currently pending.*
 
 ## Completed Tasks
+- [x] **Inventory expanded typebox** — *ChatGPT* (2026-12-23) — Commit: `8b77438946132f5b723b293295fc1fbecf7c1589`
+  - Preview and production READY. Live desktop verified open, original icons, row hover, search/clear, attribute details, add value and count, back, X and Escape closure, draft preservation and restored focus. Local filter state resets on closure; no inventory data source connected. Responsive CSS implemented; mobile interactions not independently tested.
 - [x] **Vayn phonetic intent recognition** — *ChatGPT* (2026-12-23) — Commit: `7920778f425ad80e1f39934f78844c8cd5c6ea92`
   - Production READY; live `Kriat n akount` opened `/getstarted` and displayed the first/last name fields. No form submitted. Canonical phonetic normalization and privacy regression checks passed. Existing workflow, UI, and free plan preserved.
 - [x] **Vayn V2 production inference verification** — *ChatGPT* (2026-12-23) — Commit: `8a23a9ab5487f0bded4c01215991844aad681400`
