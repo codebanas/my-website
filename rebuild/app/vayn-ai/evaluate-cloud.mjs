@@ -13,9 +13,9 @@ for (const blocked of ["create an account for John", "create account and edit pr
   "make me an account at https://example.com", "register my account " + "a".repeat(160)]) {
   assert.equal(cloudIntentText(blocked), null, blocked);
 }
-for (const context of [{pendingConfirmation:true},{unfinishedWorkflow:true},{canContinue:true}]) {
-  assert.equal(mayUseCloud(sample, resolveVaynSubmission(sample), context), false);
-}
+assert.equal(mayUseCloud(sample, resolveVaynSubmission(sample), {pendingConfirmation:true}), false);
+// Cloud labels cannot continue a form or confirm anything; known commands still use the existing leave/duplicate guard.
+assert.equal(mayUseCloud(sample, resolveVaynSubmission(sample), {unfinishedWorkflow:true,canContinue:true}), true);
 assert.equal(mayUseCloud("create an account", {kind:"command", command:"/getstarted"}), false);
 assert.equal(cloudIntentResult("signup").command, "/getstarted");
 assert.equal(cloudIntentResult("inventory").kind, "inventory");
