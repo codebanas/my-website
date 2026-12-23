@@ -10,12 +10,14 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-- **Vayn submitted-message bubble** — *ChatGPT* — Branch: `chatgpt/vayn-user-bubble`; scope: results rendering and responsive message sizing/contrast.
+*None currently in progress.*
 
 ## Pending Tasks
 *None currently pending.*
 
 ## Completed Tasks
+- [x] **Vayn submitted-message bubble** — *ChatGPT* (2026-12-22) — Commit: `6151057d135120b14a061cf8d66fb3fa9fa55e1e`
+  - Composer submissions render immediately at the top of the results sequence, right aligned, with content-fit width up to 75% of the typebox, auto-height multiline wrapping, shared 20px radius and 12px padding. Brand blue #2848C4 and white #FAFAFA have 7.15:1 contrast. Messages remain in browser state only. Preview build READY; 45 phrase and 18 workflow checks pass.
 - [x] **Vayn-only interface and Inventory label** — *ChatGPT* (2026-12-22) — Commit: `f165843e7ce8b3d937abafbc1a248b13b2e99bb8`
   - Removed the mode switch and concept-app catalog, moved the account/Inventory controls to the left, introduced the two-second greeting and legacy heading states, and made submissions switch immediately to results. Inventory is a placeholder availability notice, not a mock catalog. 45 phrase and 18 workflow checks passed; Vercel preview READY.
 - [x] **Vayn V1 — local intent classifier** — *ChatGPT* — Commit: `36b202fb0d681a52076ae8d048b1efd7b12b0feb`
