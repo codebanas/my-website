@@ -10,7 +10,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-*None currently in progress.*
+- [ ] **Reduce browser tab favicon logo size** — *ChatGPT* — Branch: `chatgpt/favicon-tab-size`
+  - Increase transparent padding in the light, dark, and automatic favicon SVGs, preserving the original mark and colors; update theme favicon cache version. Gemini's requested change was not present on GitHub at task start.
 
 ## Pending Tasks
 *None currently pending.*
