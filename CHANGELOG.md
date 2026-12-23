@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-22 — Smaller browser tab favicon
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/public/favicon-dark.svg`, `rebuild/public/favicon-light.svg`, `rebuild/app/icon.svg`, `rebuild/app/theme-favicon.js`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** `99b7bf4f5dd6401a1ea77f948468e5e62de0f876` (final favicon code commit)
+- **Summary:** Added transparent padding to the existing light, dark, and automatic favicon variants, shrinking the mark by 10% relative to its previous rendering while preserving the 32px canvas, logo geometry, and adaptive colors. Updated the theme cache key; verified asset contents on GitHub. No in-page branding changed.
+
 ## 2026-12-22 — Shared workflow completion
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`
