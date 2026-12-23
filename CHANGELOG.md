@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-22 — Vayn submitted-message bubbles
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/home-page.js`, `rebuild/app/command.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** `6151057d135120b14a061cf8d66fb3fa9fa55e1e`
+- **Summary:** Submitted composer text is displayed immediately before its response in the existing result stream (starting at the top), right-aligned and content-fit up to 75% of the typebox width, with automatic height and long-word wrapping. Uses the shared typebox radius and brand-color tokens (7.15:1 text contrast). No database, input logging, model or API changes. Vercel preview READY; regression suite 45/45 phrases and 18 workflow checks.
+
 ## 2026-12-22 — Vayn-only interface and Inventory
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/home-page.js`, `rebuild/app/vayn-viewer.js`, `rebuild/app/vayn-ai/*`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`
