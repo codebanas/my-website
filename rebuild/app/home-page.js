@@ -12,6 +12,7 @@ import SegmentedFields from "./segmented-fields";
 import { formatErrorMessage } from "./error-message";
 import { lightingDefaults, LightingSettings } from "./vayn-lighting";
 import { usePopupTheme } from "./popup-theme";
+import { resolveVaynSubmission } from "./vayn-ai/intent-engine.mjs";
 
 const VaynViewer = dynamic(() => import("./vayn-viewer"), { ssr: false });
 
@@ -1974,7 +1975,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
 
   function updateCommand(event) {
     const input = event.currentTarget;
-    if (!event.nativeEvent.isComposing && input.value.includes("/")) {
+    if (!vaynOpen && !event.nativeEvent.isComposing && input.value.includes("/")) {
       const cursor = input.value.slice(0, input.selectionStart).replaceAll("/", "").length;
       input.value = input.value.replaceAll("/", "");
       input.setSelectionRange(cursor, cursor);
@@ -2110,7 +2111,37 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
       }
       return;
     }
-    void submitCommand(command);
+    if (!vaynOpen) {
+      void submitCommand(command);
+      return;
+    }
+    const intent = resolveVaynSubmission(command, {
+      pendingConfirmation: Boolean(pendingCommand),
+      canContinue: Boolean(definition && activeResult && !activeResult.finished &&
+        ["onboarding", "addpayment"].includes(definition.type) && onboardingFormRef.current),
+      unfinishedWorkflow: Boolean(activeResult?.requiresCompletion && !activeResult.finished),
+    });
+    if (intent.kind === "command") {
+      void submitCommand(intent.command);
+      return;
+    }
+    setCommand("");
+    setSlashEntered(false);
+    stopTyping();
+    if (intent.kind === "apps") {
+      openApps();
+      return;
+    }
+    if (intent.reason === "confirmation") {
+      // Preserve the existing confirmation guard and feedback. Never infer approval.
+      void submitCommand("/vayn-unresolved");
+      return;
+    }
+    appendResult({ notice: intent.reason === "no-active-form"
+      ? "There isn’t an active form to continue."
+      : intent.reason === "finish-flow"
+      ? "Finish your current command before opening Apps."
+      : "I can help with Codebanas accounts, profiles, payment methods, plans, commands and apps. Try rephrasing your request." });
   }
 
   async function submitCommand(value) {
@@ -2337,18 +2368,18 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                 <div className={styles.composerBody}>
                   <div className={styles.composerTopRow}>
                     <div ref={commandEntryRef} className={styles.commandEntry}>
-                      <span className={styles.commandPrefix} data-active={commandFocused && (slashEntered || command.length > 0)} aria-hidden="true">/</span>
+                      <span className={styles.commandPrefix} data-active={commandFocused && (slashEntered || command.length > 0)} aria-hidden="true">{vaynOpen ? "" : "/"}</span>
                       <div className={styles.commandField} data-command={command}>
                         <textarea
                           className={styles.input}
-                          aria-label="Type command"
-                          placeholder="Type command"
+                          aria-label={vaynOpen ? "Ask Vayn about Codebanas" : "Type command"}
+                          placeholder={vaynOpen ? "Ask Vayn" : "Type command"}
                           rows={1}
                           value={command}
                           onChange={updateCommand}
                           onCompositionEnd={updateCommand}
                           onKeyDown={event => {
-                            if (event.key === "/" && !event.nativeEvent.isComposing &&
+                            if (!vaynOpen && event.key === "/" && !event.nativeEvent.isComposing &&
                                 !event.ctrlKey && !event.metaKey && !event.altKey) {
                               event.preventDefault();
                               setSlashEntered(true);
