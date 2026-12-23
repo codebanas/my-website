@@ -10,7 +10,7 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-*None currently in progress.*
+- **Vayn submitted-message bubble** — *ChatGPT* — Branch: `chatgpt/vayn-user-bubble`; scope: results rendering and responsive message sizing/contrast.
 
 ## Pending Tasks
 *None currently pending.*
