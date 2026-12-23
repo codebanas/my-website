@@ -10,7 +10,7 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-*None currently in progress.*
+- [ ] **Vayn phonetic intent recognition** — *ChatGPT* — branch `chatgpt/vayn-phonetic-intents`; improve the vocabulary boundary for phonetic misspellings without allowing free-form or sensitive inputs.
 
 ## Pending Tasks
 *None currently pending.*
