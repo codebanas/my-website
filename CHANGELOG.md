@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-23 — Inventory search heading
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/inventory-panel.js`, `rebuild/app/command.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** `7b6809348748249685dd5cf8169862ba8751a896`
+- **Summary:** Simplified Inventory to a borderless editable Search inventory heading, using Vayn's 28px regular typography and original placeholder token, 24px vertical padding and no redundant visible labels or divider. Preserved close, search/clear, attribute list and detail behavior. Preview and production READY; desktop layout, search, clear and close verified. No backend changes; mobile not independently tested.
+
 ## 2026-12-23 — Inventory expanded typebox
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/home-page.js`, `inventory-panel.js`, `command.module.css`, `rebuild/public/cli/inventory/*.svg`, `TASKS.md`, `CHANGELOG.md`
