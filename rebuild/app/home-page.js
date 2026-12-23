@@ -2140,6 +2140,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                       <button ref={inventoryButtonRef} className={styles.appsButton} type="button" aria-expanded={inventoryOpen} aria-controls={inventoryOpen ? "inventory-panel" : undefined} onClick={inventoryOpen ? closeInventory : openInventory}>
                         <span className={styles.appsIcon} aria-hidden="true" />
                         <span>Inventory</span>
+                        <span className={styles.inventoryToggleChevron} aria-hidden="true" />
                       </button>
                     </div>
                     <div className={styles.composerActions}>
