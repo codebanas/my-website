@@ -10,12 +10,14 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-- [ ] **Inventory above composer controls** — *ChatGPT* — `chatgpt/inventory-above-composer`: expand upward without replacing any default typebox elements.
+*None currently in progress.*
 
 ## Pending Tasks
 *None currently pending.*
 
 ## Completed Tasks
+- [x] **Inventory above composer controls** — *ChatGPT* (2026-12-23) — Commit: `e516989572adf6ffe3eb0c8a19d519703a876315`
+  - Expanded Inventory above the intact composer, including the message field and bottom controls. Preview and production READY. Desktop verified identical message/Inventory/submit coordinates before and after opening/closing, preserved draft, search, and toggle. Short-viewport CSS implemented; mobile not independently tested.
 - [x] **Inventory search heading** — *ChatGPT* (2026-12-23) — Commit: `7b6809348748249685dd5cf8169862ba8751a896`
   - Removed boxed search, visible Filters and User attributes labels, divider and idle search icon. Editable 28px Search inventory placeholder, shared placeholder color, 24px vertical padding. Preview and production READY; desktop verified open, search, clear, layout and close. No backend changes or mobile interaction testing.
 - [x] **Inventory expanded typebox** — *ChatGPT* (2026-12-23) — Commit: `8b77438946132f5b723b293295fc1fbecf7c1589`
