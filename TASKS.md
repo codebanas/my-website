@@ -10,7 +10,7 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-- [ ] **Inventory expanded typebox** — *ChatGPT* — branch `chatgpt/inventory-typebox-panel`; implement Figma 6234:3 using existing tokens, search, attribute drill-down and close/restore, with no inventory backend changes.
+- [ ] **Inventory expanded typebox** — *ChatGPT* — implemented and original assets verified; preview and production interaction verification pending.
 
 ## Pending Tasks
 *None currently pending.*
