@@ -10,7 +10,7 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-*None currently in progress.*
+- **Vayn-only interface and Inventory label** — *ChatGPT* — Branch: `chatgpt/vayn-only`; scope: homepage, intro/typing interaction, remove concept Apps catalog and adapt intent routing.
 
 ## Pending Tasks
 *None currently pending.*
