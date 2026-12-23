@@ -10,7 +10,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-*None currently in progress.*
+- [ ] **Vayn V1 — local intent classifier** — *ChatGPT* — Branch: `chatgpt/vayn-v1`
+  - Train and evaluate a scoped browser-side model, connect Vayn mode to existing workflows, preserve CLI mode and authorization. No external AI API or database schema changes.
 
 ## Pending Tasks
 *None currently pending.*
