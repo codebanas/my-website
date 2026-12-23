@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-23 — Inventory disclosure and Delete key
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/home-page.js`, `rebuild/app/inventory-panel.js`, `rebuild/app/command.module.css`, `rebuild/public/cli/inventory/delete-key-label.svg`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** `10c30aa1a6c102476c9b416cb9c897c4614f0918`
+- **Summary:** Remove Inventory active/hover background and top X; preserve keyboard focus indication. Reuse row chevron rotated down when collapsed and up when expanded. Show adapted original Delete artwork only for nonempty search; 28px height, original 146:88 aspect ratio, shared neutral colors. Mouse click and physical Delete while search or key focused clear query and restore search focus, without changing ordinary Backspace or composer text. Preview and production READY. Desktop verified transparent button, rotation, key dimensions, search filtering, click and physical Delete clearing, restored rows and focus. Mobile not independently tested; no backend changes.
+
 ## 2026-12-23 — Inventory above composer controls
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/home-page.js`, `rebuild/app/command.module.css`, `TASKS.md`, `CHANGELOG.md`
