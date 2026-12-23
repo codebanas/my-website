@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-23 — Inventory outline production deployment
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `TASKS.md`, `CHANGELOG.md` (deployment of previous code)
+- **Commit Reference:** `97046ad619ca7c811a93aab2800ba0444b6e269e`
+- **Summary:** Retried after Vercel build-rate-limit cleared; production deployment `dpl_J1WCq43Rbun2qPwfsqa3uwQFpxBt` READY, `codebanas.com` alias confirmed. Hobby plan retained; no upgrade or payment. Browser visual/mobile verification remains pending.
+
 ## 2026-12-23 — Inventory 128px monochrome outline
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/inventory-panel.js`, `rebuild/app/command.module.css`, `rebuild/public/cli/inventory/empty.svg`, `TASKS.md`, `CHANGELOG.md`
