@@ -165,7 +165,7 @@ export default function InventoryPanel({ onClose }) {
             </ul>
             {visible.length === 0 && (
               <div className={styles.inventoryEmpty} role="status">
-                <img src="/cli/inventory/empty.svg" width="80" height="80" alt="" />
+                <span className={styles.inventoryEmptyArt} aria-hidden="true" />
                 <p>No matching attributes.</p>
               </div>
             )}
