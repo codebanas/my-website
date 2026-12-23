@@ -10,7 +10,7 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-*None currently in progress.*
+- [ ] **Inventory 128px monochrome outline** — *ChatGPT* — `chatgpt/inventory-outline-art`: make empty illustration pure shared white with transparent cutouts, 128px.
 
 ## Pending Tasks
 *None currently pending.*
