@@ -36,6 +36,7 @@
 
 .dock {
   --composer-icon-button-size: 32px;
+  --panel-radius: 20px;
   --muted-text: var(--color-muted-text);
   --dock-top: calc(var(--nav-clearance) + var(--visual-viewport-top, 0px));
   --dock-bottom: calc(max(24px, env(safe-area-inset-bottom)) + var(--visual-viewport-bottom, 0px));
@@ -162,7 +163,6 @@
 
 .panelAnchor {
   --panel-inline-offset: 0px;
-  --panel-radius: 20px;
   --composer-group-gap: 28px;
   position: relative;
   isolation: isolate;
@@ -870,7 +870,8 @@
   scrollbar-width: none;
   /* The initial clearance scrolls away instead of creating a hard top clip. */
   --results-end-space: calc(max(0px, var(--composer-overlap-height, 116px) - var(--results-clip-inset)) + var(--results-rest-gap));
-  padding-inline: 16px;
+  --results-inline-padding: 16px;
+  padding-inline: var(--results-inline-padding);
   padding-block: var(--command-results-top) var(--results-end-space);
   scroll-padding-block: var(--command-results-top) var(--results-end-space);
 }
@@ -893,11 +894,52 @@
 .results::-webkit-scrollbar { display: none; }
 
 @media (max-width: 1024px) {
-  .results { padding-inline: 0; }
+  .results { --results-inline-padding: 0px; }
+}
+
+@media (max-width: 640px) {
+  /* Match the composer's 4px extension beyond the inner content column. */
+  .results {
+    --results-inline-padding: 4px;
+    margin-inline: -4px;
+  }
 }
 
 .menu:not([hidden]) + .results {
   display: none;
+}
+
+/* User bubbles share the typebox's full width and radius, without changing
+   the inset of the existing command results. */
+.userMessageRow {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+  margin-inline: calc(-1 * var(--results-inline-padding));
+}
+
+.userMessage {
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 75%;
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: var(--surface-border);
+  border-radius: var(--panel-radius);
+  background: var(--brand-blue);
+  color: var(--color-on-brand);
+  font-size: var(--font-size-16);
+  font-weight: var(--weight-regular);
+  line-height: var(--body-line-height);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.resultContent > * + .userMessageRow,
+.userMessageRow + .commandScreen,
+.userMessageRow + .cliError {
+  margin-block-start: 24px;
 }
 
 .commandScreen {
