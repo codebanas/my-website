@@ -11,23 +11,38 @@ const instruction = [
 
 export async function classifyWithGemma(input, { accountId, apiToken, fetcher = fetch, signal } = {}) {
   const text = cloudIntentText(input);
-  if (!text || !accountId || !apiToken || !/^[a-f0-9]{32}$/i.test(accountId)) return "unknown";
+  if (!text) return "unknown";
+  if (!accountId || !apiToken || !/^[a-f0-9]{32}$/i.test(accountId)) {
+    console.warn("Vayn inference: configuration unavailable");
+    return "unknown";
+  }
   try {
     const response = await fetcher(`https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${VAYN_MODEL}`, {
       method: "POST", cache: "no-store",
       headers: { Authorization: `Bearer ${apiToken}`, "Content-Type": "application/json" },
       signal: signal ?? AbortSignal.timeout(8000),
       body: JSON.stringify({ messages: [{ role: "system", content: instruction }, { role: "user", content: text }],
-        temperature: 0, max_completion_tokens: 24, stream: false, store: false }),
+        temperature: 0, max_completion_tokens: 64, chat_template_kwargs: { enable_thinking: false }, stream: false, store: false }),
     });
-    if (!response.ok) return "unknown";
+    if (!response.ok) {
+      console.warn("Vayn inference: upstream HTTP status", response.status);
+      return "unknown";
+    }
     const body = await response.json();
-    if (body.success !== true) return "unknown";
+    if (body.success !== true) {
+      console.warn("Vayn inference: upstream unsuccessful");
+      return "unknown";
+    }
     const raw = body.result?.choices?.[0]?.message?.content ?? body.result?.response;
     const label = typeof raw === "string" ? raw.trim().toLowerCase() : "";
-    return cloudIntentResult(label) ? label : "unknown";
+    if (!cloudIntentResult(label)) {
+      if (label !== "unknown") console.warn("Vayn inference: no valid classification");
+      return "unknown";
+    }
+    return label;
   } catch {
     // Never log requests, provider responses, credentials, or user text.
+    console.warn("Vayn inference: request failed");
     return "unknown";
   }
 }
