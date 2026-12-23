@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-23 — Vayn V2 cloud-assisted intent recognition
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/home-page.js`, `rebuild/app/vayn-ai/cloud-intent.mjs`, `gemma-server.mjs`, `evaluate-cloud.mjs`, `rebuild/app/api/vayn/intent/route.js`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** `932fe3bf2f498421ecb1eddb331a430e933e17bf`
+- **Summary:** Added Gemma 4 on Cloudflare Workers AI as an optional server-side fallback when V1 cannot resolve a safe, bounded Codebanas phrase. Only the existing six navigation intents are accepted; no confirmations, free-form answers, form/account data or input persistence. Explicit commands and existing completion/duplicate guards remain unchanged. Credentials are server-only; keep Workers AI free plan. Unit/mock checks and V1 regressions passed; live inference requires production verification.
+
 ## 2026-12-22 — Vayn submitted-message bubbles
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/home-page.js`, `rebuild/app/command.module.css`, `TASKS.md`, `CHANGELOG.md`

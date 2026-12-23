@@ -16,6 +16,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 *None currently pending.*
 
 ## Completed Tasks
+- [x] **Vayn V2 — Gemma 4 cloud-assisted intent recognition** — *ChatGPT* (2026-12-23) — Commit: `932fe3bf2f498421ecb1eddb331a430e933e17bf`
+  - Local V1 first; constrained unresolved phrases can call Workers AI through a server-only endpoint. Strict label allowlist, limited vocabulary, no conversation/form data, no logs, bounded request body and timeout, per-instance burst limit, fail-closed clarification. Existing authorization/confirmation and UI remain intact. Local 45 phrase, 18 workflow and cloud mock tests passed. Production credentials configured; preview inference and live provider test require deployment. No paid plan.
 - [x] **Vayn submitted-message bubble** — *ChatGPT* (2026-12-22) — Commit: `6151057d135120b14a061cf8d66fb3fa9fa55e1e`
   - Composer submissions render immediately at the top of the results sequence, right aligned, with content-fit width up to 75% of the typebox, auto-height multiline wrapping, shared 20px radius and 12px padding. Brand blue #2848C4 and white #FAFAFA have 7.15:1 contrast. Messages remain in browser state only. Preview build READY; 45 phrase and 18 workflow checks pass.
 - [x] **Vayn-only interface and Inventory label** — *ChatGPT* (2026-12-22) — Commit: `f165843e7ce8b3d937abafbc1a248b13b2e99bb8`
