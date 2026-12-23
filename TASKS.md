@@ -10,13 +10,14 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-- [ ] **Vayn V1 — local intent classifier** — *ChatGPT* — Branch: `chatgpt/vayn-v1`
-  - Train and evaluate a scoped browser-side model, connect Vayn mode to existing workflows, preserve CLI mode and authorization. No external AI API or database schema changes.
+*None currently in progress.*
 
 ## Pending Tasks
 *None currently pending.*
 
 ## Completed Tasks
+- [x] **Vayn V1 — local intent classifier** — *ChatGPT* — Commit: `36b202fb0d681a52076ae8d048b1efd7b12b0feb`
+  - Trained an original linear model on 830 synthetic examples; 45 phrase regression tests and 13 workflow checks passed. Preview build READY. Vayn mode resolves five CLI command categories and Apps, defers uncertain requests, and preserves explicit commands, access checks, confirmation and form validation. No external AI API or new data storage. Browser end-to-end verification remains to be checked independently.
 - [x] **Reduce browser tab favicon logo size** — *ChatGPT* (2026-12-22) — Commit: `99b7bf4f5dd6401a1ea77f948468e5e62de0f876`
   - Reduced the logo's canvas coverage from about 89% to 80% in all three favicon SVGs, keeping paths and colors unchanged. Versioned both theme URLs to refresh browser caches. Verified exact remote asset contents; production deployment verification follows.
 - [x] **Merge shared AI team workflow rules into `AGENTS.md`** — *ChatGPT* (2026-12-22) — Commit: `1169238ce79bb9c70a9b9410a6e26db34870731f`
