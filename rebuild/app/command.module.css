@@ -1765,11 +1765,14 @@
   text-align: center;
   color: var(--color-subtle-text);
 }
-.inventoryEmpty img {
+.inventoryEmptyArt {
   display: block;
-  width: 80px;
-  height: 80px;
-  object-fit: contain;
+  flex: none;
+  width: 128px;
+  height: 128px;
+  background: var(--color-text);
+  -webkit-mask: url("/cli/inventory/empty.svg?v=outline") center / contain no-repeat;
+  mask: url("/cli/inventory/empty.svg?v=outline") center / contain no-repeat;
 }
 .inventoryEmpty p { margin: 0; }
 .inventorySearch {
