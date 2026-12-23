@@ -10,7 +10,7 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-*None currently in progress.*
+- [ ] **Inventory expanded typebox** — *ChatGPT* — implemented and original assets verified; preview and production interaction verification pending.
 
 ## Pending Tasks
 *None currently pending.*

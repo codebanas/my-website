@@ -1611,3 +1611,217 @@
     overscroll-behavior-y: none;
   }
 }
+
+/* Figma 6234:3: an alternate, searchable state of the existing typebox.
+   Only the panel content changes; the dock and its resize observer are retained. */
+.panel[data-inventory-open="true"] {
+  padding: 0;
+  overflow: hidden;
+  justify-content: flex-start;
+}
+.dock[data-welcome="true"][data-inventory="true"] {
+  --vayn-welcome-space: 0px;
+  gap: 16px;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.inventoryPanel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  max-height: max(96px, calc(var(--dock-height) - 56px));
+  color: var(--color-text);
+  font: var(--weight-regular) var(--font-size-14) / 20px var(--font-geist-sans);
+}
+.inventoryHeader {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 12px 4px 16px;
+  box-sizing: border-box;
+  border-bottom: var(--surface-border);
+  gap: 8px;
+}
+.inventoryHeader h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: var(--weight-medium) var(--font-size-14) / 20px var(--font-geist-sans);
+  color: var(--color-text);
+}
+.inventoryIcon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  display: block;
+  background: currentColor;
+  -webkit-mask: var(--inventory-icon) center / contain no-repeat;
+  mask: var(--inventory-icon) center / contain no-repeat;
+}
+.inventoryIcon[data-icon="close"] { --inventory-icon: url("/cli/inventory/close.svg"); }
+.inventoryIcon[data-icon="search"] { --inventory-icon: url("/cli/inventory/search.svg"); }
+.inventoryIcon[data-icon="name"] { --inventory-icon: url("/cli/inventory/name.svg"); }
+.inventoryIcon[data-icon="chevron"] { --inventory-icon: url("/cli/inventory/chevron.svg"); }
+.inventoryIcon[data-icon="email"] { --inventory-icon: url("/cli/inventory/email.svg"); }
+.inventoryIcon[data-icon="status"] { --inventory-icon: url("/cli/inventory/status.svg"); }
+.inventoryIcon[data-icon="description"] { --inventory-icon: url("/cli/inventory/description.svg"); }
+.inventoryIcon[data-icon="company"] { --inventory-icon: url("/cli/inventory/company.svg"); }
+.inventoryIcon[data-icon="job"] { --inventory-icon: url("/cli/inventory/job.svg"); }
+.inventoryIcon[data-icon="phone"] { --inventory-icon: url("/cli/inventory/phone.svg"); }
+.inventoryIconButton {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  padding: 0;
+  color: var(--color-secondary-text);
+  background: transparent;
+  cursor: pointer;
+}
+.inventoryBack { display: block; transform: rotate(180deg); }
+.inventoryContent, .inventoryDetail {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  padding: 16px 12px 12px;
+  scrollbar-width: none;
+}
+.inventoryContent::-webkit-scrollbar, .inventoryDetail::-webkit-scrollbar { display: none; }
+.inventorySearch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  box-sizing: border-box;
+  padding: 0 8px 0 12px;
+  margin: 0 4px 8px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 8px;
+  color: var(--color-subtle-text);
+}
+.inventorySearch input, .inventoryValueInput {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  color: var(--color-text);
+  background: transparent;
+  border: 0;
+  outline: none;
+  font: inherit;
+}
+.inventorySearch input::-webkit-search-cancel-button { display: none; }
+.inventorySearch:focus-within {
+  border-color: var(--neutral-border-strong);
+  box-shadow: 0 0 0 1px var(--neutral-focus);
+}
+.inventorySectionLabel {
+  display: block;
+  margin: 0;
+  padding: 8px 8px 4px;
+  color: var(--color-subtle-text);
+  font: var(--weight-regular) var(--font-size-14) / 20px var(--font-geist-sans);
+}
+.inventoryRows, .inventoryCriteria {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.inventoryRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  box-sizing: border-box;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.inventoryRowLabel { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.inventoryRow > .inventoryIcon:last-child { color: var(--color-secondary-text); }
+.inventoryCount {
+  display: grid;
+  place-items: center;
+  padding-inline: 4px;
+  min-width: 16px;
+  min-height: 20px;
+  box-sizing: border-box;
+  border-radius: 4px;
+  border: 1px solid var(--neutral-border-soft);
+  color: var(--color-secondary-text);
+  background: var(--highlight-neutral);
+  font: var(--weight-regular) var(--font-size-12) / 16px var(--font-geist-sans);
+}
+@media (hover: hover) and (pointer: fine) {
+  .inventoryRow:hover, .inventoryIconButton:hover, .inventoryAddButton:enabled:hover {
+    color: var(--color-text);
+    background: var(--background-interactive-hover);
+  }
+  .appsButton:hover { background: var(--background-interactive-hover); }
+}
+.inventoryRow:active, .inventoryIconButton:active, .inventoryAddButton:enabled:active {
+  background: var(--background-interactive-pressed);
+}
+.inventoryRow:focus-visible, .inventoryIconButton:focus-visible, .inventoryAddButton:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: -2px;
+  background: var(--background-interactive-hover);
+}
+.inventoryDetail { padding: 12px 16px 16px; min-height: 0; }
+.inventoryDetail .inventorySectionLabel { padding-inline: 0; }
+.inventoryValueRow { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+.inventoryValueInput {
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 8px;
+}
+.inventoryValueInput:focus-visible { outline: 2px solid var(--neutral-focus); }
+.inventoryAddButton {
+  min-height: 36px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 8px;
+  padding: 4px 12px;
+  background: var(--highlight-neutral);
+  color: var(--color-text);
+  cursor: pointer;
+}
+.inventoryAddButton:disabled { opacity: .5; cursor: default; }
+.inventoryCriteria { display: grid; gap: 4px; margin-block-start: 8px; }
+.inventoryCriteria li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--background-interactive-hover);
+}
+.inventoryCriteria li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.inventoryNote {
+  margin: 12px 8px 4px;
+  color: var(--color-subtle-text);
+  font: var(--weight-regular) var(--font-size-14) / 20px var(--font-geist-sans);
+}
+.inventoryDetail .inventoryNote { margin-inline: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .inventoryPanel { animation: inventoryReveal 180ms ease-out both; }
+  .inventoryRow, .inventoryIconButton { transition: background-color 120ms ease, color 120ms ease; }
+}
+@keyframes inventoryReveal {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 640px) {
+  .inventoryRow { min-height: 44px; }
+}

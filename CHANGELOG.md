@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-23 — Inventory expanded typebox
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/home-page.js`, `inventory-panel.js`, `command.module.css`, `rebuild/public/cli/inventory/*.svg`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** `27ddc8fc98789b69579e89cc697677d0cff691eb`
+- **Summary:** Implement Figma node 6234:3 inside the existing Vayn typebox using shared dark surface, white-opacity text, Geist, 4px layout rhythm, original 16px icons and hover/focus feedback. Opening preserves results and composer draft; closing restores the previous typebox with keyboard focus. Attribute search, drill-down, add/remove local filter values, real selection counts, and Escape/back are interactive. No inventory source is connected; no filter values persist, are transmitted or change the database. Existing workflow guards preserved. All 10 remote assets match the original downloaded Figma icons; preview/live verification pending.
+
 ## 2026-12-23 — Vayn phonetic intent recognition
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/vayn-ai/cloud-intent.mjs`, `evaluate-cloud.mjs`, `TASKS.md`, `CHANGELOG.md`
