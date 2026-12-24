@@ -2082,6 +2082,27 @@
   :global(body):has(.panel[data-inventory-open="true"]) header {
     background: var(--typebox-tint);
   }
+  .dock:has(.panel[data-inventory-open="true"]) {
+    padding-inline: 0;
+  }
+  .panel[data-inventory-open="true"] {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-start: var(--header-height, 64px);
+    inset-block-end: 0;
+    width: 100%;
+    max-width: none;
+    height: calc(100dvh - var(--header-height, 64px));
+    padding: 0;
+    margin: 0;
+    border-radius: 0;
+    border: 0;
+    transform: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--typebox-tint);
+    z-index: 40;
+  }
   .panel[data-inventory-open="true"] ~ * {
     display: none;
   }
@@ -2092,15 +2113,11 @@
     z-index: 41;
   }
   .inventoryPanel {
-    position: fixed;
-    left: 0;
-    right: 0;
-    inset-inline: 0;
-    inset-block-start: var(--header-height, 64px);
-    inset-block-end: 0;
-    width: 100vw;
+    position: absolute;
+    inset: 0;
+    width: 100%;
     max-width: none;
-    height: calc(100dvh - var(--header-height, 64px));
+    height: 100%;
     max-height: none;
     border-radius: 0;
     border: 0;
