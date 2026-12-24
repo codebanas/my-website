@@ -212,12 +212,14 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
     };
     updateScroll();
     const raf = requestAnimationFrame(updateScroll);
+    const timer = setTimeout(updateScroll, 280);
     content.addEventListener("scroll", updateScroll, { passive: true });
     const observer = new ResizeObserver(updateScroll);
     observer.observe(content);
     if (resultsRef.current) observer.observe(resultsRef.current);
     return () => {
       cancelAnimationFrame(raf);
+      clearTimeout(timer);
       content.removeEventListener("scroll", updateScroll);
       observer.disconnect();
     };

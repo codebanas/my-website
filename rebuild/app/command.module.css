@@ -1824,17 +1824,17 @@
   .inventoryExternalTrack {
     display: block;
     position: absolute;
-    right: -24px;
+    right: -20px;
     bottom: 56px;
     height: min(296px, calc(var(--dock-height) - 184px));
-    width: 12px;
+    width: 8px;
     z-index: 10;
     pointer-events: none;
   }
   .inventoryExternalThumb {
     position: absolute;
     inset-inline: 0;
-    width: 12px;
+    width: 8px;
     height: 32px;
     border-radius: var(--radius-pill);
     background: var(--brand-blue);
