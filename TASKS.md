@@ -10,7 +10,7 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-*None currently in progress.*
+- [ ] **Compact Inventory overlay** — *ChatGPT* — `chatgpt/inventory-compact-overlay`: hide Vayn composer input on open, maintain results position, compact overlay with bottom gradient and 20px icons / 16px search.
 
 ## Pending Tasks
 - [ ] **Mobile verification of Inventory artwork and search motion** — *AI team* — Desktop verifies the 128px thinner artwork on production; independently check mobile layout and search motion.
