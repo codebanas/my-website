@@ -1688,6 +1688,9 @@
   border-bottom: 0;
   align-items: center;
 }
+.inventoryHeader[data-detail="true"] {
+  gap: 16px;
+}
 .inventoryHeader h2 {
   flex: 1;
   min-width: 0;
@@ -1884,6 +1887,13 @@
 }
 .inventoryRowLabel { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .inventoryRow > .inventoryIcon:last-child { color: var(--color-secondary-text); }
+.inventoryCode {
+  flex: none;
+  color: var(--color-secondary-text);
+  font: var(--weight-regular) var(--font-size-12) / 16px var(--font-geist-sans);
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
 .inventoryCount {
   display: grid;
   place-items: center;

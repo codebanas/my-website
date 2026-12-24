@@ -13,17 +13,71 @@ const attributes = [
   { id: "phone", label: "Phone numbers" },
 ];
 
+const previewEntries = {
+  name: [
+    { name: "Jordan Vance", code: "A7K9M2" },
+    { name: "Maya Lin", code: "B4Q8R1" },
+    { name: "Devon Brooks", code: "C2X5N9" },
+    { name: "Tessa Morales", code: "D6J3P7" },
+    { name: "Noah Alvarez", code: "E9W1T4" },
+  ],
+  email: [
+    { name: "jordan.vance@example.com", code: "F3H8L6" },
+    { name: "maya.lin@example.com", code: "G5M2K8" },
+    { name: "devon.brooks@example.com", code: "H1R9V3" },
+    { name: "tessa.morales@example.com", code: "J7N4C2" },
+    { name: "noah.alvarez@example.com", code: "K8P6Y5" },
+  ],
+  status: [
+    { name: "Active", code: "L2S9D4" },
+    { name: "Pending", code: "M6F1G8" },
+    { name: "Verified", code: "N4K7B3" },
+    { name: "Paused", code: "P9T2W6" },
+    { name: "Archived", code: "Q5X8Z1" },
+  ],
+  description: [
+    { name: "Primary workspace contact", code: "R3C6J9" },
+    { name: "Billing point of contact", code: "S7D4H2" },
+    { name: "Early access participant", code: "T1G9M5" },
+    { name: "Mobile beta tester", code: "U8K3N7" },
+    { name: "Design review lead", code: "V4L2P6" },
+  ],
+  company: [
+    { name: "Northstar Labs", code: "W6M9Q3" },
+    { name: "Harborline Studio", code: "X2N5R8" },
+    { name: "Kestrel Systems", code: "Y9P1S4" },
+    { name: "Meridian Works", code: "Z5Q7T2" },
+    { name: "Summit Digital", code: "A3R8U6" },
+  ],
+  job: [
+    { name: "Product Designer", code: "B8S4V1" },
+    { name: "Frontend Engineer", code: "C5T9W7" },
+    { name: "Operations Lead", code: "D1U6X3" },
+    { name: "Account Manager", code: "E7V2Y9" },
+    { name: "Brand Strategist", code: "F4W8Z5" },
+  ],
+  phone: [
+    { name: "+1 (415) 555-0132", code: "G9X3A7" },
+    { name: "+1 (212) 555-0184", code: "H6Y7B2" },
+    { name: "+1 (646) 555-0197", code: "J2Z4C8" },
+    { name: "+1 (310) 555-0148", code: "K5A9D1" },
+    { name: "+1 (206) 555-0175", code: "L8B2E6" },
+  ],
+};
+
 function Icon({ name }) {
   return <span className={styles.inventoryIcon} data-icon={name} aria-hidden="true" />;
 }
 
 export default function InventoryPanel({ onClose, selection, setSelection, removedIds }) {
   const [query, setQuery] = useState("");
+  const [detailQuery, setDetailQuery] = useState("");
   const [selected, setSelected] = useState(null);
   const [criteria, setCriteria] = useState({});
   const [value, setValue] = useState("");
   const backRef = useRef(null);
   const searchRef = useRef(null);
+  const detailSearchRef = useRef(null);
   const trashRef = useRef(null);
   const wasSelecting = useRef(false);
   const contentRef = useRef(null);
@@ -32,15 +86,19 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
   const restoreRow = useRef(null);
   const chosen = attributes.find(attribute => attribute.id === selected);
   const normalizedQuery = query.trim().toLowerCase();
+  const normalizedDetailQuery = detailQuery.trim().toLowerCase();
   const selecting = selection !== null;
   const visible = attributes.filter(attribute => !removedIds.includes(attribute.id) && (selecting || attribute.label.toLowerCase().includes(normalizedQuery)));
+  const detailItems = chosen ? (previewEntries[chosen.id] ?? []).filter(entry => entry.name.toLowerCase().includes(normalizedDetailQuery) || entry.code.toLowerCase().includes(normalizedDetailQuery)) : [];
   const availableIds = attributes.filter(attribute => !removedIds.includes(attribute.id)).map(attribute => attribute.id);
   const allSelected = selecting && availableIds.length > 0 && availableIds.every(id => selection.includes(id));
   const values = selected ? criteria[selected] ?? [] : [];
 
   useEffect(() => {
-    if (selected) backRef.current?.focus({ preventScroll: true });
-    else if (restoreRow.current) {
+    if (selected) {
+      if (window.matchMedia("(pointer: fine)").matches) detailSearchRef.current?.focus({ preventScroll: true });
+      else backRef.current?.focus({ preventScroll: true });
+    } else if (restoreRow.current) {
       (rowRefs.current[restoreRow.current] || searchRef.current)?.focus({ preventScroll: true });
       restoreRow.current = null;
     } else if (window.matchMedia("(pointer: fine)").matches) {
@@ -69,7 +127,7 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
     const observer = new ResizeObserver(measure);
     observer.observe(results);
     return () => observer.disconnect();
-  }, [selected, visible.length]);
+  }, [selected, visible.length, detailItems.length]);
 
   function toggleSelectionMode() {
     setQuery("");
@@ -104,6 +162,7 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
   function goBack() {
     restoreRow.current = selected;
     setSelected(null);
+    setDetailQuery("");
     setValue("");
   }
 
@@ -129,13 +188,22 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
           else onClose();
         }
       }}>
-      <header className={styles.inventoryHeader} data-search={!chosen}>
-        {chosen && (
-          <button ref={backRef} className={styles.inventoryIconButton} type="button" aria-label="Back to inventory" onClick={goBack}>
-            <span className={styles.inventoryBack}><Icon name="chevron" /></span>
-          </button>
-        )}
-        {chosen ? <h2>{chosen.label}</h2> : (
+      <header className={styles.inventoryHeader} data-search="true" data-detail={Boolean(chosen)}>
+        {chosen ? (
+          <>
+            <div className={styles.inventorySearch}>
+              <Icon name="search" />
+              <input ref={detailSearchRef} type="search" aria-label={`Search ${chosen.label}`} placeholder={`Search ${chosen.label.toLowerCase()}`}
+                value={detailQuery} autoComplete="off" onChange={event => setDetailQuery(event.target.value)}
+                onKeyDown={event => {
+                  if (event.key === "Enter") event.preventDefault();
+                }} />
+            </div>
+            <button ref={backRef} className={styles.inventoryIconButton} type="button" aria-label="Back to inventory" onClick={goBack}>
+              <span className={styles.inventoryBack}><Icon name="chevron" /></span>
+            </button>
+          </>
+        ) : (
           <>
             {selecting ? (
               <div className={styles.inventorySelectionCount} role="status" aria-live="polite">{selection.length} Selected</div>
@@ -164,31 +232,26 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
         )}
       </header>
       {chosen ? (
-        <div className={styles.inventoryDetail}>
-          <label className={styles.inventorySectionLabel} htmlFor="inventory-filter-value">Add a filter value</label>
-          <div className={styles.inventoryValueRow}>
-            <input id="inventory-filter-value" className={styles.inventoryValueInput} value={value}
-              autoComplete="off" maxLength={160} placeholder={chosen.label} onChange={event => setValue(event.target.value)}
-              onKeyDown={event => {
-                if (event.key === "Enter" && !event.nativeEvent.isComposing) {
-                  event.preventDefault();
-                  addCriterion();
-                }
-              }} />
-            <button className={styles.inventoryAddButton} type="button" onClick={addCriterion}
-              disabled={!value.trim() || values.length >= 20 || values.some(item => item.toLowerCase() === value.trim().toLowerCase())}>Add</button>
-          </div>
-          {values.length > 0 && (
-            <ul className={styles.inventoryCriteria} aria-label="Selected filter values">
-              {values.map(entry => <li key={entry}>
-                <span>{entry}</span>
-                <button className={styles.inventoryIconButton} type="button" aria-label={`Remove ${entry}`} onClick={() => removeCriterion(entry)}>
-                  <Icon name="close" />
-                </button>
-              </li>)}
+        <div ref={contentRef} className={styles.inventoryContent}>
+          <div ref={resultsRef} className={styles.inventoryResults}>
+            <ul className={styles.inventoryRows} aria-label={chosen.label}>
+              {detailItems.map(entry => (
+                <li key={entry.code}>
+                  <button className={styles.inventoryRow} type="button">
+                    <Icon name={chosen.id} />
+                    <span className={styles.inventoryRowLabel}>{entry.name}</span>
+                    <span className={styles.inventoryCode}>{entry.code}</span>
+                  </button>
+                </li>
+              ))}
             </ul>
-          )}
-          <p className={styles.inventoryNote}>Inventory data isn’t connected yet. Filter values stay in this panel until you close it.</p>
+            {detailItems.length === 0 && (
+              <div className={styles.inventoryEmpty} role="status">
+                <span className={styles.inventoryEmptyArt} aria-hidden="true" />
+                <p>We couldn’t find anything in your inventory matching that search.</p>
+              </div>
+            )}
+          </div>
         </div>
       ) : (
         <div ref={contentRef} className={styles.inventoryContent}>
