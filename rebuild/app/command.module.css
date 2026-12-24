@@ -1824,11 +1824,11 @@
   .inventoryExternalTrack {
     display: block;
     position: absolute;
-    right: -20px;
+    right: 4px;
     bottom: 56px;
     height: min(296px, calc(var(--dock-height) - 184px));
     width: 8px;
-    z-index: 10;
+    z-index: 20;
     pointer-events: none;
   }
   .inventoryExternalThumb {
