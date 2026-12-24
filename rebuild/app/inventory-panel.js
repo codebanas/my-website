@@ -288,7 +288,8 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
   }
 
   return (
-    <>
+    <div className={styles.inventoryShell}>
+    <div className={styles.inventorySideSpacer} aria-hidden="true" />
     <section id="inventory-panel" className={styles.inventoryPanel} role="region" aria-label={chosen ? `Inventory: ${chosen.label}` : "Inventory"}
       onKeyDown={event => {
         if (event.key === "Escape") {
@@ -445,8 +446,8 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
         </div>
       )}
     </section>
-    {scrollState.needed && (
-      <div className={styles.inventoryExternalTrack} aria-hidden="true">
+    <div className={styles.inventorySideTrack} aria-hidden="true">
+      {scrollState.needed && (
         <div
           className={styles.inventoryExternalThumb}
           style={{ top: `calc(${scrollState.progress} * (100% - 32px))` }}
@@ -455,8 +456,8 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
           onPointerUp={handleThumbPointerUp}
           onPointerCancel={handleThumbPointerUp}
         />
-      </div>
-    )}
-    </>
+      )}
+    </div>
+    </div>
   );
 }

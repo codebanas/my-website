@@ -1817,18 +1817,39 @@
   scrollbar-width: none;
 }
 .inventoryContent::-webkit-scrollbar, .inventoryDetail::-webkit-scrollbar { display: none; }
-.inventoryExternalTrack {
+.inventoryShell {
+  display: contents;
+}
+.inventorySideSpacer,
+.inventorySideTrack {
   display: none;
 }
 @media (min-width: 641px) and (pointer: fine) {
-  .inventoryExternalTrack {
-    display: block;
+  .inventoryShell {
     position: absolute;
-    right: -20px;
-    bottom: 56px;
-    height: min(296px, calc(var(--dock-height) - 184px));
+    z-index: 1;
+    inset-inline: -21px;
+    inset-block-end: -1px;
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    pointer-events: none;
+  }
+  .inventoryShell > .inventoryPanel {
+    position: relative;
+    inset: auto;
+    flex: 1;
+    min-width: 0;
+    pointer-events: auto;
+  }
+  .inventorySideSpacer,
+  .inventorySideTrack {
+    display: block;
+    flex: none;
+    position: relative;
     width: 8px;
-    z-index: 20;
+    height: min(296px, calc(var(--dock-height) - 184px));
+    margin-block-end: 56px;
     pointer-events: none;
   }
   .inventoryExternalThumb {
