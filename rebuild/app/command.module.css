@@ -1793,7 +1793,8 @@
 }
 .inventoryContent::-webkit-scrollbar, .inventoryDetail::-webkit-scrollbar { display: none; }
 .inventoryContent {
-  padding-top: 4px;
+  padding-top: 16px;
+  padding-bottom: 16px;
   box-sizing: content-box;
   display: flex;
   flex-direction: column;
@@ -1802,7 +1803,7 @@
 .inventoryResults {
   flex: none;
   min-width: 0;
-  margin-block-start: auto;
+  margin-block: auto;
 }
 @media (prefers-reduced-motion: no-preference) {
   .inventoryContent {
