@@ -1644,7 +1644,9 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [menuOpen]);
 
-  function openInventory() {
+  // Spoken/typed Inventory intents still respect command-flow guards. The
+  // toolbar disclosure below is independent of those flows.
+  function openInventoryFromIntent() {
     if (running || commandRequest.current || pendingCommand) return;
     setMenuView(null);
     if (activeResult?.requiresCompletion && !activeResult.finished) {
@@ -1832,16 +1834,16 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
       }
     }
     if (intent.kind === "command") {
-      void submitCommand(intent.command);
+      void submitCommand(intent.command, true);
       return;
     }
     if (intent.kind === "inventory") {
-       openInventory();
+       openInventoryFromIntent();
       return;
     }
     if (intent.reason === "confirmation") {
       // Preserve the existing confirmation guard and feedback. Never infer approval.
-      void submitCommand("/vayn-unresolved");
+      void submitCommand("/vayn-unresolved", true);
       return;
     }
     appendResult({ notice: intent.reason === "no-active-form"
@@ -1851,10 +1853,12 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
       : "I can help with Codebanas accounts, profiles, payment methods, plans, commands and inventory. Try rephrasing your request." });
   }
 
-  async function submitCommand(value) {
+  async function submitCommand(value, preserveInventory = false) {
     const normalized = value.trim().replace(/^\//, "").toLowerCase();
     if (!normalized || commandRequest.current) return;
-    setInventoryOpen(false);
+    // If Vayn was already processing a submitted message, a subsequently
+    // opened Inventory should stay open as the result arrives behind it.
+    if (!preserveInventory) setInventoryOpen(false);
     setMenuView(null);
     setHasSubmitted(true);
     stopTyping();
@@ -2113,7 +2117,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                           }
                         }}
                       >{signedIn && profileCode ? <ProfileCodeBadge code={profileCode} compact /> : signedIn ? "Profile" : "Sign in"}</button>
-                      <button ref={inventoryButtonRef} className={styles.appsButton} type="button" aria-expanded={inventoryOpen} aria-controls={inventoryOpen ? "inventory-panel" : undefined} onClick={inventoryOpen ? closeInventory : openInventory}>
+                      <button ref={inventoryButtonRef} className={styles.appsButton} type="button" aria-expanded={inventoryOpen} aria-controls={inventoryOpen ? "inventory-panel" : undefined} onClick={inventoryOpen ? closeInventory : () => setInventoryOpen(true)}>
                         <span className={styles.appsIcon} aria-hidden="true" />
                         <span>Inventory</span>
                         <span className={styles.inventoryToggleChevron} aria-hidden="true" />
