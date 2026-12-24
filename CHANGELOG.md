@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-23 — Thinner Inventory outline
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/public/cli/inventory/empty.svg`, `rebuild/app/command.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** `4afdcec3f3b5ceceecea371a5659a7d93f1a1d15`
+- **Summary:** Add 4-unit black strokes with round joins to original mask paths in the 512-unit SVG viewBox: a transparent inset of 0.5 CSS px per edge at 128px. Preserve all original path geometries, transparent cutouts, shared white color and layout. Cache-bust with `?v=outline-inset-05`. Local 128px visual comparison passed; preview `dpl_PD2EPkrjj2AUYt91yJMGqCL6NyFd` and production `dpl_D8d3oxw5popdYEq1EGrjtLwTAu6M` READY. Live desktop verified 128×128px, rgb(250,250,250), new mask URL and visible thinner art. Mobile not independently tested. No backend or plan changes. Gemini and Antigravity should pull main before continuing.
+
 ## 2026-12-23 — Inventory outline production deployment
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `TASKS.md`, `CHANGELOG.md` (deployment of previous code)
