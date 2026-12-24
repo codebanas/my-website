@@ -1684,7 +1684,7 @@
   gap: 8px;
 }
 .inventoryHeader[data-search="true"] {
-  padding: 12px 20px;
+  padding: 8px 12px 8px 20px;
   border-bottom: 0;
   align-items: center;
 }
@@ -1706,6 +1706,43 @@
 }
 .inventoryIcon[data-icon="close"] { --inventory-icon: url("/cli/inventory/close.svg"); }
 .inventoryIcon[data-icon="search"] { --inventory-icon: url("/cli/inventory/search.svg"); }
+.inventoryIcon[data-icon="trash"] { --inventory-icon: url("/cli/command-actions/delete-command.svg"); }
+.inventoryHeader[data-search="true"] > .inventoryIconButton { color: var(--color-field-placeholder); }
+.inventoryHeader[data-search="true"] > .inventoryIconButton[aria-pressed="true"] { color: var(--color-text); }
+.inventorySelectionCount {
+  flex: 1;
+  min-width: 0;
+  font: var(--weight-regular) var(--font-size-16) / 24px var(--font-geist-sans);
+  color: var(--color-text);
+}
+.inventoryCheckbox {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1px solid var(--color-secondary-text);
+  border-radius: 4px;
+  background-color: transparent;
+  cursor: pointer;
+}
+.inventoryCheckbox:checked {
+  border-color: var(--brand-blue);
+  background: var(--brand-blue) url("/cli/yes.svg") center / 16px 16px no-repeat;
+}
+.inventoryCheckbox:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+.inventoryConfirmTick {
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  -webkit-mask: url("/cli/yes.svg") center / contain no-repeat;
+  mask: url("/cli/yes.svg") center / contain no-repeat;
+}
+.submit[data-inventory-confirm="true"]:disabled { opacity: .4; cursor: default; }
 .inventoryIcon[data-icon="name"] { --inventory-icon: url("/cli/inventory/name.svg"); }
 .inventoryIcon[data-icon="chevron"] { --inventory-icon: url("/cli/inventory/chevron.svg"); }
 .inventoryIcon[data-icon="email"] { --inventory-icon: url("/cli/inventory/email.svg"); }

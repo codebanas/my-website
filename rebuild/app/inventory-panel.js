@@ -17,20 +17,23 @@ function Icon({ name }) {
   return <span className={styles.inventoryIcon} data-icon={name} aria-hidden="true" />;
 }
 
-export default function InventoryPanel({ onClose }) {
+export default function InventoryPanel({ onClose, selection, setSelection, removedIds }) {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(null);
   const [criteria, setCriteria] = useState({});
   const [value, setValue] = useState("");
   const backRef = useRef(null);
   const searchRef = useRef(null);
+  const trashRef = useRef(null);
+  const wasSelecting = useRef(false);
   const contentRef = useRef(null);
   const resultsRef = useRef(null);
   const rowRefs = useRef({});
   const restoreRow = useRef(null);
   const chosen = attributes.find(attribute => attribute.id === selected);
   const normalizedQuery = query.trim().toLowerCase();
-  const visible = attributes.filter(attribute => attribute.label.toLowerCase().includes(normalizedQuery));
+  const selecting = selection !== null;
+  const visible = attributes.filter(attribute => !removedIds.includes(attribute.id) && (selecting || attribute.label.toLowerCase().includes(normalizedQuery)));
   const values = selected ? criteria[selected] ?? [] : [];
 
   useEffect(() => {
@@ -41,9 +44,14 @@ export default function InventoryPanel({ onClose }) {
     } else if (window.matchMedia("(pointer: fine)").matches) {
       searchRef.current?.focus({ preventScroll: true });
     } else {
-      rowRefs.current[attributes[0].id]?.focus({ preventScroll: true });
+      (rowRefs.current[visible[0]?.id] || trashRef.current)?.focus({ preventScroll: true });
     }
   }, [selected]);
+
+  useEffect(() => {
+    if (wasSelecting.current && !selecting) trashRef.current?.focus({ preventScroll: true });
+    wasSelecting.current = selecting;
+  }, [selecting]);
 
   // Measure the natural result height independently of the scrolling viewport.
   // Explicit heights allow filtering and clearing to animate without guessing
@@ -60,6 +68,15 @@ export default function InventoryPanel({ onClose }) {
     observer.observe(results);
     return () => observer.disconnect();
   }, [selected, visible.length]);
+
+  function toggleSelectionMode() {
+    setQuery("");
+    setSelection(selecting ? null : []);
+  }
+
+  function toggleAttribute(id) {
+    setSelection(previous => previous === null ? null : previous.includes(id) ? previous.filter(item => item !== id) : [...previous, id]);
+  }
 
   function clearSearch() {
     setQuery("");
@@ -101,6 +118,7 @@ export default function InventoryPanel({ onClose }) {
           event.preventDefault();
           event.stopPropagation();
           if (selected) goBack();
+          else if (selecting) setSelection(null);
           else onClose();
         }
       }}>
@@ -111,12 +129,22 @@ export default function InventoryPanel({ onClose }) {
           </button>
         )}
         {chosen ? <h2>{chosen.label}</h2> : (
-          <div className={styles.inventorySearch}>
-            <input ref={searchRef} type="search" aria-label="Search inventory" placeholder="Search inventory"
-              value={query} autoComplete="off" onChange={event => setQuery(event.target.value)}
-              onKeyDown={handleSearchKey} />
-            <Icon name="search" />
-          </div>
+          <>
+            {selecting ? (
+              <div className={styles.inventorySelectionCount} role="status" aria-live="polite">{selection.length} Selected</div>
+            ) : (
+              <div className={styles.inventorySearch}>
+                <Icon name="search" />
+                <input ref={searchRef} type="search" aria-label="Search inventory" placeholder="Search inventory"
+                  value={query} autoComplete="off" onChange={event => setQuery(event.target.value)}
+                  onKeyDown={handleSearchKey} />
+              </div>
+            )}
+            <button ref={trashRef} className={styles.inventoryIconButton} type="button" aria-label={selecting ? "Cancel delete selection" : "Select inventory items to delete"}
+              aria-pressed={selecting} onClick={toggleSelectionMode}>
+              <Icon name="trash" />
+            </button>
+          </>
         )}
       </header>
       {chosen ? (
@@ -153,21 +181,28 @@ export default function InventoryPanel({ onClose }) {
               {visible.map(attribute => {
                 const count = (criteria[attribute.id] ?? []).length;
                 return <li key={attribute.id}>
-                  <button ref={element => { rowRefs.current[attribute.id] = element; }} className={styles.inventoryRow}
+                  {selecting ? (
+                    <label className={styles.inventoryRow}>
+                      <input className={styles.inventoryCheckbox} type="checkbox" checked={selection.includes(attribute.id)} onChange={() => toggleAttribute(attribute.id)} />
+                      <Icon name={attribute.id} />
+                      <span className={styles.inventoryRowLabel}>{attribute.label}</span>
+                      {count > 0 && <span className={styles.inventoryCount} aria-hidden="true">{count}</span>}
+                    </label>
+                  ) : <button ref={element => { rowRefs.current[attribute.id] = element; }} className={styles.inventoryRow}
                     type="button" onClick={() => { setValue(""); setSelected(attribute.id); }}
                     aria-label={count ? `${attribute.label}, ${count} selected` : attribute.label}>
                     <Icon name={attribute.id} />
                     <span className={styles.inventoryRowLabel}>{attribute.label}</span>
                     {count > 0 && <span className={styles.inventoryCount} aria-hidden="true">{count}</span>}
                     <Icon name="chevron" />
-                  </button>
+                  </button>}
                 </li>;
               })}
             </ul>
             {visible.length === 0 && (
               <div className={styles.inventoryEmpty} role="status">
                 <span className={styles.inventoryEmptyArt} aria-hidden="true" />
-                <p>No matching attributes.</p>
+                <p>{removedIds.length === attributes.length ? "No inventory items." : "No matching attributes."}</p>
               </div>
             )}
           </div>
