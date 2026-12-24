@@ -76,9 +76,7 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
   const [criteria, setCriteria] = useState({});
   const [value, setValue] = useState("");
   const [copiedCode, setCopiedCode] = useState(null);
-  const [copiedText, setCopiedText] = useState("");
   const copyTimerRef = useRef(null);
-  const copyTypeRef = useRef(null);
   const backRef = useRef(null);
   const searchRef = useRef(null);
   const detailSearchRef = useRef(null);
@@ -172,36 +170,17 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
   useEffect(() => {
     return () => {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-      if (copyTypeRef.current) clearInterval(copyTypeRef.current);
     };
   }, []);
 
   function handleCopyCode(code) {
     navigator.clipboard?.writeText(code).catch(() => {});
     if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-    if (copyTypeRef.current) clearInterval(copyTypeRef.current);
     setCopiedCode(code);
-    const label = "Copied";
-    const reduced = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      setCopiedText(label);
-    } else {
-      let i = 0;
-      setCopiedText("");
-      copyTypeRef.current = setInterval(() => {
-        i += 1;
-        setCopiedText(label.slice(0, i));
-        if (i >= label.length) {
-          clearInterval(copyTypeRef.current);
-          copyTypeRef.current = null;
-        }
-      }, 45);
-    }
     copyTimerRef.current = setTimeout(() => {
       setCopiedCode(null);
-      setCopiedText("");
       copyTimerRef.current = null;
-    }, 1800);
+    }, 1000);
   }
 
   function goBack() {
@@ -290,8 +269,8 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
                       <Icon name={chosen.id} />
                       <span className={styles.inventoryRowLabel}>{entry.name}</span>
                       <span className={styles.inventoryCodeGroup} data-copied={copiedCode === entry.code || undefined}>
-                        <span className={styles.inventoryCode}>{copiedCode === entry.code ? copiedText : entry.code}</span>
-                        <Icon name="copy" />
+                        <span className={styles.inventoryCode}>{copiedCode === entry.code ? "Copied" : entry.code}</span>
+                        <Icon name={copiedCode === entry.code ? "check" : "copy"} />
                       </span>
                     </button>
                   )}

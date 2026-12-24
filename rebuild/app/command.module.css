@@ -1712,6 +1712,7 @@
 .inventoryIcon[data-icon="search"] { --inventory-icon: url("/cli/inventory/search.svg"); }
 .inventoryIcon[data-icon="trash"] { --inventory-icon: url("/cli/command-actions/delete-command.svg"); }
 .inventoryIcon[data-icon="copy"] { --inventory-icon: url("/cli/copy.svg"); }
+.inventoryIcon[data-icon="check"] { --inventory-icon: url("/cli/yes.svg"); }
 .inventoryIcon[data-icon="back"] { --inventory-icon: url("/cli/inventory/back.svg"); }
 .inventoryIcon[data-icon="select-all"] { --inventory-icon: url("/cli/inventory/select-all.svg?v=single-box"); }
 .inventoryIcon[data-icon="select-all-filled"] { --inventory-icon: url("/cli/inventory/select-all-filled.svg?v=single-box"); }
@@ -1921,18 +1922,9 @@
 .inventoryCode {
   flex: none;
   color: var(--color-secondary-text);
-  font: var(--weight-regular) var(--font-size-12) / 16px var(--font-geist-sans);
+  font: var(--weight-regular) var(--font-size-14) / 20px var(--font-geist-sans);
   letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .inventoryCodeGroup[data-copied="true"] .inventoryCode {
-    animation: inventoryCodeFlicker 240ms steps(2, end) 2;
-  }
-}
-@keyframes inventoryCodeFlicker {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
 }
 .inventoryCount {
   display: grid;
