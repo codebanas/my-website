@@ -1712,7 +1712,7 @@
 .inventoryIcon[data-icon="search"] { --inventory-icon: url("/cli/inventory/search.svg"); }
 .inventoryIcon[data-icon="trash"] { --inventory-icon: url("/cli/command-actions/delete-command.svg"); }
 .inventoryIcon[data-icon="copy"] { --inventory-icon: url("/cli/copy.svg"); }
-.inventoryIcon[data-icon="back"] { --inventory-icon: url("/cli/submit.svg"); }
+.inventoryIcon[data-icon="back"] { --inventory-icon: url("/cli/inventory/back.svg"); }
 .inventoryIcon[data-icon="select-all"] { --inventory-icon: url("/cli/inventory/select-all.svg?v=single-box"); }
 .inventoryIcon[data-icon="select-all-filled"] { --inventory-icon: url("/cli/inventory/select-all-filled.svg?v=single-box"); }
 .inventoryHeaderActions {
@@ -1781,7 +1781,7 @@
   background: transparent;
   cursor: pointer;
 }
-.inventoryBack { display: block; transform: rotate(180deg); }
+.inventoryBack { display: block; }
 .inventoryContent, .inventoryDetail {
   overflow: auto;
   overscroll-behavior: contain;
