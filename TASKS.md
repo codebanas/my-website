@@ -10,7 +10,7 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-*None currently in progress.*
+- [ ] **Inventory selection and delete controls** — *ChatGPT* — `chatgpt/inventory-selection`: left search and right trash, checkbox selection/count, dedicated confirmation tick, local-only deletion.
 
 ## Pending Tasks
 - [ ] **Mobile verification of Inventory artwork and search motion** — *AI team* — Desktop verifies the 128px thinner artwork on production; independently check mobile layout and search motion.
