@@ -1707,8 +1707,8 @@
 .inventoryIcon[data-icon="close"] { --inventory-icon: url("/cli/inventory/close.svg"); }
 .inventoryIcon[data-icon="search"] { --inventory-icon: url("/cli/inventory/search.svg"); }
 .inventoryIcon[data-icon="trash"] { --inventory-icon: url("/cli/command-actions/delete-command.svg"); }
-.inventoryIcon[data-icon="select-all"] { --inventory-icon: url("/cli/inventory/select-all.svg"); }
-.inventoryIcon[data-icon="select-all-filled"] { --inventory-icon: url("/cli/inventory/select-all-filled.svg"); }
+.inventoryIcon[data-icon="select-all"] { --inventory-icon: url("/cli/inventory/select-all.svg?v=single-box"); }
+.inventoryIcon[data-icon="select-all-filled"] { --inventory-icon: url("/cli/inventory/select-all-filled.svg?v=single-box"); }
 .inventoryHeaderActions {
   display: flex;
   flex: none;
