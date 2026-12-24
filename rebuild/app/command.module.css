@@ -1607,26 +1607,30 @@
   }
 }
 
-/* Inventory grows above the existing composer, sharing its surface and keeping
-   the message field and toolbar anchored to the same bottom position. */
+/* An absolute Inventory surface shares the anchored toolbar but never changes
+   the composer footprint or the results end padding. Preserve hidden drafts. */
 .panel[data-inventory-open="true"] {
-  padding: 0;
-  overflow: hidden;
-  justify-content: flex-end;
-  max-height: max(192px, calc(var(--dock-height) - 56px));
+  background: transparent;
+  border-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 .panel[data-inventory-open="true"] .composerBody {
-  padding: 12px;
+  pointer-events: none;
 }
-.panel[data-inventory-open="true"] .commandField::after,
-.panel[data-inventory-open="true"] .input {
-  max-height: max(28px, min(112px, calc(var(--dock-height) - 240px)));
+.panel[data-inventory-open="true"] .composerTopRow {
+  visibility: hidden;
+}
+.panel[data-inventory-open="true"] .composerToolbar {
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
 }
 .inventoryToggleChevron {
   display: block;
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
   background: currentColor;
   -webkit-mask: url("/cli/inventory/chevron.svg") center / contain no-repeat;
   mask: url("/cli/inventory/chevron.svg") center / contain no-repeat;
@@ -1635,12 +1639,19 @@
 .appsButton[aria-expanded="true"] .inventoryToggleChevron {
   transform: rotate(90deg);
 }
-.dock[data-welcome="true"][data-inventory="true"] {
-  --vayn-welcome-space: 0px;
-  gap: 16px;
-  grid-template-rows: minmax(0, 1fr) auto;
-}
 .inventoryPanel {
+  --inventory-footer-height: 56px;
+  --inventory-fade-height: 32px;
+  position: absolute;
+  z-index: 1;
+  inset-inline: -1px;
+  inset-block-end: -1px;
+  box-sizing: border-box;
+  max-height: min(368px, max(120px, calc(var(--dock-height) - 16px)));
+  padding-block-end: var(--inventory-footer-height);
+  background: var(--typebox-tint);
+  border: var(--surface-border);
+  border-radius: var(--panel-radius);
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -1649,6 +1660,16 @@
   overflow: hidden;
   color: var(--color-text);
   font: var(--weight-regular) var(--font-size-14) / 20px var(--font-geist-sans);
+}
+.inventoryPanel::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(var(--inventory-footer-height) - 1px);
+  height: var(--inventory-fade-height);
+  background: linear-gradient(to bottom, transparent 0%, var(--typebox-tint) 100%);
+  pointer-events: none;
+  z-index: 1;
 }
 .inventoryHeader {
   display: flex;
@@ -1661,7 +1682,7 @@
   gap: 8px;
 }
 .inventoryHeader[data-search="true"] {
-  padding: 24px 20px;
+  padding: 12px 20px;
   border-bottom: 0;
   align-items: center;
 }
@@ -1673,8 +1694,8 @@
   color: var(--color-text);
 }
 .inventoryIcon {
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
   flex: none;
   display: block;
   background: currentColor;
@@ -1709,7 +1730,8 @@
   overflow: auto;
   overscroll-behavior: contain;
   min-height: 0;
-  padding: 16px 12px 12px;
+  padding: 16px 12px var(--inventory-fade-height);
+  scroll-padding-block-end: var(--inventory-fade-height);
   scrollbar-width: none;
 }
 .inventoryContent::-webkit-scrollbar, .inventoryDetail::-webkit-scrollbar { display: none; }
@@ -1725,33 +1747,7 @@
   min-width: 0;
   margin-block-start: auto;
 }
-/* Collapse only the empty composer. Existing drafts remain visible/editable. */
-.panel[data-inventory-open="true"] .composerTopRow:has(.commandField[data-command=""]) {
-  max-height: 28px;
-  min-height: 0;
-  overflow: hidden;
-  opacity: 1;
-  visibility: visible;
-}
-.panel:has(.inventoryPanel[data-search-active="true"]):has(.commandField[data-command=""]) .composerBody {
-  gap: 0;
-}
-.panel:has(.inventoryPanel[data-search-active="true"]) .composerTopRow:has(.commandField[data-command=""]) {
-  max-height: 0;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
 @media (prefers-reduced-motion: no-preference) {
-  .panel[data-inventory-open="true"] .composerBody {
-    transition: gap 240ms cubic-bezier(.2, 0, .2, 1);
-  }
-  .panel[data-inventory-open="true"] .composerTopRow:has(.commandField[data-command=""]) {
-    transition: max-height 240ms cubic-bezier(.2, 0, .2, 1), opacity 180ms ease, visibility 0s;
-  }
-  .panel:has(.inventoryPanel[data-search-active="true"]) .composerTopRow:has(.commandField[data-command=""]) {
-    transition: max-height 240ms cubic-bezier(.2, 0, .2, 1), opacity 140ms ease, visibility 0s 240ms;
-  }
   .inventoryContent {
     transition: height 240ms cubic-bezier(.2, 0, .2, 1);
   }
@@ -1794,17 +1790,19 @@
 }
 .inventorySearch input {
   padding: 0;
-  min-height: 32px;
-  font-size: var(--font-size-28);
+  min-height: 24px;
+  font-size: var(--font-size-16);
   font-weight: var(--weight-regular);
-  letter-spacing: -.02em;
-  line-height: 32px;
+  line-height: 24px;
   appearance: none;
   -webkit-appearance: none;
 }
 .inventorySearch input::placeholder {
   color: var(--color-field-placeholder);
   opacity: 1;
+}
+.inventorySearch > .inventoryIcon {
+  color: var(--color-field-placeholder);
 }
 .inventorySearch input::-webkit-search-cancel-button { display: none; }
 .inventorySectionLabel {
@@ -1824,7 +1822,7 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  min-height: 36px;
+  min-height: 32px;
   box-sizing: border-box;
   padding: 4px 8px;
   border: 0;
@@ -1864,7 +1862,7 @@
   outline-offset: -2px;
   background: var(--background-interactive-hover);
 }
-.inventoryDetail { padding: 12px 16px 16px; min-height: 0; }
+.inventoryDetail { padding: 12px 16px var(--inventory-fade-height); min-height: 0; }
 .inventoryDetail .inventorySectionLabel { padding-inline: 0; }
 .inventoryValueRow { display: flex; align-items: center; gap: 8px; min-height: 36px; }
 .inventoryValueInput {

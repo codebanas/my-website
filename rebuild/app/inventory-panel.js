@@ -95,7 +95,7 @@ export default function InventoryPanel({ onClose }) {
   }
 
   return (
-    <section id="inventory-panel" className={styles.inventoryPanel} data-search-active={!chosen && query.length > 0} role="region" aria-label={chosen ? `Inventory: ${chosen.label}` : "Inventory"}
+    <section id="inventory-panel" className={styles.inventoryPanel} role="region" aria-label={chosen ? `Inventory: ${chosen.label}` : "Inventory"}
       onKeyDown={event => {
         if (event.key === "Escape") {
           event.preventDefault();
@@ -115,6 +115,7 @@ export default function InventoryPanel({ onClose }) {
             <input ref={searchRef} type="search" aria-label="Search inventory" placeholder="Search inventory"
               value={query} autoComplete="off" onChange={event => setQuery(event.target.value)}
               onKeyDown={handleSearchKey} />
+            <Icon name="search" />
           </div>
         )}
       </header>

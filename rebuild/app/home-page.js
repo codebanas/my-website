@@ -1750,6 +1750,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
 
     function scrollTowardResult() {
       frame = 0;
+      if (dockRef.current?.dataset.inventory === "true") return;
       const scroller = getResultsScroller(resultsRegion);
       const current = scroller.scrollTop;
       const distance = target - current;
@@ -1765,7 +1766,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     const content = resultsRegion.firstElementChild;
     function revealLatestResult() {
       const dock = dockRef.current;
-      if (!dock || dock.dataset.resultsEditing || !resultsRegion.getClientRects().length) return;
+      if (!dock || dock.dataset.inventory === "true" || dock.dataset.resultsEditing || !resultsRegion.getClientRects().length) return;
       const scroller = getResultsScroller(resultsRegion);
       target = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
       if (reducedMotion.matches) {
@@ -1801,7 +1802,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
 
   async function runCommand(event) {
     event.preventDefault();
-    if (running || commandRequest.current) return;
+    if (running || inventoryOpen || commandRequest.current) return;
     if (!command.trim()) {
       const entry = commandEntryRef.current;
       if (entry && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -1972,7 +1973,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   const commandActive = commandFocused || command.length > 0;
   const hasCommandOutput = results.length > 0;
   const showResults = hasSubmitted || hasCommandOutput || running;
-  const showVayn = !menuOpen && !showResults;
+  const showVayn = !menuOpen && !showResults && !inventoryOpen;
 
    useEffect(() => {
     if (showVayn) setVaynInitialized(true);
@@ -2006,7 +2007,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
         </svg>
         <span />
       </div>
-      <main ref={dockRef} className={styles.dock} data-welcome={!showResults && !menuOpen} data-vayn={showVayn}
+      <main ref={dockRef} className={styles.dock} data-welcome={!showResults && !menuOpen} data-vayn={!menuOpen && !showResults}
         data-menu-open={menuOpen} data-results={showResults && !menuOpen} data-inventory={inventoryOpen}
         data-command-screen={results.some(result => Boolean(result.definition)) || Boolean(pendingCommand)}>
         <section id="cli-menu" className={styles.menu} aria-labelledby="cli-menu-heading" hidden={!menuOpen}>
@@ -2092,7 +2093,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                 }}>
                 {inventoryOpen && <InventoryPanel onClose={closeInventory} />}
                 <div className={styles.composerBody}>
-                  <div className={styles.composerTopRow}>
+                  <div className={styles.composerTopRow} inert={inventoryOpen}>
                     <div ref={commandEntryRef} className={styles.commandEntry}>
                       <div className={styles.commandField} data-command={command}>
                         <textarea
@@ -2144,7 +2145,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                       </button>
                     </div>
                     <div className={styles.composerActions}>
-                      <button className={styles.submit} type="submit" aria-label={running ? "Loading command" : "Run command"} aria-busy={running} disabled={running}>
+                      <button className={styles.submit} type="submit" aria-label={running ? "Loading command" : "Run command"} aria-busy={running} disabled={running || inventoryOpen}>
                         <svg className={styles.submitArrow} width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                           <path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
