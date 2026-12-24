@@ -10,12 +10,14 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-- [ ] **Compact Inventory overlay** — *ChatGPT* — `chatgpt/inventory-compact-overlay`: hide Vayn composer input on open, maintain results position, compact overlay with bottom gradient and 20px icons / 16px search.
+*None currently in progress.*
 
 ## Pending Tasks
 - [ ] **Mobile verification of Inventory artwork and search motion** — *AI team* — Desktop verifies the 128px thinner artwork on production; independently check mobile layout and search motion.
 
 ## Completed Tasks
+- [x] **Compact Inventory overlay** — *ChatGPT* (2026-12-23) — Commit: `1ad32b7582ec760958c9ec42868e73cecb6c02ae`
+  - Absolute overlay, 368px cap, 32px bottom gradient from transparent to typebox tint, 16px search and 20px icons; hide avatar and composer input, preserve drafts and suppress hidden submit. Preview/production READY. Live desktop verified 362px panel, seven rows, search/clear, empty artwork, and identical result/composer geometry, scroll offsets and padding before/after opening. Mobile not independently tested.
 - [x] **Thin Inventory outline** — *ChatGPT* (2026-12-23) — Commit: `4afdcec3f3b5ceceecea371a5659a7d93f1a1d15`
   - Inset each edge of the original white linework by 0.5 CSS px at 128px via transparent black strokes inside the original SVG luminance mask. All 27 path geometries and shared white token preserved; updated asset cache version. Local 128px comparison, preview and production READY; verified live desktop no-results artwork at 128×128px, rgb(250,250,250) and new mask URL. Mobile not independently tested. No billing or backend changes.
 - [x] **Deploy pending Inventory artwork after build limit cleared** — *ChatGPT* (2026-12-23) — Deployed `97046ad619ca7c811a93aab2800ba0444b6e269e` to production on Hobby; Vercel READY and `codebanas.com` alias confirmed. Browser visual verification remains pending.
