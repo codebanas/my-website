@@ -323,7 +323,7 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
             />
           </div>
         )}
-        {!hasNoResults && (
+        {chosen && !hasNoResults && (
           <div className={styles.inventoryHeaderActions}>
             {selecting && (
               <button className={styles.inventoryIconButton} type="button"
