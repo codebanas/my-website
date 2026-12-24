@@ -1649,7 +1649,7 @@
   inset-inline: -1px;
   inset-block-end: -1px;
   box-sizing: border-box;
-  max-height: min(408px, max(120px, calc(var(--dock-height) - 16px)));
+  max-height: min(408px, max(120px, calc(var(--dock-height) - 72px - env(safe-area-inset-top, 0px))));
   padding-block-end: var(--inventory-footer-height);
   background: var(--typebox-tint);
   border: var(--surface-border);
