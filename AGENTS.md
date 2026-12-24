@@ -43,6 +43,10 @@ Scope: this repository (`codebanas/my-website`) is the Next.js website; keep the
 - Commit and push authorized changes under the existing project preference above; do not bypass branch protection or publish unapproved changes. Verify deployment when applicable and report what changed, what was tested, and unresolved issues.
 - These shared files are the cross-agent project memory. Read their current versions when resuming work; private chats and uncommitted changes are not automatically synchronized. Do not claim access, synchronization, tests, or deployment success unless actually verified.
 
+## Inventory disclosure
+
+- Clicking the Inventory toolbar button only opens or closes its panel (including normal focus restoration); it must not run command-flow checks, append messages, change menus or interrupt in-flight Vayn results. Keep typed Inventory intents and command safeguards separate, preserve the approved overlay appearance and keep the conversation stationary.
+
 ## Vayn results scrolling
 
 - On each composer submission, anchor the latest user message once, 24px below the navigation. Do not continuously scroll or snap while Vayn's response loads/types, including when a user manually scrolls. Let responses grow behind the fixed composer and retain the shared 32px end gap at the bottom of long results. Short responses retain only enough extra space to keep the latest message anchored. Explicit user-triggered validation/field reveal and suggestions may still bring their targets into view. Inventory overlays must not alter result positioning.

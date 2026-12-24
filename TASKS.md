@@ -10,12 +10,14 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-- [ ] **Independent Inventory disclosure** — *ChatGPT* — `chatgpt/inventory-disclosure-only`: remove old Apps/command-flow coupling from button; preserve overlay and text-command guards.
+*None currently in progress.*
 
 ## Pending Tasks
 - [ ] **Mobile verification of Inventory artwork and search motion** — *AI team* — Desktop verifies the 128px thinner artwork on production; independently check mobile layout and search motion.
 
 ## Completed Tasks
+- [x] **Independent Inventory disclosure** — *ChatGPT* (2026-12-23) — Commit: `9f93714c53700dbb25f68bced714d520e5fdb959`
+  - Toolbar opens directly with local disclosure state; closes with focus restoration. Removed button-level unfinished-command/loading/confirmation checks and warning append. Text intents retain safeguards; asynchronous submitted commands preserve a subsequently opened overlay. Preview/production READY. Live desktop verified Inventory opened over unfinished /getstarted, closed/reopened, same form and one user message, no warning, no data submitted. Mobile and specifically delayed cloud inference not independently tested.
 - [x] **Vayn message-anchored results** — *ChatGPT* (2026-12-23) — Commit: `992fff305aa5e3dedc242fb99548abc2a76b4fbc`
   - New message anchored once 24px below navigation; temporary tail reservation consumed by typing; observer never scrolls, removed automatic next-step heading scroll, preserved validation/suggestion actions. Existing 32px final rest gap. Live desktop `/help` and `/plans` anchored at y=100, second message scroll=270 stayed while response rendered, manual scroll back to 0 retained, bottom scroll=390 with exact 32px gap. Preview/production READY. Mobile and physical keyboard interactions not independently tested.
 - [x] **Compact Inventory overlay** — *ChatGPT* (2026-12-23) — Commit: `1ad32b7582ec760958c9ec42868e73cecb6c02ae`

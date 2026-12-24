@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-23 — Independent Inventory disclosure
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/home-page.js`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** `9f93714c53700dbb25f68bced714d520e5fdb959`
+- **Summary:** Button opening only toggles local panel state, bypassing old Apps-linked command checks, notices, menu/typing resets; closure restores focus. Guarded text Intent path remains separate and background command completion preserves the overlay. No changes to design, search, result geometry or backend. Preview `dpl_4iW2ukxzt2kqHJ6TEpvFPS12aM7u` and production `dpl_GM33mcgok24v8opHrdqtyrMhepdv` READY. Live desktop opened/closed/reopened Inventory over unfinished /getstarted with no extra message, warning or form modification. Mobile and delayed cloud inference not independently tested.
+
 ## 2026-12-23 — Vayn message-anchored results
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/home-page.js`, `rebuild/app/command.module.css`, `rebuild/app/globals.css`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`
