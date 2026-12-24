@@ -148,11 +148,13 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
               </div>
             )}
             <div className={styles.inventoryHeaderActions}>
-              <button className={styles.inventoryIconButton} type="button"
-                aria-label={allSelected ? "Deselect all inventory items" : "Select all inventory items"}
-                aria-pressed={allSelected} onClick={toggleSelectAll} disabled={availableIds.length === 0}>
-                <Icon name={allSelected ? "select-all-filled" : "select-all"} />
-              </button>
+              {selecting && (
+                <button className={styles.inventoryIconButton} type="button"
+                  aria-label={allSelected ? "Deselect all inventory items" : "Select all inventory items"}
+                  aria-pressed={allSelected} onClick={toggleSelectAll} disabled={availableIds.length === 0}>
+                  <Icon name={allSelected ? "select-all-filled" : "select-all"} />
+                </button>
+              )}
               <button ref={trashRef} className={styles.inventoryIconButton} type="button" aria-label={selecting ? "Cancel delete selection" : "Select inventory items to delete"}
                 aria-pressed={selecting} onClick={toggleSelectionMode}>
                 <Icon name="trash" />
