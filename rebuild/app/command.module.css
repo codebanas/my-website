@@ -95,6 +95,30 @@
 .dock[data-welcome="true"][data-menu-open="false"] .welcome {
   align-self: center;
   margin-block-start: clamp(0px, calc(var(--dock-height) - 460px), 48px);
+  transition: transform 420ms cubic-bezier(.22, 1, .36, 1), margin-block-start 420ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.dock[data-welcome="true"][data-menu-open="false"][data-focused="true"] .welcome {
+  align-self: end;
+  margin-block-start: 0;
+  transform: translateY(0);
+}
+
+:global(body):has(.dock[data-welcome="true"][data-focused="true"]) canvas {
+  opacity: 0 !important;
+  transform: translateY(48px) rotate(120deg) scale(0.92);
+  transition: opacity 420ms cubic-bezier(.22, 1, .36, 1), transform 520ms cubic-bezier(.22, 1, .36, 1);
+}
+
+:global(body):has(.dock[data-welcome="true"]) canvas {
+  transition: opacity 420ms cubic-bezier(.22, 1, .36, 1), transform 520ms cubic-bezier(.22, 1, .36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock[data-welcome="true"][data-menu-open="false"] .welcome,
+  :global(body):has(.dock[data-welcome="true"]) canvas {
+    transition: none;
+  }
 }
 
 .dock[data-welcome="true"][data-menu-open="false"] .composer {

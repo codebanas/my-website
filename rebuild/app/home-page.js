@@ -1999,6 +1999,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
         <span />
       </div>
       <main ref={dockRef} className={styles.dock} data-welcome={!showResults && !menuOpen} data-vayn={showVayn}
+        data-focused={commandFocused && !showResults && !menuOpen && !inventoryOpen}
         data-menu-open={menuOpen} data-results={showResults && !menuOpen} data-inventory={inventoryOpen}
         data-command-screen={results.some(result => Boolean(result.definition)) || Boolean(pendingCommand)}>
         <section id="cli-menu" className={styles.menu} aria-labelledby="cli-menu-heading" hidden={!menuOpen}>
