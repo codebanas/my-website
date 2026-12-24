@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-23 — Vayn message-anchored results
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/home-page.js`, `rebuild/app/command.module.css`, `rebuild/app/globals.css`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** `992fff305aa5e3dedc242fb99548abc2a76b4fbc`
+- **Summary:** One-time anchor each submitted user message 24px below nav, remove automatic continuous result/next-step following, add dynamic tail space for short/pending responses that is consumed as content grows. ResizeObserver only updates spacing; disable browser scroll anchoring. Long results extend behind composer and rest 32px above it at bottom. Keep existing explicit validation and suggestion reveals. Preview `dpl_43o2p5DwhnESY77hvjbKaqAWAKws` and production `dpl_FUXZ23sZx8WLWy9LzWbpSVWFvqyH` READY. Desktop `/help` and `/plans` anchored at y=100, scroll stayed 270 as response began, manually scrolled up to 0 and remained there, bottom scroll=390 and measured gap exactly 32px. Mobile not independently tested. No plan/backend changes.
+
 ## 2026-12-23 — Compact Inventory overlay
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/home-page.js`, `rebuild/app/inventory-panel.js`, `rebuild/app/command.module.css`, `TASKS.md`, `CHANGELOG.md`

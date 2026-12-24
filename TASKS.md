@@ -10,12 +10,14 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-- [ ] **Vayn message-anchored results** — *ChatGPT* — `chatgpt/vayn-message-anchor`: position new user message below nav, remove automatic typing-result scroll, retain 32px bottom rest gap.
+*None currently in progress.*
 
 ## Pending Tasks
 - [ ] **Mobile verification of Inventory artwork and search motion** — *AI team* — Desktop verifies the 128px thinner artwork on production; independently check mobile layout and search motion.
 
 ## Completed Tasks
+- [x] **Vayn message-anchored results** — *ChatGPT* (2026-12-23) — Commit: `992fff305aa5e3dedc242fb99548abc2a76b4fbc`
+  - New message anchored once 24px below navigation; temporary tail reservation consumed by typing; observer never scrolls, removed automatic next-step heading scroll, preserved validation/suggestion actions. Existing 32px final rest gap. Live desktop `/help` and `/plans` anchored at y=100, second message scroll=270 stayed while response rendered, manual scroll back to 0 retained, bottom scroll=390 with exact 32px gap. Preview/production READY. Mobile and physical keyboard interactions not independently tested.
 - [x] **Compact Inventory overlay** — *ChatGPT* (2026-12-23) — Commit: `1ad32b7582ec760958c9ec42868e73cecb6c02ae`
   - Absolute overlay, 368px cap, 32px bottom gradient from transparent to typebox tint, 16px search and 20px icons; hide avatar and composer input, preserve drafts and suppress hidden submit. Preview/production READY. Live desktop verified 362px panel, seven rows, search/clear, empty artwork, and identical result/composer geometry, scroll offsets and padding before/after opening. Mobile not independently tested.
 - [x] **Thin Inventory outline** — *ChatGPT* (2026-12-23) — Commit: `4afdcec3f3b5ceceecea371a5659a7d93f1a1d15`

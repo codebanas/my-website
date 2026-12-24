@@ -43,6 +43,10 @@ Scope: this repository (`codebanas/my-website`) is the Next.js website; keep the
 - Commit and push authorized changes under the existing project preference above; do not bypass branch protection or publish unapproved changes. Verify deployment when applicable and report what changed, what was tested, and unresolved issues.
 - These shared files are the cross-agent project memory. Read their current versions when resuming work; private chats and uncommitted changes are not automatically synchronized. Do not claim access, synchronization, tests, or deployment success unless actually verified.
 
+## Vayn results scrolling
+
+- On each composer submission, anchor the latest user message once, 24px below the navigation. Do not continuously scroll or snap while Vayn's response loads/types, including when a user manually scrolls. Let responses grow behind the fixed composer and retain the shared 32px end gap at the bottom of long results. Short responses retain only enough extra space to keep the latest message anchored. Explicit user-triggered validation/field reveal and suggestions may still bring their targets into view. Inventory overlays must not alter result positioning.
+
 ## Vayn AI scope
 
 - Vayn is exclusively a Codebanas operating assistant, not a general-purpose chatbot. Keep V1 browser-local with no external AI API; use the registered CLI command flows and Inventory availability feedback rather than generating competing interfaces. Never log natural-language inputs or allow the classifier to invent commands, account data or consent. Ask for clarification when uncertain. Vayn is the only user-facing mode; explicit CLI commands remain supported. Preserve server-side authorization and existing confirmation and form validation. Treat curated datasets as non-sensitive; do not train on real user inputs without explicit approval and a suitable privacy process.
