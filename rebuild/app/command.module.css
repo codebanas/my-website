@@ -1649,7 +1649,7 @@
   inset-inline: -1px;
   inset-block-end: -1px;
   box-sizing: border-box;
-  max-height: min(368px, max(120px, calc(var(--dock-height) - 16px)));
+  max-height: min(408px, max(120px, calc(var(--dock-height) - 16px)));
   padding-block-end: var(--inventory-footer-height);
   background: var(--typebox-tint);
   border: var(--surface-border);
@@ -1684,7 +1684,7 @@
   gap: 8px;
 }
 .inventoryHeader[data-search="true"] {
-  padding: 8px 12px 8px 20px;
+  padding: 12px 12px 12px 20px;
   border-bottom: 0;
   align-items: center;
 }
@@ -1719,8 +1719,9 @@
   appearance: none;
   -webkit-appearance: none;
   flex: none;
-  width: 20px;
-  height: 20px;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
   margin: 0;
   border: 1px solid var(--color-secondary-text);
   border-radius: 4px;
@@ -1729,7 +1730,7 @@
 }
 .inventoryCheckbox:checked {
   border-color: var(--brand-blue);
-  background: var(--brand-blue) url("/cli/yes.svg") center / 16px 16px no-repeat;
+  background: var(--brand-blue) url("/cli/yes.svg") center / 12px 12px no-repeat;
 }
 .inventoryCheckbox:focus-visible {
   outline: 2px solid var(--color-text);
@@ -1775,7 +1776,7 @@
 }
 .inventoryContent::-webkit-scrollbar, .inventoryDetail::-webkit-scrollbar { display: none; }
 .inventoryContent {
-  padding-top: 0;
+  padding-top: 4px;
   box-sizing: content-box;
   display: flex;
   flex-direction: column;
@@ -1815,7 +1816,7 @@
   flex: 1;
   min-width: 0;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
 }
 .inventorySearch input, .inventoryValueInput {
   flex: 1;
@@ -1859,11 +1860,11 @@
 .inventoryRow {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   width: 100%;
-  min-height: 32px;
+  min-height: 36px;
   box-sizing: border-box;
-  padding: 4px 8px;
+  padding: 8px;
   border: 0;
   border-radius: 8px;
   background: transparent;
