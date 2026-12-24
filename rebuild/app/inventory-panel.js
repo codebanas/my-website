@@ -92,6 +92,7 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
   const selecting = selection !== null;
   const visible = attributes.filter(attribute => !removedIds.includes(attribute.id) && (selecting || attribute.label.toLowerCase().includes(normalizedQuery)));
   const detailItems = chosen ? (previewEntries[chosen.id] ?? []).filter(entry => entry.name.toLowerCase().includes(normalizedDetailQuery) || entry.code.toLowerCase().includes(normalizedDetailQuery)) : [];
+  const hasNoResults = chosen ? detailItems.length === 0 : visible.length === 0;
   const availableIds = attributes.filter(attribute => !removedIds.includes(attribute.id)).map(attribute => attribute.id);
   const allSelected = selecting && availableIds.length > 0 && (chosen ? detailItems.length > 0 && detailItems.every(entry => selection.includes(entry.code)) : availableIds.length > 0 && availableIds.every(id => selection.includes(id)));
   const values = selected ? criteria[selected] ?? [] : [];
@@ -236,19 +237,21 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
             />
           </div>
         )}
-        <div className={styles.inventoryHeaderActions}>
-          {selecting && (
-            <button className={styles.inventoryIconButton} type="button"
-              aria-label={allSelected ? "Deselect all inventory items" : "Select all inventory items"}
-              aria-pressed={allSelected} onClick={toggleSelectAll} disabled={chosen ? detailItems.length === 0 : availableIds.length === 0}>
-              <Icon name={allSelected ? "select-all-filled" : "select-all"} />
+        {!hasNoResults && (
+          <div className={styles.inventoryHeaderActions}>
+            {selecting && (
+              <button className={styles.inventoryIconButton} type="button"
+                aria-label={allSelected ? "Deselect all inventory items" : "Select all inventory items"}
+                aria-pressed={allSelected} onClick={toggleSelectAll} disabled={chosen ? detailItems.length === 0 : availableIds.length === 0}>
+                <Icon name={allSelected ? "select-all-filled" : "select-all"} />
+              </button>
+            )}
+            <button ref={trashRef} className={styles.inventoryIconButton} type="button" aria-label={selecting ? "Cancel delete selection" : "Select inventory items to delete"}
+              aria-pressed={selecting} onClick={toggleSelectionMode}>
+              <Icon name="trash" />
             </button>
-          )}
-          <button ref={trashRef} className={styles.inventoryIconButton} type="button" aria-label={selecting ? "Cancel delete selection" : "Select inventory items to delete"}
-            aria-pressed={selecting} onClick={toggleSelectionMode}>
-            <Icon name="trash" />
-          </button>
-        </div>
+          </div>
+        )}
       </header>
       {chosen ? (
         <div ref={contentRef} className={styles.inventoryContent}>
@@ -279,7 +282,6 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
             </ul>
             {detailItems.length === 0 && (
               <div className={styles.inventoryEmpty} role="status">
-                <span className={styles.inventoryEmptyArt} aria-hidden="true" />
                 <p>We couldn’t find anything in your inventory matching that search.</p>
               </div>
             )}
@@ -312,7 +314,6 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
             </ul>
             {visible.length === 0 && (
               <div className={styles.inventoryEmpty} role="status">
-                <span className={styles.inventoryEmptyArt} aria-hidden="true" />
                 <p>{removedIds.length === attributes.length ? "No inventory items." : "We couldn’t find anything in your inventory matching that search."}</p>
               </div>
             )}
