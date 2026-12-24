@@ -1898,6 +1898,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  padding-inline-end: 64px;
 }
 .inventoryRowLabelTruncated {
   flex: 0 1 auto;

@@ -32,7 +32,7 @@ const previewEntries = {
     { name: "Noah Alvarez", code: "E9W1T4" },
   ],
   email: [
-    { name: "jordan.vance.primary.operations@very-long-company-domain.example.com", code: "F3H8L6" },
+    { name: "jordan.vance.primary.operations.regional.lead@very-long-enterprise-company-domain.example.com", code: "F3H8L6" },
     { name: "maya.lin@example.com", code: "G5M2K8" },
     { name: "devon.brooks@example.com", code: "H1R9V3" },
     { name: "tessa.morales@example.com", code: "J7N4C2" },
@@ -87,6 +87,8 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
   const [value, setValue] = useState("");
   const [copiedCode, setCopiedCode] = useState(null);
   const [expandedCode, setExpandedCode] = useState(null);
+  const [overflowingCodes, setOverflowingCodes] = useState({});
+  const detailTextRefs = useRef({});
   const copyTimerRef = useRef(null);
   const backRef = useRef(null);
   const searchRef = useRef(null);
@@ -107,6 +109,23 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
   const availableIds = attributes.filter(attribute => !removedIds.includes(attribute.id)).map(attribute => attribute.id);
   const allSelected = selecting && availableIds.length > 0 && (chosen ? detailItems.length > 0 && detailItems.every(entry => selection.includes(entry.code)) : availableIds.length > 0 && availableIds.every(id => selection.includes(id)));
   const values = selected ? criteria[selected] ?? [] : [];
+
+  useEffect(() => {
+    if (!chosen || selecting) return;
+    const measureOverflow = () => {
+      const next = {};
+      for (const entry of detailItems) {
+        if (expandedCode === entry.code) continue;
+        const el = detailTextRefs.current[entry.code];
+        if (el && el.scrollWidth > el.clientWidth + 1) next[entry.code] = true;
+      }
+      setOverflowingCodes(next);
+    };
+    measureOverflow();
+    const observer = new ResizeObserver(measureOverflow);
+    if (resultsRef.current) observer.observe(resultsRef.current);
+    return () => observer.disconnect();
+  }, [chosen?.id, detailQuery, selecting, expandedCode]);
 
   useEffect(() => {
     if (selected) {
@@ -272,7 +291,7 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
             <ul className={styles.inventoryRows} aria-label={chosen.label}>
               {detailItems.map(entry => {
                 const isExpanded = expandedCode === entry.code;
-                const isLong = entry.name.length > 32;
+                const isOverflowing = Boolean(overflowingCodes[entry.code]);
                 return (
                 <li key={entry.code}>
                   {selecting ? (
@@ -291,8 +310,13 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
                     >
                       <Icon name={chosen.id} />
                       <div className={styles.inventoryDetailTextGroup}>
-                        <span className={isExpanded ? styles.inventoryRowLabelExpanded : styles.inventoryRowLabelTruncated}>{entry.name}</span>
-                        {isLong && !isExpanded && (
+                        <span
+                          ref={element => { detailTextRefs.current[entry.code] = element; }}
+                          className={isExpanded ? styles.inventoryRowLabelExpanded : styles.inventoryRowLabelTruncated}
+                        >
+                          {entry.name}
+                        </span>
+                        {isOverflowing && !isExpanded && (
                           <button
                             className={styles.inventoryReadMore}
                             type="button"
