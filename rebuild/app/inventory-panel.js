@@ -88,7 +88,9 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
   const [copiedCode, setCopiedCode] = useState(null);
   const [expandedCode, setExpandedCode] = useState(null);
   const [overflowingCodes, setOverflowingCodes] = useState({});
+  const [scrollState, setScrollState] = useState({ needed: false, progress: 0 });
   const detailTextRefs = useRef({});
+  const dragRef = useRef(null);
   const copyTimerRef = useRef(null);
   const backRef = useRef(null);
   const searchRef = useRef(null);
@@ -199,6 +201,52 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
   }
 
   useEffect(() => {
+    const content = contentRef.current;
+    if (!content) return;
+    const updateScroll = () => {
+      const maxScroll = content.scrollHeight - content.clientHeight;
+      setScrollState({
+        needed: maxScroll > 1,
+        progress: maxScroll > 1 ? Math.max(0, Math.min(1, content.scrollTop / maxScroll)) : 0,
+      });
+    };
+    updateScroll();
+    content.addEventListener("scroll", updateScroll, { passive: true });
+    const observer = new ResizeObserver(updateScroll);
+    observer.observe(content);
+    if (resultsRef.current) observer.observe(resultsRef.current);
+    return () => {
+      content.removeEventListener("scroll", updateScroll);
+      observer.disconnect();
+    };
+  }, [selected, visible.length, detailItems.length, expandedCode]);
+
+  function handleThumbPointerDown(event) {
+    const content = contentRef.current;
+    if (!content) return;
+    event.preventDefault();
+    const track = event.currentTarget.parentElement;
+    const trackRect = track.getBoundingClientRect();
+    const maxOffset = Math.max(1, trackRect.height - 32);
+    const startY = event.clientY;
+    const startTop = scrollState.progress * maxOffset;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragRef.current = { startY, startTop, maxOffset };
+  }
+
+  function handleThumbPointerMove(event) {
+    if (!dragRef.current || !contentRef.current) return;
+    const { startY, startTop, maxOffset } = dragRef.current;
+    const nextProgress = Math.max(0, Math.min(1, (startTop + (event.clientY - startY)) / maxOffset));
+    const maxScroll = contentRef.current.scrollHeight - contentRef.current.clientHeight;
+    contentRef.current.scrollTop = nextProgress * maxScroll;
+  }
+
+  function handleThumbPointerUp() {
+    dragRef.current = null;
+  }
+
+  useEffect(() => {
     return () => {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
@@ -236,6 +284,7 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
   }
 
   return (
+    <>
     <section id="inventory-panel" className={styles.inventoryPanel} role="region" aria-label={chosen ? `Inventory: ${chosen.label}` : "Inventory"}
       onKeyDown={event => {
         if (event.key === "Escape") {
@@ -392,5 +441,18 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
         </div>
       )}
     </section>
+    {scrollState.needed && (
+      <div className={styles.inventoryExternalTrack} aria-hidden="true">
+        <div
+          className={styles.inventoryExternalThumb}
+          style={{ top: `calc(${scrollState.progress} * (100% - 32px))` }}
+          onPointerDown={handleThumbPointerDown}
+          onPointerMove={handleThumbPointerMove}
+          onPointerUp={handleThumbPointerUp}
+          onPointerCancel={handleThumbPointerUp}
+        />
+      </div>
+    )}
+    </>
   );
 }

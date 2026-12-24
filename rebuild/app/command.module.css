@@ -1816,25 +1816,37 @@
   scrollbar-width: none;
 }
 .inventoryContent::-webkit-scrollbar, .inventoryDetail::-webkit-scrollbar { display: none; }
+.inventoryExternalTrack {
+  display: none;
+}
 @media (min-width: 641px) and (pointer: fine) {
-  .inventoryContent, .inventoryDetail {
-    padding-inline-end: 8px;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
-  }
-  .inventoryContent::-webkit-scrollbar, .inventoryDetail::-webkit-scrollbar {
+  .inventoryExternalTrack {
     display: block;
-    width: 4px;
+    position: absolute;
+    inset-inline-end: -24px;
+    inset-block-start: calc(var(--inventory-footer-height) - 8px);
+    inset-block-end: var(--inventory-footer-height);
+    width: 12px;
+    z-index: 2;
+    pointer-events: none;
   }
-  .inventoryContent::-webkit-scrollbar-track, .inventoryDetail::-webkit-scrollbar-track {
-    background: transparent;
+  .inventoryExternalThumb {
+    position: absolute;
+    inset-inline: 0;
+    width: 12px;
+    height: 32px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.22);
+    cursor: grab;
+    pointer-events: auto;
+    transition: background-color 120ms ease;
   }
-  .inventoryContent::-webkit-scrollbar-thumb, .inventoryDetail::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.18);
-    border-radius: 9999px;
+  .inventoryExternalThumb:hover {
+    background: rgba(255, 255, 255, 0.36);
   }
-  .inventoryContent::-webkit-scrollbar-thumb:hover, .inventoryDetail::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.32);
+  .inventoryExternalThumb:active {
+    cursor: grabbing;
+    background: rgba(255, 255, 255, 0.48);
   }
 }
 .inventoryContent {
