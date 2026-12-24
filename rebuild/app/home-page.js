@@ -1952,7 +1952,8 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   const commandActive = commandFocused || command.length > 0;
   const hasCommandOutput = results.length > 0;
   const showResults = hasSubmitted || hasCommandOutput || running;
-  const showVayn = !menuOpen && !showResults && !inventoryOpen;
+  // Inventory is an overlay, not a change to the welcome/avatar state.
+  const showVayn = !menuOpen && !showResults;
 
    useEffect(() => {
     if (showVayn) setVaynInitialized(true);
@@ -1986,7 +1987,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
         </svg>
         <span />
       </div>
-      <main ref={dockRef} className={styles.dock} data-welcome={!showResults && !menuOpen} data-vayn={!menuOpen && !showResults}
+      <main ref={dockRef} className={styles.dock} data-welcome={!showResults && !menuOpen} data-vayn={showVayn}
         data-menu-open={menuOpen} data-results={showResults && !menuOpen} data-inventory={inventoryOpen}
         data-command-screen={results.some(result => Boolean(result.definition)) || Boolean(pendingCommand)}>
         <section id="cli-menu" className={styles.menu} aria-labelledby="cli-menu-heading" hidden={!menuOpen}>
