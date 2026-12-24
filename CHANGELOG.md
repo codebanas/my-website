@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-23 — Compact Inventory overlay
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/home-page.js`, `rebuild/app/inventory-panel.js`, `rebuild/app/command.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** `1ad32b7582ec760958c9ec42868e73cecb6c02ae`
+- **Summary:** Absolute overlay preserves composer footprint; 368px cap, 32px bottom fade using typebox tint, 16px search and 20px icons. Hide Vayn avatar and input while open, preserve drafts, disable hidden submit. Live desktop verified 362px overlay, matching icons/search, search clear, 128px empty art and identical results/composer geometry, scroll offset and padding. Preview and production READY. Mobile not independently tested; no backend or plan changes.
+
 ## 2026-12-23 — Thinner Inventory outline
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/public/cli/inventory/empty.svg`, `rebuild/app/command.module.css`, `TASKS.md`, `CHANGELOG.md`
