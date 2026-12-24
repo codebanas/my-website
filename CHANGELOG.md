@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-23 — Inventory selection and delete controls
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/home-page.js`, `rebuild/app/inventory-panel.js`, `rebuild/app/command.module.css`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** `30cae37cbdf609fd64e33a9103257286e958bc76`
+- **Summary:** Search icon left, reused trash right, selection mode with brand-blue native checkboxes and live count, separate tick action disabled until selection. Confirmation removes selected preview rows in page state only; cancel/close clears selection and reload restores rows. Preview `dpl_CwfuQBWMFqE9vk2DepAeCoy8ox99` and production `dpl_DwTCJNTTNSPwzfLchEXaMdppULvD` READY. Live desktop verified 0→2→1 count, exact #2848C4, enabled/disabled states, selective confirmation, cancellation, reset on reload, restored normal composer and preserved avatar. Mobile not independently tested. No backend or plan changes.
+
 ## 2026-12-23 — Keep Vayn avatar visible during Inventory disclosure
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/home-page.js`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`

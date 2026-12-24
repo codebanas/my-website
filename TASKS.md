@@ -10,12 +10,14 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-- [ ] **Inventory selection and delete controls** — *ChatGPT* — `chatgpt/inventory-selection`: left search and right trash, checkbox selection/count, dedicated confirmation tick, local-only deletion.
+*None currently in progress.*
 
 ## Pending Tasks
 - [ ] **Mobile verification of Inventory artwork and search motion** — *AI team* — Desktop verifies the 128px thinner artwork on production; independently check mobile layout and search motion.
 
 ## Completed Tasks
+- [x] **Inventory selection and delete controls** — *ChatGPT* (2026-12-23) — Commit: `30cae37cbdf609fd64e33a9103257286e958bc76`
+  - Left search icon, original trash icon on right, 20px checkboxes filled with exact brand blue, live selected count, existing tick in circular CTA disabled until selection. Desktop live verified 0→2→1, rgb(40,72,196), enabled/disabled tick, confirm removes only selected local row, cancel preserves rows, closing restores arrow, reload restores all seven rows, avatar remains visible. Preview and production READY; mobile not independently tested. No database changes.
 - [x] **Keep Vayn 3D visible when Inventory opens** — *ChatGPT* (2026-12-23) — Commit: `b907a38f5111890f0cf11674abf7700fa3f52b69`
   - Removed legacy Inventory condition from avatar visibility and kept dock state consistent. Preview and production READY. Live desktop visually verified avatar stays in the same position when opening and closing Inventory; Ask Vayn input hides and restores. Supersedes the avatar-hiding behavior in Compact Inventory overlay. Mobile not independently tested.
 - [x] **Independent Inventory disclosure** — *ChatGPT* (2026-12-23) — Commit: `9f93714c53700dbb25f68bced714d520e5fdb959`
