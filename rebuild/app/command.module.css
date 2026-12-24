@@ -1931,13 +1931,14 @@
   place-items: center;
   padding-inline: 4px;
   min-width: 16px;
-  min-height: 20px;
+  min-height: 16px;
   box-sizing: border-box;
   border-radius: 4px;
   border: 1px solid var(--neutral-border-soft);
   color: var(--color-secondary-text);
   background: var(--highlight-neutral);
   font: var(--weight-regular) var(--font-size-12) / 16px var(--font-geist-sans);
+  font-variant-numeric: tabular-nums;
 }
 @media (hover: hover) and (pointer: fine) {
   .inventoryRow:hover, .inventoryIconButton:hover, .inventoryAddButton:enabled:hover {

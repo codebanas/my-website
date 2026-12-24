@@ -13,6 +13,16 @@ const attributes = [
   { id: "phone", label: "Phone numbers" },
 ];
 
+const previewCounts = {
+  name: 5,
+  email: 3,
+  status: 2,
+  description: 4,
+  company: 2,
+  job: 1,
+  phone: 3,
+};
+
 const previewEntries = {
   name: [
     { name: "Jordan Vance", code: "A7K9M2" },
@@ -292,7 +302,7 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
           <div ref={resultsRef} className={styles.inventoryResults}>
             <ul className={styles.inventoryRows} aria-label="User attributes">
               {visible.map(attribute => {
-                const count = (criteria[attribute.id] ?? []).length;
+                const count = (criteria[attribute.id] ?? []).length || previewCounts[attribute.id] || 0;
                 return <li key={attribute.id}>
                   {selecting ? (
                     <label className={styles.inventoryRow}>
