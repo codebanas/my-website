@@ -10,12 +10,14 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-- [ ] **Thin Inventory outline** — *ChatGPT* — `chatgpt/inventory-thin-outline`: inset linework by 0.5 CSS px at 128px, preserving transparent cutouts and shared color.
+*None currently in progress.*
 
 ## Pending Tasks
-- [ ] **Visually verify 128px Inventory artwork** — *AI team* — production deployment READY and `codebanas.com` alias confirmed on December 23. Verify artwork size, transparent cutouts, search motion, and mobile layout in browser. No upgrade made.
+- [ ] **Mobile verification of Inventory artwork and search motion** — *AI team* — Desktop verifies the 128px thinner artwork on production; independently check mobile layout and search motion.
 
 ## Completed Tasks
+- [x] **Thin Inventory outline** — *ChatGPT* (2026-12-23) — Commit: `4afdcec3f3b5ceceecea371a5659a7d93f1a1d15`
+  - Inset each edge of the original white linework by 0.5 CSS px at 128px via transparent black strokes inside the original SVG luminance mask. All 27 path geometries and shared white token preserved; updated asset cache version. Local 128px comparison, preview and production READY; verified live desktop no-results artwork at 128×128px, rgb(250,250,250) and new mask URL. Mobile not independently tested. No billing or backend changes.
 - [x] **Deploy pending Inventory artwork after build limit cleared** — *ChatGPT* (2026-12-23) — Deployed `97046ad619ca7c811a93aab2800ba0444b6e269e` to production on Hobby; Vercel READY and `codebanas.com` alias confirmed. Browser visual verification remains pending.
 - [x] **Inventory 128px monochrome outline (code)** — *ChatGPT* (2026-12-23) — Commit: `0f9f46ae9681821f39c46098db88ad347ae3d6c7`
   - 128px square; unchanged 27 original paths, dark fills become transparent via SVG luminance mask, rendered with CSS mask and shared --color-text. Locally rasterized SVG at 128px and verified outline/transparent interior. Merged into main. Vercel preview and production blocked by build rate limit; live/mobile verification pending. No paid plan changes.
