@@ -1924,7 +1924,7 @@
 }
 .inventoryRow {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
   width: 100%;
   min-height: 36px;
