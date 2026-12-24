@@ -2082,23 +2082,29 @@
   :global(body):has(.panel[data-inventory-open="true"]) header {
     background: var(--typebox-tint);
   }
+  .panel[data-inventory-open="true"] ~ * {
+    display: none;
+  }
+  .panel[data-inventory-open="true"] .composerToolbar {
+    position: fixed;
+    inset-inline: 16px;
+    inset-block-end: max(12px, env(safe-area-inset-bottom, 0px));
+    z-index: 41;
+  }
   .inventoryPanel {
     position: fixed;
     left: 0;
     right: 0;
     inset-inline: 0;
     inset-block-start: var(--header-height, 64px);
-    inset-block-end: auto;
+    inset-block-end: 0;
     width: 100vw;
     max-width: none;
-    height: calc(100dvh - var(--header-height, 64px) - 56px);
+    height: calc(100dvh - var(--header-height, 64px));
     max-height: none;
-    border-top-left-radius: 0;
-    border-top-right-radius: 0;
-    border-bottom-left-radius: var(--panel-radius);
-    border-bottom-right-radius: var(--panel-radius);
-    border-top: 0;
-    border-inline: 0;
+    border-radius: 0;
+    border: 0;
+    padding-block-end: calc(var(--inventory-footer-height) + env(safe-area-inset-bottom, 0px));
     z-index: 40;
   }
 }
