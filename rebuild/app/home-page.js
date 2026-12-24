@@ -312,8 +312,6 @@ function CommandActions({ suggestions, onChoose, currentCommand }) {
     const composer = region?.closest(`.${styles.dock}`)?.querySelector(`.${styles.composer}`);
     if (!group || !region || !composer?.getClientRects().length) return;
 
-    // Stop automatic command following even if the suggestions already fit.
-    region.dispatchEvent(new Event("command-suggestions-rest"));
     const scrollState = suggestionScroll.current;
     if (showSuggestions) {
       scrollState.moved = false;
@@ -1041,7 +1039,6 @@ function OnboardingScreen({ definition, formRef, onComplete, active, onSuggest }
   const [historyEditing, setHistoryEditing] = useState({});
   const hasHistoryEdit = Object.values(historyEditing).some(Boolean);
   const stepIndex = history.length;
-  const activeStepRef = useRef(null);
   const [complete, setComplete] = useState(false);
 
 
@@ -1089,21 +1086,6 @@ function OnboardingScreen({ definition, formRef, onComplete, active, onSuggest }
   }));
   const finished = visibleCharacters >= totalCharacters;
 
-  const headingVisible = Boolean(heading);
-  useEffect(() => {
-    if (stepIndex === 0 || !headingVisible) return;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const activeStep = activeStepRef.current;
-    const region = activeStep?.closest(`.${styles.results}`);
-    if (region) {
-      const scroller = getResultsScroller(region);
-      const top = scroller === region ? region.getBoundingClientRect().top : 0;
-      scroller.scrollTo({
-        top: scroller.scrollTop + activeStep.getBoundingClientRect().top - top - (Number.parseFloat(getComputedStyle(region).scrollPaddingBlockStart) || 0),
-        behavior: reducedMotion ? "instant" : "smooth",
-      });
-    }
-  }, [stepIndex, headingVisible]);
 
   function clearFormFeedback() {
     if (ageCheck.current) {
@@ -1222,7 +1204,7 @@ function OnboardingScreen({ definition, formRef, onComplete, active, onSuggest }
         </div>
       </section>
     ))}
-    <section ref={activeStepRef} className={styles.commandScreen} aria-label={step.heading}>
+    <section className={styles.commandScreen} aria-label={step.heading}>
       <div className={styles.commandIntro}>
         {stepIndex === 0 && <p className={styles.commandLabel}>{commandName}</p>}
         {heading && <h1 aria-label={step.heading}>{heading}</h1>}
@@ -1377,6 +1359,8 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   const [commandFocused, setCommandFocused] = useState(false);
   const [commandTyping, setCommandTyping] = useState(false);
   const [results, setResults] = useState([]);
+  const latestMessageId = results.reduce((id, result) => typeof result.userMessage === "string" ? result.id : id, null);
+  const latestMessageRef = useRef(null);
   const [activeResultId, setActiveResultId] = useState(null);
   const nextResultId = useRef(0);
   const activeResult = results.find(result => result.id === activeResultId);
@@ -1739,66 +1723,57 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
     return id;
   }
 
+  // Anchor a newly submitted message once. A temporary tail reserve lets even
+  // a short or not-yet-typed response start below the nav. As the response
+  // grows, it consumes that reserve; long responses keep the normal rest gap.
+  // Layout observers adjust space only, never the user's scroll position.
   useLayoutEffect(() => {
-    const resultsRegion = resultsRef.current;
+    const region = resultsRef.current;
     const panel = commandPanelRef.current;
-    if ((!results.length && !pendingCommand) || !resultsRegion || !panel) return;
+    const message = latestMessageRef.current;
+    const content = region?.firstElementChild;
+    if (!region || !panel || !message || !content || latestMessageId === null) return;
+    const dock = dockRef.current;
 
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0;
-    let target = getResultsScroller(resultsRegion).scrollTop;
+    function messageTop() {
+      const scroller = getResultsScroller(region);
+      const frameTop = scroller === region ? region.getBoundingClientRect().top : 0;
+      return frameTop + (Number.parseFloat(getComputedStyle(region).paddingTop) || 0);
+    }
 
-    function scrollTowardResult() {
-      frame = 0;
-      if (dockRef.current?.dataset.inventory === "true") return;
-      const scroller = getResultsScroller(resultsRegion);
-      const current = scroller.scrollTop;
-      const distance = target - current;
-      if (distance <= 0) return;
-
-      const next = distance <= 2 ? target : current + distance * 0.24;
-      scroller.scrollTo({ top: next, behavior: "instant" });
-      if (next < target && scroller.scrollTop > current) {
-        frame = requestAnimationFrame(scrollTowardResult);
+    function reserveTail() {
+      if (!region.getClientRects().length || !panel.getClientRects().length || dock?.dataset.resultsEditing) return;
+      const gap = Number.parseFloat(getComputedStyle(region).getPropertyValue("--results-rest-gap")) || 32;
+      const usable = panel.getBoundingClientRect().top - gap - messageTop();
+      const tail = content.getBoundingClientRect().bottom - message.getBoundingClientRect().top;
+      const extra = `${Math.max(0, Math.ceil(usable - tail))}px`;
+      if (region.style.getPropertyValue("--results-anchor-space") !== extra) {
+        region.style.setProperty("--results-anchor-space", extra);
       }
     }
 
-    const content = resultsRegion.firstElementChild;
-    function revealLatestResult() {
-      const dock = dockRef.current;
-      if (!dock || dock.dataset.inventory === "true" || dock.dataset.resultsEditing || !resultsRegion.getClientRects().length) return;
-      const scroller = getResultsScroller(resultsRegion);
-      target = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
-      if (reducedMotion.matches) {
-        scroller.scrollTo({ top: target, behavior: "instant" });
-      } else if (!frame && target - scroller.scrollTop > 1) {
-        frame = requestAnimationFrame(scrollTowardResult);
-      }
+    // Update the existing composer reservation before the single scroll.
+    if (dock && panel.getClientRects().length) {
+      dock.style.setProperty("--composer-overlap-height", `${panel.getBoundingClientRect().height}px`);
     }
+    reserveTail();
+    const scroller = getResultsScroller(region);
+    scroller.scrollTo({
+      top: Math.max(0, scroller.scrollTop + message.getBoundingClientRect().top - messageTop()),
+      behavior: "instant",
+    });
 
-    revealLatestResult();
-    const observer = new ResizeObserver(revealLatestResult);
-    observer.observe(resultsRegion);
-    if (content) observer.observe(content);
+    const observer = new ResizeObserver(reserveTail);
+    observer.observe(content);
     observer.observe(panel);
-    const viewport = window.visualViewport;
-    viewport?.addEventListener("resize", revealLatestResult);
-    const stopFollowing = () => {
-      cancelAnimationFrame(frame);
-      frame = 0;
-      observer.disconnect();
-      viewport?.removeEventListener("resize", revealLatestResult);
-    };
-    window.addEventListener("wheel", stopFollowing, { passive: true });
-    window.addEventListener("touchmove", stopFollowing, { passive: true });
-    resultsRegion.addEventListener("command-suggestions-rest", stopFollowing);
+    observer.observe(region);
+    window.visualViewport?.addEventListener("resize", reserveTail);
     return () => {
-      stopFollowing();
-      window.removeEventListener("wheel", stopFollowing);
-      window.removeEventListener("touchmove", stopFollowing);
-      resultsRegion.removeEventListener("command-suggestions-rest", stopFollowing);
+      observer.disconnect();
+      window.visualViewport?.removeEventListener("resize", reserveTail);
+      region.style.removeProperty("--results-anchor-space");
     };
-   }, [results.length, pendingCommand]);
+  }, [latestMessageId]);
 
   async function runCommand(event) {
     event.preventDefault();
@@ -2041,7 +2016,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
             {results.map(result => {
               if (typeof result.userMessage === "string") {
                 return (
-                  <div key={result.id} className={styles.userMessageRow} role="group" aria-label="Your message">
+                  <div key={result.id} ref={result.id === latestMessageId ? latestMessageRef : undefined} className={styles.userMessageRow} role="group" aria-label="Your message">
                     <p className={styles.userMessage} dir="auto">{result.userMessage}</p>
                   </div>
                 );

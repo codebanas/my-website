@@ -96,7 +96,7 @@
   --nav-padding-top: 12px;
   --nav-padding-bottom: 32px;
   --nav-height: calc(var(--nav-padding-top) + var(--nav-hit-size) + var(--nav-padding-bottom) + var(--nav-safe-top));
-  --command-results-gap: 8px;
+  --command-results-gap: 24px;
   --command-results-top: calc(var(--nav-height) + var(--command-results-gap));
   --nav-clearance: calc(72px + var(--nav-safe-top));
   --weight-thin: 100;
