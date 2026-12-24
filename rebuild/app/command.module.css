@@ -1824,10 +1824,10 @@
     display: block;
     position: absolute;
     inset-inline-end: -24px;
-    inset-block-start: calc(var(--inventory-footer-height) - 8px);
     inset-block-end: var(--inventory-footer-height);
+    height: calc(min(408px, max(120px, calc(var(--dock-height) - 72px - env(safe-area-inset-top, 0px)))) - 112px);
     width: 12px;
-    z-index: 2;
+    z-index: 4;
     pointer-events: none;
   }
   .inventoryExternalThumb {
@@ -1836,17 +1836,17 @@
     width: 12px;
     height: 32px;
     border-radius: var(--radius-pill);
-    background: rgba(255, 255, 255, 0.22);
+    background: var(--brand-blue);
     cursor: grab;
     pointer-events: auto;
-    transition: background-color 120ms ease;
+    transition: opacity 120ms ease;
   }
   .inventoryExternalThumb:hover {
-    background: rgba(255, 255, 255, 0.36);
+    opacity: 0.9;
   }
   .inventoryExternalThumb:active {
     cursor: grabbing;
-    background: rgba(255, 255, 255, 0.48);
+    opacity: 0.8;
   }
 }
 .inventoryContent {
