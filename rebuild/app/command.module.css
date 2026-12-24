@@ -1995,10 +1995,15 @@
 .inventoryDetail .inventoryNote { margin-inline: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .inventoryPanel { animation: inventoryReveal 180ms ease-out both; }
+  .inventoryResults { animation: inventoryListFadeIn 220ms ease-out both; }
   .inventoryRow, .inventoryIconButton { transition: background-color 120ms ease, color 120ms ease; }
 }
 @keyframes inventoryReveal {
   from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes inventoryListFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
 @media (max-width: 640px) {
