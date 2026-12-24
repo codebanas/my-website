@@ -285,7 +285,7 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
                       <span className={styles.inventoryCode}>{entry.code}</span>
                     </label>
                   ) : (
-                    <button className={styles.inventoryRow} type="button" onClick={() => handleCopyCode(entry.code)}
+                    <button className={styles.inventoryRow} type="button" data-copy-row="true" onClick={() => handleCopyCode(entry.code)}
                       aria-label={copiedCode === entry.code ? `${entry.name}, code copied` : `Copy code ${entry.code} for ${entry.name}`}>
                       <Icon name={chosen.id} />
                       <span className={styles.inventoryRowLabel}>{entry.name}</span>

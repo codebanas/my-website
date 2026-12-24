@@ -1897,6 +1897,22 @@
   gap: 8px;
   flex: none;
   color: var(--color-secondary-text);
+  transition: color 120ms ease;
+}
+.inventoryRow:hover .inventoryCodeGroup,
+.inventoryRow:focus-visible .inventoryCodeGroup,
+.inventoryCodeGroup[data-copied="true"] {
+  color: var(--color-text);
+}
+.inventoryRow:hover .inventoryCode,
+.inventoryRow:focus-visible .inventoryCode,
+.inventoryCodeGroup[data-copied="true"] .inventoryCode {
+  color: var(--color-text);
+}
+.inventoryRow[data-copy-row="true"]:hover,
+.inventoryRow[data-copy-row="true"]:active,
+.inventoryRow[data-copy-row="true"]:focus-visible {
+  background: transparent;
 }
 .inventoryCodeGroup > .inventoryIcon {
   width: 16px;
