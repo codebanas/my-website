@@ -1824,7 +1824,7 @@
   .inventoryExternalTrack {
     display: block;
     position: absolute;
-    right: 4px;
+    right: -20px;
     bottom: 56px;
     height: min(296px, calc(var(--dock-height) - 184px));
     width: 8px;
