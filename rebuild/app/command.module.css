@@ -2079,13 +2079,19 @@
 }
 @media (max-width: 640px) {
   .inventoryRow { min-height: 44px; }
+  :global(body):has(.panel[data-inventory-open="true"]) header {
+    background: var(--typebox-tint);
+  }
   .inventoryPanel {
     position: fixed;
+    left: 0;
+    right: 0;
     inset-inline: 0;
-    inset-block-start: 0;
+    inset-block-start: var(--header-height, 64px);
     inset-block-end: auto;
-    width: 100%;
-    height: calc(100dvh - 56px);
+    width: 100vw;
+    max-width: none;
+    height: calc(100dvh - var(--header-height, 64px) - 56px);
     max-height: none;
     border-top-left-radius: 0;
     border-top-right-radius: 0;
