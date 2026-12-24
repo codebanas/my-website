@@ -21,6 +21,8 @@
 
 - Follow a strict 4px layout grid for all Codebanas designs: use multiples of 4px (0, 4, 8, 12, 16, 20, 24, 28, 32, etc.) for padding, margins, gaps, fixed component sizes and corner radii. Preserve intentional typography sizes, proportional artwork, 1px borders, focus indicators, optical alignment, responsive/fluid sizing and fully rounded pills; these are not layout-grid violations. Before implementing future design requests that conflict with the 4px grid, tell the user the proposed value is off-grid and suggest the nearest suitable grid value. Do not silently introduce off-grid layout values.
 
+- Keep all icons consistent throughout the site (and matching their source components in Figma).
+
 ## Shared AI development workflow (ChatGPT, Gemini, Antigravity)
 
 Scope: this repository (`codebanas/my-website`) is the Next.js website; keep the separate `codebanas/Codebanas-App` mobile project and its instructions separate. GitHub is the shared source of truth for this website, not any one assistant's chat history. Preserve the project preferences above and use existing tokens and components; do not import conflicting mobile design rules.
