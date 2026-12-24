@@ -211,11 +211,13 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
       });
     };
     updateScroll();
+    const raf = requestAnimationFrame(updateScroll);
     content.addEventListener("scroll", updateScroll, { passive: true });
     const observer = new ResizeObserver(updateScroll);
     observer.observe(content);
     if (resultsRef.current) observer.observe(resultsRef.current);
     return () => {
+      cancelAnimationFrame(raf);
       content.removeEventListener("scroll", updateScroll);
       observer.disconnect();
     };

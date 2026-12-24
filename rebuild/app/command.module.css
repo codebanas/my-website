@@ -1640,6 +1640,7 @@
   border-color: transparent;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+  overflow: visible;
 }
 .panel[data-inventory-open="true"] .composerBody {
   pointer-events: none;
@@ -1823,11 +1824,11 @@
   .inventoryExternalTrack {
     display: block;
     position: absolute;
-    inset-inline-end: -24px;
-    inset-block-end: 56px;
-    height: calc(min(408px, max(120px, calc(var(--dock-height) - 72px - env(safe-area-inset-top, 0px)))) - 112px);
+    right: -24px;
+    bottom: 56px;
+    height: min(296px, calc(var(--dock-height) - 184px));
     width: 12px;
-    z-index: 4;
+    z-index: 10;
     pointer-events: none;
   }
   .inventoryExternalThumb {
