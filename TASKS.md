@@ -10,7 +10,7 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-*None currently in progress.*
+- [ ] **Inventory spacing and smaller checkboxes** — *ChatGPT* — `chatgpt/inventory-spacing`: improve 4px-grid spacing, reduce checkbox size to 16px, preserve overlay and avatar.
 
 ## Pending Tasks
 - [ ] **Mobile verification of Inventory artwork and search motion** — *AI team* — Desktop verifies the 128px thinner artwork on production; independently check mobile layout and search motion.
