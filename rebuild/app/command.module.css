@@ -1831,11 +1831,11 @@
   .inventoryShell {
     position: absolute;
     z-index: 1;
-    inset-inline: -21px;
+    inset-inline: -17px;
     inset-block-end: -1px;
     display: flex;
     align-items: flex-end;
-    gap: 12px;
+    gap: 8px;
     pointer-events: none;
   }
   .inventoryShell > .inventoryPanel {
