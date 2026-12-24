@@ -1792,6 +1792,27 @@
   scrollbar-width: none;
 }
 .inventoryContent::-webkit-scrollbar, .inventoryDetail::-webkit-scrollbar { display: none; }
+@media (min-width: 641px) and (pointer: fine) {
+  .inventoryContent, .inventoryDetail {
+    padding-inline-end: 8px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+  }
+  .inventoryContent::-webkit-scrollbar, .inventoryDetail::-webkit-scrollbar {
+    display: block;
+    width: 4px;
+  }
+  .inventoryContent::-webkit-scrollbar-track, .inventoryDetail::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .inventoryContent::-webkit-scrollbar-thumb, .inventoryDetail::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 9999px;
+  }
+  .inventoryContent::-webkit-scrollbar-thumb:hover, .inventoryDetail::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.32);
+  }
+}
 .inventoryContent {
   padding-top: 16px;
   padding-bottom: 16px;

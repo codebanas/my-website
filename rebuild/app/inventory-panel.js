@@ -30,6 +30,11 @@ const previewEntries = {
     { name: "Devon Brooks", code: "C2X5N9" },
     { name: "Tessa Morales", code: "D6J3P7" },
     { name: "Noah Alvarez", code: "E9W1T4" },
+    { name: "Avery Patel", code: "F2M7K9" },
+    { name: "Elena Rostova", code: "G8N3Q4" },
+    { name: "Marcus Chen", code: "H5P1R6" },
+    { name: "Sophia Kim", code: "J9S4T2" },
+    { name: "Lucas Grant", code: "K3V8W5" },
   ],
   email: [
     { name: "jordan.vance.primary.operations.regional.lead@very-long-enterprise-company-domain.example.com", code: "F3H8L6" },
@@ -37,6 +42,11 @@ const previewEntries = {
     { name: "devon.brooks@example.com", code: "H1R9V3" },
     { name: "tessa.morales@example.com", code: "J7N4C2" },
     { name: "noah.alvarez@example.com", code: "K8P6Y5" },
+    { name: "avery.patel@example.com", code: "L4Q9Z1" },
+    { name: "elena.rostova@example.com", code: "M7R2A8" },
+    { name: "marcus.chen@example.com", code: "N1S5B4" },
+    { name: "sophia.kim@example.com", code: "P6T8C3" },
+    { name: "lucas.grant@example.com", code: "Q9U3D7" },
   ],
   status: [
     { name: "Active", code: "L2S9D4" },
