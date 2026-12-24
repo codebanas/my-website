@@ -10,7 +10,7 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-*None currently in progress.*
+- [ ] **Keep Vayn 3D visible when Inventory opens** — *ChatGPT* — `chatgpt/inventory-preserve-avatar`: remove Inventory condition from viewer visibility, preserving normal home/results/menu behavior.
 
 ## Pending Tasks
 - [ ] **Mobile verification of Inventory artwork and search motion** — *AI team* — Desktop verifies the 128px thinner artwork on production; independently check mobile layout and search motion.
