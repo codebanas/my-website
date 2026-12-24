@@ -32,7 +32,7 @@ const previewEntries = {
     { name: "Noah Alvarez", code: "E9W1T4" },
   ],
   email: [
-    { name: "jordan.vance@example.com", code: "F3H8L6" },
+    { name: "jordan.vance.primary.operations@very-long-company-domain.example.com", code: "F3H8L6" },
     { name: "maya.lin@example.com", code: "G5M2K8" },
     { name: "devon.brooks@example.com", code: "H1R9V3" },
     { name: "tessa.morales@example.com", code: "J7N4C2" },
@@ -46,7 +46,7 @@ const previewEntries = {
     { name: "Archived", code: "Q5X8Z1" },
   ],
   description: [
-    { name: "Primary workspace contact", code: "R3C6J9" },
+    { name: "Primary workspace contact responsible for reviewing incoming access requests, coordinating quarterly audits, and managing shared team environments.", code: "R3C6J9" },
     { name: "Billing point of contact", code: "S7D4H2" },
     { name: "Early access participant", code: "T1G9M5" },
     { name: "Mobile beta tester", code: "U8K3N7" },
@@ -86,6 +86,7 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
   const [criteria, setCriteria] = useState({});
   const [value, setValue] = useState("");
   const [copiedCode, setCopiedCode] = useState(null);
+  const [expandedCode, setExpandedCode] = useState(null);
   const copyTimerRef = useRef(null);
   const backRef = useRef(null);
   const searchRef = useRef(null);
@@ -185,6 +186,7 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
   }, []);
 
   function handleCopyCode(code) {
+    setExpandedCode(null);
     navigator.clipboard?.writeText(code).catch(() => {});
     if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     setCopiedCode(code);
@@ -198,6 +200,7 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
     restoreRow.current = selected;
     setSelected(null);
     setDetailQuery("");
+    setExpandedCode(null);
     setSelection(null);
     setValue("");
   }
@@ -267,7 +270,10 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
         <div ref={contentRef} className={styles.inventoryContent}>
           <div ref={resultsRef} className={styles.inventoryResults}>
             <ul className={styles.inventoryRows} aria-label={chosen.label}>
-              {detailItems.map(entry => (
+              {detailItems.map(entry => {
+                const isExpanded = expandedCode === entry.code;
+                const isLong = entry.name.length > 32;
+                return (
                 <li key={entry.code}>
                   {selecting ? (
                     <label className={styles.inventoryRow}>
@@ -277,18 +283,49 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
                       <span className={styles.inventoryCode}>{entry.code}</span>
                     </label>
                   ) : (
-                    <button className={styles.inventoryRow} type="button" data-copy-row="true" onClick={() => handleCopyCode(entry.code)}
-                      aria-label={copiedCode === entry.code ? `${entry.name}, code copied` : `Copy code ${entry.code} for ${entry.name}`}>
+                    <div
+                      className={styles.inventoryRow}
+                      data-copy-row="true"
+                      data-expanded={isExpanded || undefined}
+                      onClick={() => { if (isExpanded) return; setExpandedCode(null); }}
+                    >
                       <Icon name={chosen.id} />
-                      <span className={styles.inventoryRowLabel}>{entry.name}</span>
-                      <span className={styles.inventoryCodeGroup} data-copied={copiedCode === entry.code || undefined}>
+                      <div className={styles.inventoryDetailTextGroup}>
+                        <span className={isExpanded ? styles.inventoryRowLabelExpanded : styles.inventoryRowLabelTruncated}>{entry.name}</span>
+                        {isLong && !isExpanded && (
+                          <button
+                            className={styles.inventoryReadMore}
+                            type="button"
+                            aria-label={`Read more for ${entry.code}`}
+                            onClick={event => {
+                              event.stopPropagation();
+                              setExpandedCode(entry.code);
+                            }}
+                          >
+                            <span aria-hidden="true" />
+                            <span aria-hidden="true" />
+                            <span aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
+                      <button
+                        className={styles.inventoryCodeGroup}
+                        type="button"
+                        data-copied={copiedCode === entry.code || undefined}
+                        onClick={event => {
+                          event.stopPropagation();
+                          handleCopyCode(entry.code);
+                        }}
+                        aria-label={copiedCode === entry.code ? `${entry.name}, code copied` : `Copy code ${entry.code} for ${entry.name}`}
+                      >
                         <span className={styles.inventoryCode}>{copiedCode === entry.code ? "Copied" : entry.code}</span>
                         <Icon name={copiedCode === entry.code ? "check" : "copy"} />
-                      </span>
-                    </button>
+                      </button>
+                    </div>
                   )}
                 </li>
-              ))}
+                );
+              })}
             </ul>
             {detailItems.length === 0 && (
               <div className={styles.inventoryEmpty} role="status">

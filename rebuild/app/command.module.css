@@ -1892,12 +1892,61 @@
   cursor: pointer;
 }
 .inventoryRowLabel { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.inventoryDetailTextGroup {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.inventoryRowLabelTruncated {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inventoryRowLabelExpanded {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.inventoryRow[data-expanded="true"] {
+  align-items: flex-start;
+}
+.inventoryReadMore {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: var(--radius-pill);
+  background: var(--highlight-neutral);
+  color: var(--color-text);
+  cursor: pointer;
+}
+.inventoryReadMore span {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.inventoryReadMore:hover {
+  border-color: rgba(255, 255, 255, 0.45);
+}
 .inventoryRow > .inventoryIcon:last-child { color: var(--color-secondary-text); }
 .inventoryCodeGroup {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   flex: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
   color: var(--color-secondary-text);
   transition: color 120ms ease;
 }
