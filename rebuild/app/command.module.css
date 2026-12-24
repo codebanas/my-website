@@ -1761,8 +1761,8 @@
   -webkit-appearance: none;
   flex: none;
   box-sizing: border-box;
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
   margin: 0;
   border: 0;
   background-color: var(--color-secondary-text);
@@ -1771,9 +1771,10 @@
   cursor: pointer;
 }
 .inventoryCheckbox:checked {
-  background-color: var(--brand-blue);
-  -webkit-mask: url("/cli/inventory/select-all-filled.svg?v=single-box") center / contain no-repeat;
-  mask: url("/cli/inventory/select-all-filled.svg?v=single-box") center / contain no-repeat;
+  border-radius: 4px;
+  -webkit-mask: none;
+  mask: none;
+  background: var(--brand-blue) url("/cli/yes.svg") center / 14px 14px no-repeat;
 }
 .inventoryCheckbox:focus-visible {
   outline: 2px solid var(--color-text);
