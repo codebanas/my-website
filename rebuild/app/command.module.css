@@ -1805,7 +1805,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 24px;
   padding: 16px 16px 24px;
   text-align: center;
   color: var(--color-subtle-text);
@@ -1813,8 +1813,8 @@
 .inventoryEmptyArt {
   display: block;
   flex: none;
-  width: 128px;
-  height: 128px;
+  width: 64px;
+  height: 64px;
   background: var(--color-text);
   -webkit-mask: url("/cli/inventory/empty.svg?v=outline-inset-05") center / contain no-repeat;
   mask: url("/cli/inventory/empty.svg?v=outline-inset-05") center / contain no-repeat;

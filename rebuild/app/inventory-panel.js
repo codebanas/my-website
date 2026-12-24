@@ -218,7 +218,7 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
             {visible.length === 0 && (
               <div className={styles.inventoryEmpty} role="status">
                 <span className={styles.inventoryEmptyArt} aria-hidden="true" />
-                <p>{removedIds.length === attributes.length ? "No inventory items." : "No matching attributes."}</p>
+                <p>{removedIds.length === attributes.length ? "No inventory items." : "We couldn’t find anything in your inventory matching that search."}</p>
               </div>
             )}
           </div>
