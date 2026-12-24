@@ -3,17 +3,27 @@
   /* The offset is zero during normal scrolling, including mobile browser chrome changes. */
   inset: var(--visual-viewport-top, 0px) 0 auto;
   z-index: 10;
-  background: linear-gradient(
-    to bottom,
-    var(--dark) 30%,
-    color-mix(in srgb, var(--dark) 96%, transparent) 44%,
-    color-mix(in srgb, var(--dark) 78%, transparent) 58%,
-    color-mix(in srgb, var(--dark) 42%, transparent) 74%,
-    color-mix(in srgb, var(--dark) 12%, transparent) 90%,
-    transparent 100%
-  );
   color: var(--color-text);
   font: var(--weight-regular) var(--font-size-14) / 28px var(--font-geist-sans);
+}
+
+.header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -28px 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    var(--dark) 0%,
+    color-mix(in srgb, var(--dark) 95%, transparent) 24%,
+    color-mix(in srgb, var(--dark) 82%, transparent) 42%,
+    color-mix(in srgb, var(--dark) 62%, transparent) 58%,
+    color-mix(in srgb, var(--dark) 38%, transparent) 72%,
+    color-mix(in srgb, var(--dark) 18%, transparent) 84%,
+    color-mix(in srgb, var(--dark) 6%, transparent) 93%,
+    transparent 100%
+  );
 }
 
 .nav,
