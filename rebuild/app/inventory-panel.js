@@ -91,7 +91,7 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
   const visible = attributes.filter(attribute => !removedIds.includes(attribute.id) && (selecting || attribute.label.toLowerCase().includes(normalizedQuery)));
   const detailItems = chosen ? (previewEntries[chosen.id] ?? []).filter(entry => entry.name.toLowerCase().includes(normalizedDetailQuery) || entry.code.toLowerCase().includes(normalizedDetailQuery)) : [];
   const availableIds = attributes.filter(attribute => !removedIds.includes(attribute.id)).map(attribute => attribute.id);
-  const allSelected = selecting && availableIds.length > 0 && availableIds.every(id => selection.includes(id));
+  const allSelected = selecting && availableIds.length > 0 && (chosen ? detailItems.length > 0 && detailItems.every(entry => selection.includes(entry.code)) : availableIds.length > 0 && availableIds.every(id => selection.includes(id)));
   const values = selected ? criteria[selected] ?? [] : [];
 
   useEffect(() => {
@@ -136,7 +136,13 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
 
   function toggleSelectAll() {
     setQuery("");
-    setSelection(allSelected ? [] : availableIds);
+    setDetailQuery("");
+    if (chosen) {
+      const codes = (previewEntries[chosen.id] ?? []).map(entry => entry.code);
+      setSelection(allSelected ? [] : codes);
+    } else {
+      setSelection(allSelected ? [] : availableIds);
+    }
   }
 
   function toggleAttribute(id) {
@@ -163,6 +169,7 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
     restoreRow.current = selected;
     setSelected(null);
     setDetailQuery("");
+    setSelection(null);
     setValue("");
   }
 
@@ -189,47 +196,41 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
         }
       }}>
       <header className={styles.inventoryHeader} data-search="true" data-detail={Boolean(chosen)}>
-        {chosen ? (
-          <>
-            <div className={styles.inventorySearch}>
-              <Icon name="search" />
-              <input ref={detailSearchRef} type="search" aria-label={`Search ${chosen.label}`} placeholder={`Search ${chosen.label.toLowerCase()}`}
-                value={detailQuery} autoComplete="off" onChange={event => setDetailQuery(event.target.value)}
-                onKeyDown={event => {
-                  if (event.key === "Enter") event.preventDefault();
-                }} />
-            </div>
-            <button ref={backRef} className={styles.inventoryIconButton} type="button" aria-label="Back to inventory" onClick={goBack}>
-              <span className={styles.inventoryBack}><Icon name="chevron" /></span>
-            </button>
-          </>
-        ) : (
-          <>
-            {selecting ? (
-              <div className={styles.inventorySelectionCount} role="status" aria-live="polite">{selection.length} Selected</div>
-            ) : (
-              <div className={styles.inventorySearch}>
-                <Icon name="search" />
-                <input ref={searchRef} type="search" aria-label="Search inventory" placeholder="Search inventory"
-                  value={query} autoComplete="off" onChange={event => setQuery(event.target.value)}
-                  onKeyDown={handleSearchKey} />
-              </div>
-            )}
-            <div className={styles.inventoryHeaderActions}>
-              {selecting && (
-                <button className={styles.inventoryIconButton} type="button"
-                  aria-label={allSelected ? "Deselect all inventory items" : "Select all inventory items"}
-                  aria-pressed={allSelected} onClick={toggleSelectAll} disabled={availableIds.length === 0}>
-                  <Icon name={allSelected ? "select-all-filled" : "select-all"} />
-                </button>
-              )}
-              <button ref={trashRef} className={styles.inventoryIconButton} type="button" aria-label={selecting ? "Cancel delete selection" : "Select inventory items to delete"}
-                aria-pressed={selecting} onClick={toggleSelectionMode}>
-                <Icon name="trash" />
-              </button>
-            </div>
-          </>
+        {chosen && (
+          <button ref={backRef} className={`${styles.inventoryIconButton} ${styles.inventoryBackButton}`} type="button" aria-label="Back to inventory" onClick={goBack}>
+            <span className={styles.inventoryBack}><Icon name="back" /></span>
+          </button>
         )}
+        {selecting ? (
+          <div className={styles.inventorySelectionCount} role="status" aria-live="polite">{selection.length} Selected</div>
+        ) : (
+          <div className={styles.inventorySearch}>
+            <Icon name="search" />
+            <input
+              ref={chosen ? detailSearchRef : searchRef}
+              type="search"
+              aria-label={chosen ? `Search ${chosen.label}` : "Search inventory"}
+              placeholder={chosen ? `Search ${chosen.label.toLowerCase()}` : "Search inventory"}
+              value={chosen ? detailQuery : query}
+              autoComplete="off"
+              onChange={event => chosen ? setDetailQuery(event.target.value) : setQuery(event.target.value)}
+              onKeyDown={chosen ? (event => { if (event.key === "Enter") event.preventDefault(); }) : handleSearchKey}
+            />
+          </div>
+        )}
+        <div className={styles.inventoryHeaderActions}>
+          {selecting && (
+            <button className={styles.inventoryIconButton} type="button"
+              aria-label={allSelected ? "Deselect all inventory items" : "Select all inventory items"}
+              aria-pressed={allSelected} onClick={toggleSelectAll} disabled={chosen ? detailItems.length === 0 : availableIds.length === 0}>
+              <Icon name={allSelected ? "select-all-filled" : "select-all"} />
+            </button>
+          )}
+          <button ref={trashRef} className={styles.inventoryIconButton} type="button" aria-label={selecting ? "Cancel delete selection" : "Select inventory items to delete"}
+            aria-pressed={selecting} onClick={toggleSelectionMode}>
+            <Icon name="trash" />
+          </button>
+        </div>
       </header>
       {chosen ? (
         <div ref={contentRef} className={styles.inventoryContent}>
@@ -237,11 +238,20 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
             <ul className={styles.inventoryRows} aria-label={chosen.label}>
               {detailItems.map(entry => (
                 <li key={entry.code}>
-                  <button className={styles.inventoryRow} type="button">
-                    <Icon name={chosen.id} />
-                    <span className={styles.inventoryRowLabel}>{entry.name}</span>
-                    <span className={styles.inventoryCode}>{entry.code}</span>
-                  </button>
+                  {selecting ? (
+                    <label className={styles.inventoryRow}>
+                      <input className={styles.inventoryCheckbox} type="checkbox" checked={selection.includes(entry.code)} onChange={() => toggleAttribute(entry.code)} />
+                      <Icon name={chosen.id} />
+                      <span className={styles.inventoryRowLabel}>{entry.name}</span>
+                      <span className={styles.inventoryCode}>{entry.code}</span>
+                    </label>
+                  ) : (
+                    <button className={styles.inventoryRow} type="button">
+                      <Icon name={chosen.id} />
+                      <span className={styles.inventoryRowLabel}>{entry.name}</span>
+                      <span className={styles.inventoryCode}>{entry.code}</span>
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>
