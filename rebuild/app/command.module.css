@@ -1764,14 +1764,16 @@
   width: 16px;
   height: 16px;
   margin: 0;
-  border: 1px solid var(--color-secondary-text);
-  border-radius: 4px;
-  background-color: transparent;
+  border: 0;
+  background-color: var(--color-secondary-text);
+  -webkit-mask: url("/cli/inventory/select-all.svg?v=single-box") center / contain no-repeat;
+  mask: url("/cli/inventory/select-all.svg?v=single-box") center / contain no-repeat;
   cursor: pointer;
 }
 .inventoryCheckbox:checked {
-  border-color: var(--brand-blue);
-  background: var(--brand-blue) url("/cli/yes.svg") center / 12px 12px no-repeat;
+  background-color: var(--brand-blue);
+  -webkit-mask: url("/cli/inventory/select-all-filled.svg?v=single-box") center / contain no-repeat;
+  mask: url("/cli/inventory/select-all-filled.svg?v=single-box") center / contain no-repeat;
 }
 .inventoryCheckbox:focus-visible {
   outline: 2px solid var(--color-text);
