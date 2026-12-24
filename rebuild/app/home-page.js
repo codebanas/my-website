@@ -1347,6 +1347,17 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   const [vaynInitialized, setVaynInitialized] = useState(false);
   const [command, setCommand] = useState("");
   const [inventoryOpen, setInventoryOpen] = useState(false);
+  // Inventory is a local preview: deletion never touches account or server data.
+  const [inventorySelection, setInventorySelection] = useState(null);
+  const [inventoryRemoved, setInventoryRemoved] = useState([]);
+  useEffect(() => {
+    if (!inventoryOpen) setInventorySelection(null);
+  }, [inventoryOpen]);
+  function confirmInventoryDeletion() {
+    if (!inventoryOpen || !inventorySelection?.length) return;
+    setInventoryRemoved(previous => [...new Set([...previous, ...inventorySelection])]);
+    setInventorySelection(null);
+  }
   const inventoryButtonRef = useRef(null);
   const restoreInventoryFocus = useRef(false);
   useEffect(() => {
@@ -2071,7 +2082,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                     closeInventory();
                   }
                 }}>
-                {inventoryOpen && <InventoryPanel onClose={closeInventory} />}
+                {inventoryOpen && <InventoryPanel onClose={closeInventory} selection={inventorySelection} setSelection={setInventorySelection} removedIds={inventoryRemoved} />}
                 <div className={styles.composerBody}>
                   <div className={styles.composerTopRow} inert={inventoryOpen}>
                     <div ref={commandEntryRef} className={styles.commandEntry}>
@@ -2125,12 +2136,17 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                       </button>
                     </div>
                     <div className={styles.composerActions}>
-                      <button className={styles.submit} type="submit" aria-label={running ? "Loading command" : "Run command"} aria-busy={running} disabled={running || inventoryOpen}>
+                      {inventoryOpen ? (
+                        <button className={styles.submit} data-inventory-confirm="true" type="button" aria-label="Delete selected inventory items"
+                          disabled={!inventorySelection?.length} onClick={confirmInventoryDeletion}>
+                          <span className={styles.inventoryConfirmTick} aria-hidden="true" />
+                        </button>
+                      ) : <button className={styles.submit} type="submit" aria-label={running ? "Loading command" : "Run command"} aria-busy={running} disabled={running}>
                         <svg className={styles.submitArrow} width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                           <path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
                         <img className={styles.submitSpinner} src="/cli/loading.svg" width="12" height="12" alt="" />
-                      </button>
+                      </button>}
                     </div>
                   </div>
                 </div>
