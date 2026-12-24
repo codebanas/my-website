@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-23 — Inventory spacing refinements
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/command.module.css`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** `0be99e0f4beeb1238153b0c5de1920d2cde739ba`
+- **Summary:** Reduce checkboxes to 16px and internal tick to 12px with unchanged 20px icons. Increase horizontal gaps to 12px, desktop row height to 36px, search header vertical padding to 12px, list top gap to 4px, overlay cap to 408px. Preserve 44px mobile rows, fixed toolbar, fade and existing behavior. Preview `dpl_J1vdwgif1FGz6M8qi3BZ9g377W2b` and production `dpl_V9TNHf1j79oXrqUnJnKFnqP2VR4x` READY. Live desktop measured 402px panel, 36px rows and 12px gaps; all seven checkboxes 16px, selected color #2848C4, active tick and visible avatar. Mobile not independently tested.
+
 ## 2026-12-23 — Inventory selection and delete controls
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/home-page.js`, `rebuild/app/inventory-panel.js`, `rebuild/app/command.module.css`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`

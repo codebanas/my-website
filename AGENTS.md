@@ -51,6 +51,8 @@ Scope: this repository (`codebanas/my-website`) is the Next.js website; keep the
 
 - Inventory search uses the search icon on the left and the existing trash icon on the right. Trash toggles multi-select with brand-blue checkboxes and a live selected count. While Inventory is open, replace the submit arrow with the existing tick and disable it until items are selected. Confirmation is a separate local action, never a Vayn submission. Until connected inventory data is implemented, deletion affects only the current page's preview rows, reset on reload; no account/database deletion.
 
+- Keep Inventory selection boxes 16px square, smaller than 20px icons; preserve 12px row/search gaps and 36px desktop/44px mobile row heights. The entire selection row remains clickable, and the 408px overlay cap preserves the fixed composer and results position.
+
 ## Vayn results scrolling
 
 - On each composer submission, anchor the latest user message once, 24px below the navigation. Do not continuously scroll or snap while Vayn's response loads/types, including when a user manually scrolls. Let responses grow behind the fixed composer and retain the shared 32px end gap at the bottom of long results. Short responses retain only enough extra space to keep the latest message anchored. Explicit user-triggered validation/field reveal and suggestions may still bring their targets into view. Inventory overlays must not alter result positioning.

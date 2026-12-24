@@ -10,12 +10,14 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-- [ ] **Inventory spacing and smaller checkboxes** — *ChatGPT* — `chatgpt/inventory-spacing`: improve 4px-grid spacing, reduce checkbox size to 16px, preserve overlay and avatar.
+*None currently in progress.*
 
 ## Pending Tasks
 - [ ] **Mobile verification of Inventory artwork and search motion** — *AI team* — Desktop verifies the 128px thinner artwork on production; independently check mobile layout and search motion.
 
 ## Completed Tasks
+- [x] **Inventory spacing and smaller checkboxes** — *ChatGPT* (2026-12-23) — Commit: `0be99e0f4beeb1238153b0c5de1920d2cde739ba`
+  - 16px checkboxes, 12px tick, 20px icons, 12px horizontal gaps, 36px desktop rows, 12px search header padding and 4px list top gap. Preview/production READY. Live desktop measured 402px panel, 36px row, 12px gap, all seven 16px checkboxes, exact brand blue and active tick; avatar visible and footer anchored. Mobile not independently tested.
 - [x] **Inventory selection and delete controls** — *ChatGPT* (2026-12-23) — Commit: `30cae37cbdf609fd64e33a9103257286e958bc76`
   - Left search icon, original trash icon on right, 20px checkboxes filled with exact brand blue, live selected count, existing tick in circular CTA disabled until selection. Desktop live verified 0→2→1, rgb(40,72,196), enabled/disabled tick, confirm removes only selected local row, cancel preserves rows, closing restores arrow, reload restores all seven rows, avatar remains visible. Preview and production READY; mobile not independently tested. No database changes.
 - [x] **Keep Vayn 3D visible when Inventory opens** — *ChatGPT* (2026-12-23) — Commit: `b907a38f5111890f0cf11674abf7700fa3f52b69`
