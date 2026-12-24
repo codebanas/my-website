@@ -10,12 +10,14 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-- [ ] **Keep Vayn 3D visible when Inventory opens** — *ChatGPT* — `chatgpt/inventory-preserve-avatar`: remove Inventory condition from viewer visibility, preserving normal home/results/menu behavior.
+*None currently in progress.*
 
 ## Pending Tasks
 - [ ] **Mobile verification of Inventory artwork and search motion** — *AI team* — Desktop verifies the 128px thinner artwork on production; independently check mobile layout and search motion.
 
 ## Completed Tasks
+- [x] **Keep Vayn 3D visible when Inventory opens** — *ChatGPT* (2026-12-23) — Commit: `b907a38f5111890f0cf11674abf7700fa3f52b69`
+  - Removed legacy Inventory condition from avatar visibility and kept dock state consistent. Preview and production READY. Live desktop visually verified avatar stays in the same position when opening and closing Inventory; Ask Vayn input hides and restores. Supersedes the avatar-hiding behavior in Compact Inventory overlay. Mobile not independently tested.
 - [x] **Independent Inventory disclosure** — *ChatGPT* (2026-12-23) — Commit: `9f93714c53700dbb25f68bced714d520e5fdb959`
   - Toolbar opens directly with local disclosure state; closes with focus restoration. Removed button-level unfinished-command/loading/confirmation checks and warning append. Text intents retain safeguards; asynchronous submitted commands preserve a subsequently opened overlay. Preview/production READY. Live desktop verified Inventory opened over unfinished /getstarted, closed/reopened, same form and one user message, no warning, no data submitted. Mobile and specifically delayed cloud inference not independently tested.
 - [x] **Vayn message-anchored results** — *ChatGPT* (2026-12-23) — Commit: `992fff305aa5e3dedc242fb99548abc2a76b4fbc`

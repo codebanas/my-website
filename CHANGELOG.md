@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-23 — Keep Vayn avatar visible during Inventory disclosure
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/home-page.js`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** `b907a38f5111890f0cf11674abf7700fa3f52b69`
+- **Summary:** Remove Inventory from avatar visibility conditions; keep existing menu/results visibility and overlay positioning, hide only Ask Vayn input. Preview `dpl_DGQcefqch7ziBfKTrzqrEcZstMEz` and production `dpl_5EQc5f488r2XYAmXsQEwwuvF4Jg6` READY. Live desktop visually verified avatar remains in place on open and close, input restores on close. Mobile not independently tested. No backend or billing changes. Supersedes prior avatar hiding.
+
 ## 2026-12-23 — Independent Inventory disclosure
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/home-page.js`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`

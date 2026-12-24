@@ -47,6 +47,8 @@ Scope: this repository (`codebanas/my-website`) is the Next.js website; keep the
 
 - Clicking the Inventory toolbar button only opens or closes its panel (including normal focus restoration); it must not run command-flow checks, append messages, change menus or interrupt in-flight Vayn results. Keep typed Inventory intents and command safeguards separate, preserve the approved overlay appearance and keep the conversation stationary.
 
+- Opening Inventory must not hide, reset, or reposition the home-screen 3D Vayn avatar; only the Ask Vayn composer input is hidden. Normal menu/results visibility is unchanged.
+
 ## Vayn results scrolling
 
 - On each composer submission, anchor the latest user message once, 24px below the navigation. Do not continuously scroll or snap while Vayn's response loads/types, including when a user manually scrolls. Let responses grow behind the fixed composer and retain the shared 32px end gap at the bottom of long results. Short responses retain only enough extra space to keep the latest message anchored. Explicit user-triggered validation/field reveal and suggestions may still bring their targets into view. Inventory overlays must not alter result positioning.
