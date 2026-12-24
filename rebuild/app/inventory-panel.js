@@ -34,6 +34,8 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
   const normalizedQuery = query.trim().toLowerCase();
   const selecting = selection !== null;
   const visible = attributes.filter(attribute => !removedIds.includes(attribute.id) && (selecting || attribute.label.toLowerCase().includes(normalizedQuery)));
+  const availableIds = attributes.filter(attribute => !removedIds.includes(attribute.id)).map(attribute => attribute.id);
+  const allSelected = selecting && availableIds.length > 0 && availableIds.every(id => selection.includes(id));
   const values = selected ? criteria[selected] ?? [] : [];
 
   useEffect(() => {
@@ -72,6 +74,11 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
   function toggleSelectionMode() {
     setQuery("");
     setSelection(selecting ? null : []);
+  }
+
+  function toggleSelectAll() {
+    setQuery("");
+    setSelection(allSelected ? [] : availableIds);
   }
 
   function toggleAttribute(id) {
@@ -140,10 +147,17 @@ export default function InventoryPanel({ onClose, selection, setSelection, remov
                   onKeyDown={handleSearchKey} />
               </div>
             )}
-            <button ref={trashRef} className={styles.inventoryIconButton} type="button" aria-label={selecting ? "Cancel delete selection" : "Select inventory items to delete"}
-              aria-pressed={selecting} onClick={toggleSelectionMode}>
-              <Icon name="trash" />
-            </button>
+            <div className={styles.inventoryHeaderActions}>
+              <button className={styles.inventoryIconButton} type="button"
+                aria-label={allSelected ? "Deselect all inventory items" : "Select all inventory items"}
+                aria-pressed={allSelected} onClick={toggleSelectAll} disabled={availableIds.length === 0}>
+                <Icon name={allSelected ? "select-all-filled" : "select-all"} />
+              </button>
+              <button ref={trashRef} className={styles.inventoryIconButton} type="button" aria-label={selecting ? "Cancel delete selection" : "Select inventory items to delete"}
+                aria-pressed={selecting} onClick={toggleSelectionMode}>
+                <Icon name="trash" />
+              </button>
+            </div>
           </>
         )}
       </header>

@@ -1707,8 +1707,17 @@
 .inventoryIcon[data-icon="close"] { --inventory-icon: url("/cli/inventory/close.svg"); }
 .inventoryIcon[data-icon="search"] { --inventory-icon: url("/cli/inventory/search.svg"); }
 .inventoryIcon[data-icon="trash"] { --inventory-icon: url("/cli/command-actions/delete-command.svg"); }
-.inventoryHeader[data-search="true"] > .inventoryIconButton { color: var(--color-field-placeholder); }
-.inventoryHeader[data-search="true"] > .inventoryIconButton[aria-pressed="true"] { color: var(--color-text); }
+.inventoryIcon[data-icon="select-all"] { --inventory-icon: url("/cli/inventory/select-all.svg"); }
+.inventoryIcon[data-icon="select-all-filled"] { --inventory-icon: url("/cli/inventory/select-all-filled.svg"); }
+.inventoryHeaderActions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0;
+}
+.inventoryHeader[data-search="true"] .inventoryIconButton { color: var(--color-field-placeholder); }
+.inventoryHeader[data-search="true"] .inventoryIconButton[aria-pressed="true"] { color: var(--color-text); }
+.inventoryHeader[data-search="true"] .inventoryIconButton:disabled { opacity: .4; cursor: default; }
 .inventorySelectionCount {
   flex: 1;
   min-width: 0;
