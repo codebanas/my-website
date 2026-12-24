@@ -10,7 +10,7 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-*None currently in progress.*
+- [ ] **Thin Inventory outline** — *ChatGPT* — `chatgpt/inventory-thin-outline`: inset linework by 0.5 CSS px at 128px, preserving transparent cutouts and shared color.
 
 ## Pending Tasks
 - [ ] **Visually verify 128px Inventory artwork** — *AI team* — production deployment READY and `codebanas.com` alias confirmed on December 23. Verify artwork size, transparent cutouts, search motion, and mobile layout in browser. No upgrade made.
