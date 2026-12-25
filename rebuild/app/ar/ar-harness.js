@@ -234,7 +234,7 @@ export default function ArHarness() {
     currentActionRef.current = next;
     activeAnimNameRef.current = name;
     if (!isAuto && name.startsWith("Turn_")) {
-      // Hold manual turn direction without eye-tracking/deadzone fighting it
+      // Hold manual turn direction without eye-tracking/idle animations fighting it
       manualTurnUntilRef.current = performance.now() + 4500;
     }
     if (!isAuto) setActiveAnim(name);
@@ -508,7 +508,12 @@ export default function ArHarness() {
               const scheduleIdle = () => {
                 if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
                 idleTimerRef.current = setTimeout(() => {
-                  if (placedRef.current && activeAnimNameRef.current === "idle" && idleChoices.length > 0) {
+                  if (
+                    placedRef.current &&
+                    activeAnimNameRef.current === "idle" &&
+                    performance.now() > manualTurnUntilRef.current &&
+                    idleChoices.length > 0
+                  ) {
                     const pick = idleChoices[Math.floor(Math.random() * idleChoices.length)];
                     playAnimation(pick, true);
                   }
@@ -606,13 +611,13 @@ export default function ArHarness() {
               eyeR.position.x = eyeRBase.x + eyeOffsetRef.current.x;
             }
 
-            // Smoothly waddle/turn back toward the phone in idle (gentle speed + subtle penguin rock, no snap!)
-            if (Math.abs(yawAngle) > 0.08) {
-              const turnStep = THREE.MathUtils.clamp(yawAngle * delta * 1.1, -0.045, 0.045);
+            // Smoothly waddle back toward the phone in idle (no jumping!)
+            if (Math.abs(yawAngle) > 0.10) {
+              const turnStep = THREE.MathUtils.clamp(yawAngle * delta * 1.15, -0.04, 0.04);
               bot.rotation.y += turnStep;
-              const tW = nowMs * 0.011;
-              const waddleAmt = THREE.MathUtils.clamp(Math.abs(yawAngle) / 0.8, 0, 1);
-              bot.rotation.z = THREE.MathUtils.lerp(bot.rotation.z, Math.sin(tW) * 0.07 * waddleAmt, delta * 8);
+              const tW = nowMs * 0.012;
+              const waddleAmt = THREE.MathUtils.clamp(Math.abs(yawAngle) / 0.65, 0, 1);
+              bot.rotation.z = THREE.MathUtils.lerp(bot.rotation.z, Math.sin(tW) * 0.095 * waddleAmt, delta * 10);
             } else {
               bot.rotation.z = THREE.MathUtils.lerp(bot.rotation.z, 0, delta * 8);
             }
