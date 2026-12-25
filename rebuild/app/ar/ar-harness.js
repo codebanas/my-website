@@ -270,8 +270,13 @@ export default function ArHarness() {
       setMode("slam");
       setStatus("Starting 6DoF camera tracking…");
 
+      const canvas = canvasRef.current;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(window.innerWidth * dpr);
+      canvas.height = Math.round(window.innerHeight * dpr);
+
       XR8.run({
-        canvas: canvasRef.current,
+        canvas,
         allowedDevices: XR8.XrConfig.device().ANY,
       });
     } catch (err) {
