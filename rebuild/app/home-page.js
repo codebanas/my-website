@@ -2084,8 +2084,16 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                 {inventoryOpen && <InventoryPanel onClose={closeInventory} selection={inventorySelection} setSelection={setInventorySelection} removedIds={inventoryRemoved} />}
                 <div className={styles.composerBody}>
                   <div className={styles.composerTopRow} inert={inventoryOpen}>
-                    <div className={styles.vaynInlineSlot} aria-hidden="true">
-                      <img src="/cli/vayn-eight-arm-fallback.png" width="32" height="32" alt="" />
+                    <div className={styles.vaynInlineSlot}>
+                      <VaynViewer
+                        active={true}
+                        inline={true}
+                        typing={commandFocused && commandTyping}
+                        panelRef={commandPanelRef}
+                        lighting={lighting}
+                        canRise={true}
+                        closing={false}
+                      />
                     </div>
                     <div ref={commandEntryRef} className={styles.commandEntry}>
                       <div className={styles.commandField} data-command={command}>

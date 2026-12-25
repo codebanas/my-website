@@ -32,11 +32,13 @@ function colorWithOpacity(hex, percent) {
   return hex + Math.round(percent * 2.55).toString(16).padStart(2, "0");
 }
 
-export default function VaynViewer({ active, panelRef, canRise, closing, lighting }) {
+export default function VaynViewer({ active, panelRef, canRise, closing, lighting, inline = false, typing = false }) {
   const overlayRef = useRef(null);
   const faceRef = useRef(null);
   const poseRef = useRef({ pitch: 0, yaw: 0, blink: 0, spin: 0 });
   const interaction = useRef({ lastInput: -Infinity, lastPointer: -Infinity, lastTouch: -Infinity, x: 0, y: 0, flip: null, drag: null, touchPose: null, ignoreClick: false });
+  const typingRef = useRef(typing);
+  typingRef.current = typing;
   const [reducedMotion, setReducedMotion] = useState(null);
   const [landed, setLanded] = useState(false);
   const [modelStatus, setModelStatus] = useState("loading");
@@ -58,11 +60,11 @@ export default function VaynViewer({ active, panelRef, canRise, closing, lightin
       Object.assign(pose, { pitch: 0, yaw: 0, blink: 0, spin: 0 });
       pose.render?.(pose);
     }
-    else if (reducedMotion === true) setLanded(true);
-  }, [visible, reducedMotion]);
+    else if (reducedMotion === true || inline) setLanded(true);
+  }, [visible, reducedMotion, inline]);
 
   useLayoutEffect(() => {
-    if (!active) return;
+    if (!active || inline) return;
     const form = panelRef.current?.querySelector("form");
     if (!form) return;
     const viewport = window.visualViewport;
@@ -117,7 +119,7 @@ export default function VaynViewer({ active, panelRef, canRise, closing, lightin
       viewport?.removeEventListener("resize", schedulePlacement);
       viewport?.removeEventListener("scroll", schedulePlacement);
     };
-  }, [panelRef, active, canRise]);
+  }, [panelRef, active, canRise, inline]);
 
   useEffect(() => {
     const form = panelRef.current?.querySelector("form");
@@ -128,6 +130,9 @@ export default function VaynViewer({ active, panelRef, canRise, closing, lightin
 
     let yaw = 0;
     let pitch = 0;
+    let typeYaw = 0;
+    let typePitch = 0;
+    let nextTypeTarget = 0;
     let previous = performance.now();
     let activeSince = previous;
     let frame;
@@ -155,17 +160,28 @@ export default function VaynViewer({ active, panelRef, canRise, closing, lightin
       let lookX = pointerWasLast ? state.x : 0;
       let lookY = pointerWasLast ? state.y : 0;
       if (idleElapsed >= 0) [lookX, lookY] = getIdleLook(idleElapsed);
-      const ease = 1 - Math.exp(-elapsed / 240);
-      const mouseTilt = pointerWasLast && idleElapsed < 0 ? 1.25 : 1;
-      // Hold while dragging and briefly after release, then ease back into the idle loop.
-      if (!state.drag && idleElapsed >= 0) state.touchPose = null;
-      const touch = state.touchPose;
-      if (touch) {
-        yaw = touch.yaw;
-        pitch = touch.pitch;
+      if (typingRef.current) {
+        if (now >= nextTypeTarget) {
+          typeYaw = (Math.random() * 2 - 1) * 32;
+          typePitch = (Math.random() * 2 - 1) * 20;
+          nextTypeTarget = now + 260 + Math.random() * 220;
+        }
+        const typeEase = 1 - Math.exp(-elapsed / 180);
+        yaw += (typeYaw - yaw) * typeEase;
+        pitch += (typePitch - pitch) * typeEase;
       } else {
-        yaw += (lookX * 15 * mouseTilt - yaw) * ease;
-        pitch += (-lookY * 9 * mouseTilt - pitch) * ease;
+        const ease = 1 - Math.exp(-elapsed / 240);
+        const mouseTilt = pointerWasLast && idleElapsed < 0 ? 1.25 : 1;
+        // Hold while dragging and briefly after release, then ease back into the idle loop.
+        if (!state.drag && idleElapsed >= 0) state.touchPose = null;
+        const touch = state.touchPose;
+        if (touch) {
+          yaw = touch.yaw;
+          pitch = touch.pitch;
+        } else {
+          yaw += (lookX * 15 * mouseTilt - yaw) * ease;
+          pitch += (-lookY * 9 * mouseTilt - pitch) * ease;
+        }
       }
       const progress = state.flip === null ? 0 : Math.min(1, (now - state.flip) / 500);
       const flip = 360 * progress * progress * (3 - 2 * progress);
@@ -234,12 +250,20 @@ export default function VaynViewer({ active, panelRef, canRise, closing, lightin
     state.lastTouch = performance.now();
   }
 
-  return createPortal(
-    <>
-    <div ref={overlayRef} id="vayn-avatar" className={styles.overlay} role="region" aria-label="Vayn" aria-hidden={!visible}>
+  const content = (
+    <div
+      ref={overlayRef}
+      id={inline ? "vayn-avatar-inline" : "vayn-avatar"}
+      className={inline ? undefined : styles.overlay}
+      style={inline ? { position: "relative", width: "100%", height: "100%", display: "grid", placeItems: "center" } : undefined}
+      role="region"
+      aria-label="Vayn"
+      aria-hidden={!visible}
+    >
       <button
         type="button"
         className={styles.avatar}
+        style={inline ? { width: "100%", height: "100%", transform: "none", opacity: 1, animation: "none" } : undefined}
         data-shown={visible}
         data-closing={closing && visible}
         disabled={closing || !visible || reducedMotion === null}
@@ -259,16 +283,16 @@ export default function VaynViewer({ active, panelRef, canRise, closing, lightin
           if (state.flip === null && performance.now() - state.lastInput >= 600) state.flip = performance.now();
         }}
       >
-        {lighting.backdropStrength > 0 && <span aria-hidden="true" style={{
+        {!inline && lighting.backdropStrength > 0 && <span aria-hidden="true" style={{
           position: "absolute", inset: "-24%", pointerEvents: "none",
           background: `radial-gradient(ellipse at center, ${colorWithOpacity(lighting.backdrop, lighting.backdropStrength)}, transparent ${lighting.backdropSize}%)`,
         }} />}
-        <span ref={faceRef} className={styles.face} aria-hidden="true">
+        <span ref={faceRef} className={styles.face} style={inline ? { width: "100%", height: "100%" } : undefined} aria-hidden="true">
           <SphericalVayn lighting={lighting} poseRef={poseRef} status={modelStatus} onStatusChange={setModelStatus} />
         </span>
       </button>
     </div>
-    </>,
-    document.body,
   );
+
+  return inline ? content : createPortal(<>{content}</>, document.body);
 }
