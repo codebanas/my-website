@@ -104,19 +104,8 @@
   transform: translateY(0);
 }
 
-:global(body):has(.dock[data-welcome="true"][data-focused="true"]) canvas {
-  opacity: 0 !important;
-  transform: translateY(48px) rotate(120deg) scale(0.92);
-  transition: opacity 420ms cubic-bezier(.22, 1, .36, 1), transform 520ms cubic-bezier(.22, 1, .36, 1);
-}
-
-:global(body):has(.dock[data-welcome="true"]) canvas {
-  transition: opacity 420ms cubic-bezier(.22, 1, .36, 1), transform 520ms cubic-bezier(.22, 1, .36, 1);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .dock[data-welcome="true"][data-menu-open="false"] .welcome,
-  :global(body):has(.dock[data-welcome="true"]) canvas {
+  .dock[data-welcome="true"][data-menu-open="false"] .welcome {
     transition: none;
   }
 }
