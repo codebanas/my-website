@@ -88,12 +88,16 @@ export default function ArHarness() {
   const manualTurnUntilRef = useRef(0);
   const tmpVecRef = useRef(new THREE.Vector3());
   const tmpInvMatRef = useRef(new THREE.Matrix4());
+  const lastPlacedPosRef = useRef(new THREE.Vector3());
+  const glowMatsRef = useRef({ red: null, eye: null, metal: null });
+  const glowAmountRef = useRef(0);
   const lightEstRef = useRef({
     hemi: null,
     dir: null,
     sampleCanvas: null,
     sampleCtx: null,
     lastSample: 0,
+    luma: 0.5,
     targetColor: new THREE.Color(0xfffaf0),
     targetHemiIntensity: 0.9,
     targetDirIntensity: 1.0,
@@ -428,10 +432,20 @@ export default function ArHarness() {
                       mat.bumpMap = grainTex;
                       mat.bumpScale = 0.0022;
                       mat.envMapIntensity = 0.45;
+                      if (mat.name === "Robot_Red") {
+                        mat.emissive = new THREE.Color(0xff3b26);
+                        mat.emissiveIntensity = 0;
+                        glowMatsRef.current.red = mat;
+                      }
+                    } else if (mat.name === "Robot_EyeGlow") {
+                      glowMatsRef.current.eye = mat;
                     } else if (mat.name === "Robot_VisorBlack") {
                       mat.envMapIntensity = 0.95;
                     } else if (mat.name === "Robot_MetalGrill") {
                       mat.envMapIntensity = 1.2;
+                      mat.emissive = new THREE.Color(0x99eab2);
+                      mat.emissiveIntensity = 0;
+                      glowMatsRef.current.metal = mat;
                     }
                     mat.needsUpdate = true;
                   }
@@ -539,6 +553,7 @@ export default function ArHarness() {
                 g /= count * 255;
                 b /= count * 255;
                 const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                est.luma = luma;
                 // Blend tint gently toward white so robot red stays accurate
                 est.targetColor.setRGB(
                   THREE.MathUtils.lerp(1.0, r / Math.max(luma, 0.15), 0.38),
@@ -555,10 +570,24 @@ export default function ArHarness() {
             est.hemi.color.lerp(est.targetColor, lerpT);
             est.hemi.intensity = THREE.MathUtils.lerp(est.hemi.intensity, est.targetHemiIntensity, lerpT);
             est.dir.intensity = THREE.MathUtils.lerp(est.dir.intensity, est.targetDirIntensity, lerpT);
+
+            // Glow-in-the-dark mode when room gets dim (luma < 0.18)
+            const targetGlow = THREE.MathUtils.clamp((0.20 - est.luma) / 0.14, 0, 1);
+            glowAmountRef.current = THREE.MathUtils.lerp(glowAmountRef.current, targetGlow, lerpT);
+            const gAmt = glowAmountRef.current;
+            const gm = glowMatsRef.current;
+            if (gm.red) gm.red.emissiveIntensity = gAmt * 0.55;
+            if (gm.eye) gm.eye.emissiveIntensity = 1.0 + gAmt * 1.6;
+            if (gm.metal) gm.metal.emissiveIntensity = gAmt * 0.25;
           }
           const ctx = xrContextRef.current;
           const bot = botRootRef.current;
-          if (ctx && bot && placedRef.current && activeAnimNameRef.current === "idle" && performance.now() > manualTurnUntilRef.current) {
+          if (ctx && bot && placedRef.current) {
+            if (est.luma < 0.14) {
+              // Dark room: hold remembered surface position so SLAM noise doesn't drift him
+              bot.position.copy(lastPlacedPosRef.current);
+              bot.rotation.z = THREE.MathUtils.lerp(bot.rotation.z, 0, delta * 6);
+            } else if (activeAnimNameRef.current === "idle" && performance.now() > manualTurnUntilRef.current) {
             // Eye tracking & smooth return toward phone ONLY in idle mode (never during manual turns or jumps)
             const { eyeL, eyeR, eyeLBase, eyeRBase } = bonesRef.current;
             const localCam = tmpVecRef.current.copy(ctx.camera.position);
@@ -586,6 +615,7 @@ export default function ArHarness() {
               bot.rotation.z = THREE.MathUtils.lerp(bot.rotation.z, Math.sin(tW) * 0.07 * waddleAmt, delta * 8);
             } else {
               bot.rotation.z = THREE.MathUtils.lerp(bot.rotation.z, 0, delta * 8);
+            }
             }
           }
           const reticle = reticleRef.current;
@@ -655,6 +685,7 @@ export default function ArHarness() {
     }
 
     bot.position.copy(target);
+    lastPlacedPosRef.current.copy(target);
     shadow.position.set(target.x, target.y - 0.001, target.z);
     bot.visible = true;
     shadow.visible = true;
