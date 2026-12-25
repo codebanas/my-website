@@ -148,7 +148,7 @@ export default function ArHarness() {
           const { scene, camera, renderer } = XR8.Threejs.xrScene();
           renderer.shadowMap.enabled = true;
           renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-          renderer.setSize(canvasWidth, canvasHeight);
+          renderer.setSize(canvasWidth, canvasHeight, false);
 
           const hemi = new THREE.HemisphereLight(0xffffff, 0x1a1a1a, 1.35);
           scene.add(hemi);
