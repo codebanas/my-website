@@ -468,7 +468,7 @@
   transition: background-color 140ms ease, color 140ms ease;
 }
 .inventoryCircleButton:is(:hover, :focus-visible, [aria-expanded="true"]) {
-  background: var(--brand-blue);
+  background: var(--typebox-tint);
   color: var(--color-text);
 }
 .inventoryAddIcon {
