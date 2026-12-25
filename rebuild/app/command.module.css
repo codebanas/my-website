@@ -1687,24 +1687,7 @@
 .composerTopRow {
   display: flex;
   align-items: center;
-  gap: 8px;
   min-width: 0;
-}
-.vaynInlineSlot {
-  position: relative;
-  flex: none;
-  width: var(--composer-icon-button-size);
-  height: var(--composer-icon-button-size);
-  overflow: hidden;
-  border-radius: var(--radius-pill);
-  display: grid;
-  place-items: center;
-}
-.vaynInlineSlot img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
 }
 .inventoryToggleChevron {
   display: block;
