@@ -141,11 +141,12 @@
   stroke-dashoffset: 0;
   transition: stroke-dashoffset 480ms cubic-bezier(.22, 1, .36, 1);
 }
-.welcomeSmile[data-typing="true"] path {
+.welcomeSmile[data-hidden="true"] path {
+  animation: none;
   stroke-dashoffset: 100;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .welcomeSmile path {
+  .welcomeSmile[data-hidden="false"] path {
     animation: smileDrawIn 680ms cubic-bezier(.22, 1, .36, 1) both;
   }
 }

@@ -2075,15 +2075,15 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
           <div className={styles.welcomeSmileWrap}>
             <svg
               className={styles.welcomeSmile}
-              data-typing={commandFocused && commandTyping ? "true" : "false"}
-              width="120"
-              height="44"
-              viewBox="0 0 120 44"
+              data-hidden={commandFocused ? "true" : "false"}
+              width="168"
+              height="88"
+              viewBox="0 0 168 88"
               fill="none"
               aria-hidden="true"
             >
               <path
-                d="M 8 8 Q 60 52 112 8"
+                d="M 4 4 A 80 80 0 0 0 164 4"
                 stroke="currentColor"
                 strokeWidth="2"
                 strokeLinecap="round"
