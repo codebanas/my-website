@@ -408,7 +408,6 @@ export default function ArHarness() {
             }
           }
           const reticle = reticleRef.current;
-          const bot = botRootRef.current;
           if (!ctx || !reticle) return;
 
           if (!placedRef.current) {
