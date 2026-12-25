@@ -424,6 +424,14 @@ export default function ArHarness() {
 
               model.traverse(node => {
                 if (node.isMesh) {
+                  // Hide all belts, straps, buckles, keepers, and rivets (keep fan & backpack)
+                  if (
+                    node.name.startsWith("Belt_") ||
+                    node.name.startsWith("Strap_")
+                  ) {
+                    node.visible = false;
+                    return;
+                  }
                   node.castShadow = true;
                   node.receiveShadow = true;
                   const mat = node.material;
