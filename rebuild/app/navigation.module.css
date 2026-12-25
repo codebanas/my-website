@@ -56,11 +56,12 @@
 }
 
 .brand {
+  gap: 8px;
   min-width: auto;
   min-height: var(--nav-hit-size);
   justify-content: center;
-  color: inherit;
-  font-weight: var(--weight-medium);
+  color: var(--color-text);
+  font: var(--weight-regular) var(--font-size-14) / 20px var(--font-geist-sans);
   text-decoration: none;
   white-space: nowrap;
 }
