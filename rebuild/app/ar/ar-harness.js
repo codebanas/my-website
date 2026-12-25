@@ -89,7 +89,7 @@ export default function ArHarness() {
   const tmpVecRef = useRef(new THREE.Vector3());
   const tmpInvMatRef = useRef(new THREE.Matrix4());
   const lastPlacedPosRef = useRef(new THREE.Vector3());
-  const glowMatsRef = useRef({ red: null, eye: null, metal: null });
+  const glowMatsRef = useRef({ visor: null, eye: null });
   const glowAmountRef = useRef(0);
   const lightEstRef = useRef({
     hemi: null,
@@ -432,20 +432,15 @@ export default function ArHarness() {
                       mat.bumpMap = grainTex;
                       mat.bumpScale = 0.0022;
                       mat.envMapIntensity = 0.45;
-                      if (mat.name === "Robot_Red") {
-                        mat.emissive = new THREE.Color(0xff3b26);
-                        mat.emissiveIntensity = 0;
-                        glowMatsRef.current.red = mat;
-                      }
                     } else if (mat.name === "Robot_EyeGlow") {
                       glowMatsRef.current.eye = mat;
                     } else if (mat.name === "Robot_VisorBlack") {
                       mat.envMapIntensity = 0.95;
+                      mat.emissive = new THREE.Color(0x161b26);
+                      mat.emissiveIntensity = 0;
+                      glowMatsRef.current.visor = mat;
                     } else if (mat.name === "Robot_MetalGrill") {
                       mat.envMapIntensity = 1.2;
-                      mat.emissive = new THREE.Color(0x99eab2);
-                      mat.emissiveIntensity = 0;
-                      glowMatsRef.current.metal = mat;
                     }
                     mat.needsUpdate = true;
                   }
@@ -576,14 +571,13 @@ export default function ArHarness() {
             est.hemi.intensity = THREE.MathUtils.lerp(est.hemi.intensity, est.targetHemiIntensity, lerpT);
             est.dir.intensity = THREE.MathUtils.lerp(est.dir.intensity, est.targetDirIntensity, lerpT);
 
-            // Glow-in-the-dark mode when room gets dim (luma < 0.18)
+            // Phone-screen glow-in-the-dark: only the visor screen & eyes glow when room gets dim
             const targetGlow = THREE.MathUtils.clamp((0.20 - est.luma) / 0.14, 0, 1);
             glowAmountRef.current = THREE.MathUtils.lerp(glowAmountRef.current, targetGlow, lerpT);
             const gAmt = glowAmountRef.current;
             const gm = glowMatsRef.current;
-            if (gm.red) gm.red.emissiveIntensity = gAmt * 0.55;
-            if (gm.eye) gm.eye.emissiveIntensity = 1.0 + gAmt * 1.6;
-            if (gm.metal) gm.metal.emissiveIntensity = gAmt * 0.25;
+            if (gm.visor) gm.visor.emissiveIntensity = gAmt * 0.55;
+            if (gm.eye) gm.eye.emissiveIntensity = 1.0 + gAmt * 2.0;
           }
           const ctx = xrContextRef.current;
           const bot = botRootRef.current;
