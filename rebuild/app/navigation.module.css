@@ -104,8 +104,8 @@
 
 .menuIcon {
   display: block;
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   background-color: currentColor;
   -webkit-mask: url("/cli/apps.svg?v=6223-13") center / contain no-repeat;
   mask: url("/cli/apps.svg?v=6223-13") center / contain no-repeat;
