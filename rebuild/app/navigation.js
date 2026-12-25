@@ -5,13 +5,14 @@ export default function Navigation({ menuOpen, onMenuToggle, menuButtonRef, left
   return (
     <header className={styles.header}>
       <nav className={styles.nav} aria-label="Main navigation">
-        {leftSlot ? leftSlot : (
+        <div className={styles.brandGroup}>
           <a className={styles.brand} href="/" aria-label="Codebanas home">
             <span className={styles.logo}>
               <BrandMark />
             </span>
           </a>
-        )}
+          {leftSlot}
+        </div>
         <div className={styles.actions} aria-label="CLI controls">
           <button
             ref={menuButtonRef}

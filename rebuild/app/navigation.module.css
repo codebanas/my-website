@@ -48,6 +48,12 @@
   .nav { --nav-edge-gutter: var(--page-gutter); }
 }
 
+.brandGroup {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
 .brand {
   min-width: var(--nav-hit-size);
   min-height: var(--nav-hit-size);
@@ -142,7 +148,7 @@
 
 .logo img {
   width: auto;
-  height: 16px;
+  height: 14px;
 }
 
 .brand:is(:hover, :focus-visible),

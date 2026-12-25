@@ -2071,14 +2071,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
             )}
             </div>
           </div>
-        ) : (
-          <div className={styles.welcomeBrandGroup}>
-            <a className={styles.welcomeLogo} href="/" aria-label="Codebanas home">
-              <img src="/nav/logo.svg" alt="Codebanas" height="24" />
-            </a>
-            <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} />
-          </div>
-        )}
+        ) : <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} />}
           <section ref={commandPanelRef} className={styles.composer} aria-label="Codebanas Vayn">
             <div className={styles.panelAnchor}>
               <form className={styles.panel} data-inventory-open={inventoryOpen} onSubmit={runCommand}
@@ -2092,13 +2085,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                 <div className={styles.composerBody}>
                   <div className={styles.composerTopRow} inert={inventoryOpen}>
                     <div className={styles.vaynInlineSlot} aria-hidden="true">
-                      <VaynViewer
-                        active={true}
-                        panelRef={commandPanelRef}
-                        lighting={lighting}
-                        canRise={false}
-                        closing={false}
-                      />
+                      <img src="/cli/vayn-eight-arm-fallback.png" width="32" height="32" alt="" />
                     </div>
                     <div ref={commandEntryRef} className={styles.commandEntry}>
                       <div className={styles.commandField} data-command={command}>

@@ -1666,25 +1666,14 @@
   height: var(--composer-icon-button-size);
   overflow: hidden;
   border-radius: var(--radius-pill);
-}
-.vaynInlineSlot > * {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-}
-.welcomeBrandGroup {
   display: grid;
-  justify-items: center;
-  gap: 24px;
-  align-self: center;
+  place-items: center;
 }
-.welcomeLogo img {
+.vaynInlineSlot img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   display: block;
-  width: auto;
-  height: 24px;
-  filter: brightness(0) invert(98%);
-  opacity: 0.95;
 }
 .inventoryToggleChevron {
   display: block;
