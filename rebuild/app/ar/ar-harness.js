@@ -80,7 +80,7 @@ export default function ArHarness() {
   const clockRef = useRef(new THREE.Clock());
   const blinkTimerRef = useRef(null);
   const idleTimerRef = useRef(null);
-  const bonesRef = useRef({ eyeL: null, eyeR: null, head: null, waist: null });
+  const bonesRef = useRef({ eyeL: null, eyeR: null, eyeLBase: null, eyeRBase: null });
   const activeAnimNameRef = useRef("idle");
   const lastTurnRef = useRef(0);
   const eyeOffsetRef = useRef({ x: 0, z: 0 });
@@ -313,12 +313,14 @@ export default function ArHarness() {
               });
               actionsRef.current = actionMap;
 
-              // Cache bones for eye tracking & deadzone turning
+              // Cache bones & their exact rest positions for eye tracking
+              const eyeL = model.getObjectByName("Eye_L") || null;
+              const eyeR = model.getObjectByName("Eye_R") || null;
               bonesRef.current = {
-                eyeL: model.getObjectByName("Eye_L") || null,
-                eyeR: model.getObjectByName("Eye_R") || null,
-                head: model.getObjectByName("Head") || null,
-                waist: model.getObjectByName("Waist") || null,
+                eyeL,
+                eyeR,
+                eyeLBase: eyeL ? eyeL.position.clone() : null,
+                eyeRBase: eyeR ? eyeR.position.clone() : null,
               };
 
               mixer.addEventListener("finished", e => {
@@ -358,7 +360,7 @@ export default function ArHarness() {
                     playAnimation(pick, true);
                   }
                   scheduleIdle();
-                }, 5500 + Math.random() * 3500);
+                }, 3500 + Math.random() * 2500);
               };
               scheduleIdle();
 
@@ -380,27 +382,27 @@ export default function ArHarness() {
           const ctx = xrContextRef.current;
           const bot = botRootRef.current;
           if (ctx && bot && placedRef.current && activeAnimNameRef.current !== "Jump_360") {
-            // Eye tracking toward the phone camera + deadzone body turn
-            const { eyeL, eyeR } = bonesRef.current;
+            // Eye tracking toward the phone camera using exact rest offsets + deadzone body turn
+            const { eyeL, eyeR, eyeLBase, eyeRBase } = bonesRef.current;
             const localCam = tmpVecRef.current.copy(ctx.camera.position);
             tmpInvMatRef.current.copy(bot.matrixWorld).invert();
             localCam.applyMatrix4(tmpInvMatRef.current);
 
             const yawAngle = Math.atan2(localCam.x, localCam.z);
-            const targetX = THREE.MathUtils.clamp(yawAngle * 0.12, -0.075, 0.075);
+            const targetX = THREE.MathUtils.clamp(yawAngle * 0.14, -0.075, 0.075);
             const targetZ = THREE.MathUtils.clamp((localCam.y - 0.8) * 0.05, -0.05, 0.05);
 
-            eyeOffsetRef.current.x = THREE.MathUtils.lerp(eyeOffsetRef.current.x, targetX, delta * 5);
-            eyeOffsetRef.current.z = THREE.MathUtils.lerp(eyeOffsetRef.current.z, targetZ, delta * 5);
+            eyeOffsetRef.current.x = THREE.MathUtils.lerp(eyeOffsetRef.current.x, targetX, delta * 6);
+            eyeOffsetRef.current.z = THREE.MathUtils.lerp(eyeOffsetRef.current.z, targetZ, delta * 6);
 
-            if (eyeL && eyeR && activeAnimNameRef.current !== "Eyes_Look") {
-              eyeL.position.x = -0.14 + eyeOffsetRef.current.x;
-              eyeR.position.x = 0.14 + eyeOffsetRef.current.x;
+            if (eyeL && eyeR && eyeLBase && eyeRBase && activeAnimNameRef.current !== "Eyes_Look") {
+              eyeL.position.x = eyeLBase.x + eyeOffsetRef.current.x;
+              eyeR.position.x = eyeRBase.x + eyeOffsetRef.current.x;
             }
 
-            // Deadzone: if phone moves too far left/right, turn body to face it
+            // Deadzone: if phone moves past ~32° left/right, turn body to face it
             const now = performance.now();
-            if (activeAnimNameRef.current === "idle" && Math.abs(yawAngle) > 0.72 && now - lastTurnRef.current > 2200) {
+            if (activeAnimNameRef.current === "idle" && Math.abs(yawAngle) > 0.55 && now - lastTurnRef.current > 2000) {
               lastTurnRef.current = now;
               playAnimation(yawAngle > 0 ? "Turn_Left" : "Turn_Right", true);
             }
