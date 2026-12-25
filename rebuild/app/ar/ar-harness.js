@@ -23,27 +23,35 @@ function loadScriptOnce(src) {
     script.src = src;
     script.async = true;
     script.crossOrigin = "anonymous";
+    script.setAttribute("data-preload-chunks", "slam");
     script.onload = () => resolve();
     script.onerror = () => reject(new Error(`Failed to load ${src}`));
     document.head.appendChild(script);
   });
 }
 
-function waitForXr8(timeoutMs = 10000) {
+function waitForXr8(timeoutMs = 20000) {
   return new Promise((resolve, reject) => {
-    const start = performance.now();
-    const check = () => {
-      if (window.XR8 && window.XR8.Threejs && window.XR8.XrController) {
-        resolve(window.XR8);
-        return;
-      }
-      if (performance.now() - start > timeoutMs) {
-        reject(new Error("8th Wall XR8 engine timed out while initializing."));
-        return;
-      }
-      requestAnimationFrame(check);
+    if (window.XR8 && window.XR8.Threejs && window.XR8.XrController) {
+      resolve(window.XR8);
+      return;
+    }
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      window.removeEventListener("xrloaded", finish);
+      resolve(window.XR8);
     };
-    check();
+    const timer = setTimeout(() => {
+      if (done) return;
+      done = true;
+      window.removeEventListener("xrloaded", finish);
+      if (window.XR8) resolve(window.XR8);
+      else reject(new Error("8th Wall XR8 engine timed out while initializing."));
+    }, timeoutMs);
+    window.addEventListener("xrloaded", finish, { once: true });
   });
 }
 
