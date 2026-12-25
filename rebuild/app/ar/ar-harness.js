@@ -399,10 +399,42 @@ export default function ArHarness() {
               const normalizedScale = DEFAULT_SCALE_METERS / maxDim;
               model.position.sub(center);
               model.position.y += size.y / 2;
+              // Shared tiny 128x128 procedural micro-grain texture for realistic molded plastic (zero download cost!)
+              const grainCanvas = document.createElement("canvas");
+              grainCanvas.width = 128;
+              grainCanvas.height = 128;
+              const gCtx = grainCanvas.getContext("2d");
+              const imgData = gCtx.createImageData(128, 128);
+              for (let i = 0; i < imgData.data.length; i += 4) {
+                const v = 118 + Math.floor((Math.random() - 0.5) * 34);
+                imgData.data[i] = v;
+                imgData.data[i + 1] = v;
+                imgData.data[i + 2] = v;
+                imgData.data[i + 3] = 255;
+              }
+              gCtx.putImageData(imgData, 0, 0);
+              const grainTex = new THREE.CanvasTexture(grainCanvas);
+              grainTex.wrapS = THREE.RepeatWrapping;
+              grainTex.wrapT = THREE.RepeatWrapping;
+              grainTex.repeat.set(3, 3);
+
               model.traverse(node => {
                 if (node.isMesh) {
                   node.castShadow = true;
                   node.receiveShadow = true;
+                  const mat = node.material;
+                  if (mat && mat.name) {
+                    if (mat.name === "Robot_Red" || mat.name === "Robot_DarkCharcoal" || mat.name === "Robot_Strap") {
+                      mat.bumpMap = grainTex;
+                      mat.bumpScale = 0.0022;
+                      mat.envMapIntensity = 0.45;
+                    } else if (mat.name === "Robot_VisorBlack") {
+                      mat.envMapIntensity = 0.95;
+                    } else if (mat.name === "Robot_MetalGrill") {
+                      mat.envMapIntensity = 1.2;
+                    }
+                    mat.needsUpdate = true;
+                  }
                 }
               });
 
