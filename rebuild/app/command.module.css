@@ -200,7 +200,7 @@
   font-weight: var(--weight-regular);
   box-sizing: border-box;
   flex: none;
-  padding: 12px;
+  padding: 8px 12px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -945,7 +945,7 @@
   max-width: 75%;
   min-width: 0;
   margin: 0;
-  padding: 12px;
+  padding: 8px 12px;
   border: var(--surface-border);
   border-radius: var(--panel-radius);
   background: var(--brand-blue);
