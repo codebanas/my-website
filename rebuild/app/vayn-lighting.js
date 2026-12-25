@@ -3,17 +3,17 @@
 import { useState } from "react";
 
 export const lightingDefaults = {
-  "face": "#ffffff",
+  "face": "#19b87a",
   "edge": "#ffffff",
   "key": "#ffffff",
-  "shade": "#ffffff",
+  "shade": "#000000",
   "rim": "#ffffff",
   "glow": "#ffffff",
   "backdrop": "#b8c8ff",
-  "brightness": 0,
+  "brightness": 5,
   "edgeBrightness": 0,
-  "opacity": 75,
-  "keyStrength": 0,
+  "opacity": 100,
+  "keyStrength": 25,
   "shadeStrength": 100,
   "angle": 181,
   "spread": 10,
