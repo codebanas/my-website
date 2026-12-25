@@ -560,8 +560,8 @@ export default function ArHarness() {
                   THREE.MathUtils.lerp(1.0, g / Math.max(luma, 0.15), 0.38),
                   THREE.MathUtils.lerp(1.0, b / Math.max(luma, 0.15), 0.38),
                 );
-                est.targetHemiIntensity = THREE.MathUtils.clamp(0.45 + luma * 1.1, 0.45, 1.45);
-                est.targetDirIntensity = THREE.MathUtils.clamp(0.5 + luma * 1.25, 0.5, 1.65);
+                est.targetHemiIntensity = THREE.MathUtils.clamp(0.12 + luma * 1.45, 0.12, 1.45);
+                est.targetDirIntensity = THREE.MathUtils.clamp(0.15 + luma * 1.55, 0.15, 1.65);
               } catch {
                 // Ignore transient frame read errors
               }
@@ -571,13 +571,13 @@ export default function ArHarness() {
             est.hemi.intensity = THREE.MathUtils.lerp(est.hemi.intensity, est.targetHemiIntensity, lerpT);
             est.dir.intensity = THREE.MathUtils.lerp(est.dir.intensity, est.targetDirIntensity, lerpT);
 
-            // Phone-screen glow-in-the-dark: only the visor screen & eyes glow when room gets dim
-            const targetGlow = THREE.MathUtils.clamp((0.20 - est.luma) / 0.14, 0, 1);
+            // Calm phone-screen glow when room gets dark
+            const targetGlow = THREE.MathUtils.clamp((0.24 - est.luma) / 0.16, 0, 1);
             glowAmountRef.current = THREE.MathUtils.lerp(glowAmountRef.current, targetGlow, lerpT);
             const gAmt = glowAmountRef.current;
             const gm = glowMatsRef.current;
-            if (gm.visor) gm.visor.emissiveIntensity = gAmt * 0.55;
-            if (gm.eye) gm.eye.emissiveIntensity = 1.0 + gAmt * 2.0;
+            if (gm.visor) gm.visor.emissiveIntensity = gAmt * 0.28;
+            if (gm.eye) gm.eye.emissiveIntensity = 1.0 + gAmt * 0.85;
           }
           const ctx = xrContextRef.current;
           const bot = botRootRef.current;
