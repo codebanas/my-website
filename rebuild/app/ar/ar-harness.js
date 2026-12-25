@@ -85,6 +85,7 @@ export default function ArHarness() {
   const activeAnimNameRef = useRef("idle");
   const lastTurnRef = useRef(0);
   const eyeOffsetRef = useRef({ x: 0, z: 0 });
+  const manualTurnUntilRef = useRef(0);
   const tmpVecRef = useRef(new THREE.Vector3());
   const tmpInvMatRef = useRef(new THREE.Matrix4());
   const lightEstRef = useRef({
@@ -228,6 +229,10 @@ export default function ArHarness() {
     next.play();
     currentActionRef.current = next;
     activeAnimNameRef.current = name;
+    if (!isAuto && name.startsWith("Turn_")) {
+      // Hold manual turn direction without eye-tracking/deadzone fighting it
+      manualTurnUntilRef.current = performance.now() + 4500;
+    }
     if (!isAuto) setActiveAnim(name);
   }
 
@@ -521,8 +526,8 @@ export default function ArHarness() {
           }
           const ctx = xrContextRef.current;
           const bot = botRootRef.current;
-          if (ctx && bot && placedRef.current && activeAnimNameRef.current !== "Jump_360") {
-            // Eye tracking toward the phone camera using exact rest offsets + deadzone body turn
+          if (ctx && bot && placedRef.current && activeAnimNameRef.current === "idle" && performance.now() > manualTurnUntilRef.current) {
+            // Eye tracking & smooth return toward phone ONLY in idle mode (never during manual turns or jumps)
             const { eyeL, eyeR, eyeLBase, eyeRBase } = bonesRef.current;
             const localCam = tmpVecRef.current.copy(ctx.camera.position);
             tmpInvMatRef.current.copy(bot.matrixWorld).invert();
@@ -535,14 +540,14 @@ export default function ArHarness() {
             eyeOffsetRef.current.x = THREE.MathUtils.lerp(eyeOffsetRef.current.x, targetX, delta * 6);
             eyeOffsetRef.current.z = THREE.MathUtils.lerp(eyeOffsetRef.current.z, targetZ, delta * 6);
 
-            if (eyeL && eyeR && eyeLBase && eyeRBase && activeAnimNameRef.current !== "Eyes_Look") {
+            if (eyeL && eyeR && eyeLBase && eyeRBase) {
               eyeL.position.x = eyeLBase.x + eyeOffsetRef.current.x;
               eyeR.position.x = eyeRBase.x + eyeOffsetRef.current.x;
             }
 
-            // Deadzone: if phone moves past ~32° left/right, smoothly turn the robot to face the phone
-            if (activeAnimNameRef.current === "idle" && Math.abs(yawAngle) > 0.55) {
-              bot.rotation.y += yawAngle * Math.min(delta * 3.0, 0.25);
+            // Smoothly turn robot from its current angle back to face the phone
+            if (Math.abs(yawAngle) > 0.08) {
+              bot.rotation.y += yawAngle * Math.min(delta * 2.5, 0.15);
             }
           }
           const reticle = reticleRef.current;
