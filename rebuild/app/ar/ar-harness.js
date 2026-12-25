@@ -222,13 +222,30 @@ export default function ArHarness() {
       return;
     }
 
-    // Web-driven smooth penguin waddle turns (viewer's left/right, no 360 on Waddle!)
+    // Smoothly rotate bot.rotation.y toward target (viewer's Left/Right!) AND play the Blender waddle feet clip
     if (name === "Turn_Right" || name === "Turn_Left" || name === "Turn_Back" || name === "Turn_Front" || name === "Turn_Body") {
-      if (name === "Turn_Right") targetYawRef.current = Math.PI * 0.5;       // viewer's Left
-      else if (name === "Turn_Left") targetYawRef.current = -Math.PI * 0.5; // viewer's Right
+      if (name === "Turn_Right") targetYawRef.current = -Math.PI * 0.5;      // viewer's Left
+      else if (name === "Turn_Left") targetYawRef.current = Math.PI * 0.5;  // viewer's Right
       else if (name === "Turn_Back") targetYawRef.current = Math.PI;
       else if (name === "Turn_Front") targetYawRef.current = 0;
-      // Turn_Body ("Waddle"): stay at current facing direction and do a gentle rock
+
+      // Play the Blender Turn_Body waddle animation cleanly (feet waddle!)
+      const waddleClip = actionsRef.current.Turn_Body;
+      if (waddleClip) {
+        const prev = currentActionRef.current;
+        waddleClip.reset();
+        waddleClip.setLoop(THREE.LoopOnce, 1);
+        waddleClip.clampWhenFinished = false;
+        waddleClip.enabled = true;
+        if (prev && prev !== waddleClip) {
+          waddleClip.crossFadeFrom(prev, 0.35, false);
+        } else {
+          waddleClip.fadeIn(0.25);
+        }
+        waddleClip.play();
+        currentActionRef.current = waddleClip;
+      }
+
       isTurningRef.current = true;
       manualTurnUntilRef.current = performance.now() + 4500;
       activeAnimNameRef.current = name;
