@@ -1653,6 +1653,39 @@
   z-index: 2;
   pointer-events: auto;
 }
+.composerTopRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.vaynInlineSlot {
+  position: relative;
+  flex: none;
+  width: var(--composer-icon-button-size);
+  height: var(--composer-icon-button-size);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+}
+.vaynInlineSlot > * {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+.welcomeBrandGroup {
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  align-self: center;
+}
+.welcomeLogo img {
+  display: block;
+  width: auto;
+  height: 24px;
+  filter: brightness(0) invert(98%);
+  opacity: 0.95;
+}
 .inventoryToggleChevron {
   display: block;
   flex: none;
@@ -1661,7 +1694,7 @@
   background: currentColor;
   -webkit-mask: url("/cli/inventory/chevron.svg") center / contain no-repeat;
   mask: url("/cli/inventory/chevron.svg") center / contain no-repeat;
-  transform: rotate(-90deg);
+  transform: rotate(0deg);
 }
 .appsButton[aria-expanded="true"] .inventoryToggleChevron {
   transform: rotate(90deg);

@@ -1982,16 +1982,14 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
         menuOpen={menuOpen}
         menuButtonRef={menuButtonRef}
         onMenuToggle={toggleMenu}
+        leftSlot={
+          <button ref={inventoryButtonRef} className={styles.appsButton} type="button" aria-expanded={inventoryOpen} aria-controls={inventoryOpen ? "inventory-panel" : undefined} onClick={inventoryOpen ? closeInventory : () => setInventoryOpen(true)}>
+            <span className={styles.appsIcon} aria-hidden="true" />
+            <span>Inventory</span>
+            <span className={styles.inventoryToggleChevron} aria-hidden="true" />
+          </button>
+        }
       />
-      {(showVayn || vaynInitialized) && (
-        <VaynViewer
-          active={showVayn}
-          panelRef={commandPanelRef}
-          lighting={lighting}
-          canRise={showVayn}
-          closing={false}
-        />
-      )}
       <div ref={refreshIndicatorRef} className={styles.refreshIndicator} data-state="idle" role="status" aria-live="polite">
         <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M16.5 10a6.5 6.5 0 1 1-1.8-4.5L17 8M17 3.5V8h-4.5"/>
@@ -2073,7 +2071,14 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
             )}
             </div>
           </div>
-        ) : <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} />}
+        ) : (
+          <div className={styles.welcomeBrandGroup}>
+            <a className={styles.welcomeLogo} href="/" aria-label="Codebanas home">
+              <img src="/nav/logo.svg" alt="Codebanas" height="24" />
+            </a>
+            <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} />
+          </div>
+        )}
           <section ref={commandPanelRef} className={styles.composer} aria-label="Codebanas Vayn">
             <div className={styles.panelAnchor}>
               <form className={styles.panel} data-inventory-open={inventoryOpen} onSubmit={runCommand}
@@ -2086,6 +2091,15 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                 {inventoryOpen && <InventoryPanel onClose={closeInventory} selection={inventorySelection} setSelection={setInventorySelection} removedIds={inventoryRemoved} />}
                 <div className={styles.composerBody}>
                   <div className={styles.composerTopRow} inert={inventoryOpen}>
+                    <div className={styles.vaynInlineSlot} aria-hidden="true">
+                      <VaynViewer
+                        active={true}
+                        panelRef={commandPanelRef}
+                        lighting={lighting}
+                        canRise={false}
+                        closing={false}
+                      />
+                    </div>
                     <div ref={commandEntryRef} className={styles.commandEntry}>
                       <div className={styles.commandField} data-command={command}>
                         <textarea
@@ -2130,11 +2144,6 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                           }
                         }}
                       >{signedIn && profileCode ? <ProfileCodeBadge code={profileCode} compact /> : signedIn ? "Profile" : "Sign in"}</button>
-                      <button ref={inventoryButtonRef} className={styles.appsButton} type="button" aria-expanded={inventoryOpen} aria-controls={inventoryOpen ? "inventory-panel" : undefined} onClick={inventoryOpen ? closeInventory : () => setInventoryOpen(true)}>
-                        <span className={styles.appsIcon} aria-hidden="true" />
-                        <span>Inventory</span>
-                        <span className={styles.inventoryToggleChevron} aria-hidden="true" />
-                      </button>
                     </div>
                     <div className={styles.composerActions}>
                       {inventoryOpen ? (
@@ -2153,10 +2162,6 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                 </div>
               </form>
             </div>
-            {!signedIn && !menuOpen && !showResults && <p className={styles.codeAvailability}>
-              <span>Active codes</span>
-              <strong>{availableCodes === null ? "—" : availableCodes.toLocaleString("en-US")}</strong>
-            </p>}
           </section>
       </main>
       {verificationNotice && <p className={styles.verificationNotice} role="status">{verificationNotice}</p>}
