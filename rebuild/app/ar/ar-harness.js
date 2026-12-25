@@ -10,9 +10,7 @@ import styles from "./ar.module.css";
 const MODEL = { id: "ar-robot", label: "AR Robot", src: "/cli/ar-robot.glb" };
 
 const ANIMATION_BUTTONS = [
-  { name: "Walk", label: "Walk" },
   { name: "Jump_360", label: "Jump 360" },
-  { name: "Turn_Body", label: "Waddle" },
   { name: "Turn_Right", label: "Left" },
   { name: "Turn_Left", label: "Right" },
   { name: "Turn_Back", label: "Back" },
