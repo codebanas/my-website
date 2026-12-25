@@ -3,12 +3,24 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import styles from "./ar.module.css";
 
-const MODELS = [
-  { id: "eight-arm", label: "Eight-arm", src: "/cli/vayn-eight-arm.glb" },
-  { id: "radial", label: "Radial", src: "/cli/vayn-radial.glb" },
-  { id: "spherical", label: "Spherical", src: "/cli/vayn-spherical.glb" },
+const MODEL = { id: "ar-robot", label: "AR Robot", src: "/cli/ar-robot.glb" };
+
+const ANIMATION_BUTTONS = [
+  { name: "Walk", label: "Walk" },
+  { name: "Jump_360", label: "Jump 360" },
+  { name: "Turn_Body", label: "Waddle" },
+  { name: "Turn_Left", label: "Left" },
+  { name: "Turn_Right", label: "Right" },
+  { name: "Turn_Back", label: "Back" },
+  { name: "Turn_Front", label: "Front" },
+  { name: "Bend", label: "Bend" },
+  { name: "Bend_Look", label: "Bend Look" },
+  { name: "Eyes_Look", label: "Eyes Look" },
+  { name: "Blink", label: "Blink" },
 ];
 
 const DEFAULT_SCALE_METERS = 0.15;
@@ -62,19 +74,25 @@ export default function ArHarness() {
   const reticleRef = useRef(null);
   const xrContextRef = useRef(null);
   const placedRef = useRef(false);
+  const mixerRef = useRef(null);
+  const actionsRef = useRef({});
+  const currentActionRef = useRef(null);
+  const clockRef = useRef(new THREE.Clock());
+  const blinkTimerRef = useRef(null);
 
   const [mode, setMode] = useState("idle"); // idle | starting | slam | error
   const [status, setStatus] = useState("Ready to scan a desk or tabletop.");
   const [errorMsg, setErrorMsg] = useState("");
-  const [modelId, setModelId] = useState(MODELS[0].id);
   const [scaleMeters, setScaleMeters] = useState(DEFAULT_SCALE_METERS);
   const [loadMs, setLoadMs] = useState(null);
   const [placed, setPlaced] = useState(false);
+  const [activeAnim, setActiveAnim] = useState("Walk");
 
-  const activeModel = MODELS.find(m => m.id === modelId) ?? MODELS[0];
+  const activeModel = MODEL;
 
   useEffect(() => {
     return () => {
+      if (blinkTimerRef.current) clearInterval(blinkTimerRef.current);
       try {
         window.XR8?.stop?.();
         window.XR8?.clearCameraPipelineModules?.();
@@ -83,6 +101,32 @@ export default function ArHarness() {
       }
     };
   }, []);
+
+  function playAnimation(name) {
+    const actions = actionsRef.current;
+    const next = actions[name];
+    if (!next) return;
+
+    if (name === "Blink") {
+      next.reset();
+      next.setLoop(THREE.LoopOnce, 1);
+      next.clampWhenFinished = false;
+      next.play();
+      return;
+    }
+
+    const prev = currentActionRef.current;
+    if (prev && prev !== next) {
+      prev.fadeOut(0.2);
+    }
+    next.reset();
+    const isOneShot = name.startsWith("Turn_") && name !== "Turn_Body";
+    next.setLoop(isOneShot ? THREE.LoopOnce : THREE.LoopRepeat, isOneShot ? 1 : Infinity);
+    next.clampWhenFinished = isOneShot;
+    next.fadeIn(0.2).play();
+    currentActionRef.current = next;
+    setActiveAnim(name);
+  }
 
   useEffect(() => {
     const bot = botRootRef.current;
@@ -149,10 +193,15 @@ export default function ArHarness() {
           renderer.shadowMap.enabled = true;
           renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-          const hemi = new THREE.HemisphereLight(0xffffff, 0x1a1a1a, 1.35);
+          // Room lighting environment for realistic rough plastic shading
+          const pmrem = new THREE.PMREMGenerator(renderer);
+          scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+          pmrem.dispose();
+
+          const hemi = new THREE.HemisphereLight(0xfffaf0, 0x262626, 0.9);
           scene.add(hemi);
 
-          const dir = new THREE.DirectionalLight(0xffffff, 1.4);
+          const dir = new THREE.DirectionalLight(0xffffff, 1.0);
           dir.position.set(0.6, 1.5, 0.8);
           dir.castShadow = true;
           dir.shadow.mapSize.set(512, 512);
@@ -199,6 +248,9 @@ export default function ArHarness() {
           });
 
           const loader = new GLTFLoader();
+          const dracoLoader = new DRACOLoader();
+          dracoLoader.setDecoderPath("https://www.gstatic.com/draco/versioned/decoders/1.5.6/");
+          loader.setDRACOLoader(dracoLoader);
           const t0 = performance.now();
           loader.load(
             activeModel.src,
@@ -225,8 +277,40 @@ export default function ArHarness() {
               botAnchor.add(model);
               botAnchor.userData.baseScale = normalizedScale;
               botAnchor.scale.setScalar(normalizedScale);
+
+              // Wire up AnimationMixer with Fan_Spin always running + automatic Blink
+              const mixer = new THREE.AnimationMixer(model);
+              mixerRef.current = mixer;
+              const actionMap = {};
+              gltf.animations.forEach(clip => {
+                actionMap[clip.name] = mixer.clipAction(clip);
+              });
+              actionsRef.current = actionMap;
+
+              if (actionMap.Fan_Spin) {
+                actionMap.Fan_Spin.setLoop(THREE.LoopRepeat, Infinity);
+                actionMap.Fan_Spin.play();
+              }
+              if (actionMap.Walk) {
+                actionMap.Walk.setLoop(THREE.LoopRepeat, Infinity);
+                actionMap.Walk.play();
+                currentActionRef.current = actionMap.Walk;
+                setActiveAnim("Walk");
+              }
+              if (blinkTimerRef.current) clearInterval(blinkTimerRef.current);
+              if (actionMap.Blink) {
+                blinkTimerRef.current = setInterval(() => {
+                  const b = actionsRef.current.Blink;
+                  if (b) {
+                    b.reset();
+                    b.setLoop(THREE.LoopOnce, 1);
+                    b.play();
+                  }
+                }, 3200);
+              }
+
               setLoadMs(Math.round(performance.now() - t0));
-              setStatus("Move phone over your desk, then tap to anchor Vayn.");
+              setStatus("Move phone over your desk, then tap to anchor the robot.");
             },
             undefined,
             err => {
@@ -236,6 +320,10 @@ export default function ArHarness() {
           );
         },
         onUpdate: () => {
+          const delta = clockRef.current.getDelta();
+          if (mixerRef.current) {
+            mixerRef.current.update(delta);
+          }
           const ctx = xrContextRef.current;
           const reticle = reticleRef.current;
           const bot = botRootRef.current;
@@ -348,23 +436,10 @@ export default function ArHarness() {
 
         {mode !== "slam" && (
           <section className={styles.centerCard} aria-label="Start AR">
-            <h1 className={styles.title}>Desk-Placement Test</h1>
+            <h1 className={styles.title}>AR Robot</h1>
             <p className={styles.body}>
-              Powered by self-hosted 8th Wall Open Source 6DoF SLAM. Scan your desk or mousepad, watch the reticle track the surface, and tap to anchor the Vayn mini bot.
+              Powered by self-hosted 8th Wall Open Source 6DoF SLAM. Scan your desk or tabletop and tap to place the robot with room lighting.
             </p>
-            <div className={styles.modelRow} role="group" aria-label="Select bot model">
-              {MODELS.map(model => (
-                <button
-                  key={model.id}
-                  type="button"
-                  className={styles.modelChip}
-                  data-active={model.id === modelId}
-                  onClick={() => setModelId(model.id)}
-                >
-                  {model.label}
-                </button>
-              ))}
-            </div>
             {errorMsg && <div className={styles.errorBox} role="alert">{errorMsg}</div>}
             <button type="button" className={styles.primaryButton} onClick={startAr} disabled={mode === "starting"}>
               {mode === "starting" ? "Loading SLAM…" : "Start AR"}
@@ -375,6 +450,19 @@ export default function ArHarness() {
         {mode === "slam" && (
           <footer className={styles.bottomBar}>
             {errorMsg && <div className={styles.errorBox} role="alert">{errorMsg}</div>}
+            <div className={styles.animRow} role="group" aria-label="Robot animations">
+              {ANIMATION_BUTTONS.map(btn => (
+                <button
+                  key={btn.name}
+                  type="button"
+                  className={styles.animChip}
+                  data-active={btn.name !== "Blink" && activeAnim === btn.name}
+                  onClick={() => playAnimation(btn.name)}
+                >
+                  {btn.label}
+                </button>
+              ))}
+            </div>
             <div className={styles.controlRow}>
               <label className={styles.sliderLabel} htmlFor="ar-scale">
                 Scale ({scaleMeters.toFixed(2)}m)

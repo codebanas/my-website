@@ -216,6 +216,35 @@
   pointer-events: auto;
 }
 
+.animRow {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.animChip {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+  background: #050505;
+  color: rgba(245, 245, 245, 0.88);
+  font-size: 12px;
+  line-height: 16px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.animChip[data-active="true"] {
+  border-color: #99eab2;
+  background: #99eab2;
+  color: #050505;
+  font-weight: 600;
+}
+
 .controlRow {
   display: flex;
   align-items: center;
