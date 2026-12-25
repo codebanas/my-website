@@ -21,10 +21,7 @@ export default function Navigation({ menuOpen, onMenuToggle, menuButtonRef, left
             aria-controls="cli-menu"
             onClick={onMenuToggle}
           >
-            <span className={styles.menuIcon} aria-hidden="true">
-              <img src="/nav/close-up.svg" width="16" height="1.6" alt="" />
-              <img src="/nav/close-down.svg" width="16" height="1.6" alt="" />
-            </span>
+            <span className={styles.menuIcon} aria-hidden="true" />
           </button>
         </div>
       </nav>

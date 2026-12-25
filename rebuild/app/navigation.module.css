@@ -89,18 +89,26 @@
 }
 
 .menuToggle {
-  min-width: var(--nav-hit-size);
-  min-height: var(--nav-hit-size);
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text);
   justify-content: center;
   cursor: pointer;
 }
 
 .menuIcon {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: var(--nav-icon-size);
-  height: var(--nav-icon-size);
+  display: block;
+  width: 16px;
+  height: 16px;
+  background-color: currentColor;
+  -webkit-mask: url("/cli/apps.svg?v=6223-13") center / contain no-repeat;
+  mask: url("/cli/apps.svg?v=6223-13") center / contain no-repeat;
 }
 
 .menuIcon img {
@@ -163,7 +171,8 @@
 }
 
 .menuToggle:is(:hover, :focus-visible) {
-  background: var(--typebox-tint);
+  background: var(--background-interactive-hover);
+  color: var(--color-text);
 }
 
 .menuToggle:is(:hover, :focus-visible) img {
