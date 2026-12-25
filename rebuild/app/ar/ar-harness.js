@@ -79,6 +79,13 @@ export default function ArHarness() {
   const currentActionRef = useRef(null);
   const clockRef = useRef(new THREE.Clock());
   const blinkTimerRef = useRef(null);
+  const idleTimerRef = useRef(null);
+  const bonesRef = useRef({ eyeL: null, eyeR: null, head: null, waist: null });
+  const activeAnimNameRef = useRef("idle");
+  const lastTurnRef = useRef(0);
+  const eyeOffsetRef = useRef({ x: 0, z: 0 });
+  const tmpVecRef = useRef(new THREE.Vector3());
+  const tmpInvMatRef = useRef(new THREE.Matrix4());
 
   const [mode, setMode] = useState("idle"); // idle | starting | slam | error
   const [status, setStatus] = useState("Ready to scan a desk or tabletop.");
@@ -86,13 +93,14 @@ export default function ArHarness() {
   const [scaleMeters, setScaleMeters] = useState(DEFAULT_SCALE_METERS);
   const [loadMs, setLoadMs] = useState(null);
   const [placed, setPlaced] = useState(false);
-  const [activeAnim, setActiveAnim] = useState("Walk");
+  const [activeAnim, setActiveAnim] = useState("idle");
 
   const activeModel = MODEL;
 
   useEffect(() => {
     return () => {
-      if (blinkTimerRef.current) clearInterval(blinkTimerRef.current);
+      if (blinkTimerRef.current) clearTimeout(blinkTimerRef.current);
+      if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
       try {
         window.XR8?.stop?.();
         window.XR8?.clearCameraPipelineModules?.();
@@ -102,7 +110,7 @@ export default function ArHarness() {
     };
   }, []);
 
-  function playAnimation(name) {
+  function playAnimation(name, isAuto = false) {
     const actions = actionsRef.current;
     const next = actions[name];
     if (!next) return;
@@ -111,21 +119,24 @@ export default function ArHarness() {
       next.reset();
       next.setLoop(THREE.LoopOnce, 1);
       next.clampWhenFinished = false;
-      next.play();
+      next.fadeIn(0.05).play();
       return;
     }
 
     const prev = currentActionRef.current;
-    if (prev && prev !== next) {
-      prev.fadeOut(0.2);
-    }
     next.reset();
-    const isOneShot = name.startsWith("Turn_") && name !== "Turn_Body";
-    next.setLoop(isOneShot ? THREE.LoopOnce : THREE.LoopRepeat, isOneShot ? 1 : Infinity);
-    next.clampWhenFinished = isOneShot;
-    next.fadeIn(0.2).play();
+    next.setLoop(THREE.LoopOnce, 1);
+    next.clampWhenFinished = true;
+    next.enabled = true;
+    if (prev && prev !== next) {
+      next.crossFadeFrom(prev, 0.35, true);
+    } else {
+      next.fadeIn(0.25);
+    }
+    next.play();
     currentActionRef.current = next;
-    setActiveAnim(name);
+    activeAnimNameRef.current = name;
+    if (!isAuto) setActiveAnim(name);
   }
 
   useEffect(() => {
@@ -222,13 +233,28 @@ export default function ArHarness() {
           scene.add(reticle);
           reticleRef.current = reticle;
 
-          // Soft contact shadow plane beneath the bot's feet
-          const shadowGeo = new THREE.PlaneGeometry(0.36, 0.36);
+          // Soft radial contact shadow (no hard square edges!)
+          const shadowCanvas = document.createElement("canvas");
+          shadowCanvas.width = 128;
+          shadowCanvas.height = 128;
+          const sCtx = shadowCanvas.getContext("2d");
+          const grad = sCtx.createRadialGradient(64, 64, 6, 64, 64, 62);
+          grad.addColorStop(0.0, "rgba(0, 0, 0, 0.42)");
+          grad.addColorStop(0.45, "rgba(0, 0, 0, 0.18)");
+          grad.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
+          sCtx.fillStyle = grad;
+          sCtx.fillRect(0, 0, 128, 128);
+          const shadowTex = new THREE.CanvasTexture(shadowCanvas);
+
+          const shadowGeo = new THREE.PlaneGeometry(0.26, 0.26);
           shadowGeo.rotateX(-Math.PI / 2);
-          const shadowMat = new THREE.ShadowMaterial({ opacity: 0.45 });
+          const shadowMat = new THREE.MeshBasicMaterial({
+            map: shadowTex,
+            transparent: true,
+            depthWrite: false,
+          });
           const shadowPlane = new THREE.Mesh(shadowGeo, shadowMat);
-          shadowPlane.receiveShadow = true;
-          shadowPlane.position.y = -0.001;
+          shadowPlane.position.y = 0.001;
           shadowPlane.visible = false;
           scene.add(shadowPlane);
           shadowPlaneRef.current = shadowPlane;
@@ -278,7 +304,7 @@ export default function ArHarness() {
               botAnchor.userData.baseScale = normalizedScale;
               botAnchor.scale.setScalar(normalizedScale);
 
-              // Wire up AnimationMixer with Fan_Spin always running + automatic Blink
+              // Wire up AnimationMixer: Fan_Spin & random Blink loop; all other clips play once smoothly
               const mixer = new THREE.AnimationMixer(model);
               mixerRef.current = mixer;
               const actionMap = {};
@@ -287,27 +313,54 @@ export default function ArHarness() {
               });
               actionsRef.current = actionMap;
 
+              // Cache bones for eye tracking & deadzone turning
+              bonesRef.current = {
+                eyeL: model.getObjectByName("Eye_L") || null,
+                eyeR: model.getObjectByName("Eye_R") || null,
+                head: model.getObjectByName("Head") || null,
+                waist: model.getObjectByName("Waist") || null,
+              };
+
+              mixer.addEventListener("finished", e => {
+                if (e.action === actionMap.Blink || e.action === actionMap.Fan_Spin) return;
+                activeAnimNameRef.current = "idle";
+                setActiveAnim("idle");
+              });
+
               if (actionMap.Fan_Spin) {
                 actionMap.Fan_Spin.setLoop(THREE.LoopRepeat, Infinity);
                 actionMap.Fan_Spin.play();
               }
-              if (actionMap.Walk) {
-                actionMap.Walk.setLoop(THREE.LoopRepeat, Infinity);
-                actionMap.Walk.play();
-                currentActionRef.current = actionMap.Walk;
-                setActiveAnim("Walk");
-              }
-              if (blinkTimerRef.current) clearInterval(blinkTimerRef.current);
-              if (actionMap.Blink) {
-                blinkTimerRef.current = setInterval(() => {
+
+              // Random Blink loop (every 2.5s - 5s)
+              const scheduleBlink = () => {
+                if (blinkTimerRef.current) clearTimeout(blinkTimerRef.current);
+                blinkTimerRef.current = setTimeout(() => {
                   const b = actionsRef.current.Blink;
                   if (b) {
                     b.reset();
                     b.setLoop(THREE.LoopOnce, 1);
+                    b.clampWhenFinished = false;
                     b.play();
                   }
-                }, 3200);
-              }
+                  scheduleBlink();
+                }, 2500 + Math.random() * 2500);
+              };
+              scheduleBlink();
+
+              // Random idle behaviors (bend / bend_look / eyes_look) when idle
+              const idleChoices = ["Bend", "Bend_Look", "Eyes_Look"].filter(n => actionMap[n]);
+              const scheduleIdle = () => {
+                if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+                idleTimerRef.current = setTimeout(() => {
+                  if (placedRef.current && activeAnimNameRef.current === "idle" && idleChoices.length > 0) {
+                    const pick = idleChoices[Math.floor(Math.random() * idleChoices.length)];
+                    playAnimation(pick, true);
+                  }
+                  scheduleIdle();
+                }, 5500 + Math.random() * 3500);
+              };
+              scheduleIdle();
 
               setLoadMs(Math.round(performance.now() - t0));
               setStatus("Move phone over your desk, then tap to anchor the robot.");
@@ -320,11 +373,38 @@ export default function ArHarness() {
           );
         },
         onUpdate: () => {
-          const delta = clockRef.current.getDelta();
+          const delta = Math.min(clockRef.current.getDelta(), 0.05);
           if (mixerRef.current) {
             mixerRef.current.update(delta);
           }
           const ctx = xrContextRef.current;
+          const bot = botRootRef.current;
+          if (ctx && bot && placedRef.current && activeAnimNameRef.current !== "Jump_360") {
+            // Eye tracking toward the phone camera + deadzone body turn
+            const { eyeL, eyeR } = bonesRef.current;
+            const localCam = tmpVecRef.current.copy(ctx.camera.position);
+            tmpInvMatRef.current.copy(bot.matrixWorld).invert();
+            localCam.applyMatrix4(tmpInvMatRef.current);
+
+            const yawAngle = Math.atan2(localCam.x, localCam.z);
+            const targetX = THREE.MathUtils.clamp(yawAngle * 0.12, -0.075, 0.075);
+            const targetZ = THREE.MathUtils.clamp((localCam.y - 0.8) * 0.05, -0.05, 0.05);
+
+            eyeOffsetRef.current.x = THREE.MathUtils.lerp(eyeOffsetRef.current.x, targetX, delta * 5);
+            eyeOffsetRef.current.z = THREE.MathUtils.lerp(eyeOffsetRef.current.z, targetZ, delta * 5);
+
+            if (eyeL && eyeR && activeAnimNameRef.current !== "Eyes_Look") {
+              eyeL.position.x = -0.14 + eyeOffsetRef.current.x;
+              eyeR.position.x = 0.14 + eyeOffsetRef.current.x;
+            }
+
+            // Deadzone: if phone moves too far left/right, turn body to face it
+            const now = performance.now();
+            if (activeAnimNameRef.current === "idle" && Math.abs(yawAngle) > 0.72 && now - lastTurnRef.current > 2200) {
+              lastTurnRef.current = now;
+              playAnimation(yawAngle > 0 ? "Turn_Left" : "Turn_Right", true);
+            }
+          }
           const reticle = reticleRef.current;
           const bot = botRootRef.current;
           if (!ctx || !reticle) return;
