@@ -453,6 +453,33 @@
   gap: 12px;
 }
 
+.inventoryCircleButton {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--composer-icon-button-size);
+  height: var(--composer-icon-button-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.inventoryCircleButton:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: var(--brand-blue);
+  color: var(--color-text);
+}
+.inventoryAddIcon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  background-color: currentColor;
+  -webkit-mask: url("/cli/inventory/add-round.svg") center / contain no-repeat;
+  mask: url("/cli/inventory/add-round.svg") center / contain no-repeat;
+}
+
 .appsButton {
   display: inline-flex;
   align-items: center;

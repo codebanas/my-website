@@ -2144,9 +2144,8 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                   </div>
                   <div className={styles.composerToolbar}>
                     <div className={styles.composerAccountActions}>
-                      <button ref={inventoryButtonRef} className={styles.appsButton} type="button" aria-expanded={inventoryOpen} aria-controls={inventoryOpen ? "inventory-panel" : undefined} onClick={inventoryOpen ? closeInventory : () => setInventoryOpen(true)}>
-                        <span className={styles.appsIcon} aria-hidden="true" />
-                        <span>Inventory</span>
+                      <button ref={inventoryButtonRef} className={styles.inventoryCircleButton} type="button" aria-label={inventoryOpen ? "Close inventory" : "Open inventory"} aria-expanded={inventoryOpen} aria-controls={inventoryOpen ? "inventory-panel" : undefined} onClick={inventoryOpen ? closeInventory : () => setInventoryOpen(true)}>
+                        <span className={styles.inventoryAddIcon} aria-hidden="true" />
                       </button>
                     </div>
                     <div className={styles.composerActions}>
