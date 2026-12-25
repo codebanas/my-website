@@ -144,11 +144,10 @@ export default function ArHarness() {
 
       const customModule = {
         name: "vayn-desk-placement",
-        onStart: ({ canvasWidth, canvasHeight }) => {
+        onStart: () => {
           const { scene, camera, renderer } = XR8.Threejs.xrScene();
           renderer.shadowMap.enabled = true;
           renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-          renderer.setSize(canvasWidth, canvasHeight, false);
 
           const hemi = new THREE.HemisphereLight(0xffffff, 0x1a1a1a, 1.35);
           scene.add(hemi);
@@ -269,19 +268,15 @@ export default function ArHarness() {
         XR8.GlTextureRenderer.pipelineModule(),
         XR8.Threejs.pipelineModule(),
         XR8.XrController.pipelineModule(),
+        XR8.FullWindowCanvas.pipelineModule(),
         customModule,
       ]);
 
       setMode("slam");
       setStatus("Starting 6DoF camera tracking…");
 
-      const canvas = canvasRef.current;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(window.innerWidth * dpr);
-      canvas.height = Math.round(window.innerHeight * dpr);
-
       XR8.run({
-        canvas,
+        canvas: canvasRef.current,
         allowedDevices: XR8.XrConfig.device().ANY,
       });
     } catch (err) {
@@ -300,19 +295,19 @@ export default function ArHarness() {
     if (!ctx || !bot || !shadow || !reticle) return;
 
     const target = new THREE.Vector3();
-    if (!placedRef.current) {
-      target.copy(reticle.position);
-    } else {
-      const ndc = new THREE.Vector2(
-        (event.clientX / window.innerWidth) * 2 - 1,
-        -(event.clientY / window.innerHeight) * 2 + 1,
-      );
-      ctx.raycaster.setFromCamera(ndc, ctx.camera);
-      if (!ctx.raycaster.ray.intersectPlane(ctx.groundPlane, target)) return;
+    const ndc = new THREE.Vector2(
+      (event.clientX / window.innerWidth) * 2 - 1,
+      -(event.clientY / window.innerHeight) * 2 + 1,
+    );
+    ctx.raycaster.setFromCamera(ndc, ctx.camera);
+    const hit = ctx.raycaster.ray.intersectPlane(ctx.groundPlane, target);
+    const dist = hit ? target.distanceTo(ctx.camera.position) : Infinity;
+    if (!hit || dist < 0.15 || dist > 2.5) {
+      ctx.raycaster.ray.at(0.55, target);
     }
 
-    bot.position.set(target.x, 0, target.z);
-    shadow.position.set(target.x, -0.001, target.z);
+    bot.position.copy(target);
+    shadow.position.set(target.x, target.y - 0.001, target.z);
     bot.visible = true;
     shadow.visible = true;
     reticle.visible = false;
