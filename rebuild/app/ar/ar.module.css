@@ -1,0 +1,248 @@
+.shell {
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  background: #050505;
+  color: #f5f5f5;
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+}
+
+.cameraFeed {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  background: #050505;
+}
+
+.arCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  touch-action: none;
+}
+
+.hud {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(16px, env(safe-area-inset-top, 16px)) 16px max(16px, env(safe-area-inset-bottom, 16px));
+  pointer-events: none;
+}
+
+.topBar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.statusPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: rgba(20, 20, 20, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  pointer-events: auto;
+  max-width: 280px;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #99eab2;
+}
+
+.statusText {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: #f5f5f5;
+}
+
+.metaText {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: rgba(245, 245, 245, 0.65);
+  font-variant-numeric: tabular-nums;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid rgba(153, 234, 178, 0.35);
+  border-radius: 9999px;
+  background: rgba(20, 20, 20, 0.88);
+  color: #99eab2;
+  font-size: 12px;
+  line-height: 16px;
+  pointer-events: auto;
+  white-space: nowrap;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #99eab2;
+}
+
+.centerCard {
+  margin: auto;
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  background: #141414;
+  pointer-events: auto;
+}
+
+.title {
+  margin: 0;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  color: #f5f5f5;
+}
+
+.body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: rgba(245, 245, 245, 0.78);
+}
+
+.modelRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.modelChip {
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+  background: #050505;
+  color: rgba(245, 245, 245, 0.8);
+  font-size: 12px;
+  line-height: 16px;
+  cursor: pointer;
+}
+
+.modelChip[data-active="true"] {
+  border-color: #99eab2;
+  color: #050505;
+  background: #99eab2;
+  font-weight: 600;
+}
+
+.primaryButton {
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 9999px;
+  background: #99eab2;
+  color: #050505;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primaryButton:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.errorBox {
+  padding: 12px;
+  border: 1px solid rgba(234, 219, 153, 0.45);
+  border-radius: 12px;
+  background: rgba(234, 219, 153, 0.1);
+  color: #eadb99;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.bottomBar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  background: rgba(20, 20, 20, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  pointer-events: auto;
+}
+
+.controlRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sliderLabel {
+  font-size: 12px;
+  line-height: 16px;
+  color: rgba(245, 245, 245, 0.8);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.slider {
+  flex: 1;
+  min-width: 0;
+  accent-color: #99eab2;
+}
+
+.secondaryButton {
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+  background: #050505;
+  color: #f5f5f5;
+  font-size: 12px;
+  line-height: 16px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.secondaryButton:hover {
+  border-color: #99eab2;
+  color: #99eab2;
+}
+
+@media (max-width: 640px) {
+  .shell {
+    scrollbar-width: none;
+  }
+  .shell::-webkit-scrollbar {
+    display: none;
+  }
+}

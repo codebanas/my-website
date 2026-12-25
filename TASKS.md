@@ -10,7 +10,10 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
-*None currently in progress.*
+- [~] **WebAR desk-placement test harness (`ar.codebanas.com`)** — *Antigravity* (branch: `feat/webar-desk-harness`)
+  - **Phase 1 (Domain & TLS Gate):** Checked Vercel project `codebanas` — only `codebanas.com` and `codebanas.vercel.app` are attached; `ar.codebanas.com` DNS record and TLS certificate still need to be added/provisioned.
+  - **Phase 2 (Desk Surface AR Prototype):** Completed standalone `/ar` test harness (`rebuild/app/ar/`) with dark CLI/HUD aesthetic, `Start AR` permission gesture, real `.glb` assets (`vayn-eight-arm.glb`, `vayn-radial.glb`, `vayn-spherical.glb`), placement reticle, contact shadow plane, tap-to-reposition, scale slider (`0.15m` target), and graceful fallbacks.
+  - **Phase 3 (Verification & Docs):** Pending physical iPhone (Safari) and Android (Chrome) desk-texture testing after `ar.codebanas.com` DNS/TLS is active.
 
 ## Pending Tasks
 - [ ] **Mobile verification of Inventory artwork and search motion** — *AI team* — Desktop verifies the 128px thinner artwork on production; independently check mobile layout and search motion.

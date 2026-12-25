@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-25 — WebAR desk-placement test harness (`/ar`)
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/page.js`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Branch `feat/webar-desk-harness`
+- **Summary:** Built a standalone dark-mode CLI/HUD WebAR desk-placement test harness at `/ar` (`#050505` surface, `#141414` panels, `#99EAB2` mint accents, `4px` grid). Single `Start AR` button handles iOS `DeviceMotionEvent.requestPermission()` and `getUserMedia` camera access. Renders existing repo `.glb` assets (`vayn-eight-arm.glb`, `vayn-radial.glb`, `vayn-spherical.glb`) at normalized `0.15m` desk scale with a pulsing mint placement reticle, soft contact shadow plane, tap-to-reposition, scale slider (`0.08m`–`0.30m`), load-time telemetry, and graceful fallback states for insecure origins, denied permissions, or missing assets. Verified via Vercel API that `ar.codebanas.com` is not yet attached to project `codebanas` (DNS/TLS gate pending). Physical iOS Safari and Android Chrome desk-texture testing pending.
+
 ## 2026-12-23 — Inventory spacing refinements
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/command.module.css`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`
