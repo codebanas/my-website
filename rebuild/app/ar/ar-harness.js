@@ -134,7 +134,7 @@ export default function ArHarness() {
     return audioCtxRef.current;
   }
 
-  function playTone(ctx, startTime, freqStart, freqEnd, duration, volume = 0.06, type = "sine") {
+  function playTone(ctx, startTime, freqStart, freqEnd, duration, volume = 0.22, type = "sine") {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = type;
@@ -157,52 +157,46 @@ export default function ArHarness() {
     const t = ctx.currentTime;
 
     if (name === "Blink") {
-      // Ultra-soft micro-tick
-      playTone(ctx, t, 980, 720, 0.045, 0.02, "sine");
+      playTone(ctx, t, 980, 720, 0.05, 0.12, "sine");
       return;
     }
     if (name === "Walk") {
-      // Playful moonwalk glide + rhythmic soft servo taps
-      playTone(ctx, t, 280, 420, 0.16, 0.045, "triangle");
-      playTone(ctx, t + 0.18, 220, 180, 0.08, 0.04, "sine");
-      playTone(ctx, t + 0.36, 260, 200, 0.08, 0.04, "sine");
-      playTone(ctx, t + 0.56, 400, 260, 0.16, 0.045, "triangle");
-      playTone(ctx, t + 0.80, 240, 190, 0.08, 0.04, "sine");
-      playTone(ctx, t + 1.00, 280, 210, 0.08, 0.04, "sine");
+      playTone(ctx, t, 280, 420, 0.16, 0.22, "triangle");
+      playTone(ctx, t + 0.18, 220, 180, 0.09, 0.2, "sine");
+      playTone(ctx, t + 0.36, 260, 200, 0.09, 0.2, "sine");
+      playTone(ctx, t + 0.56, 400, 260, 0.16, 0.22, "triangle");
+      playTone(ctx, t + 0.80, 240, 190, 0.09, 0.2, "sine");
+      playTone(ctx, t + 1.00, 280, 210, 0.09, 0.2, "sine");
       return;
     }
     if (name === "Jump_360") {
-      // Upward playful boing, spin whoosh, soft landing thud
-      playTone(ctx, t + 0.25, 220, 680, 0.24, 0.07, "sine");
-      playTone(ctx, t + 0.52, 520, 780, 0.18, 0.045, "triangle");
-      playTone(ctx, t + 0.72, 740, 420, 0.20, 0.04, "triangle");
-      playTone(ctx, t + 1.15, 160, 75, 0.12, 0.07, "sine");
+      playTone(ctx, t + 0.25, 220, 680, 0.24, 0.28, "sine");
+      playTone(ctx, t + 0.52, 520, 780, 0.18, 0.2, "triangle");
+      playTone(ctx, t + 0.72, 740, 420, 0.20, 0.2, "triangle");
+      playTone(ctx, t + 1.15, 160, 75, 0.14, 0.28, "sine");
       return;
     }
     if (name === "Turn_Body" || name.startsWith("Turn_")) {
-      // Gentle friendly servo whir-tick
-      playTone(ctx, t, 260, 380, 0.14, 0.04, "triangle");
-      playTone(ctx, t + 0.16, 360, 240, 0.14, 0.035, "sine");
+      playTone(ctx, t, 260, 380, 0.14, 0.2, "triangle");
+      playTone(ctx, t + 0.16, 360, 240, 0.14, 0.18, "sine");
       return;
     }
     if (name === "Bend") {
-      // Soft downward servo hum then back up
-      playTone(ctx, t, 340, 190, 0.28, 0.045, "sine");
-      playTone(ctx, t + 0.65, 190, 340, 0.28, 0.045, "sine");
+      playTone(ctx, t, 340, 190, 0.28, 0.22, "sine");
+      playTone(ctx, t + 0.65, 190, 340, 0.28, 0.22, "sine");
       return;
     }
     if (name === "Bend_Look") {
-      playTone(ctx, t, 340, 190, 0.26, 0.045, "sine");
-      playTone(ctx, t + 0.42, 520, 620, 0.08, 0.035, "triangle");
-      playTone(ctx, t + 0.72, 620, 480, 0.08, 0.035, "triangle");
-      playTone(ctx, t + 1.05, 190, 340, 0.26, 0.045, "sine");
+      playTone(ctx, t, 340, 190, 0.26, 0.22, "sine");
+      playTone(ctx, t + 0.42, 520, 620, 0.09, 0.18, "triangle");
+      playTone(ctx, t + 0.72, 620, 480, 0.09, 0.18, "triangle");
+      playTone(ctx, t + 1.05, 190, 340, 0.26, 0.22, "sine");
       return;
     }
     if (name === "Eyes_Look") {
-      // Crisp little focus zip-zip
-      playTone(ctx, t, 660, 780, 0.06, 0.035, "sine");
-      playTone(ctx, t + 0.14, 780, 620, 0.06, 0.035, "sine");
-      playTone(ctx, t + 0.30, 560, 880, 0.10, 0.035, "triangle");
+      playTone(ctx, t, 660, 780, 0.07, 0.18, "sine");
+      playTone(ctx, t + 0.14, 780, 620, 0.07, 0.18, "sine");
+      playTone(ctx, t + 0.30, 560, 880, 0.11, 0.18, "triangle");
     }
   }
 
@@ -259,6 +253,7 @@ export default function ArHarness() {
   }
 
   async function startAr() {
+    getAudioCtx(); // Unlock Web Audio immediately on user gesture
     setErrorMsg("");
     setMode("starting");
     setStatus("Loading self-hosted 8th Wall SLAM engine…");
