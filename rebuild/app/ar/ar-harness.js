@@ -170,7 +170,7 @@ export default function ArHarness() {
             side: THREE.DoubleSide,
           });
           const reticle = new THREE.Mesh(reticleGeo, reticleMat);
-          reticle.visible = true;
+          reticle.visible = false;
           scene.add(reticle);
           reticleRef.current = reticle;
 
@@ -249,11 +249,10 @@ export default function ArHarness() {
             if (hit && dist >= 0.15 && dist <= 2.5) {
               reticle.position.set(hitPoint.x, 0, hitPoint.z);
             } else {
-              // Keep reticle centered in front of the camera until looking at a surface
               ctx.raycaster.ray.at(0.55, hitPoint);
-              reticle.position.copy(hitPoint);
+              reticle.position.set(hitPoint.x, 0, hitPoint.z);
             }
-            reticle.visible = true;
+            reticle.visible = false;
           } else if (bot?.visible) {
             bot.rotation.y += 0.008;
           }
@@ -328,13 +327,14 @@ export default function ArHarness() {
     setScaleMeters(DEFAULT_SCALE_METERS);
     if (botRootRef.current) botRootRef.current.visible = false;
     if (shadowPlaneRef.current) shadowPlaneRef.current.visible = false;
-    if (reticleRef.current) reticleRef.current.visible = true;
+    if (reticleRef.current) reticleRef.current.visible = false;
     setStatus("Placement reset. Aim at desk and tap to anchor Vayn.");
   }
 
   return (
     <main className={styles.shell}>
       <canvas ref={canvasRef} className={styles.arCanvas} onClick={handleCanvasClick} />
+      {mode === "slam" && !placed && <div className={styles.centerReticle} aria-hidden="true" />}
 
       <div className={styles.hud}>
         <header className={styles.topBar}>

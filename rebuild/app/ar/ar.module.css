@@ -27,6 +27,22 @@
   touch-action: none;
 }
 
+.centerReticle {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 64px;
+  height: 64px;
+  margin-left: -32px;
+  margin-top: -32px;
+  border: 2px solid #99eab2;
+  border-radius: 9999px;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.9;
+  transform: perspective(360px) rotateX(62deg);
+}
+
 .hud {
   position: fixed;
   inset: 0;
