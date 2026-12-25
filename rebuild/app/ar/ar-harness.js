@@ -86,6 +86,8 @@ export default function ArHarness() {
   const lastTurnRef = useRef(0);
   const eyeOffsetRef = useRef({ x: 0, z: 0 });
   const manualTurnUntilRef = useRef(0);
+  const targetYawRef = useRef(0);
+  const isTurningRef = useRef(false);
   const tmpVecRef = useRef(new THREE.Vector3());
   const tmpInvMatRef = useRef(new THREE.Matrix4());
   const lastPlacedPosRef = useRef(new THREE.Vector3());
@@ -217,6 +219,20 @@ export default function ArHarness() {
       next.setLoop(THREE.LoopOnce, 1);
       next.clampWhenFinished = false;
       next.fadeIn(0.05).play();
+      return;
+    }
+
+    // Web-driven smooth penguin waddle turns (no Blender Turn_* bone clip conflicts!)
+    if (name === "Turn_Right" || name === "Turn_Left" || name === "Turn_Back" || name === "Turn_Front" || name === "Turn_Body") {
+      if (name === "Turn_Right") targetYawRef.current = Math.PI * 0.5;
+      else if (name === "Turn_Left") targetYawRef.current = -Math.PI * 0.5;
+      else if (name === "Turn_Back") targetYawRef.current = Math.PI;
+      else if (name === "Turn_Front") targetYawRef.current = 0;
+      else if (name === "Turn_Body") targetYawRef.current += Math.PI * 2;
+      isTurningRef.current = true;
+      manualTurnUntilRef.current = performance.now() + 4500;
+      activeAnimNameRef.current = name;
+      if (!isAuto) setActiveAnim(name);
       return;
     }
 
@@ -590,6 +606,23 @@ export default function ArHarness() {
           const ctx = xrContextRef.current;
           const bot = botRootRef.current;
           if (ctx && bot && placedRef.current) {
+            // Smooth web-driven penguin waddle turning on bot.rotation.y
+            const yawDiff = targetYawRef.current - bot.rotation.y;
+            if (Math.abs(yawDiff) > 0.015) {
+              const step = THREE.MathUtils.clamp(yawDiff * delta * 3.0, -0.055, 0.055);
+              bot.rotation.y += step;
+              const tW = nowMs * 0.013;
+              const waddleAmt = THREE.MathUtils.clamp(Math.abs(yawDiff) / 0.5, 0, 1);
+              bot.rotation.z = THREE.MathUtils.lerp(bot.rotation.z, Math.sin(tW) * 0.095 * waddleAmt, delta * 6);
+            } else {
+              bot.rotation.y = targetYawRef.current;
+              bot.rotation.z = THREE.MathUtils.lerp(bot.rotation.z, 0, delta * 6);
+              if (isTurningRef.current) {
+                isTurningRef.current = false;
+                activeAnimNameRef.current = "idle";
+                setActiveAnim("idle");
+              }
+            }
             if (est.luma < 0.14) {
               // Dark room: hold remembered surface position so SLAM noise doesn't drift him
               bot.position.copy(lastPlacedPosRef.current);
