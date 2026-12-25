@@ -400,11 +400,9 @@ export default function ArHarness() {
               eyeR.position.x = eyeRBase.x + eyeOffsetRef.current.x;
             }
 
-            // Deadzone: if phone moves past ~32° left/right, turn body to face it
-            const now = performance.now();
-            if (activeAnimNameRef.current === "idle" && Math.abs(yawAngle) > 0.55 && now - lastTurnRef.current > 2000) {
-              lastTurnRef.current = now;
-              playAnimation(yawAngle > 0 ? "Turn_Left" : "Turn_Right", true);
+            // Deadzone: if phone moves past ~32° left/right, smoothly turn the robot to face the phone
+            if (activeAnimNameRef.current === "idle" && Math.abs(yawAngle) > 0.55) {
+              bot.rotation.y += yawAngle * Math.min(delta * 3.0, 0.25);
             }
           }
           const reticle = reticleRef.current;
