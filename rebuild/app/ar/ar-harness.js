@@ -23,7 +23,7 @@ const ANIMATION_BUTTONS = [
   { name: "Blink", label: "Blink" },
 ];
 
-const DEFAULT_SCALE_METERS = 0.15;
+const DEFAULT_SCALE_METERS = 0.25;
 
 function loadScriptOnce(src) {
   return new Promise((resolve, reject) => {
@@ -233,20 +233,20 @@ export default function ArHarness() {
           scene.add(reticle);
           reticleRef.current = reticle;
 
-          // Soft radial contact shadow (no hard square edges!)
+          // Soft circular radial contact shadow (CircleGeometry guarantees zero square edges!)
           const shadowCanvas = document.createElement("canvas");
           shadowCanvas.width = 128;
           shadowCanvas.height = 128;
           const sCtx = shadowCanvas.getContext("2d");
-          const grad = sCtx.createRadialGradient(64, 64, 6, 64, 64, 62);
-          grad.addColorStop(0.0, "rgba(0, 0, 0, 0.42)");
-          grad.addColorStop(0.45, "rgba(0, 0, 0, 0.18)");
+          const grad = sCtx.createRadialGradient(64, 64, 4, 64, 64, 58);
+          grad.addColorStop(0.0, "rgba(0, 0, 0, 0.38)");
+          grad.addColorStop(0.5, "rgba(0, 0, 0, 0.14)");
           grad.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
           sCtx.fillStyle = grad;
           sCtx.fillRect(0, 0, 128, 128);
           const shadowTex = new THREE.CanvasTexture(shadowCanvas);
 
-          const shadowGeo = new THREE.PlaneGeometry(0.26, 0.26);
+          const shadowGeo = new THREE.CircleGeometry(0.17, 48);
           shadowGeo.rotateX(-Math.PI / 2);
           const shadowMat = new THREE.MeshBasicMaterial({
             map: shadowTex,
