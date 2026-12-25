@@ -222,13 +222,13 @@ export default function ArHarness() {
       return;
     }
 
-    // Web-driven smooth penguin waddle turns (no Blender Turn_* bone clip conflicts!)
+    // Web-driven smooth penguin waddle turns (viewer's left/right, no 360 on Waddle!)
     if (name === "Turn_Right" || name === "Turn_Left" || name === "Turn_Back" || name === "Turn_Front" || name === "Turn_Body") {
-      if (name === "Turn_Right") targetYawRef.current = Math.PI * 0.5;
-      else if (name === "Turn_Left") targetYawRef.current = -Math.PI * 0.5;
+      if (name === "Turn_Right") targetYawRef.current = Math.PI * 0.5;       // viewer's Left
+      else if (name === "Turn_Left") targetYawRef.current = -Math.PI * 0.5; // viewer's Right
       else if (name === "Turn_Back") targetYawRef.current = Math.PI;
       else if (name === "Turn_Front") targetYawRef.current = 0;
-      else if (name === "Turn_Body") targetYawRef.current += Math.PI * 2;
+      // Turn_Body ("Waddle"): stay at current facing direction and do a gentle rock
       isTurningRef.current = true;
       manualTurnUntilRef.current = performance.now() + 4500;
       activeAnimNameRef.current = name;
@@ -606,10 +606,14 @@ export default function ArHarness() {
           const ctx = xrContextRef.current;
           const bot = botRootRef.current;
           if (ctx && bot && placedRef.current) {
+            // In idle mode after manual turn hold expires, smoothly waddle back to front (0°)
+            if (activeAnimNameRef.current === "idle" && nowMs > manualTurnUntilRef.current && Math.abs(targetYawRef.current) > 0.01) {
+              targetYawRef.current = 0;
+            }
             // Smooth web-driven penguin waddle turning on bot.rotation.y
             const yawDiff = targetYawRef.current - bot.rotation.y;
             if (Math.abs(yawDiff) > 0.015) {
-              const step = THREE.MathUtils.clamp(yawDiff * delta * 3.0, -0.055, 0.055);
+              const step = THREE.MathUtils.clamp(yawDiff * delta * 2.5, -0.045, 0.045);
               bot.rotation.y += step;
               const tW = nowMs * 0.013;
               const waddleAmt = THREE.MathUtils.clamp(Math.abs(yawDiff) / 0.5, 0, 1);
