@@ -86,6 +86,16 @@ export default function ArHarness() {
   const eyeOffsetRef = useRef({ x: 0, z: 0 });
   const tmpVecRef = useRef(new THREE.Vector3());
   const tmpInvMatRef = useRef(new THREE.Matrix4());
+  const lightEstRef = useRef({
+    hemi: null,
+    dir: null,
+    sampleCanvas: null,
+    sampleCtx: null,
+    lastSample: 0,
+    targetColor: new THREE.Color(0xfffaf0),
+    targetHemiIntensity: 0.9,
+    targetDirIntensity: 1.0,
+  });
 
   const [mode, setMode] = useState("idle"); // idle | starting | slam | error
   const [status, setStatus] = useState("Ready to scan a desk or tabletop.");
@@ -218,6 +228,15 @@ export default function ArHarness() {
           dir.shadow.mapSize.set(512, 512);
           dir.shadow.radius = 6;
           scene.add(dir);
+
+          // Tiny 16x16 offscreen canvas for lightweight live camera light estimation
+          const sampleCanvas = document.createElement("canvas");
+          sampleCanvas.width = 16;
+          sampleCanvas.height = 16;
+          lightEstRef.current.hemi = hemi;
+          lightEstRef.current.dir = dir;
+          lightEstRef.current.sampleCanvas = sampleCanvas;
+          lightEstRef.current.sampleCtx = sampleCanvas.getContext("2d", { willReadFrequently: true });
 
           // Mint placement reticle on the real-world ground/desk plane
           const reticleGeo = new THREE.RingGeometry(0.055, 0.072, 40);
@@ -378,6 +397,44 @@ export default function ArHarness() {
           const delta = Math.min(clockRef.current.getDelta(), 0.05);
           if (mixerRef.current) {
             mixerRef.current.update(delta);
+          }
+
+          // Sample live camera feed every 500ms to match ambient room brightness & tint
+          const est = lightEstRef.current;
+          const nowMs = performance.now();
+          if (est.hemi && est.dir && est.sampleCtx && canvasRef.current) {
+            if (nowMs - est.lastSample > 500) {
+              est.lastSample = nowMs;
+              try {
+                est.sampleCtx.drawImage(canvasRef.current, 0, 0, 16, 16);
+                const data = est.sampleCtx.getImageData(0, 0, 16, 16).data;
+                let r = 0, g = 0, b = 0;
+                const count = 16 * 16;
+                for (let i = 0; i < data.length; i += 4) {
+                  r += data[i];
+                  g += data[i + 1];
+                  b += data[i + 2];
+                }
+                r /= count * 255;
+                g /= count * 255;
+                b /= count * 255;
+                const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                // Blend tint gently toward white so robot red stays accurate
+                est.targetColor.setRGB(
+                  THREE.MathUtils.lerp(1.0, r / Math.max(luma, 0.15), 0.38),
+                  THREE.MathUtils.lerp(1.0, g / Math.max(luma, 0.15), 0.38),
+                  THREE.MathUtils.lerp(1.0, b / Math.max(luma, 0.15), 0.38),
+                );
+                est.targetHemiIntensity = THREE.MathUtils.clamp(0.45 + luma * 1.1, 0.45, 1.45);
+                est.targetDirIntensity = THREE.MathUtils.clamp(0.5 + luma * 1.25, 0.5, 1.65);
+              } catch {
+                // Ignore transient frame read errors
+              }
+            }
+            const lerpT = Math.min(delta * 2.5, 0.15);
+            est.hemi.color.lerp(est.targetColor, lerpT);
+            est.hemi.intensity = THREE.MathUtils.lerp(est.hemi.intensity, est.targetHemiIntensity, lerpT);
+            est.dir.intensity = THREE.MathUtils.lerp(est.dir.intensity, est.targetDirIntensity, lerpT);
           }
           const ctx = xrContextRef.current;
           const bot = botRootRef.current;
