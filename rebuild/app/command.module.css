@@ -1656,7 +1656,7 @@
 .composerTopRow {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   min-width: 0;
 }
 .vaynInlineSlot {

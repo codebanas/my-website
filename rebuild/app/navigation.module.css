@@ -51,11 +51,11 @@
 .brandGroup {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 8px;
 }
 
 .brand {
-  min-width: var(--nav-hit-size);
+  min-width: auto;
   min-height: var(--nav-hit-size);
   justify-content: center;
   color: inherit;
@@ -148,7 +148,7 @@
 
 .logo img {
   width: auto;
-  height: 14px;
+  height: 16px;
 }
 
 .brand:is(:hover, :focus-visible),
