@@ -51,7 +51,7 @@
 .brandGroup {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 8px;
   padding-inline-start: var(--nav-hit-inset);
 }
 
