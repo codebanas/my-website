@@ -13,6 +13,11 @@ Each entry records:
 
 ---
 
+## 2026-12-25 — Self-hosted 8th Wall Open Source 6DoF SLAM on `/ar`
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/public/xr/*`, `rebuild/app/ar/ar-harness.js`, `CHANGELOG.md`, `TASKS.md`
+- **Summary:** Extracted the official 8th Wall Open Source `xr-standalone.zip` engine (`xr.js`, `xr-slam.js`, and `resources/`) into `rebuild/public/xr/` so it is self-hosted directly on Vercel with zero API keys or fees. Wired `XR8.GlTextureRenderer`, `XR8.Threejs`, and `XR8.XrController` into `/ar` so the reticle tracks real-world desk surfaces in 6DoF and the Vayn mini bot stays anchored when moving the phone, keeping the 100% custom dark-mode CLI/HUD.
+
 ## 2026-12-25 — WebAR desk-placement test harness (`/ar`)
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/page.js`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar.module.css`, `TASKS.md`, `CHANGELOG.md`

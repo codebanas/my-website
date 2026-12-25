@@ -13,16 +13,49 @@ const MODELS = [
 
 const DEFAULT_SCALE_METERS = 0.15;
 
+function loadScriptOnce(src) {
+  return new Promise((resolve, reject) => {
+    if (document.querySelector(`script[src="${src}"]`)) {
+      resolve();
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+    script.crossOrigin = "anonymous";
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error(`Failed to load ${src}`));
+    document.head.appendChild(script);
+  });
+}
+
+function waitForXr8(timeoutMs = 10000) {
+  return new Promise((resolve, reject) => {
+    const start = performance.now();
+    const check = () => {
+      if (window.XR8 && window.XR8.Threejs && window.XR8.XrController) {
+        resolve(window.XR8);
+        return;
+      }
+      if (performance.now() - start > timeoutMs) {
+        reject(new Error("8th Wall XR8 engine timed out while initializing."));
+        return;
+      }
+      requestAnimationFrame(check);
+    };
+    check();
+  });
+}
+
 export default function ArHarness() {
-  const videoRef = useRef(null);
   const canvasRef = useRef(null);
-  const streamRef = useRef(null);
-  const sceneRef = useRef(null);
   const botRootRef = useRef(null);
+  const shadowPlaneRef = useRef(null);
   const reticleRef = useRef(null);
+  const xrContextRef = useRef(null);
   const placedRef = useRef(false);
 
-  const [mode, setMode] = useState("idle"); // idle | starting | webxr | camera | fallback | error
+  const [mode, setMode] = useState("idle"); // idle | starting | slam | error
   const [status, setStatus] = useState("Ready to scan a desk or tabletop.");
   const [errorMsg, setErrorMsg] = useState("");
   const [modelId, setModelId] = useState(MODELS[0].id);
@@ -32,18 +65,14 @@ export default function ArHarness() {
 
   const activeModel = MODELS.find(m => m.id === modelId) ?? MODELS[0];
 
-  function stopCamera() {
-    if (streamRef.current) {
-      for (const track of streamRef.current.getTracks()) track.stop();
-      streamRef.current = null;
-    }
-    if (videoRef.current) videoRef.current.srcObject = null;
-  }
-
   useEffect(() => {
     return () => {
-      stopCamera();
-      sceneRef.current?.dispose?.();
+      try {
+        window.XR8?.stop?.();
+        window.XR8?.clearCameraPipelineModules?.();
+      } catch {
+        // Ignore teardown errors
+      }
     };
   }, []);
 
@@ -68,162 +97,14 @@ export default function ArHarness() {
     }
   }
 
-  function setupThreeScene(canvas, initialModelUrl) {
-    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.01, 20);
-    camera.position.set(0, 0.18, 0.45);
-    camera.lookAt(0, 0.04, 0);
-
-    const hemi = new THREE.HemisphereLight(0xffffff, 0x1a1a1a, 1.35);
-    scene.add(hemi);
-
-    const dir = new THREE.DirectionalLight(0xffffff, 1.4);
-    dir.position.set(0.6, 1.2, 0.8);
-    dir.castShadow = true;
-    dir.shadow.mapSize.set(512, 512);
-    dir.shadow.radius = 6;
-    scene.add(dir);
-
-    // Placement reticle (mint ring on the desk plane)
-    const reticleGeo = new THREE.RingGeometry(0.055, 0.072, 40);
-    reticleGeo.rotateX(-Math.PI / 2);
-    const reticleMat = new THREE.MeshBasicMaterial({
-      color: 0x99eab2,
-      transparent: true,
-      opacity: 0.9,
-      side: THREE.DoubleSide,
-    });
-    const reticle = new THREE.Mesh(reticleGeo, reticleMat);
-    reticle.position.set(0, 0, 0);
-    scene.add(reticle);
-    reticleRef.current = reticle;
-
-    // Soft contact shadow plane beneath the bot's feet
-    const shadowGeo = new THREE.PlaneGeometry(0.32, 0.32);
-    shadowGeo.rotateX(-Math.PI / 2);
-    const shadowMat = new THREE.ShadowMaterial({ opacity: 0.45 });
-    const shadowPlane = new THREE.Mesh(shadowGeo, shadowMat);
-    shadowPlane.receiveShadow = true;
-    shadowPlane.position.y = -0.001;
-    scene.add(shadowPlane);
-
-    const botAnchor = new THREE.Group();
-    botAnchor.position.set(0, 0, 0);
-    botAnchor.visible = false;
-    scene.add(botAnchor);
-    botRootRef.current = botAnchor;
-
-    const loader = new GLTFLoader();
-    const t0 = performance.now();
-    loader.load(
-      initialModelUrl,
-      gltf => {
-        const model = gltf.scene;
-        const box = new THREE.Box3().setFromObject(model);
-        const size = new THREE.Vector3();
-        const center = new THREE.Vector3();
-        box.getSize(size);
-        box.getCenter(center);
-
-        const maxDim = Math.max(size.x, size.y, size.z) || 1;
-        const normalizedScale = DEFAULT_SCALE_METERS / maxDim;
-        model.position.sub(center);
-        model.position.y += (size.y / 2);
-        model.traverse(node => {
-          if (node.isMesh) {
-            node.castShadow = true;
-            node.receiveShadow = true;
-          }
-        });
-
-        botAnchor.clear();
-        botAnchor.add(model);
-        botAnchor.userData.baseScale = normalizedScale;
-        botAnchor.scale.setScalar(normalizedScale);
-        setLoadMs(Math.round(performance.now() - t0));
-        setStatus("Move phone over your desk, then tap to place Vayn.");
-      },
-      undefined,
-      err => {
-        setErrorMsg(`Failed to load ${initialModelUrl}. Check that the .glb asset is reachable.`);
-        setStatus("Asset load error.");
-        console.error("[WebAR] GLB load error:", err);
-      },
-    );
-
-    const raycaster = new THREE.Raycaster();
-    const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-
-    function handleResize() {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-    }
-
-    let rafId = 0;
-    let clock = 0;
-    function renderLoop() {
-      rafId = requestAnimationFrame(renderLoop);
-      clock += 0.016;
-      if (botAnchor.visible) {
-        botAnchor.rotation.y += 0.008;
-      } else if (reticle.visible) {
-        const pulse = 1 + Math.sin(clock * 3) * 0.06;
-        reticle.scale.setScalar(pulse);
-      }
-      renderer.render(scene, camera);
-    }
-
-    function placeAtPointer(clientX, clientY) {
-      const ndc = new THREE.Vector2(
-        (clientX / window.innerWidth) * 2 - 1,
-        -(clientY / window.innerHeight) * 2 + 1,
-      );
-      raycaster.setFromCamera(ndc, camera);
-      const hit = new THREE.Vector3();
-      if (raycaster.ray.intersectPlane(groundPlane, hit)) {
-        hit.x = Math.max(-0.6, Math.min(0.6, hit.x));
-        hit.z = Math.max(-0.6, Math.min(0.6, hit.z));
-        botAnchor.position.copy(hit);
-        shadowPlane.position.set(hit.x, -0.001, hit.z);
-        reticle.position.set(hit.x, 0, hit.z);
-        botAnchor.visible = true;
-        reticle.visible = false;
-        placedRef.current = true;
-        setPlaced(true);
-        setStatus("Bot anchored. Tap anywhere on the desk to reposition.");
-      }
-    }
-
-    window.addEventListener("resize", handleResize);
-    renderLoop();
-
-    return {
-      placeAtPointer,
-      dispose() {
-        cancelAnimationFrame(rafId);
-        window.removeEventListener("resize", handleResize);
-        renderer.dispose();
-      },
-    };
-  }
-
   async function startAr() {
     setErrorMsg("");
     setMode("starting");
-    setStatus("Requesting camera & motion permissions…");
+    setStatus("Loading self-hosted 8th Wall SLAM engine…");
 
     if (typeof window === "undefined" || !window.isSecureContext) {
       setMode("error");
-      setErrorMsg("Camera and AR require HTTPS. Open ar.codebanas.com over HTTPS.");
+      setErrorMsg("Camera and AR require HTTPS. Open codebanas.com/ar over HTTPS.");
       setStatus("Insecure origin blocked.");
       return;
     }
@@ -237,63 +118,209 @@ export default function ArHarness() {
       return;
     }
 
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setMode("fallback");
-      setErrorMsg("Camera API unavailable in this browser. Running desk preview mode.");
-      setStatus("Preview mode active — tap to place Vayn.");
-      if (canvasRef.current) sceneRef.current = setupThreeScene(canvasRef.current, activeModel.src);
-      return;
-    }
+    // 8th Wall's Threejs pipeline expects global THREE
+    window.THREE = THREE;
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: "environment" } },
-        audio: false,
-      });
-      streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play().catch(() => {});
-      }
-      setMode("camera");
-      setStatus("Loading Vayn mini bot…");
-    } catch (err) {
-      setMode("fallback");
-      setErrorMsg("Camera access was denied. Running dark-mode desk preview fallback.");
-      setStatus("Fallback preview active — tap to place Vayn.");
-    }
+      await loadScriptOnce("/xr/xr.js");
+      const XR8 = await waitForXr8();
 
-    if (canvasRef.current) {
-      sceneRef.current?.dispose?.();
-      sceneRef.current = setupThreeScene(canvasRef.current, activeModel.src);
+      XR8.XrController.configure({
+        disableWorldTracking: false,
+      });
+
+      const raycaster = new THREE.Raycaster();
+      const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+      const centerNdc = new THREE.Vector2(0, 0);
+      const hitPoint = new THREE.Vector3();
+
+      const customModule = {
+        name: "vayn-desk-placement",
+        onStart: ({ canvasWidth, canvasHeight }) => {
+          const { scene, camera, renderer } = XR8.Threejs.xrScene();
+          renderer.shadowMap.enabled = true;
+          renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+          renderer.setSize(canvasWidth, canvasHeight);
+
+          const hemi = new THREE.HemisphereLight(0xffffff, 0x1a1a1a, 1.35);
+          scene.add(hemi);
+
+          const dir = new THREE.DirectionalLight(0xffffff, 1.4);
+          dir.position.set(0.6, 1.5, 0.8);
+          dir.castShadow = true;
+          dir.shadow.mapSize.set(512, 512);
+          dir.shadow.radius = 6;
+          scene.add(dir);
+
+          // Mint placement reticle on the real-world ground/desk plane
+          const reticleGeo = new THREE.RingGeometry(0.055, 0.072, 40);
+          reticleGeo.rotateX(-Math.PI / 2);
+          const reticleMat = new THREE.MeshBasicMaterial({
+            color: 0x99eab2,
+            transparent: true,
+            opacity: 0.9,
+            side: THREE.DoubleSide,
+          });
+          const reticle = new THREE.Mesh(reticleGeo, reticleMat);
+          reticle.visible = true;
+          scene.add(reticle);
+          reticleRef.current = reticle;
+
+          // Soft contact shadow plane beneath the bot's feet
+          const shadowGeo = new THREE.PlaneGeometry(0.36, 0.36);
+          shadowGeo.rotateX(-Math.PI / 2);
+          const shadowMat = new THREE.ShadowMaterial({ opacity: 0.45 });
+          const shadowPlane = new THREE.Mesh(shadowGeo, shadowMat);
+          shadowPlane.receiveShadow = true;
+          shadowPlane.position.y = -0.001;
+          shadowPlane.visible = false;
+          scene.add(shadowPlane);
+          shadowPlaneRef.current = shadowPlane;
+
+          const botAnchor = new THREE.Group();
+          botAnchor.visible = false;
+          scene.add(botAnchor);
+          botRootRef.current = botAnchor;
+
+          xrContextRef.current = { scene, camera, raycaster, groundPlane };
+
+          // Initial camera position hint for 8th Wall SLAM
+          camera.position.set(0, 0.45, 0.6);
+          XR8.XrController.updateCameraProjectionMatrix({
+            origin: camera.position,
+            facing: camera.quaternion,
+          });
+
+          const loader = new GLTFLoader();
+          const t0 = performance.now();
+          loader.load(
+            activeModel.src,
+            gltf => {
+              const model = gltf.scene;
+              const box = new THREE.Box3().setFromObject(model);
+              const size = new THREE.Vector3();
+              const center = new THREE.Vector3();
+              box.getSize(size);
+              box.getCenter(center);
+
+              const maxDim = Math.max(size.x, size.y, size.z) || 1;
+              const normalizedScale = DEFAULT_SCALE_METERS / maxDim;
+              model.position.sub(center);
+              model.position.y += size.y / 2;
+              model.traverse(node => {
+                if (node.isMesh) {
+                  node.castShadow = true;
+                  node.receiveShadow = true;
+                }
+              });
+
+              botAnchor.clear();
+              botAnchor.add(model);
+              botAnchor.userData.baseScale = normalizedScale;
+              botAnchor.scale.setScalar(normalizedScale);
+              setLoadMs(Math.round(performance.now() - t0));
+              setStatus("Move phone over your desk, then tap to anchor Vayn.");
+            },
+            undefined,
+            err => {
+              setErrorMsg(`Failed to load ${activeModel.src}.`);
+              console.error("[WebAR] GLB load error:", err);
+            },
+          );
+        },
+        onUpdate: () => {
+          const ctx = xrContextRef.current;
+          const reticle = reticleRef.current;
+          const bot = botRootRef.current;
+          if (!ctx || !reticle) return;
+
+          if (!placedRef.current) {
+            ctx.raycaster.setFromCamera(centerNdc, ctx.camera);
+            if (ctx.raycaster.ray.intersectPlane(ctx.groundPlane, hitPoint)) {
+              reticle.position.set(hitPoint.x, 0, hitPoint.z);
+              reticle.visible = true;
+            }
+          } else if (bot?.visible) {
+            bot.rotation.y += 0.008;
+          }
+        },
+        onException: err => {
+          setMode("error");
+          setErrorMsg(err?.message || "SLAM camera session encountered an error.");
+          setStatus("AR session error.");
+        },
+      };
+
+      XR8.clearCameraPipelineModules();
+      XR8.addCameraPipelineModules([
+        XR8.GlTextureRenderer.pipelineModule(),
+        XR8.Threejs.pipelineModule(),
+        XR8.XrController.pipelineModule(),
+        customModule,
+      ]);
+
+      setMode("slam");
+      setStatus("Starting 6DoF camera tracking…");
+
+      XR8.run({
+        canvas: canvasRef.current,
+        allowedDevices: XR8.XrConfig.device().ANY,
+      });
+    } catch (err) {
+      setMode("error");
+      setErrorMsg(err?.message || "Unable to start 8th Wall SLAM engine.");
+      setStatus("SLAM startup failed.");
     }
   }
 
   function handleCanvasClick(event) {
-    if (mode === "idle" || mode === "starting" || mode === "error") return;
-    sceneRef.current?.placeAtPointer(event.clientX, event.clientY);
+    if (mode !== "slam") return;
+    const ctx = xrContextRef.current;
+    const bot = botRootRef.current;
+    const shadow = shadowPlaneRef.current;
+    const reticle = reticleRef.current;
+    if (!ctx || !bot || !shadow || !reticle) return;
+
+    const target = new THREE.Vector3();
+    if (!placedRef.current) {
+      target.copy(reticle.position);
+    } else {
+      const ndc = new THREE.Vector2(
+        (event.clientX / window.innerWidth) * 2 - 1,
+        -(event.clientY / window.innerHeight) * 2 + 1,
+      );
+      ctx.raycaster.setFromCamera(ndc, ctx.camera);
+      if (!ctx.raycaster.ray.intersectPlane(ctx.groundPlane, target)) return;
+    }
+
+    bot.position.set(target.x, 0, target.z);
+    shadow.position.set(target.x, -0.001, target.z);
+    bot.visible = true;
+    shadow.visible = true;
+    reticle.visible = false;
+    placedRef.current = true;
+    setPlaced(true);
+    setStatus("Bot anchored in 6DoF. Walk around it or tap to reposition.");
   }
 
   function resetPlacement() {
-    if (botRootRef.current) botRootRef.current.visible = false;
-    if (reticleRef.current) reticleRef.current.visible = true;
     placedRef.current = false;
     setPlaced(false);
     setScaleMeters(DEFAULT_SCALE_METERS);
-    setStatus("Placement reset. Tap anywhere on the desk to anchor Vayn.");
+    if (botRootRef.current) botRootRef.current.visible = false;
+    if (shadowPlaneRef.current) shadowPlaneRef.current.visible = false;
+    if (reticleRef.current) reticleRef.current.visible = true;
+    setStatus("Placement reset. Aim at desk and tap to anchor Vayn.");
   }
-
-  const activeSession = mode === "camera" || mode === "fallback" || mode === "webxr";
 
   return (
     <main className={styles.shell}>
-      <video ref={videoRef} className={styles.cameraFeed} playsInline muted autoPlay />
       <canvas ref={canvasRef} className={styles.arCanvas} onClick={handleCanvasClick} />
 
       <div className={styles.hud}>
         <header className={styles.topBar}>
           <div className={styles.statusPanel}>
-            <p className={styles.eyebrow}>Vayn WebAR Harness</p>
+            <p className={styles.eyebrow}>Vayn WebAR · 8th Wall SLAM</p>
             <p className={styles.statusText}>{status}</p>
             <p className={styles.metaText}>
               {activeModel.src.replace("/cli/", "")}
@@ -303,15 +330,15 @@ export default function ArHarness() {
           </div>
           <div className={styles.badge}>
             <span className={styles.dot} aria-hidden="true" />
-            <span>{mode === "camera" ? "Camera AR" : mode === "fallback" ? "Preview" : "Ready"}</span>
+            <span>{mode === "slam" ? "6DoF SLAM" : "Ready"}</span>
           </div>
         </header>
 
-        {!activeSession && (
+        {mode !== "slam" && (
           <section className={styles.centerCard} aria-label="Start AR">
             <h1 className={styles.title}>Desk-Placement Test</h1>
             <p className={styles.body}>
-              Point your rear camera at a desk or mousepad, scan the surface, and tap to anchor the Vayn mini bot with a grounded contact shadow.
+              Powered by self-hosted 8th Wall Open Source 6DoF SLAM. Scan your desk or mousepad, watch the reticle track the surface, and tap to anchor the Vayn mini bot.
             </p>
             <div className={styles.modelRow} role="group" aria-label="Select bot model">
               {MODELS.map(model => (
@@ -328,12 +355,12 @@ export default function ArHarness() {
             </div>
             {errorMsg && <div className={styles.errorBox} role="alert">{errorMsg}</div>}
             <button type="button" className={styles.primaryButton} onClick={startAr} disabled={mode === "starting"}>
-              {mode === "starting" ? "Starting AR…" : "Start AR"}
+              {mode === "starting" ? "Loading SLAM…" : "Start AR"}
             </button>
           </section>
         )}
 
-        {activeSession && (
+        {mode === "slam" && (
           <footer className={styles.bottomBar}>
             {errorMsg && <div className={styles.errorBox} role="alert">{errorMsg}</div>}
             <div className={styles.controlRow}>
