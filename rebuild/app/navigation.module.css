@@ -135,8 +135,11 @@
   outline-offset: 0;
 }
 
-.brand,
 .menuToggle {
+  border-radius: var(--radius-pill);
+}
+
+.brand {
   border-radius: 8px;
 }
 
@@ -144,7 +147,7 @@
 .menuIcon img {
   display: block;
   filter: brightness(0) invert(98%);
-  opacity: .9;
+  opacity: 1;
 }
 
 .logo img {
@@ -154,7 +157,11 @@
 
 .brand:is(:hover, :focus-visible),
 .menuToggle:is(:hover, :focus-visible) {
-  color: var(--color-interactive-hover);
+  color: var(--color-text);
+}
+
+.menuToggle:is(:hover, :focus-visible) {
+  background: var(--background-interactive-hover);
 }
 
 .menuToggle:is(:hover, :focus-visible) img {
