@@ -226,9 +226,9 @@ export default function ArHarness() {
     next.clampWhenFinished = true;
     next.enabled = true;
     if (prev && prev !== next) {
-      next.crossFadeFrom(prev, 0.35, true);
+      next.crossFadeFrom(prev, 0.45, false);
     } else {
-      next.fadeIn(0.25);
+      next.fadeIn(0.35);
     }
     next.play();
     currentActionRef.current = next;
@@ -611,9 +611,9 @@ export default function ArHarness() {
               bot.rotation.y += turnStep;
               const tW = nowMs * 0.012;
               const waddleAmt = THREE.MathUtils.clamp(Math.abs(yawAngle) / 0.65, 0, 1);
-              bot.rotation.z = THREE.MathUtils.lerp(bot.rotation.z, Math.sin(tW) * 0.095 * waddleAmt, delta * 10);
+              bot.rotation.z = THREE.MathUtils.lerp(bot.rotation.z, Math.sin(tW) * 0.08 * waddleAmt, delta * 4);
             } else {
-              bot.rotation.z = THREE.MathUtils.lerp(bot.rotation.z, 0, delta * 8);
+              bot.rotation.z = THREE.MathUtils.lerp(bot.rotation.z, 0, delta * 4);
             }
             }
           }
