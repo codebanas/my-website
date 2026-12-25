@@ -161,7 +161,7 @@
 }
 
 .menuToggle:is(:hover, :focus-visible) {
-  background: var(--background-interactive-hover);
+  background: var(--typebox-tint);
 }
 
 .menuToggle:is(:hover, :focus-visible) img {
