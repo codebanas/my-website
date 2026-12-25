@@ -577,9 +577,15 @@ export default function ArHarness() {
               eyeR.position.x = eyeRBase.x + eyeOffsetRef.current.x;
             }
 
-            // Smoothly turn robot from its current angle back to face the phone
+            // Smoothly waddle/turn back toward the phone in idle (gentle speed + subtle penguin rock, no snap!)
             if (Math.abs(yawAngle) > 0.08) {
-              bot.rotation.y += yawAngle * Math.min(delta * 2.5, 0.15);
+              const turnStep = THREE.MathUtils.clamp(yawAngle * delta * 1.1, -0.045, 0.045);
+              bot.rotation.y += turnStep;
+              const tW = nowMs * 0.011;
+              const waddleAmt = THREE.MathUtils.clamp(Math.abs(yawAngle) / 0.8, 0, 1);
+              bot.rotation.z = THREE.MathUtils.lerp(bot.rotation.z, Math.sin(tW) * 0.07 * waddleAmt, delta * 8);
+            } else {
+              bot.rotation.z = THREE.MathUtils.lerp(bot.rotation.z, 0, delta * 8);
             }
           }
           const reticle = reticleRef.current;
