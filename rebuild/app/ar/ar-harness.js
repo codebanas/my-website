@@ -600,21 +600,13 @@ export default function ArHarness() {
             eyeOffsetRef.current.x = THREE.MathUtils.lerp(eyeOffsetRef.current.x, targetX, delta * 6);
             eyeOffsetRef.current.z = THREE.MathUtils.lerp(eyeOffsetRef.current.z, targetZ, delta * 6);
 
+            // In idle mode, eyes gently track the phone camera (no fighting bone turns!)
             if (eyeL && eyeR && eyeLBase && eyeRBase) {
               eyeL.position.x = eyeLBase.x + eyeOffsetRef.current.x;
               eyeR.position.x = eyeRBase.x + eyeOffsetRef.current.x;
             }
-
-            // Smoothly waddle back toward the phone in idle (no jumping!)
-            if (Math.abs(yawAngle) > 0.10) {
-              const turnStep = THREE.MathUtils.clamp(yawAngle * delta * 1.15, -0.04, 0.04);
-              bot.rotation.y += turnStep;
-              const tW = nowMs * 0.012;
-              const waddleAmt = THREE.MathUtils.clamp(Math.abs(yawAngle) / 0.65, 0, 1);
-              bot.rotation.z = THREE.MathUtils.lerp(bot.rotation.z, Math.sin(tW) * 0.08 * waddleAmt, delta * 4);
-            } else {
-              bot.rotation.z = THREE.MathUtils.lerp(bot.rotation.z, 0, delta * 4);
-            }
+            // Keep bot root rock completely settled (all waddle comes cleanly from Blender bone clips)
+            bot.rotation.z = THREE.MathUtils.lerp(bot.rotation.z, 0, delta * 6);
             }
           }
           const reticle = reticleRef.current;
