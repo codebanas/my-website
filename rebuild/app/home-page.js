@@ -1983,10 +1983,21 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
         menuButtonRef={menuButtonRef}
         onMenuToggle={toggleMenu}
         leftSlot={
-          <button ref={inventoryButtonRef} className={styles.appsButton} type="button" aria-expanded={inventoryOpen} aria-controls={inventoryOpen ? "inventory-panel" : undefined} onClick={inventoryOpen ? closeInventory : () => setInventoryOpen(true)}>
-            <span className={styles.appsIcon} aria-hidden="true" />
-            <span>Inventory</span>
-          </button>
+          <button
+            type="button"
+            className={styles.accountButton}
+            data-signed-in={signedIn}
+            aria-label={signedIn && profileCode ? `Profile, code ${profileCode}` : undefined}
+            onClick={() => {
+              if (signedIn) {
+                setMenuView(null);
+                submitCommand("/p-e");
+              } else {
+                setInventoryOpen(false);
+                openAccountMode("login");
+              }
+            }}
+          >{signedIn && profileCode ? <ProfileCodeBadge code={profileCode} compact /> : signedIn ? "Profile" : "Sign in"}</button>
         }
       />
       <div ref={refreshIndicatorRef} className={styles.refreshIndicator} data-state="idle" role="status" aria-live="polite">
@@ -2133,21 +2144,10 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
                   </div>
                   <div className={styles.composerToolbar}>
                     <div className={styles.composerAccountActions}>
-                      <button
-                        type="button"
-                        className={styles.accountButton}
-                        data-signed-in={signedIn}
-                        aria-label={signedIn && profileCode ? `Profile, code ${profileCode}` : undefined}
-                        onClick={() => {
-                          if (signedIn) {
-                            setMenuView(null);
-                            submitCommand("/p-e");
-                          } else {
-                            setInventoryOpen(false);
-                            openAccountMode("login");
-                          }
-                        }}
-                      >{signedIn && profileCode ? <ProfileCodeBadge code={profileCode} compact /> : signedIn ? "Profile" : "Sign in"}</button>
+                      <button ref={inventoryButtonRef} className={styles.appsButton} type="button" aria-expanded={inventoryOpen} aria-controls={inventoryOpen ? "inventory-panel" : undefined} onClick={inventoryOpen ? closeInventory : () => setInventoryOpen(true)}>
+                        <span className={styles.appsIcon} aria-hidden="true" />
+                        <span>Inventory</span>
+                      </button>
                     </div>
                     <div className={styles.composerActions}>
                       {inventoryOpen ? (

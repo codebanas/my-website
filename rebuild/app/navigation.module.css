@@ -57,6 +57,7 @@
 
 .brand {
   gap: 8px;
+  padding-inline-start: var(--nav-hit-inset);
   min-width: auto;
   min-height: var(--nav-hit-size);
   justify-content: center;
