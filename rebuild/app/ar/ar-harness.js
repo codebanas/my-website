@@ -252,8 +252,6 @@ export default function ArHarness() {
               reticle.position.set(hitPoint.x, 0, hitPoint.z);
             }
             reticle.visible = false;
-          } else if (bot?.visible) {
-            bot.rotation.y += 0.008;
           }
         },
         onException: err => {
@@ -287,7 +285,7 @@ export default function ArHarness() {
   }
 
   function handleCanvasClick(event) {
-    if (mode !== "slam") return;
+    if (mode !== "slam" || placedRef.current) return;
     const ctx = xrContextRef.current;
     const bot = botRootRef.current;
     const shadow = shadowPlaneRef.current;
@@ -313,7 +311,7 @@ export default function ArHarness() {
     reticle.visible = false;
     placedRef.current = true;
     setPlaced(true);
-    setStatus("Bot anchored in 6DoF. Walk around it or tap to reposition.");
+    setStatus("Bot locked in place. Use Reset to place somewhere else.");
   }
 
   function resetPlacement() {
