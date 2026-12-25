@@ -1979,9 +1979,9 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   return (
     <CliCopyContext.Provider value={copy}>
       <Navigation
-        menuOpen={menuOpen}
-        menuButtonRef={menuButtonRef}
-        onMenuToggle={toggleMenu}
+        menuOpen={inventoryOpen}
+        menuButtonRef={inventoryButtonRef}
+        onMenuToggle={inventoryOpen ? closeInventory : () => setInventoryOpen(true)}
         leftSlot={
           <button
             type="button"

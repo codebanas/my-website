@@ -40,7 +40,7 @@
   /* Align the painted icons, not the larger hit targets, to the page edge. */
   --nav-hit-inset: calc((var(--nav-hit-size) - var(--nav-icon-size)) / 2);
   --nav-edge-gutter: var(--page-edge-gutter);
-  padding: calc(var(--nav-padding-top) + var(--nav-safe-top)) max(calc(var(--nav-edge-gutter) - var(--nav-hit-inset)), env(safe-area-inset-right, 0px)) var(--nav-padding-bottom) max(calc(var(--nav-edge-gutter) - var(--nav-hit-inset)), env(safe-area-inset-left, 0px));
+  padding: calc(16px + var(--nav-safe-top)) max(calc(var(--nav-edge-gutter) - var(--nav-hit-inset)), env(safe-area-inset-right, 0px)) var(--nav-padding-bottom) max(calc(var(--nav-edge-gutter) - var(--nav-hit-inset)), env(safe-area-inset-left, 0px));
 }
 
 @media (max-width: 640px) {
@@ -76,7 +76,7 @@
 }
 
 .actions {
-  gap: 16px;
+  gap: 8px;
 }
 
 .menuToggle {

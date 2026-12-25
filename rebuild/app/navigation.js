@@ -16,9 +16,9 @@ export default function Navigation({ menuOpen, onMenuToggle, menuButtonRef, left
             ref={menuButtonRef}
             className={styles.menuToggle}
             type="button"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-label={menuOpen ? "Close inventory" : "Open inventory"}
             aria-expanded={menuOpen}
-            aria-controls="cli-menu"
+            aria-controls="inventory-panel"
             onClick={onMenuToggle}
           >
             <span className={styles.menuIcon} aria-hidden="true" />
