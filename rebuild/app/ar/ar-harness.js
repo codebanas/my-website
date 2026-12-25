@@ -244,10 +244,16 @@ export default function ArHarness() {
 
           if (!placedRef.current) {
             ctx.raycaster.setFromCamera(centerNdc, ctx.camera);
-            if (ctx.raycaster.ray.intersectPlane(ctx.groundPlane, hitPoint)) {
+            const hit = ctx.raycaster.ray.intersectPlane(ctx.groundPlane, hitPoint);
+            const dist = hit ? hitPoint.distanceTo(ctx.camera.position) : Infinity;
+            if (hit && dist >= 0.15 && dist <= 2.5) {
               reticle.position.set(hitPoint.x, 0, hitPoint.z);
-              reticle.visible = true;
+            } else {
+              // Keep reticle centered in front of the camera until looking at a surface
+              ctx.raycaster.ray.at(0.55, hitPoint);
+              reticle.position.copy(hitPoint);
             }
+            reticle.visible = true;
           } else if (bot?.visible) {
             bot.rotation.y += 0.008;
           }
