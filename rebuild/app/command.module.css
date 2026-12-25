@@ -125,6 +125,41 @@
   text-align: center;
 }
 
+.welcomeSmileWrap {
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  align-self: center;
+}
+.welcomeSmile {
+  display: block;
+  color: var(--color-text);
+  overflow: visible;
+}
+.welcomeSmile path {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 480ms cubic-bezier(.22, 1, .36, 1);
+}
+.welcomeSmile[data-typing="true"] path {
+  stroke-dashoffset: 100;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .welcomeSmile path {
+    animation: smileDrawIn 680ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+}
+@keyframes smileDrawIn {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcomeSmile path {
+    animation: none;
+    transition: none;
+  }
+}
+
 .menu:not([hidden]) + .welcome {
   display: none;
 }

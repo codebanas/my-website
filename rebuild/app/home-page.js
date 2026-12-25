@@ -2071,7 +2071,28 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
             )}
             </div>
           </div>
-        ) : <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} />}
+        ) : (
+          <div className={styles.welcomeSmileWrap}>
+            <svg
+              className={styles.welcomeSmile}
+              data-typing={commandFocused && commandTyping ? "true" : "false"}
+              width="120"
+              height="44"
+              viewBox="0 0 120 44"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M 8 8 Q 60 52 112 8"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                pathLength="100"
+              />
+            </svg>
+            <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} />
+          </div>
+        )}
           <section ref={commandPanelRef} className={styles.composer} aria-label="Codebanas Vayn">
             <div className={styles.panelAnchor}>
               <form className={styles.panel} data-inventory-open={inventoryOpen} onSubmit={runCommand}
