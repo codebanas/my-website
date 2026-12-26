@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-25 — AR robot stability and interaction fixes
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** `9fe0e156e35b9e51a742567d0b0d3aa5f02f7051`
+- **Summary:** Preserve the current AR robot, self-hosted 8th Wall pipeline and dark HUD. Fix four broken directional controls using shortest-path anchor rotation (the current GLB has five full-body clips and no Turn clips). Prevent early/invalid placement, show only valid projected reticles, normalize the robot independently of animation, retain its world anchor, synchronize scale/shadow and block overlapping idle animations. Add Stop/Cancel, retry, startup timeout, context-loss handling and resource cleanup. Preview `dpl_6cdrdGcLc5bb5SNzxY45YCewqYTR` READY; route HTTP 200; local mocked interaction checks using real asset clip metadata passed. Physical iOS/Android tracking, camera and lighting remain unverified; projected surface is not true desk detection. No backend, asset or billing changes.
+
 ## 2026-12-25 — Self-hosted 8th Wall Open Source 6DoF SLAM on `/ar`
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/public/xr/*`, `rebuild/app/ar/ar-harness.js`, `CHANGELOG.md`, `TASKS.md`
