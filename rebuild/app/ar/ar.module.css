@@ -291,3 +291,20 @@
     display: none;
   }
 }
+
+
+.animChip:disabled,
+.secondaryButton:disabled,
+.slider:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (max-width: 400px) {
+  .controlRow {
+    flex-wrap: wrap;
+  }
+  .slider {
+    flex-basis: 36%;
+  }
+}

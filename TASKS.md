@@ -16,9 +16,13 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
   - **Phase 3 (Verification & Docs):** Pending physical iPhone (Safari) and Android (Chrome) desk-texture testing after `ar.codebanas.com` DNS/TLS is active.
 
 ## Pending Tasks
+- [ ] **Physical AR robot verification** — *ChatGPT / User* — Test real iOS Safari and Android Chrome camera permission, tabletop tracking, all animation buttons, scale, Reset, Stop/restart, backgrounding and low-light tracking. Current placement uses an estimated horizontal plane, not true plane detection.
+
 - [ ] **Mobile verification of Inventory artwork and search motion** — *AI team* — Desktop verifies the 128px thinner artwork on production; independently check mobile layout and search motion.
 
 ## Completed Tasks
+- [x] **AR robot stability and interactions (`codebanas.com/ar`)** — *ChatGPT* (2026-12-25) — Commit: `9fe0e156e35b9e51a742567d0b0d3aa5f02f7051`
+  - Fixed directional turns for the actual legless model's five clips, exclusive manual/idle animation playback, grounded placement gates, reset/scale/shadow, optional audio, model loading/retry and session teardown. Preview `dpl_6cdrdGcLc5bb5SNzxY45YCewqYTR` READY; `/ar` HTTP 200. Local mocked interaction checks against the exact GLB clip inventory passed; actual mobile camera verification remains pending.
 - [x] **Inventory spacing and smaller checkboxes** — *ChatGPT* (2026-12-23) — Commit: `0be99e0f4beeb1238153b0c5de1920d2cde739ba`
   - 16px checkboxes, 12px tick, 20px icons, 12px horizontal gaps, 36px desktop rows, 12px search header padding and 4px list top gap. Preview/production READY. Live desktop measured 402px panel, 36px row, 12px gap, all seven 16px checkboxes, exact brand blue and active tick; avatar visible and footer anchored. Mobile not independently tested.
 - [x] **Inventory selection and delete controls** — *ChatGPT* (2026-12-23) — Commit: `30cae37cbdf609fd64e33a9103257286e958bc76`
