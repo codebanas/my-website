@@ -10,6 +10,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
+- [~] **AR robot stability and interactions (`codebanas.com/ar`)** — *ChatGPT* (branch: `fix/ar-robot-stability-20261225`)
+  - Isolated from Antigravity's AR work; preserve current model and HUD. Audit placement, animation, loading/retry and cleanup; physical device tests pending.
 - [~] **WebAR desk-placement test harness (`ar.codebanas.com`)** — *Antigravity* (branch: `feat/webar-desk-harness`)
   - **Phase 1 (Domain & TLS Gate):** Checked Vercel project `codebanas` — only `codebanas.com` and `codebanas.vercel.app` are attached; `ar.codebanas.com` DNS record and TLS certificate still need to be added/provisioned.
   - **Phase 2 (Desk Surface AR Prototype):** Completed standalone `/ar` test harness (`rebuild/app/ar/`) with dark CLI/HUD aesthetic, `Start AR` permission gesture, real `.glb` assets (`vayn-eight-arm.glb`, `vayn-radial.glb`, `vayn-spherical.glb`), placement reticle, contact shadow plane, tap-to-reposition, scale slider (`0.15m` target), and graceful fallbacks.
