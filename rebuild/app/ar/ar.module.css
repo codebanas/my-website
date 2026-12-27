@@ -26,7 +26,11 @@
   height: 100%;
   z-index: 1;
   touch-action: none;
+  border: 0;
+  outline: none;
 }
+
+.arCanvas:focus, .arCanvas:focus-visible { outline: none; }
 
 .centerReticle {
   position: fixed;
@@ -310,29 +314,45 @@
   }
 }
 
-/* Desktop preview cursor: the WebGL image is the Difference backdrop. */
-.desktopCursor {
-  position: fixed;
-  left: 0;
-  top: 0;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background-color: #fff;
-  transform: translate(-50%, -50%) scale(1);
-  mix-blend-mode: difference;
-  pointer-events: none;
-  z-index: 61;
-  visibility: hidden;
-  transition: transform 200ms cubic-bezier(.2,.75,.25,1), background-color 200ms ease;
+/* Native cursor position is independent of the WebGL render loop. */
+.arCanvas {
+  --dot-8: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%274%27 fill=%27%23fff%27/%3E%3C/svg%3E") 16 16, default;
+  --dot-9: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%274.5%27 fill=%27%23fff%27/%3E%3C/svg%3E") 16 16, default;
+  --dot-10: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%275%27 fill=%27%23fff%27/%3E%3C/svg%3E") 16 16, default;
+  --dot-11: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%275.5%27 fill=%27%23fff%27/%3E%3C/svg%3E") 16 16, default;
+  --dot-12: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%276%27 fill=%27%23fff%27/%3E%3C/svg%3E") 16 16, default;
+  --dot-13: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%276.5%27 fill=%27%23fff%27/%3E%3C/svg%3E") 16 16, default;
+  --dot-14: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%277%27 fill=%27%23fff%27/%3E%3C/svg%3E") 16 16, default;
+  --dot-15: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%277.5%27 fill=%27%23fff%27/%3E%3C/svg%3E") 16 16, default;
+  --dot-16: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%278%27 fill=%27%23fff%27/%3E%3C/svg%3E") 16 16, default;
 }
-.desktopCursor[data-visible="true"] { visibility: visible; }
-.desktopCursor[data-hot="true"] {
-  transform: translate(-50%, -50%) scale(2);
-  background-color: var(--brand-blue);
+.arCanvas[data-desktop-cursor="idle"], .arCanvas[data-desktop-cursor="cold"] { cursor: var(--dot-8); }
+.arCanvas[data-desktop-cursor="hot"] { cursor: var(--dot-16); animation: dotGrow 160ms linear both; }
+.arCanvas[data-desktop-cursor="cold"] { animation: dotShrink 160ms linear both; }
+@keyframes dotGrow {
+  0% { cursor: var(--dot-8); }
+  12.5% { cursor: var(--dot-9); }
+  25% { cursor: var(--dot-10); }
+  37.5% { cursor: var(--dot-11); }
+  50% { cursor: var(--dot-12); }
+  62.5% { cursor: var(--dot-13); }
+  75% { cursor: var(--dot-14); }
+  87.5% { cursor: var(--dot-15); }
+  100% { cursor: var(--dot-16); }
+}
+@keyframes dotShrink {
+  0% { cursor: var(--dot-16); }
+  12.5% { cursor: var(--dot-15); }
+  25% { cursor: var(--dot-14); }
+  37.5% { cursor: var(--dot-13); }
+  50% { cursor: var(--dot-12); }
+  62.5% { cursor: var(--dot-11); }
+  75% { cursor: var(--dot-10); }
+  87.5% { cursor: var(--dot-9); }
+  100% { cursor: var(--dot-8); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .desktopCursor { transition-duration: 0ms; }
+  .arCanvas[data-desktop-cursor="hot"], .arCanvas[data-desktop-cursor="cold"] { animation: none; }
 }
 
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {

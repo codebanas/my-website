@@ -183,4 +183,10 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ### Adaptive desktop rendering for lower-end computers (CG, 2026-12-27)
 - [x] Desktop adaptive 3/4/6/8-shell rendering and internal resolution budget, starting conservatively; never remove fur or skip action updates. Low-memory/few-core devices start at economy with no MSAA. Hysteresis, background-tab guard, unchanged CSS framing/hit testing and mobile rendering.
 - [x] Simulated frame-time transitions and decoded real rig checks: all budget levels, gradient retention, shared skeleton/morphs, walk/jump/sit/fall/recovery with economy fur, unchanged mobile 4 shells; previous regressions and JSX parse.
-- [ ] Actual lower-end browser FPS and appearance acceptance pending; production deployment authorized.
+- [ ] Actual lower-end browser FPS and appearance acceptance pending; production READY.
+
+### Native white desktop cursor, no stage outline, sensitive scrolling (CG, 2026-12-27)
+- [x] Replace DOM-following Difference/blue cursor with centered native white 8–16px images and 160ms stepped size animation. Exact posed hover stays in render loop; click remains exact. Remove focus outline only on canvas, keep keyboard focus.
+- [x] Lower wheel threshold from 24 to 4 normalized pixels; remove wheel-only gait lead, use .33s advancing/.28s settling and .10s entry blend; accept scroll in quiet gaps between idle actions but not active routines. Preserve front-only/other-action guards and no buffered motion.
+- [x] Decoded rig tests for cursor/scroll, quicker first movement and settle, seamless transition, WASD, idle/fall/mobile and render-tier regressions; JSX passed.
+- [ ] Actual browser cursor animation and outline visual acceptance and lower-end FPS pending; production deployment authorized.

@@ -48,7 +48,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
   const idleCameraPosition=new Vector3(),idleCameraQ=new Quaternion(),sampleCameraPosition=new Vector3(),sampleCameraQ=new Quaternion();
   let yaw=0,pitch=0,eyeX=0,eyeY=0,blinkStart=-100,nextBlink=2+random()*2,lookAt=0,idleX=0,idleY=0,applied=false;
   const emit=()=>onState({state,animation:activeName,placed});
-  function setState(s){if(s!==state&&(s==="walking"||state==="walking"))transition.mark(s==="walking"&&keyboardWalking&&!scrollWalking ? .075 : undefined);state=s;emit();}
+  function setState(s){if(s!==state&&(s==="walking"||state==="walking"))transition.mark(s==="walking"&&keyboardWalking ? (scrollWalking?.10:.075) : undefined);state=s;emit();}
   function restoreHead(){
     if(applied&&1-Math.abs(head.quaternion.dot(written))<1e-10)head.quaternion.copy(base);
     applied=false;
@@ -117,7 +117,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
   function pointerActivity(){if(!idleRoutine)noteActivity();if(!scrollWalking)pointerSuspended=false;}
   function setPointerAim(aim){pointerAim=aim;}
   function canScrollStep(camera){
-    if(!desktopOrbitRecovery||!placed||!camera||state!=="idle"||idleRoutine||idleCycle||poke.active||keyboardWalkTarget||keyboardMoveHeld||keyboardFallHeld||manualHead?.isSelected?.()||Math.abs(wrap(heading.rotation.y-initialHeading))>=rad(6))return false;
+    if(!desktopOrbitRecovery||!placed||!camera||state!=="idle"||idleRoutine||poke.active||keyboardWalkTarget||keyboardMoveHeld||keyboardFallHeld||manualHead?.isSelected?.()||Math.abs(wrap(heading.rotation.y-initialHeading))>=rad(6))return false;
     camera.getWorldPosition(sampleCameraPosition);head.getWorldPosition(headPos);heading.getWorldQuaternion(headingQ).invert();dir.copy(sampleCameraPosition).sub(headPos).applyQuaternion(headingQ);
     return Math.abs(Math.atan2(dir.x,dir.z))<rad(30)&&Math.abs(Math.atan2(dir.y,Math.hypot(dir.x,dir.z)))<rad(45);
   }

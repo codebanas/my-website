@@ -8,7 +8,17 @@ assert.deepEqual(desktopCursorState({ready:false,overCanvas:true,region:"head"})
 assert.deepEqual(desktopCursorState({ready:true,overCanvas:true,region:"head"}),{visible:true,hot:true});
 assert.deepEqual(desktopCursorState({ready:true,overCanvas:true,region:null}),{visible:true,hot:false});
 assert.deepEqual(desktopCursorState({ready:true,overCanvas:false,region:"head"}),{visible:false,hot:false});
-const css=fs.readFileSync(new URL("../ar.module.css",import.meta.url),"utf8");assert.match(css,/width: 8px;\s*height: 8px;\s*border-radius: 50%/);assert.match(css,/mix-blend-mode: difference/);assert.match(css,/transition: transform 200ms[^;]*background-color 200ms/);assert.match(css,/scale\(2\);\s*background-color: var\(--brand-blue\)/);assert.match(css,/pointer-events: none/);
+const css=fs.readFileSync(new URL("../ar.module.css",import.meta.url),"utf8");
+for(let size=8;size<=16;size++){assert.match(css,new RegExp("--dot-"+size+": url"));assert.ok(css.includes("r=%27"+size/2+"%27 fill=%27%23fff%27"));}
+assert.match(css,/\.arCanvas:focus, \.arCanvas:focus-visible \{ outline: none; \}/);
+assert.match(css,/dotGrow 160ms/);assert.match(css,/dotShrink 160ms/);
+assert.doesNotMatch(css,/mix-blend-mode|--brand-blue/);
+const harness=fs.readFileSync(new URL("../ar-harness.js",import.meta.url),"utf8");
+assert.doesNotMatch(harness,/desktopCursorRef|style\.cursor|dot\.style/);
+const move=harness.slice(harness.indexOf("function handleDesktopPointerMove"),harness.indexOf("function handleDesktopPointerEnd"));
+assert.doesNotMatch(move,/refreshDesktopCursor|getRobotRegionAt/);
+assert.match(harness,/if\(desktop\)refreshDesktopCursor\(now\)/);
+console.log("PASS native white 8–16px cursor with centered hotspot, no JS position or canvas outline");
 
 const rect={left:24,top:16,width:960,height:600},camera=createDesktopInteractionCamera(),raycaster=new T.Raycaster();
 fitDesktopPreviewCamera(camera,rect.width,rect.height,100);

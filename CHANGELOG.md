@@ -380,3 +380,9 @@ Each entry records:
 - **Affected Files:** `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`, `rebuild/app/ar/ar-desktop-quality.mjs`, `rebuild/app/ar/ar-desktop-preview.mjs`, `rebuild/app/ar/ar-appearance.mjs`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/tests/desktop-quality.test.mjs`
 - **Commit Reference:** Based on 7ec2471d8778ba910e5f0026b99195b7cd72401f.
 - **Summary:** Adaptive 3/4/6/8 visible fur shells with resolution budget and slow/fast frame hysteresis; start at 3 on limited hardware (no MSAA), 4 otherwise, increase as performance allows. Preserve full rig, gradient, fur length/density, action timings and input, framing, lighting, physical AR pipeline and mobile 4-shell appearance. Simulated tier policy and decoded rig regressions pass; device FPS and final visual checks pending.
+
+## 2026-12-27 — Native white cursor and sensitive scrolling
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`, `rebuild/app/ar/ar.module.css`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar-desktop-input.mjs`, `rebuild/app/ar/ar-walk-controller.mjs`, `rebuild/app/ar/ar-personality-controller.mjs`, `rebuild/app/ar/tests/desktop-pointer-target.test.mjs`, `rebuild/app/ar/tests/desktop-scroll-transition.test.mjs`
+- **Commit Reference:** Based on 617aff74727d26925a11a5d5f5cdb1bb795c9f50.
+- **Summary:** Native white cursor position independent of JS/WebGL, centered 8px and 16px assets, stepped 160ms growth/shrink, no blending/blue or canvas outline; preserve HUD native cursor and focus. Sensitive wheel input threshold 4px vs 24px, immediate wheel gait and quicker settle, preserved pose blend, front/action guards and mobile gait. Low-end adaptive fur remains. Automated rig and source checks; actual browser/device acceptance pending.

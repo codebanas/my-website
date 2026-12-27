@@ -120,7 +120,7 @@ export function createWalkController({model,heading,anchor,onStep=()=>{}}){
     for(const s of SIDES){const c=contact(feet[s]);offsets[s]=c.mean.clone();offsets[s].y=0;targets[s]=heading.localToWorld(c.mean.clone());targets[s].y=floor;}
     const center=offsets.L.clone().add(offsets.R).multiplyScalar(.5);
     for(const s of SIDES)offsets[s].sub(center);
-    run={feet,targets,offsets,center,floor,side:"L",step:null,lead:keyboardYaw!==null?0:.18,started:false,stop:false,direction:1,firstIntent:intent,fixedSteps,completedSteps:0,fixedYaw:heading.rotation.y,keyboardYaw,keyboardReleased:false,progressSteps:0,homeTarget,homeSettle:false,homeAlignedSteps:0};
+    run={feet,targets,offsets,center,floor,side:"L",step:null,lead:keyboardYaw!==null||fixedSteps?0:.18,started:false,stop:false,direction:1,firstIntent:intent,fixedSteps,completedSteps:0,fixedYaw:heading.rotation.y,keyboardYaw,keyboardReleased:false,progressSteps:0,homeTarget,homeSettle:false,homeAlignedSteps:0};
     return true;
   }
   function setIntent(value){intent=clamp(Number.isFinite(value)?value:0,-1,1);if(run&&Math.abs(intent)>.08)run.stop=false;}
@@ -192,7 +192,7 @@ export function createWalkController({model,heading,anchor,onStep=()=>{}}){
     mid.sub(r.center.clone().multiplyScalar(kScale).applyQuaternion(qYaw));mid.y=r.floor;
     if(homeFinal)mid.copy(r.homeTarget.position).setY(r.floor);
     r.step={side:s,stand:k,from:r.targets[s].clone(),to:end,anchorFrom:at,anchorTo:mid,yawFrom:currentYaw,yawTo:finalYaw,
-      t:0,duration:keyboard?(final?.28:Math.abs(dyaw)>.48?.22:.31):final?.42:homing&&Math.abs(dyaw)>.48?.29:lerp(.59,.36,amount),final,limitStop:limited,stride,sign,homeAligned,homeFinal};
+      t:0,duration:keyboard?(final?.28:Math.abs(dyaw)>.48?.22:.31):r.fixedSteps?(final?.28:.33):final?.42:homing&&Math.abs(dyaw)>.48?.29:lerp(.59,.36,amount),final,limitStop:limited,stride,sign,homeAligned,homeFinal};
     r.started=true;r.direction=sign;
   }
   function pose(r,step,t){

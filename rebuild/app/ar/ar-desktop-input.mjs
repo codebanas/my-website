@@ -46,7 +46,7 @@ export function createDesktopWheel(requestStep){
   if(!event.deltaY)return false;
   if(now-last>160||Math.sign(sum)!==Math.sign(event.deltaY))sum=0;
   last=now;sum+=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?160:1);
-  if(Math.abs(sum)<24)return false;
+  if(Math.abs(sum)<4)return false;
   const direction=sum<0?1:-1;sum=0;return requestStep(direction);
  }
  return {wheel,clear(){sum=0;last=0;}};
