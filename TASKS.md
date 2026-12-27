@@ -117,3 +117,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 - [x] Projection/corner coverage tests at seven screen sizes and manual zoom limits passed. Sampled actual decoded Jump_360, Front_Flip and Back_Flip mesh vertices at 30 Hz; all within the default frame including conservative fur allowance. JSX syntax passed.
 - [ ] Verify live desktop flips/jumps, no automatic zoom movement, and manual slider/reset. Manual enlargement may crop aerial poses; reset to 100% for full clearance. iPhone AR unchanged and still needs device verification.
 - User approved this update. AG: pull latest main before further work; do not reapply old installers.
+
+### Desktop drag camera orbit (CG, 2026-12-27)
+- [x] Local isolated change against main 9b461938ae24617b9e1eb71178c33c9739ab7624; desktop camera/gesture and regression tests only.
+- [x] Existing viewport/zoom and new orbit/floor/ray checks passed. Decoded-equivalent robot with exact upstream personality controller falls at the upper stop, recovers at the original front view, and turns when the camera circles it.
+- [ ] Browser drag/click/HUD interaction and physical iPhone XR8 regression need testing. User approved pushing this update (2026-12-27); production verification pending. AG: pull latest main before further work; do not reapply old installers.

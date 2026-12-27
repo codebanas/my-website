@@ -102,6 +102,7 @@ export default function ArHarness() {
   const robotModelRef = useRef(null);
   const tapBurstRef = useRef(null);
   const suppressClickUntilRef = useRef(0);
+  const desktopDragRef = useRef(null);
   const pinchRef = useRef(null);
   if (!pinchRef.current) pinchRef.current = createWalkPinch();
   const eyeMeshesRef = useRef({ left: null, right: null });
@@ -279,6 +280,7 @@ export default function ArHarness() {
   }
 
   function stopDesktopPreview() {
+    desktopDragRef.current=null;
     desktopSessionIdRef.current++;
     tapBurstRef.current?.cancel();pinchRef.current.cancel();
     appearanceRef.current?.dispose();appearanceRef.current=null;
@@ -293,6 +295,7 @@ export default function ArHarness() {
 
   async function startAr() {
     setErrorMsg("");
+    desktopDragRef.current=null;
     setMode("starting");
     const desktop = isDesktopPreviewViewport();
     setDesktopPreview(desktop);
@@ -763,6 +766,35 @@ export default function ArHarness() {
     }
   }
 
+  function handleDesktopPointerDown(event) {
+    if (!desktopSessionRef.current || !placedRef.current || event.pointerType === "touch" || event.button !== 0 || !event.isPrimary) return;
+    desktopDragRef.current = {id:event.pointerId, x:event.clientX, y:event.clientY, dragging:false};
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function handleDesktopPointerMove(event) {
+    const drag = desktopDragRef.current;
+    const studio = desktopSessionRef.current;
+    if (!studio || !drag || drag.id !== event.pointerId) return;
+    const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+    if (!drag.dragging && Math.hypot(dx,dy)<5) return;
+    if (!drag.dragging) {
+      drag.dragging=true;
+      tapBurstRef.current?.cancel();
+    }
+    drag.x=event.clientX;drag.y=event.clientY;
+    studio.orbit(dx,dy);
+    suppressClickUntilRef.current=performance.now()+450;
+  }
+
+  function handleDesktopPointerEnd(event) {
+    const drag=desktopDragRef.current;
+    if (!drag || drag.id!==event.pointerId) return;
+    desktopDragRef.current=null;
+    if (drag.dragging) suppressClickUntilRef.current=performance.now()+450;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+  }
+
   function handleCanvasClick(event) {
     if (mode !== "slam" || pinchRef.current.engaged || personalityRef.current?.isWalking || performance.now() < suppressClickUntilRef.current) return;
     const ctx = xrContextRef.current;
@@ -959,6 +991,7 @@ export default function ArHarness() {
     const bot = botRootRef.current;
     if (studio && bot && modelReady) {
       setPreviewZoom(DEFAULT_PREVIEW_ZOOM);
+      studio.resetOrbit();
       bot.position.set(0, 0, 0);
       bot.updateMatrixWorld(true);
       personalityRef.current?.placedAt?.(studio.trackingCamera);
@@ -975,6 +1008,11 @@ export default function ArHarness() {
         ref={canvasRef}
         className={styles.arCanvas}
         onClick={handleCanvasClick}
+        onPointerDown={handleDesktopPointerDown}
+        onPointerMove={handleDesktopPointerMove}
+        onPointerUp={handleDesktopPointerEnd}
+        onPointerCancel={handleDesktopPointerEnd}
+        onLostPointerCapture={handleDesktopPointerEnd}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
