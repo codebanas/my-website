@@ -1,5 +1,5 @@
-// Desktop-only keyboard intent. One hold triggers one three-step sequence,
-// independent of browser key-repeat. A short direction press only turns.
+// Desktop game-style movement: WASD begins directional walking, continued
+// while held. Key-repeat never restarts motion; releasing settles the gait.
 export const HOLD_SECONDS=.25;
 const DIR={KeyW:"back",KeyA:"left",KeyS:"front",KeyD:"right"};
 const CTRL=new Set(["ControlLeft","ControlRight"]);
@@ -11,14 +11,14 @@ export function createDesktopKeyboard(getController){
   if(!DIR[e.code]&&!CTRL.has(e.code)&&e.code!=="Space"&&e.code!=="KeyC")return false;
   e.preventDefault();if(e.repeat||held.has(e.code))return true;
   c.noteActivity();held.set(e.code,{elapsed:0,fired:false});
-  if(DIR[e.code]){latest=e.code;c.keyboardTurn(DIR[e.code]);}
+  if(DIR[e.code]){latest=e.code;c.keyboardMove(DIR[e.code]);}
   else if(e.code==="Space")c.request("Jump_360");
   else if(e.code==="KeyC")c.keyboardSit();
   return true;
  }
  function up(e){
   if(!held.has(e.code))return false;
-  held.delete(e.code);if(latest===e.code)latest=null;
+  held.delete(e.code);if(latest===e.code){latest=[...held.keys()].reverse().find(code=>DIR[code])??null;getController()?.keyboardMove(latest?DIR[latest]:null);}
   if(CTRL.has(e.code)&&![...CTRL].some(code=>held.has(code))&&fallHeld){fallHeld=false;getController()?.keyboardFall(false);}
   return true;
  }
@@ -29,11 +29,25 @@ export function createDesktopKeyboard(getController){
    entry.elapsed+=dt;
    if(!entry.fired&&entry.elapsed>=HOLD_SECONDS){
     entry.fired=true;
-    if(code===latest&&DIR[code])c.keyboardWalk(DIR[code]);
-    else if(CTRL.has(code)&&!fallHeld){fallHeld=true;c.keyboardFall(true);}
+    if(CTRL.has(code)&&!fallHeld){fallHeld=true;c.keyboardFall(true);}
    }
   }
  }
- function clear(){held.clear();latest=null;if(fallHeld)getController()?.keyboardFall(false);fallHeld=false;}
+ function clear(){if(latest)getController()?.keyboardMove(null);held.clear();latest=null;if(fallHeld)getController()?.keyboardFall(false);fallHeld=false;}
  return {down,up,update,clear};
+}
+
+// Accumulate high-resolution trackpad deltas into one intentional gesture.
+// No buffered movement while Vayn is busy; each new step requires a new pulse.
+export function createDesktopWheel(requestStep){
+ let sum=0,last=0;
+ function wheel(event,now){
+  if(event.ctrlKey||event.metaKey||event.shiftKey||Math.abs(event.deltaX)>Math.abs(event.deltaY))return false;
+  if(!event.deltaY)return false;
+  if(now-last>160||Math.sign(sum)!==Math.sign(event.deltaY))sum=0;
+  last=now;sum+=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?160:1);
+  if(Math.abs(sum)<24)return false;
+  const direction=sum<0?1:-1;sum=0;return requestStep(direction);
+ }
+ return {wheel,clear(){sum=0;last=0;}};
 }

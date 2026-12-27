@@ -152,4 +152,9 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ### Desktop Vayn keyboard and pointer head controls (CG, 2026-12-27)
 - [x] Implemented against 88eea30fa336df00e59fde76f048e17c5e0960d1 in isolated workspace; desktop keyboard, fixed-direction three-step locomotion, pointer-only head tracking; preserve XR8 and idle behavior.
 - [x] Decoded robot tests: taps rotate without translation; holds turn before walking, three footfalls with planted third step, all four directions, no repeat; sit/stand, jump, held fall/release recovery, front-only head, keyboard input guards. Existing desktop and idle tests and JSX syntax pass.
-- [ ] Actual rendered browser input/visual and physical device tests pending; automatic Vercel publication authorized.
+- [ ] Actual rendered browser input/visual and physical device tests pending; production READY with codebanas.com alias.
+
+### Desktop scroll steps, game-style WASD and shared seamless pose transitions (CG, 2026-12-27)
+- [x] Isolated against 7208f6ae16653a69962ce068ffcad6cdf1595d90; desktop wheel input, continuous WASD gait replacing tap-turn/three-step behavior, shared rig transitions, no asset changes.
+- [x] Decoded rig: scroll direction, timing/guards, head neutral and resume, busy/side/back rejection, exact step/closing gait; last visible bone world pose equals transition first frame for scroll/sit/stand/jump/interrupted fall and both 90° turn commits. Updated keyboard tests verify tap-to-walk, directional steering, continuous hold, release/settle and existing other keys; cursor, framing, orbit, fall, click and seven idle tests pass. JSX syntax passed.
+- [ ] Actual rendered desktop/mobile transition quality and device input acceptance pending; automatic Vercel publication authorized.

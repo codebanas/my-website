@@ -1,5 +1,6 @@
 import { AnimationMixer, LoopOnce, LoopRepeat, Quaternion, Vector3, Euler, MathUtils, Box3 } from "three";
 
+import {createPoseTransition} from "./ar-pose-transition.mjs";
 import { createWalkController } from "./ar-walk-controller.mjs";
 import { createLimbPokeLayer } from "./ar-limb-poke.mjs";
 import {createIdleGestureClips,IDLE_CHOICES,IDLE_INITIAL_DELAY,IDLE_REPEAT_DELAY} from "./ar-idle-gestures.mjs";
@@ -30,7 +31,8 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
   const walk=createWalkController({model,heading,anchor});
   let walkPending=null,walkBlocked=false;
   let keyboardFacing=false,keyboardWalkTarget=null,keyboardWalking=false,keyboardFallHeld=false,keyboardFallActive=false;
-  let pointerAim=null;
+  let pointerAim=null,scrollWalking=false,pointerSuspended=false;
+  const transition=createPoseTransition(model);
   const pokeDir=new Vector3(),pokeQ=new Quaternion();
   const eyes=[left,right].map(node=>({node,position:node.position.clone(),scale:node.scale.clone()}));
   const headBounds=new Box3(), floorQ=new Quaternion(), identity=new Quaternion();
@@ -45,15 +47,15 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
   const idleCameraPosition=new Vector3(),idleCameraQ=new Quaternion(),sampleCameraPosition=new Vector3(),sampleCameraQ=new Quaternion();
   let yaw=0,pitch=0,eyeX=0,eyeY=0,blinkStart=-100,nextBlink=2+random()*2,lookAt=0,idleX=0,idleY=0,applied=false;
   const emit=()=>onState({state,animation:activeName,placed});
-  function setState(s){state=s;emit();}
+  function setState(s){if(s!==state&&(s==="walking"||state==="walking"))transition.mark();state=s;emit();}
   function restoreHead(){
     if(applied&&1-Math.abs(head.quaternion.dot(written))<1e-10)head.quaternion.copy(base);
     applied=false;
   }
   function resetEyes(){for(const e of eyes){e.node.position.copy(e.position);e.node.scale.copy(e.scale);}}
-  function stopAction(){poke.cancel();restoreHead();manualHead?.beforeMixer?.();mixer.stopAllAction();active=null;activeName=null;completed=false;}
+  function stopAction(){transition.restore();poke.cancel();restoreHead();manualHead?.beforeMixer?.();mixer.stopAllAction();active=null;activeName=null;completed=false;}
   function start(name,next){
-    stopAction();
+    transition.mark();stopAction();
     const action=mixer.clipAction(map.get(name));action.reset();
     const loops=name==="Dance"||name==="Idle_Soft";
     action.setLoop(loops?LoopRepeat:LoopOnce,loops?Infinity:1);
@@ -69,7 +71,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
   function beginTurn(target){
     targetHeading=target;
     const diff=wrap(target-heading.rotation.y);
-    if(Math.abs(diff)<rad(6)){stopAction();startIdle();return;}
+    if(Math.abs(diff)<rad(6)){if(state!=="idle")startIdle();return;}
     turnDelta=diff>=0?Math.PI/2:-Math.PI/2;
     start(turnDelta>0?"Turn_Right_Step":"Turn_Left_Step","turning");
   }
@@ -94,9 +96,16 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     if(!placed||!Object.hasOwn(TURN,name))return false;
     keyboardFacing=true;keyboardWalkTarget=null;return request(name);
   }
-  function keyboardWalk(name){
-    if(!placed||!Object.hasOwn(TURN,name))return false;
-    noteActivity();keyboardFacing=true;keyboardWalkTarget=name;return true;
+  function keyboardMove(name){
+    if(!placed)return false;
+    if(name===null){keyboardWalkTarget=null;if(keyboardWalking&&!scrollWalking)walk.setKeyboardDirection(null);return true;}
+    if(!Object.hasOwn(TURN,name))return false;
+    noteActivity();keyboardFacing=true;
+    if(keyboardWalking&&!scrollWalking&&walk.setKeyboardDirection(initialHeading+TURN[name]))return true;
+    keyboardWalkTarget=name;
+    if(state==="seated")request("Stand_Up");
+    else if(state==="performing"&&activeName==="Dance")startIdle();
+    updateKeyboard();return true;
   }
   function keyboardSit(){return request(state==="seated"?"Stand_Up":"Sit");}
   function keyboardFall(held){
@@ -104,14 +113,25 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     keyboardWalkTarget=null;keyboardFallActive=true;request("Fall_Back");
   }
   function cameraDrag(){keyboardFacing=false;noteActivity();}
-  function pointerActivity(){if(!idleRoutine)noteActivity();}
+  function pointerActivity(){if(!idleRoutine)noteActivity();if(!scrollWalking)pointerSuspended=false;}
   function setPointerAim(aim){pointerAim=aim;}
+  function canScrollStep(camera){
+    if(!desktopOrbitRecovery||!placed||!camera||state!=="idle"||idleRoutine||idleCycle||poke.active||keyboardWalkTarget||keyboardFallHeld||manualHead?.isSelected?.()||Math.abs(wrap(heading.rotation.y-initialHeading))>=rad(6))return false;
+    camera.getWorldPosition(sampleCameraPosition);head.getWorldPosition(headPos);heading.getWorldQuaternion(headingQ).invert();dir.copy(sampleCameraPosition).sub(headPos).applyQuaternion(headingQ);
+    return Math.abs(Math.atan2(dir.x,dir.z))<rad(30)&&Math.abs(Math.atan2(dir.y,Math.hypot(dir.x,dir.z)))<rad(45);
+  }
+  function requestScrollStep(direction,camera){
+    if(!canScrollStep(camera)||!direction)return false;
+    noteActivity();pointerSuspended=true;pointerAim=null;scrollWalking=true;keyboardWalking=true;
+    walk.setIntent(Math.sign(direction)*.72);
+    if(!walk.start({fixedSteps:2})){scrollWalking=keyboardWalking=false;return false;}
+    overheadDwell=turnDwell=0;manualUntil=clock+1;setState("walking");return true;
+  }
   function updateKeyboard(){
     if(!keyboardWalkTarget||state!=="idle"||poke.active||keyboardFallHeld)return;
     const target=initialHeading+TURN[keyboardWalkTarget];
-    if(Math.abs(wrap(target-heading.rotation.y))>rad(6)){beginTurn(target);return;}
     keyboardWalkTarget=null;walk.setIntent(1);
-    if(walk.start({fixedSteps:3})){keyboardWalking=true;setState("walking");}
+    if(walk.start({keyboardYaw:target})){keyboardWalking=true;setState("walking");}
   }
   function chooseIdle(){
     const choices=IDLE_CHOICES.filter(name=>name!==lastIdle);
@@ -203,7 +223,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     startIdle();
   }
   function reset(){
-    walk.reset();walkPending=null;walkBlocked=false;keyboardFacing=false;keyboardWalkTarget=null;keyboardWalking=false;keyboardFallHeld=false;keyboardFallActive=false;pointerAim=null;stopAction();resetEyes();heading.rotation.y=0;
+    transition.reset();walk.reset();walkPending=null;walkBlocked=false;keyboardFacing=false;keyboardWalkTarget=null;keyboardWalking=false;keyboardFallHeld=false;keyboardFallActive=false;pointerAim=null;scrollWalking=false;pointerSuspended=false;stopAction();resetEyes();heading.rotation.y=0;
     placed=false;pending=null;clock=0;manualUntil=0;overheadDwell=turnDwell=recoverDwell=0;
     desktopOverheadArmed=true;desktopOverheadFall=false;
     idleQuiet=0;idleCycle=false;idleRoutine=null;lastIdle=null;
@@ -252,14 +272,15 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     // lying use CAMERA head motion only if manual head control isn't selected.
     const limbLook=poke.look;
     const manual=!!manualHead?.isSelected?.()&&!limbLook&&state!=="walking";
-    const aimMouse=desktopOrbitRecovery&&state==="idle"&&!idleRoutine&&!idleCycle&&!poke.active&&!manual&&pointerAim&&Math.abs(wrap(heading.rotation.y-initialHeading))<rad(6);
-    const trackHead=(state==="idle"||state==="lying"||state==="seated"||state==="walking")&&!manual&&(!desktopOrbitRecovery||state!=="idle"||limbLook);
+    const desktopQuietHead=desktopOrbitRecovery&&state==="idle"&&!idleRoutine&&!idleCycle&&!poke.active&&!manual;
+    const aimMouse=desktopQuietHead&&!pointerSuspended&&pointerAim&&Math.abs(wrap(heading.rotation.y-initialHeading))<rad(6);
+    const trackHead=(state==="idle"||state==="lying"||state==="seated"||state==="walking")&&!manual&&(!desktopOrbitRecovery||state!=="idle"||limbLook)&&!scrollWalking;
     const allowManual=manual&&(state==="idle"||state==="seated");
     if(allowManual)manualHead.afterMixer?.(dt);
-    if(aimMouse){
+    if(desktopQuietHead){
       heading.getWorldQuaternion(headingQ).invert();head.getWorldPosition(headPos);dir.copy(camPos).sub(headPos).applyQuaternion(headingQ);
       const front=Math.abs(Math.atan2(dir.x,dir.z))<rad(30);
-      base.copy(head.quaternion);yaw=approach(yaw,front?clamp(pointerAim.x,-1,1)*rad(19):0,dt,9);pitch=approach(pitch,front?clamp(pointerAim.y,-1,1)*rad(14):0,dt,9);
+      base.copy(head.quaternion);yaw=approach(yaw,front&&aimMouse?clamp(pointerAim.x,-1,1)*rad(19):0,dt,9);pitch=approach(pitch,front&&aimMouse?clamp(pointerAim.y,-1,1)*rad(14):0,dt,9);
       q.setFromEuler(euler.set(pitch,yaw,0));if(q.angleTo(identity)>rad(20))q.slerp(identity,1-rad(20)/q.angleTo(identity));
       head.quaternion.copy(base).multiply(q).normalize();written.copy(head.quaternion);applied=true;head.updateMatrixWorld(true);
     }else if(trackHead){
@@ -325,7 +346,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
   function update(dt,camera){
     if(!placed||!camera)return;
     dt=clamp(Number.isFinite(dt)?dt:0,0,.05);clock+=dt;
-    walk.restore();poke.restore();restoreHead();manualHead?.beforeMixer?.();
+    transition.restore();walk.restore();poke.restore();restoreHead();manualHead?.beforeMixer?.();
     mixer.update(dt);
     if(completed){
       completed=false;
@@ -360,14 +381,15 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
       if(!walk.active){
         // Return the mixer to its undisturbed Idle_Soft stance and treat the
         // latest camera-facing heading as Front for existing turn controls.
-        walkBlocked=Math.abs(walk.intent)>.08;walk.restore();if(!keyboardWalking)initialHeading=heading.rotation.y;keyboardWalking=false;manualUntil=clock+1;
+        walkBlocked=Math.abs(walk.intent)>.08;walk.restore();if(!keyboardWalking)initialHeading=heading.rotation.y;keyboardWalking=false;scrollWalking=false;manualUntil=clock+1;
         setState("idle");
         if(walkPending){const n=walkPending;walkPending=null;request(n);}
       }
     }else poke.advance(dt);
     model.updateWorldMatrix(true,true);gaze(camera,dt);
     updateIdle(dt,camera);
+    transition.apply(dt);
   }
   function dispose(){reset();mixer.removeEventListener("finished",onFinished);}
-  return {request,requestPoke,setWalkIntent,noteActivity,keyboardTurn,keyboardWalk,keyboardSit,keyboardFall,cameraDrag,pointerActivity,setPointerAim,placedAt,update,reset,dispose,get isWalking(){return state==="walking";},get isPoking(){return poke.active;},get state(){return state;},get activeName(){return activeName;}};
+  return {request,requestPoke,setWalkIntent,noteActivity,keyboardTurn,keyboardMove,keyboardSit,keyboardFall,cameraDrag,pointerActivity,setPointerAim,canScrollStep,requestScrollStep,placedAt,update,reset,dispose,get isWalking(){return state==="walking";},get isPoking(){return poke.active;},get state(){return state;},get activeName(){return activeName;}};
 }

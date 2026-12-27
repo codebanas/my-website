@@ -8,7 +8,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import styles from "./ar.module.css";
 import { ArHeadControls, useArHeadControls } from "./ar-head-controls";
 import { createPersonalityController } from "./ar-personality-controller.mjs";
-import { createDesktopKeyboard } from "./ar-desktop-input.mjs";
+import { createDesktopKeyboard, createDesktopWheel } from "./ar-desktop-input.mjs";
 import { spreadSeatedArm } from "./ar-idle-gestures.mjs";
 import { createTapBurst } from "./ar-limb-poke.mjs";
 import { pickRobotRegion, desktopCursorStyle } from "./ar-pointer-target.mjs";
@@ -112,6 +112,8 @@ export default function ArHarness() {
   const desktopHeadProjectionRef = useRef(new THREE.Vector3());
   const keyboardRef = useRef(null);
   if (!keyboardRef.current) keyboardRef.current=createDesktopKeyboard(()=>desktopSessionRef.current&&placedRef.current?personalityRef.current:null);
+  const wheelRef = useRef(null);
+  if(!wheelRef.current)wheelRef.current=createDesktopWheel(direction=>personalityRef.current?.requestScrollStep(direction,xrContextRef.current?.trackingCamera)??false);
   const pinchRef = useRef(null);
   if (!pinchRef.current) pinchRef.current = createWalkPinch();
   const eyeMeshesRef = useRef({ left: null, right: null });
@@ -181,12 +183,19 @@ export default function ArHarness() {
   headSelectedRef.current = headControls.selected;
 
   useEffect(()=>{
-    const keyboard=keyboardRef.current;
+    const keyboard=keyboardRef.current,canvas=canvasRef.current,wheel=wheelRef.current;
+    const onWheel=e=>{
+      if(!desktopSessionRef.current||!placedRef.current||e.ctrlKey||e.metaKey||e.shiftKey)return;
+      const controller=personalityRef.current;
+      if(desktopDragRef.current||!controller?.canScrollStep(xrContextRef.current?.trackingCamera)){wheel.clear();return;}
+      if(Math.abs(e.deltaY)>=Math.abs(e.deltaX)){e.preventDefault();wheel.wheel(e,performance.now());}
+    };
+    canvas?.addEventListener("wheel",onWheel,{passive:false});
     const down=e=>keyboard.down(e),up=e=>keyboard.up(e),clear=()=>keyboard.clear();
     const visibility=()=>{if(document.hidden)clear();};
     window.addEventListener("keydown",down);window.addEventListener("keyup",up);window.addEventListener("blur",clear);
     document.addEventListener("visibilitychange",visibility);
-    return ()=>{clear();window.removeEventListener("keydown",down);window.removeEventListener("keyup",up);window.removeEventListener("blur",clear);document.removeEventListener("visibilitychange",visibility);};
+    return ()=>{clear();wheel.clear();canvas?.removeEventListener("wheel",onWheel);window.removeEventListener("keydown",down);window.removeEventListener("keyup",up);window.removeEventListener("blur",clear);document.removeEventListener("visibilitychange",visibility);};
   },[]);
 
   function playAnimation(name) {
@@ -296,7 +305,7 @@ export default function ArHarness() {
   }
 
   function stopDesktopPreview() {
-    keyboardRef.current.clear();desktopPointerAimRef.current=null;
+    keyboardRef.current.clear();wheelRef.current.clear();desktopPointerAimRef.current=null;
     desktopDragRef.current=null;
     desktopHoverRef.current=null;
     if(canvasRef.current)canvasRef.current.style.cursor="";
@@ -313,7 +322,7 @@ export default function ArHarness() {
   }
 
   async function startAr() {
-    keyboardRef.current.clear();desktopPointerAimRef.current=null;
+    keyboardRef.current.clear();wheelRef.current.clear();desktopPointerAimRef.current=null;
     setErrorMsg("");
     tapBurstRef.current?.cancel();tapBurstRef.current=null;
     desktopDragRef.current=null;
@@ -1044,7 +1053,7 @@ export default function ArHarness() {
   }
 
   function resetPlacement() {
-    keyboardRef.current.clear();desktopPointerAimRef.current=null;
+    keyboardRef.current.clear();wheelRef.current.clear();desktopPointerAimRef.current=null;
     tapBurstRef.current?.cancel();
     pinchRef.current.cancel();
     facingIdxRef.current = 0;
