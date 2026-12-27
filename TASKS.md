@@ -147,4 +147,9 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ### Vayn random idle personality (CG, 2026-12-27)
 - [x] Isolated against f42a8bd7b1fd1a3d21dac8445c17113187feb76b; new original rig animation clips and shared idle scheduling, wider seated support.
 - [x] Decoded robot tests: all seven choices start after 15 seconds, 5-second pause after each whole routine, sit/stand completion, user/camera activity reset, wave/yoga hand positioning and wider seated hand separation with unchanged height. Existing desktop regressions passed.
-- [ ] Actual rendered desktop/mobile visual acceptance pending. Robert has authorized automatic production publication after tests.
+- [ ] Actual rendered desktop/mobile visual acceptance pending; production READY with codebanas.com alias.
+
+### Desktop Vayn keyboard and pointer head controls (CG, 2026-12-27)
+- [x] Implemented against 88eea30fa336df00e59fde76f048e17c5e0960d1 in isolated workspace; desktop keyboard, fixed-direction three-step locomotion, pointer-only head tracking; preserve XR8 and idle behavior.
+- [x] Decoded robot tests: taps rotate without translation; holds turn before walking, three footfalls with planted third step, all four directions, no repeat; sit/stand, jump, held fall/release recovery, front-only head, keyboard input guards. Existing desktop and idle tests and JSX syntax pass.
+- [ ] Actual rendered browser input/visual and physical device tests pending; automatic Vercel publication authorized.

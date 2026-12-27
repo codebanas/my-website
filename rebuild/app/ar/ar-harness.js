@@ -8,6 +8,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import styles from "./ar.module.css";
 import { ArHeadControls, useArHeadControls } from "./ar-head-controls";
 import { createPersonalityController } from "./ar-personality-controller.mjs";
+import { createDesktopKeyboard } from "./ar-desktop-input.mjs";
 import { spreadSeatedArm } from "./ar-idle-gestures.mjs";
 import { createTapBurst } from "./ar-limb-poke.mjs";
 import { pickRobotRegion, desktopCursorStyle } from "./ar-pointer-target.mjs";
@@ -107,6 +108,10 @@ export default function ArHarness() {
   const desktopDragRef = useRef(null);
   const desktopHoverRef = useRef(null);
   const desktopHoverSampleRef = useRef(-Infinity);
+  const desktopPointerAimRef = useRef(null);
+  const desktopHeadProjectionRef = useRef(new THREE.Vector3());
+  const keyboardRef = useRef(null);
+  if (!keyboardRef.current) keyboardRef.current=createDesktopKeyboard(()=>desktopSessionRef.current&&placedRef.current?personalityRef.current:null);
   const pinchRef = useRef(null);
   if (!pinchRef.current) pinchRef.current = createWalkPinch();
   const eyeMeshesRef = useRef({ left: null, right: null });
@@ -174,6 +179,15 @@ export default function ArHarness() {
   }, []);
 
   headSelectedRef.current = headControls.selected;
+
+  useEffect(()=>{
+    const keyboard=keyboardRef.current;
+    const down=e=>keyboard.down(e),up=e=>keyboard.up(e),clear=()=>keyboard.clear();
+    const visibility=()=>{if(document.hidden)clear();};
+    window.addEventListener("keydown",down);window.addEventListener("keyup",up);window.addEventListener("blur",clear);
+    document.addEventListener("visibilitychange",visibility);
+    return ()=>{clear();window.removeEventListener("keydown",down);window.removeEventListener("keyup",up);window.removeEventListener("blur",clear);document.removeEventListener("visibilitychange",visibility);};
+  },[]);
 
   function playAnimation(name) {
     tapBurstRef.current?.cancel();
@@ -282,6 +296,7 @@ export default function ArHarness() {
   }
 
   function stopDesktopPreview() {
+    keyboardRef.current.clear();desktopPointerAimRef.current=null;
     desktopDragRef.current=null;
     desktopHoverRef.current=null;
     if(canvasRef.current)canvasRef.current.style.cursor="";
@@ -298,6 +313,7 @@ export default function ArHarness() {
   }
 
   async function startAr() {
+    keyboardRef.current.clear();desktopPointerAimRef.current=null;
     setErrorMsg("");
     tapBurstRef.current?.cancel();tapBurstRef.current=null;
     desktopDragRef.current=null;
@@ -557,7 +573,18 @@ export default function ArHarness() {
           }
 
           if (placedRef.current && personalityRef.current) {
-            personalityRef.current.setWalkIntent(pinchRef.current.sample(now));
+            if(desktop){
+              keyboardRef.current.update(dt);
+              const mouse=desktopPointerAimRef.current;
+              const head=closeHeadBoneRef.current,canvas=canvasRef.current;
+              let aim=null;
+              if(mouse&&head&&canvas&&!desktopDragRef.current&&document.elementFromPoint(mouse.x,mouse.y)===canvas){
+                const rect=canvas.getBoundingClientRect();
+                head.getWorldPosition(desktopHeadProjectionRef.current).project(ctx.camera);
+                aim={x:(mouse.x-rect.left-(desktopHeadProjectionRef.current.x+1)*rect.width/2)/(rect.width*.35),y:(mouse.y-rect.top-(1-desktopHeadProjectionRef.current.y)*rect.height/2)/(rect.height*.35)};
+              }
+              personalityRef.current.setPointerAim(aim);
+            }else personalityRef.current.setWalkIntent(pinchRef.current.sample(now));
             personalityRef.current.update(dt, ctx.trackingCamera);
 
             // Spread arms slightly outward while sitting so they stay clearly visible from the front
@@ -795,10 +822,12 @@ export default function ArHarness() {
       // refresh even for a stationary pointer as Vayn moves beneath it.
       if(!force&&now-desktopHoverSampleRef.current<80)return;
       desktopHoverSampleRef.current=now;
+      desktopPointerAimRef.current=null;
       if(document.elementFromPoint(hover.x,hover.y)===canvas){
         region=getRobotRegionAt(canvas,hover.x,hover.y);
+        if(!region)desktopPointerAimRef.current={...hover};
       }
-    }
+    }else desktopPointerAimRef.current=null;
     const cursor=desktopCursorStyle({ready,dragging,region});
     if(canvas.style.cursor!==cursor)canvas.style.cursor=cursor;
   }
@@ -818,6 +847,7 @@ export default function ArHarness() {
     if (!desktopSessionRef.current || !placedRef.current || event.pointerType === "touch" || event.button !== 0 || !event.isPrimary) return;
     // A new real desktop press is not the synthetic click ending a prior drag.
     suppressClickUntilRef.current=0;
+    event.currentTarget.focus({preventScroll:true});
     desktopDragRef.current = {id:event.pointerId, x:event.clientX, y:event.clientY, dragging:false};
     event.currentTarget.setPointerCapture(event.pointerId);
   }
@@ -828,6 +858,7 @@ export default function ArHarness() {
     if(!studio||event.pointerType==="touch")return;
     desktopHoverRef.current={x:event.clientX,y:event.clientY};
     if (!drag || drag.id !== event.pointerId) {
+      personalityRef.current?.pointerActivity();
       refreshDesktopCursor(performance.now());
       return;
     }
@@ -839,7 +870,7 @@ export default function ArHarness() {
       refreshDesktopCursor(performance.now(),true);
     }
     drag.x=event.clientX;drag.y=event.clientY;
-    personalityRef.current?.noteActivity();
+    personalityRef.current?.cameraDrag();
     studio.orbit(dx,dy);
     suppressClickUntilRef.current=performance.now()+450;
   }
@@ -1013,6 +1044,7 @@ export default function ArHarness() {
   }
 
   function resetPlacement() {
+    keyboardRef.current.clear();desktopPointerAimRef.current=null;
     tapBurstRef.current?.cancel();
     pinchRef.current.cancel();
     facingIdxRef.current = 0;
@@ -1053,6 +1085,7 @@ export default function ArHarness() {
     <main className={styles.shell} onPointerDownCapture={()=>personalityRef.current?.noteActivity()} onKeyDownCapture={()=>personalityRef.current?.noteActivity()}>
       <canvas
         ref={canvasRef}
+        tabIndex={desktopPreview?0:undefined}
         className={styles.arCanvas}
         onClick={handleCanvasClick}
         onPointerDown={handleDesktopPointerDown}

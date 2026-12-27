@@ -40,7 +40,7 @@ export function createWalkPinch(){
   return {start,move,end,cancel,sample,get engaged(){return engaged;}};
 }
 
-export function createWalkController({model,heading,anchor}){
+export function createWalkController({model,heading,anchor,onStep=()=>{}}){
   let skin;const bones={};model.traverse(o=>{if(o.isBone)bones[o.name]=o;if(o.isSkinnedMesh&&o.name==="Body_Suit")skin=o;});
   const required=["Root","Spine","Chest",...SIDES.flatMap(s=>["Hip","UpperLeg","LowerLeg","UpperArm","ForeArm","Hand"].map(n=>n+"_"+s))];
   if(!skin||required.some(n=>!bones[n]))return {start:()=>false,setIntent(){},stop(){},restore(){},reset(){},update(){},get active(){return false;}};
@@ -113,14 +113,14 @@ export function createWalkController({model,heading,anchor}){
   }
   let run=null,intent=0,placement=null;
   function rememberPlacement(){placement=currentAnchor();}
-  function start(){
+  function start({fixedSteps=0}={}){
     if(run)return true;
     anchor.updateMatrixWorld(true);
     const floor=currentAnchor().y,feet={L:capture("L"),R:capture("R")},targets={},offsets={};
     for(const s of SIDES){const c=contact(feet[s]);offsets[s]=c.mean.clone();offsets[s].y=0;targets[s]=heading.localToWorld(c.mean.clone());targets[s].y=floor;}
     const center=offsets.L.clone().add(offsets.R).multiplyScalar(.5);
     for(const s of SIDES)offsets[s].sub(center);
-    run={feet,targets,offsets,center,floor,side:"L",step:null,lead:.18,started:false,stop:false,direction:1,firstIntent:intent};
+    run={feet,targets,offsets,center,floor,side:"L",step:null,lead:.18,started:false,stop:false,direction:1,firstIntent:intent,fixedSteps,completedSteps:0,fixedYaw:heading.rotation.y};
     return true;
   }
   function setIntent(value){intent=clamp(Number.isFinite(value)?value:0,-1,1);if(run&&Math.abs(intent)>.08)run.stop=false;}
@@ -136,8 +136,9 @@ export function createWalkController({model,heading,anchor}){
   }
   function plan(camera,r){
     const s=r.side,k=other(s),p=cameraPlan(camera,r);
+    if(r.fixedSteps){p.desired=r.fixedYaw;p.dir.set(Math.sin(r.fixedYaw),0,Math.cos(r.fixedYaw)).applyQuaternion(anchor.getWorldQuaternion(hq));}
     const command=!r.started&&!r.stop&&Math.abs(intent)<.08?r.firstIntent:intent;
-    const amount=Math.abs(command),closing=r.stop||amount<.08;
+    const amount=Math.abs(command),closing=r.stop||amount<.08||(r.fixedSteps>0&&r.completedSteps>=r.fixedSteps-1);
     if(closing&&!r.started){run=null;return;}
     const currentYaw=heading.rotation.y,dyaw=closing?0:wrap(p.desired-currentYaw);
     const yawDelta=clamp(dyaw,-.51,.51),newYaw=wrap(currentYaw+yawDelta);
@@ -146,7 +147,9 @@ export function createWalkController({model,heading,anchor}){
     // Deliberate tiny pivot steps first, so the body does not spin in place.
     let stride=!closing&&p.dir.lengthSq()>.5&&Math.abs(dyaw)<.48?(.20+.26*amount)*kScale:0;
     const minDist=Math.max(.20,kScale*1.4);
-    if(sign>0)stride=Math.min(stride,Math.max(0,p.distance-minDist));
+    if(r.fixedSteps){
+      if(placement){const far=at.clone().sub(placement);far.y=0;if(far.length()>.32&&far.dot(p.dir)>0)stride=0;}
+    }else if(sign>0)stride=Math.min(stride,Math.max(0,p.distance-minDist));
     else stride=Math.min(stride,Math.max(0,2.0-p.distance));
     if(placement){
       const far=at.clone().sub(placement);far.y=0;
@@ -209,8 +212,8 @@ export function createWalkController({model,heading,anchor}){
     if(!run||!r.step)return;
     const step=r.step;step.t=Math.min(step.duration,step.t+dt);pose(r,step,step.t/step.duration);
     if(step.t>=step.duration-1e-8){
-      r.targets[step.side].copy(step.to);r.side=other(step.side);r.step=null;
-      if(step.final&&(step.limitStop||Math.abs(intent)<.08)){run=null;}
+      r.targets[step.side].copy(step.to);r.side=other(step.side);r.step=null;r.completedSteps++;onStep({number:r.completedSteps,final:step.final});
+      if(step.final&&(r.fixedSteps||step.limitStop||Math.abs(intent)<.08)){run=null;if(r.fixedSteps)intent=0;}
     }
   }
   return {start,setIntent,stop,restore,reset,rememberPlacement,update,get active(){return !!run;},get intent(){return intent;}};
