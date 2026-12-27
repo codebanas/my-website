@@ -209,3 +209,7 @@
     transition: none;
   }
 }
+
+@media (prefers-color-scheme: light) {
+  .logo img, .menuIcon img, .menuToggle:is(:hover, :focus-visible) img { filter: brightness(0); }
+}

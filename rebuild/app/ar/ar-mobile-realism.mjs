@@ -66,7 +66,7 @@ export function createMobileRobotLook({scene,renderer,reflection=true,video=null
       side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,toneMapped:false});
     const o=new THREE.Mesh(geometry,mat);o.visible=false;o.renderOrder=1+i;scene.add(o);return o;
   });
-  let bound=null,anchor=null,feet=[],spine=null,head=null,eye=null,eyeBase=1.35;
+  let bound=null,anchor=null,feet=[],spine=null,head=null,eye=null,eyeBase=1.35,visor=null,appearance=null;
   const worldScale=new THREE.Vector3(),origin=new THREE.Vector3(),p=new THREE.Vector3(),q=new THREE.Vector3(),s=new THREE.Vector3();
   const tip=new THREE.Vector3(0,.29,0),z=new THREE.Vector3(),radial=new THREE.Vector3();
   const tint=new THREE.Color(1,1,1),targetTint=new THREE.Color(1,1,1);
@@ -82,10 +82,21 @@ export function createMobileRobotLook({scene,renderer,reflection=true,video=null
       const c=document.createElement("canvas");c.width=c.height=8;ctx=c.getContext("2d",{willReadFrequently:true});
     }
   }
+  function setTheme(next){
+    appearance=next;
+    const light=next.mode==="light";
+    if(visor)visor.color.set(next.background);
+    if(eye){eye.color.set(next.foreground);eye.emissive.set(next.foreground);eye.emissiveIntensity=light?0:eyeBase;}
+    // Studio only: real-world camera lighting and contact shadows remain unchanged.
+    if(!contactShadows){
+      targetHemi=light?.55:.85;targetKey=light?1.15:1.8;
+      scene.environmentIntensity=light?.65:1;
+    }
+  }
   function bind(model,placementAnchor){
     bound=model;anchor=placementAnchor;
     feet=["LowerLeg_L","LowerLeg_R"].map(n=>model.getObjectByName(n));
-    spine=model.getObjectByName("Spine");head=model.getObjectByName("Head");eye=null;
+    spine=model.getObjectByName("Spine");head=model.getObjectByName("Head");eye=null;visor=null;
     model.traverse(o=>{
       if(!o.isMesh)return;
       o.castShadow=false;o.receiveShadow=false;
@@ -113,11 +124,12 @@ export function createMobileRobotLook({scene,renderer,reflection=true,video=null
             vertexColors: mat.vertexColors,
           });
         } else if(mat.name==="Robot_VisorBlack"){
-          mat.envMapIntensity=0.06;
+          visor=mat;mat.envMapIntensity=0.06;
           mat.needsUpdate=true;
         } else if(mat.name==="Robot_EyeGlow"){eye=mat;eyeBase=mat.emissiveIntensity;}
       }
     });
+    if(appearance)setTheme(appearance);
   }
   function setLightEstimate({brightness,r=1,g=1,b=1}={}){
     if(!Number.isFinite(brightness))return;
@@ -155,7 +167,7 @@ export function createMobileRobotLook({scene,renderer,reflection=true,video=null
     const a=1-Math.exp(-2.8*dt);
     tint.lerp(targetTint,a);hemi.color.copy(hemiWarm).multiply(tint);key.color.copy(keyWarm).multiply(tint);
     hemi.intensity=mix(hemi.intensity,targetHemi,a);key.intensity=mix(key.intensity,targetKey,a);
-    if(eye)eye.emissiveIntensity=mix(eye.emissiveIntensity,eyeBase+clamp((.25-luma)*1.4,0,.3),a);
+    if(eye)eye.emissiveIntensity=mix(eye.emissiveIntensity,appearance?.mode==="light"?0:eyeBase+clamp((.25-luma)*1.4,0,.3),a);
     if(!contactShadows||!placed||!bound||!anchor){for(const b of blobs)b.visible=false;return;}
     // All positions come from existing evaluated bone matrices. No skinned-vertex traversal or Box3 per frame.
     anchor.getWorldPosition(origin);bound.getWorldScale(worldScale);
@@ -190,5 +202,5 @@ export function createMobileRobotLook({scene,renderer,reflection=true,video=null
     if(envTarget){if(scene.environment===envTarget.texture)scene.environment=oldEnvironment;envTarget.dispose();}
     bound=anchor=null;feet=[];head=spine=eye=video=null;ctx=null;
   }
-  return {bind,update,setLightEstimate,setVideo,dispose,lights:{hemi,key},shadows:blobs};
+  return {bind,update,setTheme,setLightEstimate,setVideo,dispose,lights:{hemi,key},shadows:blobs};
 }

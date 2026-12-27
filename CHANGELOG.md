@@ -391,3 +391,8 @@ Each entry records:
 - **Responsible AI:** ChatGPT
 - **Base commit:** bfee294ef7cbe0146fb97f831436990827c9ae4c
 - **Summary:** New desktop Appearance panel matching Figma node 6292:117 with current endpoint colors, exact swatches/icons, center 48px bottom, draft HSL lightness −15 to +15, live preview, save/cancel and swap. Preserve gradient geometry, appearance/quality and mobile panel. Uses site highlight and brand-blue tokens. Automated color/asset and existing AR regressions, visual browser acceptance pending.
+
+## 2026-12-27 — System-driven dark/light appearance
+- **Responsible AI:** ChatGPT
+- **Base commit:** c69fb39d60e17bad588301ac46231bcff3ea38d2
+- **Summary:** Shared neutral tokens follow device/browser appearance on every route; root CSS controls initial paint; JS subscribes for favicon, Vayn visor/eyes, studio and picker. Light-mode surface boundaries, neutral icon inversion, studio illumination reduced approximately 35%, camera lighting and contact shadows preserved. Existing gradient colors and accent palette remain unchanged. Removed global popup-only override while retaining editor lighting settings. Automated theme and AR regressions passed, actual browser/device visual acceptance pending.

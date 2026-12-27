@@ -1,11 +1,14 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { VAYN_PALETTE, setVaynColor, shadeColor, shadeTrack, swapVaynColors } from "./ar-color-picker.mjs";
+import { watchSystemAppearance } from "../system-appearance.mjs";
 import styles from "./ar-color-picker.module.css";
 
 const assets="/ar/color-picker";
 const icon=(name)=><img src={`${assets}/${name}.svg`} alt="" width="20" height="20" draggable={false}/>;
 export function ArColorPicker({value,onChange,onPreview,onClose}){
+  const [neutral,setNeutral]=useState("#fafafa");
+  useEffect(()=>watchSystemAppearance(({foreground})=>setNeutral(foreground.toLowerCase())),[]);
   const [editing,setEditing]=useState(null);
   const [base,setBase]=useState(value.colorA);
   const [offset,setOffset]=useState(0);
@@ -47,7 +50,7 @@ export function ArColorPicker({value,onChange,onPreview,onClose}){
       <div className={styles.colors}>
         {editing?<>
           <div ref={paletteRef} className={styles.palette} role="group" aria-label={editing==="colorA"?"Choose start color":"Choose end color"}>
-            {VAYN_PALETTE.map(hex=><button key={hex} type="button" className={styles.swatch} aria-pressed={base===hex} aria-label={`Select ${hex}`} title={hex} onClick={()=>pick(hex)}><span style={{backgroundColor:hex}}/></button>)}
+            {[neutral,...VAYN_PALETTE.slice(1)].map(hex=><button key={hex} type="button" className={styles.swatch} aria-pressed={base===hex} aria-label={`Select ${hex}`} title={hex} onClick={()=>pick(hex)}><span style={{backgroundColor:hex}}/></button>)}
           </div>
           <input ref={contrastRef} className={styles.contrast} type="range" min="-15" max="15" step="1" value={offset} aria-label="Color lightness" aria-valuetext={`${offset>0?"+":""}${offset} lightness, ${shadeColor(base,offset)}`} style={{background:shadeTrack(base)}} onChange={e=>adjust(Number(e.target.value))}/>
         </>:<div className={styles.activeColors} role="group" aria-label="Active colors">

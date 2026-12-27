@@ -407,7 +407,7 @@
 .appArtwork[data-tone="teal"] { --app-tile-base: #77D4C8; --app-tile-ink: #164740; }
 .appArtwork[data-tone="periwinkle"] { --app-tile-base: #A3BBF2; --app-tile-ink: #263B78; }
 .appArtwork[data-tone="amber"] { --app-tile-base: #E5B579; --app-tile-ink: #58391F; }
-.appArtwork[data-tone="white"] { --app-tile-base: var(--neutral-white); --app-tile-ink: var(--dark); }
+.appArtwork[data-tone="white"] { --app-tile-base: var(--theme-foreground); --app-tile-fill: var(--theme-foreground); --app-tile-ink: var(--theme-background); }
 .appArtwork svg { display: block; flex: none; width: 24px; height: 24px; }
 .appName {
   color: var(--color-text);
@@ -1255,8 +1255,8 @@
   inline-size: 20px;
   block-size: 20px;
   padding: 0;
-  /* Match the solid #F5F5F5 ink in the three CLI SVG assets. */
-  --inline-action-ink: #f5f5f5;
+  /* Match the current theme ink. */
+  --inline-action-ink: var(--color-text);
   border: 1px solid var(--inline-action-ink);
   border-radius: var(--radius-pill);
   background: transparent;
@@ -1270,7 +1270,7 @@
 .continueIconButton:enabled:active {
   background: var(--inline-action-ink);
   border-color: var(--inline-action-ink);
-  color: var(--color-dark-text);
+  color: var(--theme-background);
 }
 .continueIconButton:enabled:active img {
   filter: brightness(0);
@@ -1279,7 +1279,7 @@
   .continueIconButton:enabled:hover:not([data-activated="true"]) {
     background: var(--inline-action-ink);
     border-color: var(--inline-action-ink);
-    color: var(--color-dark-text);
+    color: var(--theme-background);
   }
   .continueIconButton:enabled:hover:not([data-activated="true"]) img {
     filter: brightness(0);
@@ -1406,11 +1406,11 @@
   background-color: var(--background-interactive-hover);
 }
 
-.aiModeIcon svg { color: var(--dark); }
+.aiModeIcon svg { color: var(--neutral-black); }
 
 .aiButton[aria-expanded="true"] .aiModeIcon {
   background: var(--color-feedback-accent);
-  color: var(--dark);
+  color: var(--neutral-black);
   font: var(--weight-regular) var(--font-size-20) / 1 var(--font-geist-sans);
 }
 
@@ -2068,7 +2068,7 @@
   gap: 2px;
   height: 20px;
   padding: 0 8px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1px solid color-mix(in srgb, var(--color-text) 28%, transparent);
   border-radius: var(--radius-pill);
   background: var(--highlight-neutral);
   color: var(--color-text);
@@ -2081,7 +2081,7 @@
   background: currentColor;
 }
 .inventoryReadMore:hover {
-  border-color: rgba(255, 255, 255, 0.45);
+  border-color: color-mix(in srgb, var(--color-text) 45%, transparent);
 }
 .inventoryRow > .inventoryIcon:last-child { color: var(--color-secondary-text); }
 .inventoryCodeGroup {
@@ -2203,4 +2203,15 @@
 }
 @media (max-width: 640px) {
   .inventoryRow { min-height: 44px; }
+}
+
+@media (prefers-color-scheme: light) {
+  .commandActions img, .fieldEditButton img, .legalArrow img, .continueIconButton img { filter: brightness(0); }
+  .continueIconButton:enabled:active img { filter: brightness(0) invert(1); }
+  @media (hover: hover) and (pointer: fine) {
+    .continueIconButton:enabled:hover:not([data-activated="true"]) img { filter: brightness(0) invert(1); }
+  }
+}
+@media (prefers-color-scheme: light) {
+  .commandSpinner { filter: brightness(0); }
 }

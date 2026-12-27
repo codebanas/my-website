@@ -9,7 +9,7 @@ assert.deepEqual(desktopCursorState({ready:true,overCanvas:true,region:"head"}),
 assert.deepEqual(desktopCursorState({ready:true,overCanvas:true,region:null}),{visible:true,hot:false});
 assert.deepEqual(desktopCursorState({ready:true,overCanvas:false,region:"head"}),{visible:false,hot:false});
 const css=fs.readFileSync(new URL("../ar.module.css",import.meta.url),"utf8");
-for(let size=8;size<=16;size++){assert.match(css,new RegExp("--dot-"+size+": url"));assert.ok(css.includes("r=%27"+size/2+"%27 fill=%27%23fff%27"));}
+for(let size=8;size<=16;size++){assert.match(css,new RegExp("--dot-"+size+": url"));for(const token of ["FAFAFA","000000"])assert.ok(css.includes("r=%27"+size/2+"%27 fill=%27%23"+token+"%27"));}
 assert.match(css,/\.arCanvas:focus, \.arCanvas:focus-visible \{ outline: none; \}/);
 assert.match(css,/dotGrow 160ms/);assert.match(css,/dotShrink 160ms/);
 assert.doesNotMatch(css,/mix-blend-mode|--brand-blue/);

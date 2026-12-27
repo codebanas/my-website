@@ -3,8 +3,8 @@
   min-height: 100dvh;
   width: 100%;
   overflow: hidden;
-  background: #050505;
-  color: #f5f5f5;
+  background: var(--theme-background);
+  color: var(--color-text);
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
 }
 
@@ -15,7 +15,7 @@
   height: 100%;
   object-fit: cover;
   z-index: 0;
-  background: #050505;
+  background: var(--theme-background);
 }
 
 .arCanvas {
@@ -40,7 +40,7 @@
   height: 64px;
   margin-left: -32px;
   margin-top: -32px;
-  border: 2px solid #99eab2;
+  border: 2px solid var(--color-vayn-accent);
   border-radius: 9999px;
   z-index: 2;
   pointer-events: none;
@@ -71,9 +71,9 @@
   flex-direction: column;
   gap: 4px;
   padding: 8px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--neutral-border-strong);
   border-radius: 12px;
-  background: rgba(20, 20, 20, 0.88);
+  background: color-mix(in srgb, var(--surface-popup) 88%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   pointer-events: auto;
@@ -86,21 +86,21 @@
   line-height: 16px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #99eab2;
+  color: var(--color-vayn-ink);
 }
 
 .statusText {
   margin: 0;
   font-size: 14px;
   line-height: 20px;
-  color: #f5f5f5;
+  color: var(--color-text);
 }
 
 .metaText {
   margin: 0;
   font-size: 12px;
   line-height: 16px;
-  color: rgba(245, 245, 245, 0.65);
+  color: color-mix(in srgb, var(--color-text) 65%, transparent);
   font-variant-numeric: tabular-nums;
 }
 
@@ -111,8 +111,8 @@
   padding: 8px 12px;
   border: 1px solid rgba(153, 234, 178, 0.35);
   border-radius: 9999px;
-  background: rgba(20, 20, 20, 0.88);
-  color: #99eab2;
+  background: color-mix(in srgb, var(--surface-popup) 88%, transparent);
+  color: var(--color-vayn-ink);
   font-size: 12px;
   line-height: 16px;
   pointer-events: auto;
@@ -123,7 +123,7 @@
   width: 8px;
   height: 8px;
   border-radius: 9999px;
-  background: #99eab2;
+  background: var(--color-vayn-accent);
 }
 
 .centerCard {
@@ -134,9 +134,9 @@
   flex-direction: column;
   gap: 16px;
   padding: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--neutral-border-strong);
   border-radius: 20px;
-  background: #141414;
+  background: var(--surface-popup);
   pointer-events: auto;
 }
 
@@ -145,14 +145,14 @@
   font-size: 24px;
   line-height: 32px;
   font-weight: 600;
-  color: #f5f5f5;
+  color: var(--color-text);
 }
 
 .body {
   margin: 0;
   font-size: 14px;
   line-height: 20px;
-  color: rgba(245, 245, 245, 0.78);
+  color: color-mix(in srgb, var(--color-text) 78%, transparent);
 }
 
 .modelRow {
@@ -163,19 +163,19 @@
 
 .modelChip {
   padding: 8px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--neutral-border-strong);
   border-radius: 9999px;
-  background: #050505;
-  color: rgba(245, 245, 245, 0.8);
+  background: var(--theme-background);
+  color: color-mix(in srgb, var(--color-text) 80%, transparent);
   font-size: 12px;
   line-height: 16px;
   cursor: pointer;
 }
 
 .modelChip[data-active="true"] {
-  border-color: #99eab2;
-  color: #050505;
-  background: #99eab2;
+  border-color: var(--color-vayn-accent);
+  color: var(--neutral-black);
+  background: var(--color-vayn-accent);
   font-weight: 600;
 }
 
@@ -185,8 +185,8 @@
   padding: 12px 16px;
   border: 0;
   border-radius: 9999px;
-  background: #99eab2;
-  color: #050505;
+  background: var(--color-vayn-accent);
+  color: var(--neutral-black);
   font-size: 16px;
   line-height: 24px;
   font-weight: 600;
@@ -203,7 +203,7 @@
   border: 1px solid rgba(234, 219, 153, 0.45);
   border-radius: 12px;
   background: rgba(234, 219, 153, 0.1);
-  color: #eadb99;
+  color: var(--color-feedback-ink);
   font-size: 12px;
   line-height: 16px;
 }
@@ -213,9 +213,9 @@
   flex-direction: column;
   gap: 12px;
   padding: 12px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--neutral-border-strong);
   border-radius: 20px;
-  background: rgba(20, 20, 20, 0.9);
+  background: color-mix(in srgb, var(--surface-popup) 90%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   pointer-events: auto;
@@ -233,10 +233,10 @@
 .animChip {
   flex: 0 0 auto;
   padding: 8px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid var(--neutral-border-strong);
   border-radius: 9999px;
-  background: #050505;
-  color: rgba(245, 245, 245, 0.88);
+  background: var(--theme-background);
+  color: color-mix(in srgb, var(--color-text) 88%, transparent);
   font-size: 12px;
   line-height: 16px;
   cursor: pointer;
@@ -244,9 +244,9 @@
 }
 
 .animChip[data-active="true"] {
-  border-color: #99eab2;
-  background: #99eab2;
-  color: #050505;
+  border-color: var(--color-vayn-accent);
+  background: var(--color-vayn-accent);
+  color: var(--neutral-black);
   font-weight: 600;
 }
 
@@ -260,7 +260,7 @@
 .sliderLabel {
   font-size: 12px;
   line-height: 16px;
-  color: rgba(245, 245, 245, 0.8);
+  color: color-mix(in srgb, var(--color-text) 80%, transparent);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -268,15 +268,15 @@
 .slider {
   flex: 1;
   min-width: 0;
-  accent-color: #99eab2;
+  accent-color: var(--color-vayn-accent);
 }
 
 .secondaryButton {
   padding: 8px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid var(--neutral-border-strong);
   border-radius: 9999px;
-  background: #050505;
-  color: #f5f5f5;
+  background: var(--theme-background);
+  color: var(--color-text);
   font-size: 12px;
   line-height: 16px;
   cursor: pointer;
@@ -284,8 +284,8 @@
 }
 
 .secondaryButton:hover {
-  border-color: #99eab2;
-  color: #99eab2;
+  border-color: var(--color-vayn-accent);
+  color: var(--color-vayn-ink);
 }
 
 @media (max-width: 640px) {
@@ -316,15 +316,28 @@
 
 /* Native cursor position is independent of the WebGL render loop. */
 .arCanvas {
-  --dot-8: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%274%27 fill=%27%23fff%27/%3E%3C/svg%3E") 16 16, default;
-  --dot-9: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%274.5%27 fill=%27%23fff%27/%3E%3C/svg%3E") 16 16, default;
-  --dot-10: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%275%27 fill=%27%23fff%27/%3E%3C/svg%3E") 16 16, default;
-  --dot-11: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%275.5%27 fill=%27%23fff%27/%3E%3C/svg%3E") 16 16, default;
-  --dot-12: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%276%27 fill=%27%23fff%27/%3E%3C/svg%3E") 16 16, default;
-  --dot-13: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%276.5%27 fill=%27%23fff%27/%3E%3C/svg%3E") 16 16, default;
-  --dot-14: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%277%27 fill=%27%23fff%27/%3E%3C/svg%3E") 16 16, default;
-  --dot-15: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%277.5%27 fill=%27%23fff%27/%3E%3C/svg%3E") 16 16, default;
-  --dot-16: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%278%27 fill=%27%23fff%27/%3E%3C/svg%3E") 16 16, default;
+  --dot-8: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%274%27 fill=%27%23FAFAFA%27/%3E%3C/svg%3E") 16 16, default;
+  --dot-9: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%274.5%27 fill=%27%23FAFAFA%27/%3E%3C/svg%3E") 16 16, default;
+  --dot-10: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%275%27 fill=%27%23FAFAFA%27/%3E%3C/svg%3E") 16 16, default;
+  --dot-11: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%275.5%27 fill=%27%23FAFAFA%27/%3E%3C/svg%3E") 16 16, default;
+  --dot-12: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%276%27 fill=%27%23FAFAFA%27/%3E%3C/svg%3E") 16 16, default;
+  --dot-13: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%276.5%27 fill=%27%23FAFAFA%27/%3E%3C/svg%3E") 16 16, default;
+  --dot-14: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%277%27 fill=%27%23FAFAFA%27/%3E%3C/svg%3E") 16 16, default;
+  --dot-15: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%277.5%27 fill=%27%23FAFAFA%27/%3E%3C/svg%3E") 16 16, default;
+  --dot-16: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%278%27 fill=%27%23FAFAFA%27/%3E%3C/svg%3E") 16 16, default;
+}
+@media (prefers-color-scheme: light) {
+.arCanvas {
+  --dot-8: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%274%27 fill=%27%23000000%27/%3E%3C/svg%3E") 16 16, default;
+  --dot-9: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%274.5%27 fill=%27%23000000%27/%3E%3C/svg%3E") 16 16, default;
+  --dot-10: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%275%27 fill=%27%23000000%27/%3E%3C/svg%3E") 16 16, default;
+  --dot-11: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%275.5%27 fill=%27%23000000%27/%3E%3C/svg%3E") 16 16, default;
+  --dot-12: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%276%27 fill=%27%23000000%27/%3E%3C/svg%3E") 16 16, default;
+  --dot-13: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%276.5%27 fill=%27%23000000%27/%3E%3C/svg%3E") 16 16, default;
+  --dot-14: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%277%27 fill=%27%23000000%27/%3E%3C/svg%3E") 16 16, default;
+  --dot-15: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%277.5%27 fill=%27%23000000%27/%3E%3C/svg%3E") 16 16, default;
+  --dot-16: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2732%27 height=%2732%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%278%27 fill=%27%23000000%27/%3E%3C/svg%3E") 16 16, default;
+}
 }
 .arCanvas[data-desktop-cursor="idle"], .arCanvas[data-desktop-cursor="cold"] { cursor: var(--dot-8); }
 .arCanvas[data-desktop-cursor="hot"] { cursor: var(--dot-16); animation: dotGrow 160ms linear both; }

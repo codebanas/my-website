@@ -12,11 +12,14 @@
   /* A single achromatic black/white palette, with alpha-based text and overlays. */
   --neutral-black: #000000;
   --neutral-white: #FAFAFA;
-  --color-text: var(--neutral-white);
-  --color-heading-text: color-mix(in srgb, var(--neutral-white) 90%, transparent);
-  --color-secondary-text: color-mix(in srgb, var(--neutral-white) 80%, transparent);
-  --color-subtle-text: color-mix(in srgb, var(--neutral-white) 70%, transparent);
-  --color-field-placeholder: color-mix(in srgb, var(--neutral-white) 60%, transparent);
+  color-scheme: dark;
+  --theme-background: var(--neutral-black);
+  --theme-foreground: var(--neutral-white);
+  --color-text: var(--theme-foreground);
+  --color-heading-text: color-mix(in srgb, var(--theme-foreground) 90%, transparent);
+  --color-secondary-text: color-mix(in srgb, var(--theme-foreground) 80%, transparent);
+  --color-subtle-text: color-mix(in srgb, var(--theme-foreground) 70%, transparent);
+  --color-field-placeholder: color-mix(in srgb, var(--theme-foreground) 60%, transparent);
   --field-icon-size: 20px;
   /* Shared four-point rhythm: tight within a group, roomier between groups. */
   --heading-line-height: 24px;
@@ -30,36 +33,36 @@
   --form-field-gap: var(--content-field-gap);
   --form-action-gap: var(--content-group-gap);
   --radius-pill: 999px;
-  --color-interactive-hover: var(--neutral-white);
-  --background-interactive-hover: color-mix(in srgb, var(--neutral-white) 7%, transparent);
-  --background-interactive-pressed: color-mix(in srgb, var(--neutral-white) 11%, transparent);
-  --background-interactive-active: color-mix(in srgb, var(--neutral-white) 14%, transparent);
-  --highlight-neutral: color-mix(in srgb, var(--neutral-white) 12%, transparent);
-  --highlight-neutral-hover: color-mix(in srgb, var(--neutral-white) 18%, transparent);
-  --highlight-neutral-pressed: color-mix(in srgb, var(--neutral-white) 9%, transparent);
-  --highlight-neutral-active: color-mix(in srgb, var(--neutral-white) 21%, transparent);
-  --neutral-selection: color-mix(in srgb, var(--neutral-white) 28%, transparent);
-  --neutral-border-soft: color-mix(in srgb, var(--neutral-white) 8%, transparent);
-  --neutral-border-strong: color-mix(in srgb, var(--neutral-white) 18%, transparent);
-  --neutral-focus: color-mix(in srgb, var(--neutral-white) 25%, transparent);
+  --color-interactive-hover: var(--theme-foreground);
+  --background-interactive-hover: color-mix(in srgb, var(--theme-foreground) 7%, transparent);
+  --background-interactive-pressed: color-mix(in srgb, var(--theme-foreground) 11%, transparent);
+  --background-interactive-active: color-mix(in srgb, var(--theme-foreground) 14%, transparent);
+  --highlight-neutral: color-mix(in srgb, var(--theme-foreground) 12%, transparent);
+  --highlight-neutral-hover: color-mix(in srgb, var(--theme-foreground) 18%, transparent);
+  --highlight-neutral-pressed: color-mix(in srgb, var(--theme-foreground) 9%, transparent);
+  --highlight-neutral-active: color-mix(in srgb, var(--theme-foreground) 21%, transparent);
+  --neutral-selection: color-mix(in srgb, var(--theme-foreground) 28%, transparent);
+  --neutral-border-soft: color-mix(in srgb, var(--theme-foreground) 8%, transparent);
+  --neutral-border-strong: color-mix(in srgb, var(--theme-foreground) 18%, transparent);
+  --neutral-focus: color-mix(in srgb, var(--theme-foreground) 25%, transparent);
   --heading-size: var(--font-size-16);
   --heading-weight: var(--weight-bold);
-  --dark: var(--neutral-black);
-  --light: var(--neutral-white);
+  --dark: var(--theme-background);
+  --light: var(--theme-foreground);
   --surface-dark: #181818;
   --surface-popup: #101010;
   --surface-popup-control: #1a1a1a;
   --surface-popup-control-hover: #202020;
-  --surface-border: 1px solid color-mix(in srgb, var(--neutral-white) 8%, transparent);
-  --color-dark-text: var(--dark);
+  --surface-border: 1px solid var(--neutral-border-soft);
+  --color-dark-text: var(--neutral-black);
   --brand-blue: #2848c4;
   --brand-blue-light: color-mix(in srgb, var(--brand-blue) 55%, var(--neutral-white));
-  --command-blue: color-mix(in srgb, var(--brand-blue) 90%, var(--surface-dark));
+  --command-blue: color-mix(in srgb, var(--brand-blue) 90%, #181818);
   --color-on-brand: var(--neutral-white);
   --command-blue-hover: color-mix(in srgb, var(--brand-blue) 92%, var(--neutral-white));
-  --command-blue-pressed: color-mix(in srgb, var(--brand-blue) 78%, var(--dark));
+  --command-blue-pressed: color-mix(in srgb, var(--brand-blue) 78%, var(--neutral-black));
   --command-blue-active: color-mix(in srgb, var(--brand-blue) 97%, var(--neutral-white));
-  --secondary-button-border: color-mix(in srgb, var(--neutral-white) 15%, transparent);
+  --secondary-button-border: color-mix(in srgb, var(--theme-foreground) 15%, transparent);
   --color-panel: var(--surface-dark);
   /* Keep the translucent composer close to its opaque fallback on the black canvas. */
   --typebox-fill-opacity: 95%;
@@ -70,16 +73,16 @@
   --results-rest-gap: var(--command-section-gap);
   --command-content-width: 960px;
   --scrollbar-size: 8px;
-  --scrollbar-thumb: color-mix(in srgb, var(--neutral-white) 36%, var(--dark));
-  --scrollbar-thumb-hover: color-mix(in srgb, var(--neutral-white) 48%, var(--dark));
+  --scrollbar-thumb: color-mix(in srgb, var(--theme-foreground) 36%, var(--dark));
+  --scrollbar-thumb-hover: color-mix(in srgb, var(--theme-foreground) 48%, var(--dark));
   --color-surface-raised: var(--surface-dark);
-  --color-surface-pill: color-mix(in srgb, var(--neutral-white) 9%, var(--dark));
-  --color-surface-control: color-mix(in srgb, var(--neutral-white) 10%, var(--dark));
-  --color-surface-hover: color-mix(in srgb, var(--neutral-white) 14%, var(--dark));
-  --color-surface-pressed: color-mix(in srgb, var(--neutral-white) 9%, var(--dark));
+  --color-surface-pill: color-mix(in srgb, var(--theme-foreground) 9%, var(--dark));
+  --color-surface-control: color-mix(in srgb, var(--theme-foreground) 10%, var(--dark));
+  --color-surface-hover: color-mix(in srgb, var(--theme-foreground) 14%, var(--dark));
+  --color-surface-pressed: color-mix(in srgb, var(--theme-foreground) 9%, var(--dark));
   --color-vayn-accent: #99eab2;
   --color-vayn-hover: color-mix(in srgb, var(--color-vayn-accent) 88%, var(--neutral-white));
-  --color-vayn-pressed: color-mix(in srgb, var(--color-vayn-accent) 85%, var(--dark));
+  --color-vayn-pressed: color-mix(in srgb, var(--color-vayn-accent) 85%, var(--neutral-black));
   --color-error-accent: #EA9999;
   --color-error-border: var(--color-error-accent);
   --color-muted-text: var(--color-secondary-text);
@@ -87,6 +90,9 @@
   --color-feedback: var(--color-text);
   --error-message-gap: 12px;
   --color-feedback-accent: #EADB99;
+  --color-vayn-ink: var(--color-vayn-accent);
+  --color-feedback-ink: var(--color-feedback-accent);
+  --color-error-ink: var(--color-error-accent);
   --page-gutter: 32px;
   /* Visible edge alignment, independent of the centered content max-width. */
   --page-edge-gutter: var(--page-gutter);
@@ -109,6 +115,28 @@
   --weight-extra-bold: 800;
   --weight-black: 900;
 }
+
+/* System/browser appearance is authoritative for every route and viewport. */
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --theme-background: var(--neutral-white);
+    --theme-foreground: var(--neutral-black);
+    --surface-dark: color-mix(in srgb, var(--neutral-black) 5%, var(--neutral-white));
+    --surface-popup: var(--neutral-white);
+    --surface-popup-control: color-mix(in srgb, var(--neutral-black) 3%, var(--neutral-white));
+    --surface-popup-control-hover: color-mix(in srgb, var(--neutral-black) 6%, var(--neutral-white));
+    --typebox-tint: color-mix(in srgb, var(--neutral-black) 4%, var(--neutral-white));
+    --neutral-border-soft: color-mix(in srgb, var(--theme-foreground) 13%, transparent);
+    --neutral-border-strong: color-mix(in srgb, var(--theme-foreground) 24%, transparent);
+    --neutral-focus: color-mix(in srgb, var(--theme-foreground) 48%, transparent);
+    --color-control-border: color-mix(in srgb, var(--theme-foreground) 20%, transparent);
+    --color-vayn-ink: color-mix(in srgb, var(--neutral-black) 72%, var(--color-vayn-accent));
+    --color-feedback-ink: color-mix(in srgb, var(--neutral-black) 72%, var(--color-feedback-accent));
+    --color-error-ink: color-mix(in srgb, var(--neutral-black) 72%, var(--color-error-accent));
+  }
+}
+html { background: var(--theme-background); }
 
 @media (max-width: 1024px) {
   :root {
@@ -135,7 +163,6 @@ body {
   background-color: var(--dark);
   color: var(--color-text);
   font-family: var(--font-geist-sans);
-  color-scheme: dark;
   font-size: var(--font-size-16);
   font-synthesis: none;
   font-weight: var(--weight-regular);

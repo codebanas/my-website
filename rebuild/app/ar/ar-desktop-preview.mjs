@@ -61,7 +61,8 @@ export function createDesktopPreview(canvas){
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
   const scene=new THREE.Scene();
-  createDesktopEnvironment(scene,desktopDarkColor(canvas));
+  const floor=createDesktopEnvironment(scene,desktopDarkColor(canvas));
+  function setTheme({background}) { if(!disposed){scene.background.set(background);floor.material.color.set(background);} }
   const trackingCamera=createDesktopInteractionCamera();
   const camera=trackingCamera.clone();
   let disposed=false,frame=0,zoom=DEFAULT_PREVIEW_ZOOM,width=0,height=0,pixelRatio=0;
@@ -100,5 +101,5 @@ export function createDesktopPreview(canvas){
     for(const g of geometries)g.dispose();for(const m of materials)m.dispose();for(const t of textures)t.dispose();
     scene.environment?.dispose();renderer.dispose();
   }
-  return {scene,camera,trackingCamera,renderer,fit,resetView,start,dispose,get quality(){return quality.tier;},get disposed(){return disposed;}};
+  return {scene,camera,trackingCamera,renderer,fit,resetView,start,dispose,setTheme,get quality(){return quality.tier;},get disposed(){return disposed;}};
 }

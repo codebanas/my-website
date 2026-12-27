@@ -263,18 +263,7 @@ export function AccountPreviewControls({ screen, onScreenChange, onShow, onLight
           {Object.entries(previewScreens).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
       </label>
-      {popupTheme && <div className={styles.themeControl}>
-        <span>Popup theme</span>
-        <button type="button" role="switch" aria-label="Dark popup theme"
-          aria-checked={popupTheme.theme === "dark"} disabled={!popupTheme.available || popupTheme.saving}
-          onClick={popupTheme.toggle} className={styles.themeSwitch}>
-          <span className={styles.switchTrack} aria-hidden="true"><span /></span>
-          {popupTheme.theme === "dark" ? "Dark" : "Light"}
-        </button>
-        {popupTheme.saving && <span role="status">Saving…</span>}
-        {popupTheme.error && <span role="alert" className="error-message">{formatErrorMessage(popupTheme.error)}</span>}
-        {popupTheme.loaded && !popupTheme.available && <span role="status">Live theme unavailable</span>}
-      </div>}
+      {popupTheme && <span>System appearance: {popupTheme.theme}</span>}
       {onShow && <>
         <button type="button" onClick={onShow}>Show popup</button>
         {onLighting && <button type="button" onClick={onLighting}>Vayn lighting</button>}
@@ -716,7 +705,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
   }
 
   return (
-    <dialog ref={dialog} className={styles.sheet} data-theme={popupTheme?.theme || "light"} aria-labelledby="account-title" data-closing={closing}
+    <dialog ref={dialog} className={styles.sheet} aria-labelledby="account-title" data-closing={closing}
       data-recovery-status={recoveryView === "expired" || passwordReset || undefined}
       data-email-confirmation={Boolean(emailConfirmation && !showUnavailableLink && !recoveryView && !passwordReset) || undefined}
       onAnimationEnd={event => { if (closing && event.target === event.currentTarget) onClose(); }}
@@ -743,7 +732,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
           } : undefined}>
           {badgePreview ? <>
             <header><h2 id="account-title" tabIndex={-1}>Status badges</h2></header>
-            <div className={styles.badgeExamples} data-theme="dark">
+            <div className={styles.badgeExamples}>
               <StatusBadge variant="warning" label="Link expired" />
               <StatusBadge variant="success" label="Email verified" />
               <StatusBadge variant="error" label="Something went wrong" />

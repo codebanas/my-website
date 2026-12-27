@@ -218,3 +218,8 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] Desktop Appearance entry opens centered 48px-bottom Figma component; 11 matching swatches, 20px exact Figma icons, active-color pills, HSL lightness slider, live preview, commit/cancel, swap, existing tokens. Retain mobile panel and gradient renderer.
 - [x] Pure color math, asset/dimension, draft/commit, token and regression tests; JSX syntax.
 - [ ] Actual visual and interactive browser acceptance pending; production deploy authorized.
+
+### Shared system appearance (2026-12-27)
+- [x] Main site, account popup, navigation, inventory/composer, native controls, Vayn studio, picker and AR neutral elements use system-driven shared tokens; light borders and reduced studio illumination.
+- [x] Automated theme listener/material/light/shadow test, all 13 AR regression suites and JSX syntax.
+- [ ] Device visual acceptance on light/dark desktop, phone and real-world XR8; verify actual browser appearance changes without reload.

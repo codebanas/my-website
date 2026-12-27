@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { readSystemAppearance, watchSystemAppearance } from "../system-appearance.mjs";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
@@ -78,6 +79,10 @@ export default function ArHarness() {
   const mixerRef = useRef(null);
   const personalityRef = useRef(null);
   const mobileLookRef = useRef(null);
+  useEffect(() => watchSystemAppearance(appearance => {
+    desktopSessionRef.current?.setTheme(appearance);
+    mobileLookRef.current?.setTheme(appearance);
+  }), []);
   const appearanceRef = useRef(null);
   const appearanceSettingsRef = useRef({...DEFAULT_APPEARANCE});
   const appearanceButtonRef = useRef(null);
@@ -412,6 +417,7 @@ export default function ArHarness() {
           // CG mobile-realism 3 soft contact blobs & material bindings
           mobileLookRef.current?.dispose?.();
           mobileLookRef.current = createMobileRobotLook({ scene, renderer, reflection: false, contactShadows: !desktop });
+          mobileLookRef.current.setTheme(readSystemAppearance());
 
           const reticleGeo = new THREE.RingGeometry(0.055, 0.072, 40);
           reticleGeo.rotateX(-Math.PI / 2);
@@ -1148,11 +1154,11 @@ export default function ArHarness() {
             width: 36,
             height: 36,
             borderRadius: "9999px",
-            border: "1px solid rgba(255,255,255,0.22)",
-            background: "rgba(18,18,18,0.62)",
+            border: "1px solid var(--neutral-border-strong)",
+            background: "color-mix(in srgb, var(--surface-popup) 86%, transparent)",
             backdropFilter: "blur(10px)",
             WebkitBackdropFilter: "blur(10px)",
-            color: "#F5F5F5",
+            color: "var(--color-text)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -1189,11 +1195,11 @@ export default function ArHarness() {
             width: "calc(100% - 48px)",
             padding: 20,
             borderRadius: 16,
-            border: "1px solid rgba(255,255,255,0.16)",
-            background: "rgba(18,18,18,0.86)",
+            border: "1px solid var(--neutral-border-strong)",
+            background: "color-mix(in srgb, var(--surface-popup) 94%, transparent)",
             backdropFilter: "blur(12px)",
             WebkitBackdropFilter: "blur(12px)",
-            color: "#F5F5F5",
+            color: "var(--color-text)",
             textAlign: "center",
             pointerEvents: "none",
           }}
