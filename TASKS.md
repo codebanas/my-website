@@ -259,3 +259,8 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] ChatGPT — main (base 395bedc): remove per-cycle generated fade-to-rest; maintain full-strength choreography over every repeat, using existing shared transition only when starting/stopping/switching. Keep original dance and all 12 selections.
 - [x] Decoded-rig test verifies matched poses, ongoing movement at the seam, no fallback to neutral pose, leg/floor/arm clearance and transitions; old fade implementation fails the new seam regression.
 - [ ] Visual playback review on the live device.
+
+### Fixed neutral slider across appearance modes (2026-12-27)
+- [x] ChatGPT — main (base 001f055): only neutral palette swatch follows theme foreground; neutral range always white-left/black-right with unchanged thumb, shade and physical outline. Keep Difference thumb, colored ramps and existing Save flow.
+- [x] Test 251 grayscale round trips with identical mapping/track in both modes; system theme and JSX/CSS parsing passed.
+- [ ] Actual browser visual review.

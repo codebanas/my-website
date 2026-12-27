@@ -15,7 +15,7 @@ export function ArColorPicker({value,onChange,onPreview,onClose}){
   const [offset,setOffset]=useState(0);
   const isNeutral=isNeutralColor(base);
   const selectedColor=isNeutral?base:shadeColor(base,offset);
-  const range=isNeutral?neutralSlider(base,appearance):{min:-15,max:15,value:offset,track:shadeTrack(base)};
+  const range=isNeutral?neutralSlider(base):{min:-15,max:15,value:offset,track:shadeTrack(base)};
   const thumbPosition=100*(range.value-range.min)/(range.max-range.min);
   const closeRef=useRef(null);
   const paletteRef=useRef(null),contrastRef=useRef(null);
@@ -38,7 +38,7 @@ export function ArColorPicker({value,onChange,onPreview,onClose}){
   function pick(hex){setBase(hex);setOffset(0);onPreview({...value,[editing]:hex});}
   function adjust(position){
     if(isNeutral){
-      const color=neutralColorAt(position,appearance);
+      const color=neutralColorAt(position);
       setBase(color);onPreview({...value,[editing]:color});
     }else{
       setOffset(position);onPreview({...value,[editing]:shadeColor(base,position)});
@@ -69,7 +69,7 @@ export function ArColorPicker({value,onChange,onPreview,onClose}){
           <div className={styles.contrast} data-node-id="6296:148" data-neutral={isNeutral}
             style={{backgroundImage:range.track,"--thumb-position":`${thumbPosition}%`}}>
             <input ref={contrastRef} className={styles.contrastInput} type="range" min={range.min} max={range.max}
-              step="1" value={range.value} aria-label={isNeutral?"Black to white color":"Color lightness"} aria-valuetext={selectedColor}
+              step="1" value={range.value} aria-label={isNeutral?"White to black color":"Color lightness"} aria-valuetext={selectedColor}
               onChange={e=>adjust(Number(e.target.value))}/>
             <span className={styles.thumbRail} aria-hidden="true">
               <span className={styles.thumbFill}/>

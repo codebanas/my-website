@@ -31,26 +31,16 @@ export function isNeutralColor(hex){
   return typeof hex==="string"&&/^#([0-9a-f]{2})\1\1$/i.test(hex);
 }
 const channel=hex=>parseInt(hex.slice(1,3),16);
-function neutralBounds({mode,foreground,background}){
-  const light=mode==="light";
-  const white=channel(light?background:foreground),black=channel(light?foreground:background);
-  return {light,white,black,max:white-black};
+// Physical grayscale endpoints, independent of the semantic theme foreground.
+// Keep the Figma white-left / black-right orientation in every appearance.
+const NEUTRAL_WHITE=250,NEUTRAL_BLACK=0;
+const NEUTRAL_MAX=NEUTRAL_WHITE-NEUTRAL_BLACK;
+const grayHex=n=>"#"+n.toString(16).padStart(2,"0").repeat(3);
+const NEUTRAL_TRACK=`linear-gradient(to right, ${grayHex(NEUTRAL_WHITE)} 12px, ${grayHex(NEUTRAL_BLACK)} calc(100% - 12px))`;
+export function neutralSlider(hex){
+  const color=clamp(channel(hex),NEUTRAL_BLACK,NEUTRAL_WHITE);
+  return {min:0,max:NEUTRAL_MAX,value:NEUTRAL_WHITE-color,track:NEUTRAL_TRACK};
 }
-// The selected grayscale is independent of the UI direction. Light mode
-// renders white -> black as in Figma; dark mode renders black -> white.
-export function neutralSlider(hex,appearance){
-  const {light,white,black,max}=neutralBounds(appearance);
-  const color=clamp(channel(hex),black,white);
-  // Use resolved physical token values, not theme-relative aliases or
-  // inherited custom properties that can be lost in a compositing layer.
-  const grayHex=n=>"#"+n.toString(16).padStart(2,"0").repeat(3);
-  const start=grayHex(light?white:black),end=grayHex(light?black:white);
-  return {min:0,max,value:light?white-color:color-black,
-    track:`linear-gradient(to right, ${start} 12px, ${end} calc(100% - 12px))`};
-}
-export function neutralColorAt(position,appearance){
-  const {light,white,black,max}=neutralBounds(appearance);
-  const v=Math.round(clamp(position,0,max));
-  const hex=(light?white-v:black+v).toString(16).padStart(2,"0");
-  return "#"+hex.repeat(3);
+export function neutralColorAt(position){
+  return grayHex(NEUTRAL_WHITE-Math.round(clamp(position,0,NEUTRAL_MAX)));
 }

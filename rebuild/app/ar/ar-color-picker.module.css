@@ -71,7 +71,8 @@
   mix-blend-mode: difference;
 }
 .contrast[data-neutral="true"] {
-  box-shadow: inset 0 0 0 1px var(--neutral-border-strong);
+  /* Fixed physical contrast, not a semantic foreground that flips by mode. */
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, color-mix(in srgb, var(--neutral-black) 50%, var(--neutral-white)) 40%, transparent);
 }
 .swatch[data-neutral="true"] > span {
   border-color: var(--neutral-border-strong);
@@ -104,7 +105,7 @@
 
 @media (prefers-color-scheme: light) {
   .swap img, .close img { filter: brightness(0); }
-  .activeColor, .contrast { box-shadow: inset 0 0 0 1px var(--neutral-border-strong); }
+  .activeColor, .contrast:not([data-neutral="true"]) { box-shadow: inset 0 0 0 1px var(--neutral-border-strong); }
   .swatch > span { border-color: var(--neutral-border-strong); }
 }
 

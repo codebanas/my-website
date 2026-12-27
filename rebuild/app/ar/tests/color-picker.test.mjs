@@ -14,28 +14,26 @@ for(const base of [...VAYN_PALETTE,"#a84032","#f3a66c"]){
 }
 const light={mode:"light",foreground:"#000000",background:"#FAFAFA"};
 const dark={mode:"dark",foreground:"#FAFAFA",background:"#000000"};
-assert.equal(neutralSlider("#fafafa",light).value,0);
-assert.equal(neutralSlider("#000000",light).value,250);
-assert.equal(neutralSlider("#000000",dark).value,0);
-assert.equal(neutralSlider("#fafafa",dark).value,250);
-assert.match(neutralSlider("#808080",light).track,/#fafafa.*#000000/);
-assert.match(neutralSlider("#808080",dark).track,/#000000.*#fafafa/);
-assert.equal(neutralColorAt(0,dark),"#000000");
-assert.equal(neutralColorAt(250,dark),"#fafafa");
-assert.equal(neutralColorAt(0,light),"#fafafa");
-assert.equal(neutralColorAt(250,light),"#000000");
+assert.equal(neutralSlider("#fafafa").value,0);
+assert.equal(neutralSlider("#000000").value,250);
+assert.match(neutralSlider("#808080").track,/#fafafa.*#000000/);
+assert.equal(neutralColorAt(0),"#fafafa");
+assert.equal(neutralColorAt(250),"#000000");
 for(let channel=0;channel<=250;channel++){
   const hex="#"+channel.toString(16).padStart(2,"0").repeat(3);
   assert.ok(isNeutralColor(hex));
-  const l=neutralSlider(hex,light),d=neutralSlider(hex,dark);
-  assert.equal(l.value+d.value,250,"theme switch mirrors position");
-  assert.equal(neutralColorAt(l.value,light),hex,"light round trip");
-  assert.equal(neutralColorAt(d.value,dark),hex,"dark round trip");
+  const fixed=neutralSlider(hex);
+  // A theme switch changes only the palette foreground, not the mapping.
+  assert.deepEqual(neutralSlider(hex,light),fixed);
+  assert.deepEqual(neutralSlider(hex,dark),fixed);
+  assert.equal(fixed.value,250-channel,"fixed position across appearances");
+  assert.equal(neutralColorAt(fixed.value),hex,"exact round trip");
+  assert.equal(neutralColorAt(fixed.value,light),neutralColorAt(fixed.value,dark));
 }
 assert.ok(!isNeutralColor("#e1a66b"));
 assert.ok(isNeutralColor("#FFFFFF"));
-assert.equal(neutralColorAt(-10,dark),"#000000");
-assert.equal(neutralColorAt(300,dark),"#fafafa");
+assert.equal(neutralColorAt(-10),"#fafafa");
+assert.equal(neutralColorAt(300),"#000000");
 const previous={colorA:"#a84032",colorB:"#f3a66c",angle:90,midpoint:40,gradientStyle:"radial",quality:"high"};
 const preview=setVaynColor(previous,"colorA",VAYN_PALETTE[7],-15);
 assert.equal(previous.colorA,"#a84032");
@@ -51,8 +49,12 @@ assert.match(src,/editing\?<\/>|editing\?<>/);
 assert.match(src,/editing\?<button[^>]*aria-label="Save color"/);
 assert.match(src,/if\(editing\)onPreview\(value\)/);
 assert.match(src,/onClick=\{\(\)=>pick\(neutral\)\}/);
-assert.match(src,/isNeutral\?neutralSlider\(base,appearance\)/);
+assert.match(src,/isNeutral\?neutralSlider\(base\)/);
 assert.match(src,/value=\{range.value\}/);
+assert.match(src,/const neutral=appearance.foreground.toLowerCase\(\)/);
+assert.match(src,/const color=neutralColorAt\(position\)/);
+assert.doesNotMatch(src,/neutral(?:Slider|ColorAt)\([^)]*appearance/);
+assert.match(css,/\.contrast:not\(\[data-neutral="true"\]\)/);
 assert.match(src,/onChange\(\{\.\.\.value,\[editing\]:selectedColor\}\)/);
 assert.match(src,/aria-valuetext=\{selectedColor\}/);
 assert.match(css,/\.contrast\[data-neutral="true"\] \.thumbFill\s*\{[^}]*mix-blend-mode: difference/);
@@ -77,4 +79,4 @@ for(const name of ["swap","done","close"]){
  assert.ok(asset.length>100);
  assert.ok(src.includes(`icon("${name}")`));
 }
-console.log("PASS Figma shared neutral slider, 251 grayscale round trips in both directions, Difference thumb, HSL lightness -15/0/+15, draft/commit/swap, desktop-only presentation, icon assets, dimensions and token styles");
+console.log("PASS Figma shared neutral slider, 251 grayscale round trips with identical position and track in both modes, Difference thumb, HSL lightness -15/0/+15, draft/commit/swap, desktop-only presentation, icon assets, dimensions and token styles");

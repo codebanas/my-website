@@ -434,3 +434,8 @@ Each entry records:
 - **Responsible AI:** ChatGPT
 - **Base commit:** 395bedc0a0398a246267d095b21e23a0d39a4027
 - **Summary:** All generated routines retain full choreography strength for the entire repeated cycle instead of fading toward a neutral stance at every loop boundary. Original clip unchanged; shared controller still handles actual dance start/stop/switch. Tests measure movement near the repeat boundary and verify a non-neutral seam pose, in addition to matching endpoints, geometry clearance, smooth transitions and action controls. Device visual review pending.
+
+## 2026-12-27 — Theme-independent neutral picker slider
+- **Responsible AI:** ChatGPT
+- **Base commit:** 001f05526b6b3d92b982b61747be1820e8ad1c72
+- **Summary:** Only the listed neutral palette swatch changes with system appearance. The shared black/white/gray track remains white-left/black-right (Figma 6296:148), thumb position and selected color remain fixed, and neutral outline uses physical tokens. Retain Difference thumb, chromatic ramps, previews and Save. All 251 shades map identically regardless of mode; device visual review pending.
