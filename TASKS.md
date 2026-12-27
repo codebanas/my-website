@@ -249,3 +249,8 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] ChatGPT — main (scoped changes from 8cf8a8a): stabilize existing dance leg tracks with forward knee poles and neutral-relative aiming; retain approved routines and add Booty Shake, Head Bounce, Shoulder Roll, Hip Sway, Arm Pump and Body Roll. Decoded-rig tests for frame-to-frame leg motion, contact, hands reaching knees, loops, angle and action interruptions passed.
 - [x] Neutral slider uses resolved physical endpoints, clear borders and Difference only on black/white/gray; chromatic thumb solid black with white ring. All 251 shades round-trip.
 - [ ] Actual visual review of dance motions and light-mode picker on desktop/mobile.
+
+### Distinct footwork and Booty Shake clearance (2026-12-27)
+- [x] ChatGPT — main (base a9c5404): remove Kick Step and Diagonal Step as requested; lateral lead/follow Side Step, contrasting low Heel Tap, faster Body Roll (3.6s vs 5.2s). Booty Shake elbows outward and mitts forward of the thighs, actual skinned vertex envelope clearance checked; exact knee contact not forced.
+- [x] Decoded-rig tests for 12 selections, removed names, foot contact, leg angular continuity, distinct lateral root travel, limb clearance and transitions.
+- [ ] Visual review with visible fur and both randomly selected dance directions on Robert’s device.

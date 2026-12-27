@@ -5,10 +5,8 @@ export const DANCE_OPTIONS=Object.freeze([
   {name:"Dance_Shuffle",label:"Shuffle"},
   {name:"Dance_Bounce",label:"Bounce"},
   {name:"Dance_SideStep",label:"Side step"},
-  {name:"Dance_KickStep",label:"Kick step"},
   {name:"Dance_HeelTap",label:"Heel tap"},
   {name:"Dance_DoubleHop",label:"Double hop"},
-  {name:"Dance_Diagonal",label:"Diagonal step"},
   {name:"Dance_BootyShake",label:"Booty shake"},
   {name:"Dance_HeadBounce",label:"Head bounce"},
   {name:"Dance_ShoulderRoll",label:"Shoulder roll"},
@@ -27,17 +25,15 @@ const legs=["Root",...sides.flatMap(s=>["Hip","UpperLeg","LowerLeg"].map(n=>n+"_
 const specs=[
   {name:"Dance_Shuffle",duration:4.0,kind:"shuffle",footwork:true},
   {name:"Dance_Bounce",duration:5.2,kind:"bounce",footwork:true},
-  {name:"Dance_SideStep",duration:4.8,kind:"side",steps:true},
-  {name:"Dance_KickStep",duration:4.4,kind:"kick",steps:true},
-  {name:"Dance_HeelTap",duration:4.0,kind:"heel",steps:true},
+  {name:"Dance_SideStep",duration:6.0,kind:"side",steps:true},
+  {name:"Dance_HeelTap",duration:5.0,kind:"heel",steps:true},
   {name:"Dance_DoubleHop",duration:3.6,kind:"hop",steps:true},
-  {name:"Dance_Diagonal",duration:5.0,kind:"diagonal",steps:true},
   {name:"Dance_BootyShake",duration:4.8,kind:"booty",planted:true},
   {name:"Dance_HeadBounce",duration:4.0,kind:"head",planted:true},
   {name:"Dance_ShoulderRoll",duration:4.8,kind:"shoulder",planted:true},
   {name:"Dance_HipSway",duration:5.0,kind:"hip",planted:true},
   {name:"Dance_ArmPump",duration:4.0,kind:"pump",planted:true},
-  {name:"Dance_BodyRoll",duration:5.2,kind:"body",planted:true},
+  {name:"Dance_BodyRoll",duration:3.6,kind:"body",planted:true},
 ];
 
 // Generate original choreography against the existing rig's exact neutral
@@ -133,30 +129,72 @@ export function createDanceClips(model,source){
     }
     if(weight<1){for(const bone of [f.hip,f.lower])bone.quaternion.copy(neutral[bone.name].q.clone().slerp(bone.quaternion,weight)).normalize();f.hip.updateWorldMatrix(true,true);}
   }
-  function stepPose(kind,u,w){
-    if(w<=0)return;
-    const cycles=4,beat=u*cycles,k=Math.floor(beat),t=beat-k;
-    const side=k%2===0?"L":"R",sign=side==="L"?-1:1;
-    const arc=Math.sin(Math.PI*t)**2,footSwing=Math.sin(Math.PI*smooth(t))**2;
-    const dx=kind==="side"?.11:kind==="diagonal"?.05:0;
-    const dz=kind==="kick"?.15:kind==="heel"?.10:kind==="diagonal"?(k<2?.07:-.07):0;
-    const lift=kind==="kick"?.10:kind==="heel"?.045:kind==="side"?.06:kind==="diagonal"?.075:.11;
-    const root=bones.Root;
-    // Hops lift both feet and the body together; all other patterns preserve
-    // the standing sole while the free foot taps, kicks or steps outward.
-    if(kind==="hop"){
-      const height=.085*arc*w;root.position.y+=height;
-      root.updateWorldMatrix(true,true);
-      return;
+  // Remove residual floor penetration after the foot solves. The minimum
+  // transformed sole sample belongs to the grounded/supporting foot unless
+  // a deliberately airborne routine is running.
+  function settleTravelFloor(w){
+    let low=Infinity;
+    for(const s of sides){
+      const f=feet[s];soleMatrix.multiplyMatrices(inverseModel,f.lower.matrixWorld);
+      for(let i=0;i<f.pts.length;i++)low=Math.min(low,f.scratch[i].copy(f.pts[i]).applyMatrix4(soleMatrix).y-f.floor);
     }
-    root.position.x-=sign*.026*arc*w;
-    root.position.y-=.032*arc*w;
+    bones.Root.position.y-=Math.min(0,low)*w;
+    bones.Root.updateWorldMatrix(true,true);
+  }
+  // Eight distinct contact phases for travelling routines: lead, follow,
+  // return, close, then repeat to the opposite side. A planted foot keeps
+  // the same target through the entire adjacent step.
+  function travelPose(u,w){
+    const phase=u*8,k=Math.min(7,Math.floor(phase)),t=phase-k;
+    const half=k<4?1:-1,step=k%4,lead=half===1?"R":"L",follow=lead==="R"?"L":"R";
+    const mover=step===0||step===3?lead:follow;
+    const ease=smooth(t),arc=Math.sin(Math.PI*t)**2;
+    const dx=half*.12;
+    const offsets={L:0,R:0};
+    if(step===0)offsets[lead]=ease;
+    if(step===1){offsets[lead]=1;offsets[follow]=ease;}
+    if(step===2){offsets[lead]=1;offsets[follow]=1-ease;}
+    if(step===3)offsets[lead]=1-ease;
+    const root=bones.Root,center=(offsets.L+offsets.R)/2;
+    const weight=smooth(Math.max(center,arc)*w/.25);
+    root.position.x+=dx*center*w;
+    root.position.y-=(.047*center+.027*arc+.02*Math.abs(offsets.L-offsets.R))*w;
     root.updateWorldMatrix(true,true);
-    for(const s of [side==="L"?"R":"L",side]){
-      const f=feet[s],moving=s===side,d=f.at.clone(),height=moving?lift*arc*w:0;
-      if(moving){d.x+=sign*dx*footSwing*w;d.z+=dz*footSwing*w;d.y+=height;}
-      solveFoot(s,d,f.floor+height,smooth(arc*w/.22));
+    for(const s of sides){
+      const f=feet[s],d=f.at.clone(),height=s===mover?.065*arc*w:0;
+      d.x+=dx*offsets[s]*w;d.y+=height;
+      solveFoot(s,d,f.floor+height,weight);
     }
+    settleTravelFloor(w);
+    return {travel:half*center};
+  }
+  function stepPose(kind,u,w){
+    const root=bones.Root;
+    if(kind==="side")return travelPose(u,w);
+    if(kind==="hop"){
+      root.position.y+=.085*Math.sin(Math.PI*(u*4%1))**2*w;
+      root.updateWorldMatrix(true,true);
+      return null;
+    }
+    // Four short low heel-presenting touches with a held contact and
+    // small lift before the sole returns to the neutral stance.
+    const phase=u*4,k=Math.floor(phase),t=phase-k;
+    const moving=k%2===0?"L":"R",sign=moving==="L"?-1:1;
+    const arc=Math.sin(Math.PI*t)**2;
+    const reach=smooth(t/.30)*smooth((1-t)/.30);
+    const lift=.045*(Math.sin(Math.PI*Math.min(1,t/.35))**2+Math.sin(Math.PI*Math.max(0,(t-.65)/.35))**2);
+    const weight=smooth(Math.max(arc,reach)*w/.34);
+    root.position.x-=sign*.016*arc*w;
+    root.position.y-=.015*arc*w;
+    root.position.z-=.025*reach*w;
+    root.updateWorldMatrix(true,true);
+    for(const s of sides){
+      const f=feet[s],d=f.at.clone(),height=s===moving?lift*w:0;
+      if(s===moving){d.z+=.105*reach*w;d.y+=height;}
+      solveFoot(s,d,f.floor+height,weight);
+    }
+    settleTravelFloor(w);
+    return null;
   }
   function plantedPose(kind,phase,w){
     const beat=Math.sin(phase*4),pulse=(1-Math.cos(phase*4))/2,side=Math.sin(phase*2);
@@ -182,18 +220,10 @@ export function createDanceClips(model,source){
       const f=feet[s],sign=s==="L"?-1:1;
       solveFoot(s,f.at,f.floor,smooth(w/.55));
       if(kind==="booty"){
-        // Reach each hand toward the outside of its corresponding bent knee.
-        // Prefer a comfortable reach over extending the plush rig's limbs.
-        const target=point(f.lower).add(new Vector3(sign*.055,.045,.025));
-        const shoulder=point(bones["UpperArm_"+s]),d=target.clone().sub(shoulder);
-        const l1=bones["ForeArm_"+s].position.length(),l2=bones["Hand_"+s].position.length();
-        const len=MathUtils.clamp(d.length(),.08,l1+l2-.006);d.normalize();
-        const along=(l1*l1-l2*l2+len*len)/(2*len),off=Math.sqrt(Math.max(0,l1*l1-along*along));
-        const pole=new Vector3(sign,0,-.15);pole.addScaledVector(d,-pole.dot(d)).normalize();
-        const elbow=shoulder.clone().addScaledVector(d,along).addScaledVector(pole,off);
-        const end=shoulder.clone().addScaledVector(d,len);
-        const upperDir=elbow.sub(shoulder),foreDir=end.sub(shoulder.clone().add(upperDir));
-        arms(s,upperDir.toArray(),foreDir.toArray(),w);
+        // The plush mitts extend well beyond the hand bones. Keep the
+        // elbows out and the hands forward of the knee/upper-leg envelope
+        // rather than targeting the center of a knee bone.
+        arms(s,[sign*.95,-.20,.22],[sign*.24,-.74,.70],w);
       }else if(kind==="head"){
         arms(s,[sign*.38,-.87,.12],[sign*.15,-.88,.35],w*.45);
       }else if(kind==="shoulder"){
@@ -237,23 +267,27 @@ export function createDanceClips(model,source){
         if(spec.planted){
           plantedPose(kind,phase,w);
         }else if(spec.steps){
-          stepPose(kind,u,w);
-          const beat=Math.sin(phase*4),alt=Math.sin(phase*2),bump=(1-Math.cos(phase*4))/2;
+          const motion=stepPose(kind,u,w);
+          const beat=Math.sin(phase*4),bump=(1-Math.cos(phase*4))/2;
           if(kind==="side"){
-            turn("Spine",Z,9*alt*w);turn("Chest",Y,-12*alt*w);
-            for(const s of sides){const sign=s==="L"?-1:1,pulse=(1+sign*alt)/2;arms(s,[sign*.85,-.32,.20],[sign*.48,.25+.48*pulse,.62],w);}
-          }else if(kind==="kick"){
-            turn("Chest",X,-9*bump*w);turn("Head",X,7*bump*w);
-            for(const s of sides){const sign=s==="L"?-1:1,pulse=(1+sign*alt)/2;arms(s,[sign*.36,-.78,-.18+.72*pulse],[sign*.22,.22+.42*pulse,.78],w);}
+            // Chest is above the leg hierarchy; moving Spine here would undo foot placement.
+            const swing=motion.travel;
+            turn("Chest",Z,-13*swing*w);turn("Chest",Y,-7*swing*w);turn("Head",Z,5*swing*w);
+            // Both arms swing toward the direction of the broad lateral
+            // travel, with the trailing arm sweeping low.
+            for(const s of sides){const sign=s==="L"?-1:1;
+              const open=.5+.5*sign*swing;
+              arms(s,[sign*(.40+.54*open),-.78+.68*open,.08],[sign*(.25+.63*open),-.62+.73*open,.37],w);
+            }
           }else if(kind==="heel"){
-            turn("Chest",Y,14*alt*w);turn("Head",Z,-7*alt*w);
-            for(const s of sides){const sign=s==="L"?-1:1,pulse=(1+sign*alt)/2;arms(s,[sign*.65,-.62,.25],[sign*.48,-.22+.65*pulse,.64],w);}
+            const twist=Math.sin(phase*4);
+            turn("Chest",Z,8*twist*w);turn("Chest",Y,24*twist*w);turn("Head",Y,-12*twist*w);
+            for(const s of sides){const sign=s==="L"?-1:1;
+              arms(s,[sign*.53,-.70,.20],[sign*.14,.12+.36*(1+sign*twist),.85],w);
+            }
           }else if(kind==="hop"){
             turn("Chest",X,8*beat*w);
             for(const s of sides){const sign=s==="L"?-1:1;arms(s,[sign*.70,-.55+.85*bump,.24],[sign*.42,.22+.55*bump,.65],w);}
-          }else{
-            turn("Spine",Z,-8*alt*w);turn("Chest",Y,17*alt*w);
-            for(const s of sides){const sign=s==="L"?-1:1,pulse=(1+sign*alt)/2;arms(s,[sign*.55,-.65+.55*pulse,.32],[sign*.30,.12+.64*pulse,.8],w);}
           }
         }else if(kind==="shuffle"){
           const swing=Math.sin(phase*4);
@@ -270,6 +304,7 @@ export function createDanceClips(model,source){
       // Copy the user's neutral morph pose, avoiding deformation jumps and
       // keeping all existing fur shells synchronized to the body.
       const authored=[new VectorKeyframeTrack("Root.position",times,p),...names.map(n=>new QuaternionKeyframeTrack(n+".quaternion",times,quats[n]))];
+
       const morph=tracks.get("Body_Suit.morphTargetInfluences");
       if(morph){const n=morph.getValueSize(),first=Array.from(morph.values.slice(0,n));authored.push(new morph.constructor(morph.name,[0,duration],[...first,...first]));}
       return new AnimationClip(spec.name,duration,authored);

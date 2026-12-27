@@ -424,3 +424,8 @@ Each entry records:
 - **Responsible AI:** ChatGPT
 - **Base commit:** 8cf8a8af1f59844ce568c42d479b60f4b0c84d2b
 - **Summary:** Preserve all eight previous dances and add Booty Shake (hands reach bent knees), Head Bounce, Shoulder Roll, Hip Sway, Arm Pump and Body Roll. Stable neutral-relative forward knee targets eliminate unstable leg twists, soften existing footwork, and preserve ground contact and smooth loops. Fixed 35° random facing, placement, shared transitions and fur retained. Neutral track renders resolved black/white endpoints and a visible border; only its thumb blends with Difference. Chromatic thumb returns to solid black with white ring. Automated rig and color regression tests; device visual acceptance remains pending.
+
+## 2026-12-27 — Distinct steps and Booty Shake clearance
+- **Responsible AI:** ChatGPT
+- **Base commit:** a9c5404c62828a2c118901f5fc086e88174f303f
+- **Summary:** Remove Kick Step and Diagonal Step (12 remaining choices). Side Step travels side-to-side with lead/follow feet and open sweeping arms; Heel Tap has short low touches, a contact hold and twisting shoulders. Keep upper-body rotation above the leg hierarchy to preserve planted soles. Speed Body Roll from 5.2s to 3.6s. Bend Booty Shake elbows outward and aim the hands forward/outside the thighs rather than at knee pivots; check skinned forearm/hand vs leg vertex envelope across the sustained pose. Keep all other dances, random 35° facing, common transitions, placement, fur, and appearance. Visual review remains pending.
