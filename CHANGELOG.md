@@ -299,3 +299,9 @@ Each entry records:
 - Small/touch-first devices continue to use the existing XR8 real-world pipeline and physical scale. No model, clip, appearance, personality, walking, or lighting module edits.
 - Projection checks passed; actual browser and iPhone verification pending.
 - User approved this release. AG should fast-forward its local checkout to main before further changes; preserve local uncommitted work and do not reapply the old installer. Production verification tracked in TASKS.md.
+
+<!-- CG-AR-FULLVIEW-GRADIENT-2026-12-27 -->
+### 2026-12-27 — Full desktop viewport and simplified appearance (CG)
+- Desktop uses viewport-only centered orthographic framing, with render-camera retreat along the optical axis to avoid virtual-floor clipping. Separate virtual interaction camera preserves the prior reaction/walking distance; mobile XR8 uses the original camera. HUD and appearance panels overlay the whole viewport.
+- Fixed Shaggy Fur at requested values, High desktop / Balanced mobile, linear #A84032 to #F3A66C default. Gradient-only public controls; randomize colors, swap, reset gradient. No changes to model, clips, controller modules or lighting.
+- Projection/corner rays, default and random color checks, JSX syntax and real decoded asset shell/morph checks passed. Live visual and physical device checks pending. User approved GitHub/Vercel publishing. AG should synchronize main before further edits.

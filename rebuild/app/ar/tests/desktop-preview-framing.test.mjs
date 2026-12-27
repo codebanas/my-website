@@ -1,19 +1,31 @@
 import * as T from "three";
 import assert from "node:assert/strict";
-import {desktopPreviewFrame,fitDesktopPreviewCamera,isDesktopPreviewViewport,DESKTOP_PREVIEW_QUERY} from "../ar-desktop-preview.mjs";
+import {desktopPreviewFrame,fitDesktopPreviewCamera,createDesktopInteractionCamera,isDesktopPreviewViewport,DESKTOP_PREVIEW_QUERY} from "../ar-desktop-preview.mjs";
 assert.ok(isDesktopPreviewViewport({matchMedia:q=>({matches:q===DESKTOP_PREVIEW_QUERY})}));
 assert.equal(isDesktopPreviewViewport({matchMedia:()=>({matches:false})}),false);
-for(const [w,h,stage] of [[1920,936,673],[1440,900,640],[1280,720,490],[1024,600,400],[2560,1440,1100]]){
- const c=new T.OrthographicCamera();c.position.set(0,.205,.82);c.lookAt(0,.125,0);
- fitDesktopPreviewCamera(c,w,h,stage,100);
+const floor=new T.Plane(new T.Vector3(0,1,0),.004);
+const tracking=createDesktopInteractionCamera();
+for(const [w,h] of [[1920,936],[1964,921],[1440,900],[1280,720],[1024,600],[2560,1440],[1024,1600]]){
+ const c=tracking.clone(),px=y=>(1-y)*h/2;
+ fitDesktopPreviewCamera(c,w,h,100);
  const top=new T.Vector3(0,.25,0).project(c),bottom=new T.Vector3(0,0,0).project(c);
- const px=y=>(1-y)*h/2;
- const topPx=px(top.y),bottomPx=px(bottom.y),span=bottomPx-topPx;
- console.log(w,h,"visible standing height",span.toFixed(1),"top",topPx.toFixed(1),"bottom",bottomPx.toFixed(1),"stage bottom",stage);
- assert.ok(span>stage*.76&&span<stage*.80);assert.ok(topPx>=0&&bottomPx<=stage);
+ const span=px(bottom.y)-px(top.y);
+ assert.ok(Math.abs(span-desktopPreviewFrame(w,h).targetPixels*Math.cos(Math.atan2(.08,.82)))<.01);
+ assert.ok(Math.abs((px(top.y)+px(bottom.y))/2-h/2)<.00001);
+ assert.ok(top.y<1&&bottom.y>-1);
  const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2(top.x,top.y),c);
  assert.ok(ray.ray.distanceSqToPoint(new T.Vector3(0,.25,0))<1e-10);
- fitDesktopPreviewCamera(c,w,h,stage,75);
- assert.ok(px(new T.Vector3(0,0,0).project(c).y)-px(new T.Vector3(0,.25,0).project(c).y)<span*.76);
+ for(const [zoom,action] of [[75,1],[100,1],[120,1],[120,68/120]]){
+   fitDesktopPreviewCamera(c,w,h,zoom,action);
+   for(const x of [-1,1])for(const y of [-1,1]){
+     ray.setFromCamera(new T.Vector2(x,y),c);
+     const hit=ray.ray.intersectPlane(floor,new T.Vector3());
+     assert.ok(hit,"Every screen corner must see the floor");
+     assert.ok(Math.abs(hit.x)<50&&Math.abs(hit.z)<50,"Floor covers viewport");
+     assert.ok(Math.abs(hit.clone().project(c).z)<=1,"Floor within clip range");
+   }
+ }
+ assert.deepEqual(tracking.position.toArray(),[0,.205,.82]);
+ console.log(w,h,"centered standing height",span.toFixed(1),"all floor corners pass");
 }
-console.log("PASS desktop framing, resizing, zoom and hit ray math; mobile detection false on nonmatching viewport");
+console.log("PASS full viewport coverage, centered projection, independent tracking, zoom, aerial clearance and hit rays");

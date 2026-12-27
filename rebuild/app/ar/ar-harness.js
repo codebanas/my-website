@@ -10,7 +10,7 @@ import { ArHeadControls, useArHeadControls } from "./ar-head-controls";
 import { createPersonalityController } from "./ar-personality-controller.mjs";
 import { classifyRobotHit, createTapBurst } from "./ar-limb-poke.mjs";
 import { createWalkPinch } from "./ar-walk-controller.mjs";
-import { createArAppearance, DEFAULT_APPEARANCE, normalizeAppearance } from "./ar-appearance.mjs";
+import { createArAppearance, DEFAULT_APPEARANCE, robotAppearanceDefaults, normalizeRobotGradient } from "./ar-appearance.mjs";
 import { ArAppearancePanel } from "./ar-appearance-controls.jsx";
 import { createMobileRobotLook } from "./ar-mobile-realism.mjs";
 import { createDesktopPreview, isDesktopPreviewViewport, DEFAULT_PREVIEW_ZOOM, DESKTOP_PREVIEW_QUERY } from "./ar-desktop-preview.mjs";
@@ -65,7 +65,6 @@ export default function ArHarness() {
   const canvasRef = useRef(null);
   const desktopSessionRef = useRef(null);
   const desktopSessionIdRef = useRef(0);
-  const footerRef = useRef(null);
   const botRootRef = useRef(null);
   const shadowPlaneRef = useRef(null);
   const reticleRef = useRef(null);
@@ -149,21 +148,21 @@ export default function ArHarness() {
   const [appearanceReady, setAppearanceReady] = useState(false);
   const [appearanceSettings, setAppearanceSettings] = useState({...DEFAULT_APPEARANCE});
   function changeAppearance(value) {
-    const next = normalizeAppearance(value);
+    const next = normalizeRobotGradient(value, desktopPreview);
     try {
       appearanceRef.current?.set(next);
       appearanceSettingsRef.current = next;
       setAppearanceSettings(next);
     } catch (err) {
-      // Keep the approved rubber look usable if a runtime appearance setup fails.
+      // Fall back to original rubber if the fixed fur setup fails.
       console.warn("AR appearance unavailable", err);
-      try { appearanceRef.current?.set(DEFAULT_APPEARANCE); } catch {
+      try { appearanceRef.current?.set({...robotAppearanceDefaults(desktopPreview),mode:"rubber",colorMode:"original"}); } catch {
         appearanceRef.current?.dispose();
         appearanceRef.current = null;
         setAppearanceReady(false);
       }
-      appearanceSettingsRef.current = {...DEFAULT_APPEARANCE};
-      setAppearanceSettings({...DEFAULT_APPEARANCE});
+      appearanceSettingsRef.current = robotAppearanceDefaults(desktopPreview);
+      setAppearanceSettings(appearanceSettingsRef.current);
     }
   }
   const closeAppearance = useCallback(() => {
@@ -197,17 +196,13 @@ export default function ArHarness() {
   useEffect(() => {
     const session = desktopSessionRef.current;
     if (!session || mode !== "slam") return;
-    const fit = () => {
-      const footer = footerRef.current;
-      const stageBottom = footer && !hudHidden && !appearanceOpen ? footer.getBoundingClientRect().top : null;
-      session.fit({stageBottom, zoom: previewZoom});
-    };
+    const fit = () => session.fit({zoom: previewZoom});
     fit();
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(fit) : null;
-    if (observer && footerRef.current) observer.observe(footerRef.current);
+    if (observer && canvasRef.current) observer.observe(canvasRef.current);
     window.addEventListener("resize", fit);
     return () => {observer?.disconnect();window.removeEventListener("resize", fit);};
-  }, [mode, desktopPreview, previewZoom, hudHidden, appearanceOpen, clipNames.length]);
+  }, [mode, desktopPreview, previewZoom]);
 
   useEffect(() => {
     const onOrientation = e => {
@@ -301,6 +296,9 @@ export default function ArHarness() {
     setMode("starting");
     const desktop = isDesktopPreviewViewport();
     setDesktopPreview(desktop);
+    const initialAppearance = robotAppearanceDefaults(desktop);
+    appearanceSettingsRef.current = initialAppearance;
+    setAppearanceSettings(initialAppearance);
     setPreviewZoom(DEFAULT_PREVIEW_ZOOM);
     setStatus(desktop ? "Loading 3D preview…" : "Loading self-hosted 8th Wall SLAM engine…");
 
@@ -373,7 +371,7 @@ export default function ArHarness() {
           scene.add(botAnchor);
           botRootRef.current = botAnchor;
 
-          xrContextRef.current = { scene, camera, raycaster, groundPlane };
+          xrContextRef.current = { scene, camera, trackingCamera: desktop ? studio.trackingCamera : camera, raycaster, groundPlane };
 
           if (!desktop) {
             camera.position.set(0, 0.45, 0.6);
@@ -498,7 +496,7 @@ export default function ArHarness() {
               if (desktop) {
                 botAnchor.position.set(0, 0, 0);
                 botAnchor.updateMatrixWorld(true);
-                personalityRef.current?.placedAt?.(camera);
+                personalityRef.current?.placedAt?.(studio.trackingCamera);
                 botAnchor.visible = true;
                 reticle.visible = false;
                 placedRef.current = true;
@@ -547,7 +545,7 @@ export default function ArHarness() {
 
           if (placedRef.current && personalityRef.current) {
             personalityRef.current.setWalkIntent(pinchRef.current.sample(now));
-            personalityRef.current.update(dt, ctx.camera);
+            personalityRef.current.update(dt, ctx.trackingCamera);
 
             // Spread arms slightly outward while sitting so they stay clearly visible from the front
             const targetSitSpread = personalityRef.current.activeName === "Sit" ? 1 : 0;
@@ -580,7 +578,7 @@ export default function ArHarness() {
 
           // Close-up face reaction: asymmetric smaller eyes (preserving blink) + smooth non-accumulating phone tilt -> head lean (clamped to ±20°)
           if (placedRef.current && closeHeadBoneRef.current && !knockedOutRef.current) {
-            ctx.camera.getWorldPosition(closeCamPosRef.current);
+            ctx.trackingCamera.getWorldPosition(closeCamPosRef.current);
             closeHeadBoneRef.current.getWorldPosition(closeHeadPosRef.current);
             const faceDist = closeCamPosRef.current.distanceTo(closeHeadPosRef.current);
             const targetClose = Math.max(0, Math.min(1, (0.55 - faceDist) / 0.27));
@@ -963,7 +961,7 @@ export default function ArHarness() {
       setPreviewZoom(DEFAULT_PREVIEW_ZOOM);
       bot.position.set(0, 0, 0);
       bot.updateMatrixWorld(true);
-      personalityRef.current?.placedAt?.(studio.camera);
+      personalityRef.current?.placedAt?.(studio.trackingCamera);
       bot.visible = true;
       placedRef.current = true;
       setPlaced(true);
@@ -1096,7 +1094,7 @@ export default function ArHarness() {
         )}
 
         {mode === "slam" && !appearanceOpen && (
-          <footer ref={footerRef} className={styles.bottomBar}>
+          <footer className={styles.bottomBar}>
             {errorMsg && <div className={styles.errorBox} role="alert">{errorMsg}</div>}
             {clipNames.length > 0 && (
               <div className={styles.controlRow} role="group" aria-label="Animations">

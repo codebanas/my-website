@@ -64,3 +64,6 @@
 .done { flex:1;background:var(--brand-blue,#2848c4);border-color:var(--brand-blue,#2848c4); }
 .panel button:focus-visible,.panel input:focus-visible { outline:2px solid #f5f5f5;outline-offset:2px; }
 @media(max-width:360px){.colorRow{flex-wrap:wrap}.colorField{min-width:116px}.panel{width:calc(100% - 24px)}}
+
+.gradientActions { display:flex;gap:8px; }
+.gradientActions button { flex:1; }

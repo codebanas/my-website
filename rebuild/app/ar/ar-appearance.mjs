@@ -5,10 +5,27 @@ import {createFurStyleTexture} from "./ar-fur-textures.mjs";
 
 const clamp=THREE.MathUtils.clamp;
 export const DEFAULT_APPEARANCE=Object.freeze({
-  mode:"fluffy", colorMode:"original", gradientStyle:"linear", colorA:"#a84032", colorB:"#f3a66c",
-  angle:0, midpoint:50, length:100, density:10, quality:"balanced", motion:true,
-  furDetail:50,furDirection:0,furSway:50,furShine:50,
+  mode:"shaggy", colorMode:"gradient", gradientStyle:"linear", colorA:"#a84032", colorB:"#f3a66c",
+  angle:0, midpoint:50, length:100, density:100, quality:"balanced", motion:true,
+  furDetail:50,furDirection:0,furSway:50,furShine:0,
 });
+// Fixed public appearance; keep the general renderer/preset API intact for
+// development. The public panel only changes gradient values.
+export function robotAppearanceDefaults(desktop=false){
+  return {...DEFAULT_APPEARANCE,quality:desktop?"high":"balanced"};
+}
+export function normalizeRobotGradient(value={},desktop=false){
+  const defaults=robotAppearanceDefaults(desktop);
+  const {colorA,colorB,gradientStyle,angle,midpoint}=normalizeAppearance({...defaults,...value});
+  return {...defaults,colorA,colorB,gradientStyle,angle,midpoint};
+}
+export function randomGradientColors(random=Math.random){
+  const hue=random();
+  const separation=.10+random()*.39;
+  const a=new THREE.Color().setHSL(hue,.48+random()*.35,.34+random()*.15,THREE.SRGBColorSpace);
+  const b=new THREE.Color().setHSL((hue+separation)%1,.48+random()*.30,.62+random()*.19,THREE.SRGBColorSpace);
+  return {colorA:"#"+a.getHexString(THREE.SRGBColorSpace),colorB:"#"+b.getHexString(THREE.SRGBColorSpace)};
+}
 // Length is relative to model height; the two longest styles max out at ~13mm
 // on the 25cm robot. Legacy modes retain their exact original shader/settings.
 export const FUR_PRESETS=Object.freeze({

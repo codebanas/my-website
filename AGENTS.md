@@ -76,5 +76,7 @@ Scope: this repository (`codebanas/my-website`) is the Next.js website; keep the
 
 <!-- CG-AR-DESKTOP-PREVIEW-2026-12-27 -->
 ### AR presentation modes
-- Large mouse/trackpad displays use a separate interactive 3D studio camera; fit the standing robot to roughly 78% of the unobstructed preview stage. Keep desktop zoom independent of the physical robot scale.
+- Large mouse/trackpad displays use a separate interactive 3D studio camera; fit the standing robot to roughly 78% of the full viewport height (not the area above controls). The desktop canvas and floor fill the entire viewport; HUD visibility must never affect camera framing. Keep desktop zoom independent of the physical robot scale.
 - Small/touch-first devices retain the real XR8 tracking and physical placement pipeline. Do not apply desktop framing/zoom to mobile AR. Keep the shared animation, personality, appearance, eye, and gesture controllers intact.
+
+- Public appearance is fixed to Shaggy Fur, length/density 100%, detail/sway 50%, groom 0°, sheen 0%, motion on; use High (8 shells) for large fine-pointer desktop preview, Balanced (4 shells) for mobile/touch-first AR. Default linear gradient #A84032 → #F3A66C, angle 0°, midpoint 50%. Only gradient controls, randomize pair, swap pair, and reset gradient are exposed. Keep the general renderer/preset API for future work. Preserve PMREM/rig/clips.

@@ -4,17 +4,31 @@ export const DEFAULT_PREVIEW_ZOOM=100;
 export function isDesktopPreviewViewport(win=globalThis.window){
   return !!win?.matchMedia?.(DESKTOP_PREVIEW_QUERY)?.matches;
 }
-export function desktopPreviewFrame(width,height,stageBottom,zoom=100,actionScale=1){
+// The viewport, not any HUD or panel, defines the camera frustum.
+export function desktopPreviewFrame(width,height,zoom=100,actionScale=1){
   const w=Math.max(1,width),h=Math.max(1,height);
-  const stage=Math.min(h,Math.max(h*.42,Number.isFinite(stageBottom)?stageBottom:h*.72));
-  const target=Math.min(stage*.78,w*.77)*THREE.MathUtils.clamp(zoom,75,120)/100*actionScale;
+  const target=Math.min(h*.78,w*.77)*THREE.MathUtils.clamp(zoom,75,120)/100*actionScale;
   const viewHeight=.25*h/Math.max(1,target),viewWidth=viewHeight*w/h;
-  const center=(stage*.50/h-.50)*viewHeight;
-  return {left:-viewWidth/2,right:viewWidth/2,top:viewHeight/2+center,bottom:-viewHeight/2+center,targetPixels:target,stageBottom:stage};
+  return {left:-viewWidth/2,right:viewWidth/2,top:viewHeight/2,bottom:-viewHeight/2,targetPixels:target};
 }
-export function fitDesktopPreviewCamera(camera,width,height,stageBottom,zoom,actionScale=1){
-  const {left,right,top,bottom}=desktopPreviewFrame(width,height,stageBottom,zoom,actionScale);
-  Object.assign(camera,{left,right,top,bottom});camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
+export function createDesktopInteractionCamera(){
+  const camera=new THREE.OrthographicCamera(-.5,.5,.5,-.5,.01,30);
+  camera.position.set(0,.205,.82);camera.lookAt(0,.125,0);camera.updateMatrixWorld(true);
+  return camera;
+}
+export function fitDesktopPreviewCamera(camera,width,height,zoom,actionScale=1){
+  const {left,right,top,bottom}=desktopPreviewFrame(width,height,zoom,actionScale);
+  Object.assign(camera,{left,right,top,bottom});
+  // Move the orthographic render camera backwards along its optical axis.
+  // Projection is unchanged, but every viewport ray now starts ABOVE the
+  // floor (including the lower edge at minimum zoom / aerial zoom-out).
+  // A separate interaction camera retains the old virtual viewing distance.
+  const direction=new THREE.Vector3(0,-.08,-.82).normalize();
+  const retreat=Math.max(2.5,(top+.08-.205)/Math.abs(direction.y));
+  camera.position.set(0,.205,.82).addScaledVector(direction,-retreat);
+  camera.lookAt(0,.125,0);
+  camera.far=Math.max(30,retreat+top/Math.abs(direction.y)+10);
+  camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
 }
 export function createDesktopPreview(canvas){
   const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
@@ -22,18 +36,17 @@ export function createDesktopPreview(canvas){
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
   const scene=new THREE.Scene();scene.background=new THREE.Color(0x07080b);
-  const camera=new THREE.OrthographicCamera(-.5,.5,.5,-.5,.01,10);
-  camera.position.set(0,.205,.82);camera.lookAt(0,.125,0);camera.updateMatrixWorld(true);
-  const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:0x11131a,roughness:1,metalness:0}));
+  const trackingCamera=createDesktopInteractionCamera();
+  const camera=trackingCamera.clone();
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshStandardMaterial({color:0x11131a,roughness:1,metalness:0}));
   floor.rotation.x=-Math.PI/2;floor.position.y=-.004;scene.add(floor);
-  let disposed=false,frame=0,stageRatio=.72,zoom=100,width=0,height=0,actionScale=1,lastFrame=0;
-  function fit({stageBottom=null,zoom:nextZoom=zoom}={}){
+  let disposed=false,frame=0,zoom=100,width=0,height=0,actionScale=1,lastFrame=0;
+  function fit({zoom:nextZoom=zoom}={}){
     if(disposed)return;
     const rect=canvas.getBoundingClientRect(),w=Math.max(1,rect.width||window.innerWidth),h=Math.max(1,rect.height||window.innerHeight);
-    if(Number.isFinite(stageBottom)&&stageBottom>0)stageRatio=THREE.MathUtils.clamp(stageBottom/h,.42,1);
     zoom=nextZoom;
     if(w!==width||h!==height){renderer.setSize(w,h,false);width=w;height=h;}
-    fitDesktopPreviewCamera(camera,w,h,h*stageRatio,zoom,actionScale);
+    fitDesktopPreviewCamera(camera,w,h,zoom,actionScale);
   }
   function start(update,onError,getAction=()=>null){
     const tick=now=>{
@@ -58,5 +71,5 @@ export function createDesktopPreview(canvas){
     for(const g of geometries)g.dispose();for(const m of materials)m.dispose();for(const t of textures)t.dispose();
     scene.environment?.dispose();renderer.dispose();
   }
-  return {scene,camera,renderer,fit,start,dispose,get disposed(){return disposed;}};
+  return {scene,camera,trackingCamera,renderer,fit,start,dispose,get disposed(){return disposed;}};
 }

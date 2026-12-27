@@ -100,4 +100,13 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 - [ ] On localhost: verify 1920×936 approximately 520px standing character height, controls accessible, every animation and fur preset, limb clicks, desktop reset and resize.
 - [ ] On iPhone: verify XR8 permission, tap placement, physical sizing, shadows, and pinch-walk remain unchanged.
 - [x] User explicitly approved publishing this desktop update (2026-12-27). Future changes still require approval.
-- [ ] Confirm production deployment and desktop/iPhone visual regression. AG: pull latest main before further work; do not re-install the ZIP over this committed change.
+- [x] Prior desktop preview production deployment confirmed READY; desktop/iPhone visual regression still pending. AG: pull latest main before further work; do not re-install the ZIP over this committed change.
+
+<!-- CG-AR-FULLVIEW-GRADIENT-2026-12-27 -->
+### Full viewport and gradient-only appearance
+- [x] Full-screen desktop frustum, centered model, floor covers all four corners; HUD no longer controls framing.
+- [x] Fixed shaggy defaults, device-specific shell budgets, gradient-only UI and random/swap/reset actions.
+- [x] Projection tests at 7 viewport sizes, 250 randomized gradients, JSX syntax, real decoded GLB 4/8 shells and 23 morphs passed.
+- [ ] Verify live desktop: full gray floor without black edge, hide/show HUD without camera shifts, all animations and limb hit tests.
+- [ ] Verify iPhone: real tracking, physical scale, Balanced fur performance, gradient edits and pinch walk.
+- User approved publishing this change. AG: pull latest main before further work; do not reapply previous installers.
