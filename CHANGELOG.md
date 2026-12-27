@@ -396,3 +396,8 @@ Each entry records:
 - **Responsible AI:** ChatGPT
 - **Base commit:** c69fb39d60e17bad588301ac46231bcff3ea38d2
 - **Summary:** Shared neutral tokens follow device/browser appearance on every route; root CSS controls initial paint; JS subscribes for favicon, Vayn visor/eyes, studio and picker. Light-mode surface boundaries, neutral icon inversion, studio illumination reduced approximately 35%, camera lighting and contact shadows preserved. Existing gradient colors and accent palette remain unchanged. Removed global popup-only override while retaining editor lighting settings. Automated theme and AR regressions passed, actual browser/device visual acceptance pending.
+
+## 2026-12-27 — Neutral color ramps, light studio shadows and seated controls
+- **Responsible AI:** ChatGPT
+- **Base commit:** 1fc60ec7e541c96ee2dc6fac96ecd2fd2a74d493
+- **Summary:** Black slider begins at far right with white thumb and usable lighter-to-black 30-point HSL ramp; white starts far left with black thumb and darkens over 30 points. Existing chromatic ramps unchanged. Restore soft contact blobs in light studio only, allocate/release them on live theme changes, preserve physical AR. Desktop C is sit-only; Space stands when seated (or smoothly after the sit animation finishes), and jumps on a fresh press after standing. No queued jump or repeated sit restart. Automated tests passed; browser visual acceptance pending.

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { VAYN_PALETTE, setVaynColor, shadeColor, shadeTrack, swapVaynColors } from "./ar-color-picker.mjs";
+import { VAYN_PALETTE, setVaynColor, shadeColor, shadeRange, shadeTrack, swapVaynColors } from "./ar-color-picker.mjs";
 import { watchSystemAppearance } from "../system-appearance.mjs";
 import styles from "./ar-color-picker.module.css";
 
@@ -12,6 +12,7 @@ export function ArColorPicker({value,onChange,onPreview,onClose}){
   const [editing,setEditing]=useState(null);
   const [base,setBase]=useState(value.colorA);
   const [offset,setOffset]=useState(0);
+  const range=shadeRange(base);
   const closeRef=useRef(null);
   const paletteRef=useRef(null),contrastRef=useRef(null);
   const startRef=useRef(null),endRef=useRef(null);
@@ -52,7 +53,7 @@ export function ArColorPicker({value,onChange,onPreview,onClose}){
           <div ref={paletteRef} className={styles.palette} role="group" aria-label={editing==="colorA"?"Choose start color":"Choose end color"}>
             {[neutral,...VAYN_PALETTE.slice(1)].map(hex=><button key={hex} type="button" className={styles.swatch} aria-pressed={base===hex} aria-label={`Select ${hex}`} title={hex} onClick={()=>pick(hex)}><span style={{backgroundColor:hex}}/></button>)}
           </div>
-          <input ref={contrastRef} className={styles.contrast} type="range" min="-15" max="15" step="1" value={offset} aria-label="Color lightness" aria-valuetext={`${offset>0?"+":""}${offset} lightness, ${shadeColor(base,offset)}`} style={{background:shadeTrack(base)}} onChange={e=>adjust(Number(e.target.value))}/>
+          <input ref={contrastRef} className={styles.contrast} type="range" min={range.min} max={range.max} data-thumb={range.thumb} step="1" value={offset} aria-label="Color lightness" aria-valuetext={`${offset>0?"+":""}${offset} lightness, ${shadeColor(base,offset)}`} style={{background:shadeTrack(base)}} onChange={e=>adjust(Number(e.target.value))}/>
         </>:<div className={styles.activeColors} role="group" aria-label="Active colors">
           <button type="button" ref={startRef} className={styles.activeColor} style={{backgroundColor:value.colorA}} onClick={()=>open("colorA")} aria-label={`Edit start color ${value.colorA}`}/>
           <button type="button" ref={endRef} className={styles.activeColor} style={{backgroundColor:value.colorB}} onClick={()=>open("colorB")} aria-label={`Edit end color ${value.colorB}`}/>

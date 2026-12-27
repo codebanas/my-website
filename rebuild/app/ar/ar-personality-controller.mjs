@@ -41,7 +41,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
   const camPos=new Vector3(), headPos=new Vector3(),dir=new Vector3(), parentQ=new Quaternion(),headingQ=new Quaternion(),anchorPos=new Vector3();
   const initialRay=new Vector3(),ray=new Vector3();
   let initialDistance=0,placed=false,state="unplaced",active=null,activeName=null,completed=false;
-  let initialHeading=0,targetHeading=0,turnDelta=0,manualUntil=0,pending=null;
+  let initialHeading=0,targetHeading=0,turnDelta=0,manualUntil=0,pending=null,standAfterSit=false;
   let clock=0,overheadDwell=0,turnDwell=0,recoverDwell=0,turnSign=0;
   let desktopOverheadArmed=true,desktopOverheadFall=false;
   let idleQuiet=0,idleCycle=false,idleRoutine=null,lastIdle=null;
@@ -56,6 +56,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
   function resetEyes(){for(const e of eyes){e.node.position.copy(e.position);e.node.scale.copy(e.scale);}}
   function stopAction(){transition.restore();poke.cancel();restoreHead();manualHead?.beforeMixer?.();mixer.stopAllAction();active=null;activeName=null;completed=false;}
   function start(name,next){
+    if(name!=="Sit")standAfterSit=false;
     transition.mark();stopAction();
     const action=mixer.clipAction(map.get(name));action.reset();
     const loops=name==="Dance"||name==="Idle_Soft";
@@ -109,7 +110,22 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     else if(state==="performing"&&activeName==="Dance")startIdle();
     updateKeyboard();return true;
   }
-  function keyboardSit(){return request(state==="seated"?"Stand_Up":"Sit");}
+  function keyboardSit(){
+    // C is sit-only: repeated presses never interrupt the sit or stand pose.
+    if(state==="seated"||state==="standingUp"||(state==="performing"&&activeName==="Sit")){
+      idleQuiet=0;idleCycle=false;return false;
+    }
+    return request("Sit");
+  }
+  function keyboardSpace(){
+    if(!placed||state==="standingUp")return false;
+    if(state==="seated")return request("Stand_Up");
+    if(state==="performing"&&activeName==="Sit"){
+      // Let the sit clip finish before standing; never queue a jump here.
+      noteActivity();standAfterSit=true;return true;
+    }
+    return request("Jump_360");
+  }
   function keyboardFall(held){
     keyboardFallHeld=held;if(!held)return;
     keyboardWalkTarget=null;keyboardFallActive=true;request("Fall_Back");
@@ -237,7 +253,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
   }
   function reset(){
     transition.reset();walk.reset();walkPending=null;walkBlocked=false;keyboardFacing=false;keyboardWalkTarget=null;keyboardMoveHeld=false;keyboardWalking=false;keyboardFallHeld=false;keyboardFallActive=false;pointerAim=null;scrollWalking=false;pointerSuspended=false;homeWalking=false;stopAction();resetEyes();heading.rotation.y=0;
-    placed=false;pending=null;clock=0;manualUntil=0;overheadDwell=turnDwell=recoverDwell=0;
+    placed=false;pending=null;standAfterSit=false;clock=0;manualUntil=0;overheadDwell=turnDwell=recoverDwell=0;
     desktopOverheadArmed=true;desktopOverheadFall=false;
     idleQuiet=0;idleCycle=false;idleRoutine=null;lastIdle=null;
     yaw=pitch=eyeX=eyeY=idleX=idleY=0;nextBlink=2+random()*2;blinkStart=-100;lookAt=0;
@@ -375,7 +391,10 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
       }else if(state==="performing"){
         if(activeName==="Sit"){
           setState("seated");
-          if(idleRoutine?.name==="sit"){
+          if(standAfterSit){
+            if(idleRoutine?.name==="sit")idleRoutine.stage="stand";
+            start("Stand_Up","standingUp");
+          }else if(idleRoutine?.name==="sit"){
             idleRoutine.stage="sitHold";idleRoutine.hold=0;
             if(idleRoutine.interrupted){idleRoutine.stage="stand";start("Stand_Up","standingUp");}
           }
@@ -403,5 +422,5 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     transition.apply(dt);
   }
   function dispose(){reset();mixer.removeEventListener("finished",onFinished);}
-  return {request,requestPoke,setWalkIntent,noteActivity,keyboardTurn,keyboardMove,keyboardSit,keyboardFall,pointerActivity,setPointerAim,canScrollStep,requestScrollStep,placedAt,update,reset,dispose,get isWalking(){return state==="walking";},get isPoking(){return poke.active;},get state(){return state;},get activeName(){return activeName;},get idleAction(){return idleRoutine?.name??null;}};
+  return {request,requestPoke,setWalkIntent,noteActivity,keyboardTurn,keyboardMove,keyboardSit,keyboardSpace,keyboardFall,pointerActivity,setPointerAim,canScrollStep,requestScrollStep,placedAt,update,reset,dispose,get isWalking(){return state==="walking";},get isPoking(){return poke.active;},get state(){return state;},get activeName(){return activeName;},get idleAction(){return idleRoutine?.name??null;}};
 }

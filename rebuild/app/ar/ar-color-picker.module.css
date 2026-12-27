@@ -44,11 +44,11 @@
 .contrast::-webkit-slider-runnable-track { height: 20px; background: transparent; }
 .contrast::-webkit-slider-thumb {
   appearance: none; -webkit-appearance: none; width: 20px; height: 20px;
-  background: var(--color-text); border: 0; border-radius: 50%;
+  background: var(--contrast-thumb, var(--color-text)); border: 0; border-radius: 50%;
 }
 .contrast::-moz-range-track { height: 20px; background: transparent; }
 .contrast::-moz-range-thumb {
-  width: 20px; height: 20px; background: var(--color-text);
+  width: 20px; height: 20px; background: var(--contrast-thumb, var(--color-text));
   border: 0; border-radius: 50%; box-sizing: border-box;
 }
 .iconButton {
@@ -77,3 +77,11 @@
   .contrast::-webkit-slider-thumb { border: 1px solid var(--theme-background); }
   .contrast::-moz-range-thumb { border: 1px solid var(--theme-background); }
 }
+
+/* Fixed opposing tokens for the neutral ramps, independent of page appearance. */
+.contrast[data-thumb="white"] { --contrast-thumb: var(--neutral-white); }
+.contrast[data-thumb="black"] { --contrast-thumb: var(--neutral-black); }
+.contrast[data-thumb="white"]::-webkit-slider-thumb { border: 0; }
+.contrast[data-thumb="white"]::-moz-range-thumb { border: 0; }
+.contrast[data-thumb="black"]::-webkit-slider-thumb { border: 0; }
+.contrast[data-thumb="black"]::-moz-range-thumb { border: 0; }

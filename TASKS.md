@@ -223,3 +223,8 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] Main site, account popup, navigation, inventory/composer, native controls, Vayn studio, picker and AR neutral elements use system-driven shared tokens; light borders and reduced studio illumination.
 - [x] Automated theme listener/material/light/shadow test, all 13 AR regression suites and JSX syntax.
 - [ ] Device visual acceptance on light/dark desktop, phone and real-world XR8; verify actual browser appearance changes without reload.
+
+### Neutral picker and seated keyboard controls (2026-12-27)
+- [x] Black/white endpoint ramps have opposite high-contrast thumbs; chromatic range remains centered. Light studio soft contact shadows follow the rig; dark releases shadow resources.
+- [x] C sits only, never restarts seated poses. Space stands only when seated/sitting; fresh Space after standing jumps. Automated decoded-rig and theme regression tests.
+- [ ] Visual acceptance on the live site.

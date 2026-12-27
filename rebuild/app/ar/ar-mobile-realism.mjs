@@ -59,13 +59,24 @@ export function createMobileRobotLook({scene,renderer,reflection=true,video=null
   key.position.set(-1.6,2.8,1.9);key.castShadow=false;
   key.target.position.set(0,0,0);
   scene.add(hemi,key,key.target);
-  const tex=contactShadows?makeShadowTexture():null,geometry=contactShadows?new THREE.PlaneGeometry(1,1):null;
-  geometry?.rotateX(-Math.PI/2);
-  const blobs=Array.from({length:contactShadows?3:0},(_,i)=>{
-    const mat=new THREE.MeshBasicMaterial({map:tex,color:0x000000,transparent:true,opacity:0,depthWrite:false,
-      side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,toneMapped:false});
-    const o=new THREE.Mesh(geometry,mat);o.visible=false;o.renderOrder=1+i;scene.add(o);return o;
-  });
+  // Physical AR always has its contact shadows. The virtual studio lazily
+  // allocates them only in light mode, and releases them in dark mode.
+  let tex=null,geometry=null;
+  const blobs=[];
+  function enableShadows(){
+    if(blobs.length)return;
+    tex=makeShadowTexture();geometry=new THREE.PlaneGeometry(1,1);geometry.rotateX(-Math.PI/2);
+    for(let i=0;i<3;i++){
+      const mat=new THREE.MeshBasicMaterial({map:tex,color:0x000000,transparent:true,opacity:0,depthWrite:false,
+        side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,toneMapped:false});
+      const o=new THREE.Mesh(geometry,mat);o.visible=false;o.renderOrder=1+i;scene.add(o);blobs.push(o);
+    }
+  }
+  function disableShadows(){
+    for(const b of blobs){scene.remove(b);b.material.dispose();}
+    blobs.length=0;geometry?.dispose();tex?.dispose();geometry=tex=null;
+  }
+  if(contactShadows)enableShadows();
   let bound=null,anchor=null,feet=[],spine=null,head=null,eye=null,eyeBase=1.35,visor=null,appearance=null;
   const worldScale=new THREE.Vector3(),origin=new THREE.Vector3(),p=new THREE.Vector3(),q=new THREE.Vector3(),s=new THREE.Vector3();
   const tip=new THREE.Vector3(0,.29,0),z=new THREE.Vector3(),radial=new THREE.Vector3();
@@ -83,6 +94,7 @@ export function createMobileRobotLook({scene,renderer,reflection=true,video=null
     }
   }
   function setTheme(next){
+    if(disposed)return;
     appearance=next;
     const light=next.mode==="light";
     if(visor)visor.color.set(next.background);
@@ -91,6 +103,7 @@ export function createMobileRobotLook({scene,renderer,reflection=true,video=null
     if(!contactShadows){
       targetHemi=light?.55:.85;targetKey=light?1.15:1.8;
       scene.environmentIntensity=light?.65:1;
+      if(light)enableShadows();else disableShadows();
     }
   }
   function bind(model,placementAnchor){
@@ -168,10 +181,11 @@ export function createMobileRobotLook({scene,renderer,reflection=true,video=null
     tint.lerp(targetTint,a);hemi.color.copy(hemiWarm).multiply(tint);key.color.copy(keyWarm).multiply(tint);
     hemi.intensity=mix(hemi.intensity,targetHemi,a);key.intensity=mix(key.intensity,targetKey,a);
     if(eye)eye.emissiveIntensity=mix(eye.emissiveIntensity,appearance?.mode==="light"?0:eyeBase+clamp((.25-luma)*1.4,0,.3),a);
-    if(!contactShadows||!placed||!bound||!anchor){for(const b of blobs)b.visible=false;return;}
+    if(!blobs.length||!placed||!bound||!anchor){for(const b of blobs)b.visible=false;return;}
     // All positions come from existing evaluated bone matrices. No skinned-vertex traversal or Box3 per frame.
     anchor.getWorldPosition(origin);bound.getWorldScale(worldScale);
     const k=Math.max(.0001,Math.abs(worldScale.x)),floor=origin.y;
+    const shadowStrength=contactShadows?1:.7;
     let minGap=1e6;
     for(let i=0;i<2;i++){
       const foot=feet[i],o=blobs[i+1];
@@ -180,7 +194,7 @@ export function createMobileRobotLook({scene,renderer,reflection=true,video=null
       o.visible=true;o.position.set(p.x,floor+.0022+(i+1)*.0001,p.z);
       const spread=clamp(.44+gap*.48,.44,.95);
       o.scale.set(spread*k,1,spread*k);o.rotation.y=0;
-      o.material.opacity=clamp(.46*Math.exp(-gap*4.2),.035,.46);
+      o.material.opacity=shadowStrength*clamp(.46*Math.exp(-gap*4.2),.035,.46);
     }
     const o=blobs[0];
     if(spine){spine.getWorldPosition(p);}else p.copy(origin);
@@ -192,13 +206,12 @@ export function createMobileRobotLook({scene,renderer,reflection=true,video=null
     o.position.set(radial.x,floor+.002,radial.z);
     o.scale.set((1.05+gap*.50)*k,1,(.72+horizontal*1.02+gap*.48)*k);
     o.rotation.y=horizontal>.05?Math.atan2(z.x,z.z):0;
-    o.material.opacity=clamp(.42*Math.exp(-gap*1.6),.09,.42);o.visible=true;
+    o.material.opacity=shadowStrength*clamp(.42*Math.exp(-gap*1.6),.09,.42);o.visible=true;
   }
   function dispose(){
     if(disposed)return;disposed=true;
-    scene.remove(hemi,key,...blobs);
-    for(const b of blobs)b.material.dispose();
-    geometry?.dispose();tex?.dispose();
+    scene.remove(hemi,key,key.target);
+    disableShadows();
     if(envTarget){if(scene.environment===envTarget.texture)scene.environment=oldEnvironment;envTarget.dispose();}
     bound=anchor=null;feet=[];head=spine=eye=video=null;ctx=null;
   }

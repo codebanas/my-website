@@ -14,13 +14,25 @@ export function hslToHex({h,s,l}){
   const channel=n=>{const k=(n+h/30)%12;const v=light-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(v*255).toString(16).padStart(2,"0");};
   return "#"+channel(0)+channel(8)+channel(4);
 }
+// The neutral endpoints need a one-sided usable range, not a clipped HSL track.
+export function shadeRange(hex){
+  switch(hex.toLowerCase()){
+    case "#000000": return {min:-30,max:0,thumb:"white"};
+    case "#fafafa": case "#ffffff": return {min:0,max:30,thumb:"black"};
+    default: return {min:-15,max:15,thumb:"theme"};
+  }
+}
 export function shadeColor(hex,offset=0){
-  if(!offset)return hex.toLowerCase();
+  const {min,max,thumb}=shadeRange(hex);
+  const delta=clamp(offset,min,max);
+  if(!delta)return hex.toLowerCase();
   const hsl=hexToHsl(hex);
-  return hslToHex({...hsl,l:clamp(hsl.l+clamp(offset,-15,15),0,100)});
+  // Neutral slider positions run from lighter on the left to darker on the right.
+  return hslToHex({...hsl,l:clamp(hsl.l+(thumb==="theme"?delta:-delta),0,100)});
 }
 export function shadeTrack(hex){
-  return `linear-gradient(to right, ${shadeColor(hex,-15)} 0%, ${hex} 50%, ${shadeColor(hex,15)} 100%)`;
+  const {min,max}=shadeRange(hex);
+  return `linear-gradient(to right, ${shadeColor(hex,min)} 0%, ${shadeColor(hex,(min+max)/2)} 50%, ${shadeColor(hex,max)} 100%)`;
 }
 export function swapVaynColors(value){return {...value,colorA:value.colorB,colorB:value.colorA};}
 export function setVaynColor(value,key,base,offset){return {...value,[key]:shadeColor(base,offset)};}

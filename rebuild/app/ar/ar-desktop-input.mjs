@@ -10,9 +10,10 @@ export function createDesktopKeyboard(getController,canUse=()=>true){
   const c=getController();if(!c||!canUse()||editable(e.target)||(e.code==="Space"&&e.target?.closest?.("button"))||e.metaKey||e.altKey||(!CTRL.has(e.code)&&e.ctrlKey))return false;
   if(!DIR[e.code]&&!CTRL.has(e.code)&&e.code!=="Space"&&e.code!=="KeyC")return false;
   e.preventDefault();if(e.repeat||held.has(e.code))return true;
-  c.noteActivity();held.set(e.code,{elapsed:0,fired:false});
+  if(e.code!=="KeyC"&&e.code!=="Space")c.noteActivity();
+  held.set(e.code,{elapsed:0,fired:false});
   if(DIR[e.code]){latest=e.code;c.keyboardMove(DIR[e.code]);}
-  else if(e.code==="Space")c.request("Jump_360");
+  else if(e.code==="Space")c.keyboardSpace();
   else if(e.code==="KeyC")c.keyboardSit();
   return true;
  }
@@ -24,7 +25,7 @@ export function createDesktopKeyboard(getController,canUse=()=>true){
  }
  function update(dt){
   const c=getController();if(!c)return;
-  if(held.size)c.noteActivity();
+  if([...held.keys()].some(code=>code!=="KeyC"&&code!=="Space"))c.noteActivity();
   for(const [code,entry] of held){
    entry.elapsed+=dt;
    if(!entry.fired&&entry.elapsed>=HOLD_SECONDS){

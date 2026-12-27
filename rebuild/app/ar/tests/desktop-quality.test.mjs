@@ -43,7 +43,7 @@ const controller=createPersonalityController({scene,anchor,heading,model,clips:g
 const step=n=>{for(let i=0;i<n;i++){controller.update(1/30,camera);appearance.update(1/30);scene.updateMatrixWorld(true);}};
 controller.keyboardMove('left');step(20);controller.keyboardMove(null);step(35);assert.equal(controller.state,'idle');checkFur(3);
 controller.request('Jump_360');step(130);assert.equal(controller.state,'idle');checkFur(3);
-controller.keyboardSit();step(100);assert.equal(controller.state,'seated');checkFur(3);controller.keyboardSit();step(100);assert.equal(controller.state,'idle');
+controller.keyboardSit();step(100);assert.equal(controller.state,'seated');checkFur(3);controller.keyboardSpace();step(100);assert.equal(controller.state,'idle');
 controller.keyboardFall(true);step(100);assert.equal(controller.state,'lying');controller.keyboardFall(false);step(150);assert.equal(controller.state,'idle');checkFur(3);
 controller.dispose();appearance.dispose();
 const mobile=createArAppearance(model,robotAppearanceDefaults(false));assert.equal(mobile.layers,4);mobile.dispose();
