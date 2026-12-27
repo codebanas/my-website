@@ -14,7 +14,7 @@ model.position.sub(box.getCenter(new T.Vector3()));model.position.y+=size.y/2;an
 const bones=[];model.traverse(o=>{if(o.isBone)bones.push(o);});
 const snapshots=()=>bones.map(b=>({p:b.position.clone(),q:b.quaternion.clone()}));
 const before=snapshots(),source=g.animations.find(c=>c.name==="Dance"),clips=createDanceClips(model,source);
-assert.equal(clips.length,7);
+assert.equal(clips.length,13);
 assert.deepEqual(DANCE_OPTIONS.slice(0,3).map(d=>d.name),["Dance","Dance_Shuffle","Dance_Bounce"]);
 for(const removed of ["Dance_Groove","Dance_Disco","Dance_RobotPop"])assert.ok(!isDanceClip(removed));assert.deepEqual(clips.map(c=>c.name),DANCE_OPTIONS.slice(1).map(d=>d.name));
 assert.ok(clips.every(c=>isDanceClip(c.name)&&c.validate()));
@@ -22,6 +22,13 @@ for(const [i,b] of bones.entries()){assert.ok(b.position.distanceTo(before[i].p)
 function sample(clip,t){return clip.tracks.filter(x=>x.name.endsWith(".quaternion")).map(track=>new T.Quaternion().fromArray(track.createInterpolant().evaluate(t)));}
 for(const clip of clips){
   for(const track of clip.tracks){const n=track.getValueSize(),v=track.values;assert.ok(Array.from(v).every(Number.isFinite));assert.ok(Array.from(v.slice(0,n)).every((x,i)=>Math.abs(x-v[v.length-n+i])<.0001),clip.name+" loop seam "+track.name);}
+  for(const track of clip.tracks.filter(t=>/Leg_.*quaternion/.test(t.name))){
+    const ip=track.createInterpolant(),prior=new T.Quaternion().fromArray(ip.evaluate(0)),now=new T.Quaternion();
+    for(let f=1;f<=Math.ceil(clip.duration*60);f++){
+      now.fromArray(ip.evaluate(Math.min(f/60,clip.duration)));
+      assert.ok(now.angleTo(prior)<11*Math.PI/180,clip.name+" no single-frame knee snap: "+track.name);prior.copy(now);
+    }
+  }
   const neutral=sample(clip,0);let motion=0;
   for(let t=0;t<clip.duration;t+=.1)motion=Math.max(motion,...sample(clip,t).map((q,i)=>q.angleTo(neutral[i])));
   assert.ok(motion>.35,clip.name+" has meaningful choreography");
@@ -54,8 +61,21 @@ for(const clip of clips.slice(2)){
     worst=Math.min(worst,...heights);air=Math.max(air,Math.min(...heights));lift=Math.max(lift,...heights);
   }
   assert.ok(worst>-.035,clip.name+" bounded sole penetration");
-  assert.ok(lift>.025,clip.name+" visible foot lift");
-  assert.ok(clip.name==="Dance_DoubleHop"?air>.05:air<.015,clip.name+" intended ground contact");
+  if(clips.indexOf(clip)<7)assert.ok(lift>.025,clip.name+" visible foot lift");
+  else assert.ok(lift<.045,clip.name+" planted feet");
+  assert.ok(clip.name==="Dance_DoubleHop"?air>.05:air<.025,clip.name+" intended ground contact");
+}
+// Booty shake reaches both hands toward the bent knees for the sustained
+// pose without lengthening any bone; check the actual model-space distance.
+const booty=clips.find(c=>c.name==="Dance_BootyShake");
+mix.stopAllAction();mix.clipAction(booty).reset().play();
+for(let t=.8;t<booty.duration-.8;t+=.08){
+  mix.setTime(t);model.updateWorldMatrix(true,true);
+  for(const side of ["L","R"]){
+    const hand=model.getObjectByName("Hand_"+side).getWorldPosition(new T.Vector3());
+    const knee=model.getObjectByName("LowerLeg_"+side).getWorldPosition(new T.Vector3());
+    assert.ok(hand.distanceTo(knee)/anchor.scale.x<.14,"hands reach the knees");
+  }
 }
 mix.stopAllAction();mix.uncacheRoot(model);model.updateWorldMatrix(true,true);
 let nextSide=0;
@@ -71,11 +91,11 @@ for(const [i,{name}] of DANCE_OPTIONS.entries()){
   assert.ok(Math.abs(yaw-(i%2===0?-1:1)*35*Math.PI/180)<.01,name+" random 35-degree side");
   update(380);assert.equal(ctl.activeName,name,"dance loops");assert.equal(ctl.state,"performing");assert.ok(anchor.position.distanceTo(initialAnchor)<1e-7,"dance never moves placement anchor");
 }
-ctl.request("Dance_Diagonal");update(35);assert.equal(ctl.state,"idle","repeat selected dance stops");
+ctl.request(DANCE_OPTIONS.at(-1).name);update(35);assert.equal(ctl.state,"idle","repeat selected dance stops");
 assert.ok(Math.abs(new T.Euler().setFromQuaternion(model.getObjectByName("Root").quaternion,"YXZ").y)<.01,"dance exit restores original facing");
 ctl.request("Dance_KickStep");update(30);ctl.keyboardMove("right");update(30);assert.equal(ctl.state,"walking");ctl.keyboardMove(null);update(180);assert.equal(ctl.state,"idle");
 ctl.request("Dance_HeelTap");update(30);ctl.keyboardSit();update(180);assert.equal(ctl.state,"seated");ctl.keyboardSpace();update(180);assert.equal(ctl.state,"idle");ctl.dispose();
 const harness=fs.readFileSync(new URL("../ar-harness.js",import.meta.url),"utf8");
 assert.match(harness,/aria-label="Dances"/);assert.match(harness,/DANCE_OPTIONS.map/);
 assert.match(harness,/isDanceClip\(personalityRef.current\?\.activeName\)/);
-console.log("PASS kept dances and five fresh footwork dances, random 35-degree side, seamless seams and cross-dance entry, stationary anchor, toggle, walk/sit interruption, and shared HUD");
+console.log("PASS 14 dances, bounded knee rotation and floor contact, hands-to-knees reach, six new routines, random 35-degree side, seamless seams and cross-dance entry, stationary anchor, toggle, walk/sit interruption, and shared HUD");

@@ -419,3 +419,8 @@ Each entry records:
 - **Responsible AI:** ChatGPT
 - **Base commit:** ab50129575b6574e63fdea98ba78f50e88a22b96
 - **Summary:** Figma node 6296:148 reference. One complete physical neutral-token ramp replaces the separate 30-point ramps. Light theme white-to-black, dark theme black-to-white; the selected grayscale remains exact through theme changes and the handle mirrors accordingly. Use real CSS Difference compositing, a thin visible ring at mid-gray, and a native range input for mouse/touch/keyboard. All 251 shades round-trip in both directions, saved grayscale reopens at the chosen color, and chromatic HSL range/draft cancellation remain intact.
+
+## 2026-12-27 — Dance leg polish, six new routines and neutral picker fix
+- **Responsible AI:** ChatGPT
+- **Base commit:** 8cf8a8af1f59844ce568c42d479b60f4b0c84d2b
+- **Summary:** Preserve all eight previous dances and add Booty Shake (hands reach bent knees), Head Bounce, Shoulder Roll, Hip Sway, Arm Pump and Body Roll. Stable neutral-relative forward knee targets eliminate unstable leg twists, soften existing footwork, and preserve ground contact and smooth loops. Fixed 35° random facing, placement, shared transitions and fur retained. Neutral track renders resolved black/white endpoints and a visible border; only its thumb blends with Difference. Chromatic thumb returns to solid black with white ring. Automated rig and color regression tests; device visual acceptance remains pending.

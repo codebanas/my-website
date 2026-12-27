@@ -67,12 +67,12 @@ export function ArColorPicker({value,onChange,onPreview,onClose}){
             {VAYN_PALETTE.slice(1).map(hex=><button key={hex} type="button" className={styles.swatch} aria-pressed={base===hex} aria-label={`Select ${hex}`} title={hex} onClick={()=>pick(hex)}><span style={{backgroundColor:hex}}/></button>)}
           </div>
           <div className={styles.contrast} data-node-id="6296:148" data-neutral={isNeutral}
-            style={{background:range.track,"--thumb-position":`${thumbPosition}%`}}>
+            style={{backgroundImage:range.track,"--thumb-position":`${thumbPosition}%`}}>
             <input ref={contrastRef} className={styles.contrastInput} type="range" min={range.min} max={range.max}
               step="1" value={range.value} aria-label={isNeutral?"Black to white color":"Color lightness"} aria-valuetext={selectedColor}
               onChange={e=>adjust(Number(e.target.value))}/>
             <span className={styles.thumbRail} aria-hidden="true">
-              <span className={styles.differenceThumb}/>
+              <span className={styles.thumbFill}/>
               <span className={styles.thumbOutline}/>
             </span>
           </div>

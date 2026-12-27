@@ -58,13 +58,23 @@
 .contrastInput::-moz-range-track { height: 24px; background: transparent; }
 .contrastInput::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; }
 .thumbRail { position: absolute; inset: 0 12px; pointer-events: none; }
-.differenceThumb, .thumbOutline {
+.thumbFill, .thumbOutline {
   position: absolute; left: var(--thumb-position); top: 50%;
   transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
 }
-.differenceThumb {
+.thumbFill {
   width: 20px; height: 20px;
-  background: var(--neutral-white); mix-blend-mode: difference;
+  background: var(--neutral-black, #000000);
+}
+.contrast[data-neutral="true"] .thumbFill {
+  background: var(--neutral-white, #FAFAFA);
+  mix-blend-mode: difference;
+}
+.contrast[data-neutral="true"] {
+  box-shadow: inset 0 0 0 1px var(--neutral-border-strong);
+}
+.swatch[data-neutral="true"] > span {
+  border-color: var(--neutral-border-strong);
 }
 .thumbOutline {
   box-sizing: border-box; width: 24px; height: 24px;

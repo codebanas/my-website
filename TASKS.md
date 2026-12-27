@@ -244,3 +244,8 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] Figma 6296:148 full-range white/black slider replaces separate neutral ramps. Track reverses with appearance; exact selected shade remains unchanged and native range thumb mirrors correctly.
 - [x] Test all 251 neutral shades in both directions, Difference compositing implementation, existing chromatic range and draft/commit behavior.
 - [ ] Browser/device visual review of actual rendered blend.
+
+### Dance polish and new routines (2026-12-27)
+- [x] ChatGPT — main (scoped changes from 8cf8a8a): stabilize existing dance leg tracks with forward knee poles and neutral-relative aiming; retain approved routines and add Booty Shake, Head Bounce, Shoulder Roll, Hip Sway, Arm Pump and Body Roll. Decoded-rig tests for frame-to-frame leg motion, contact, hands reaching knees, loops, angle and action interruptions passed.
+- [x] Neutral slider uses resolved physical endpoints, clear borders and Difference only on black/white/gray; chromatic thumb solid black with white ring. All 251 shades round-trip.
+- [ ] Actual visual review of dance motions and light-mode picker on desktop/mobile.

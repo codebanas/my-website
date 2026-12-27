@@ -41,8 +41,12 @@ function neutralBounds({mode,foreground,background}){
 export function neutralSlider(hex,appearance){
   const {light,white,black,max}=neutralBounds(appearance);
   const color=clamp(channel(hex),black,white);
+  // Use resolved physical token values, not theme-relative aliases or
+  // inherited custom properties that can be lost in a compositing layer.
+  const grayHex=n=>"#"+n.toString(16).padStart(2,"0").repeat(3);
+  const start=grayHex(light?white:black),end=grayHex(light?black:white);
   return {min:0,max,value:light?white-color:color-black,
-    track:light?"linear-gradient(to right, var(--neutral-white) 12px, var(--neutral-black) calc(100% - 12px))":"linear-gradient(to right, var(--neutral-black) 12px, var(--neutral-white) calc(100% - 12px))"};
+    track:`linear-gradient(to right, ${start} 12px, ${end} calc(100% - 12px))`};
 }
 export function neutralColorAt(position,appearance){
   const {light,white,black,max}=neutralBounds(appearance);
