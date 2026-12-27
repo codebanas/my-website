@@ -20,6 +20,7 @@ import { createArAppearance, DEFAULT_APPEARANCE, robotAppearanceDefaults, normal
 import { ArAppearancePanel } from "./ar-appearance-controls.jsx";
 import { ArColorPicker } from "./ar-color-picker.jsx";
 import { createMobileRobotLook } from "./ar-mobile-realism.mjs";
+import {createRobotHorizontalBounds,stageCorrection,limitStageStride} from "./ar-stage-boundary.mjs";
 import { createDesktopPreview, isDesktopPreviewViewport, DEFAULT_PREVIEW_ZOOM } from "./ar-desktop-preview.mjs";
 
 // Camera placement remains implemented, but is not a launch mode until explicitly enabled.
@@ -466,6 +467,7 @@ export default function ArHarness() {
         XR8.XrController.configure({disableWorldTracking: false});
       }
 
+      let stageBoundary=null,stageBounds=null;
       const raycaster = new THREE.Raycaster();
       const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
       const centerNdc = new THREE.Vector2(0, 0);
@@ -605,6 +607,7 @@ export default function ArHarness() {
                   clips: gltf.animations,
                   desktopOrbitRecovery: desktop,
                   idlePersonality: true,
+                  limitStride:desktop?(_at,dir,sign,stride)=>limitStageStride(stageBounds,studio.rails,dir,sign,stride):null,
                   onState: ({ animation, state }) => {
                     setWalking(state === "walking");
                     if (state === "walking") facingIdxRef.current = 0;
@@ -817,6 +820,22 @@ export default function ArHarness() {
               }
             }
           }
+          // Constrain the complete, final posed robot after all animation layers,
+          // before the contact shadows and actual WebGL render. This is not a
+          // CSS crop: the model/foot targets move together inside the screen.
+          if(desktop&&placedRef.current&&studio.rails&&robotModelRef.current&&botRootRef.current){
+            const bot=botRootRef.current;
+            if(!stageBoundary)stageBoundary=createRobotHorizontalBounds(robotModelRef.current);
+            stageBounds=stageBoundary.sample();
+            const dx=stageCorrection(stageBounds,studio.rails);
+            if(Math.abs(dx)>1e-8){
+              bot.position.x+=dx;
+              personalityRef.current?.translateWalkX(dx);
+              if(lockedDancePosRef.current)lockedDancePosRef.current.x+=dx;
+              bot.updateMatrixWorld(true);
+              stageBounds={min:stageBounds.min+dx,max:stageBounds.max+dx};
+            }
+          }else stageBounds=null;
           mobileLookRef.current?.update(dt, { placed: placedRef.current });
 
           // Lightweight 1 Hz low-light check on the camera <video> (does not alter RoomEnvironment/lighting)

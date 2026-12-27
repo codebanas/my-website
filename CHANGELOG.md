@@ -456,3 +456,9 @@ Each entry records:
 - **Affected Files:** `ar-harness.js`, `ar-touch-input.mjs`, `ar.module.css`, `ar-desktop-preview.mjs`, `tests/touch-studio.test.mjs`, collaboration docs.
 - **Commit Reference:** Base 9732c9b.
 - **Summary:** Replace touch movement pad and action buttons with classified one/two-finger gestures; reuse the smooth desktop action paths. Two-finger tap opens settings, pinch steps, swipe/hold walks, body swipe jumps/sits, hold/release falls/recovers, hold-drag looks. Keep existing body taps, flips, full appearance settings, dances, and desktop controls; add calibrated optional motion tilt/shake without camera permission. Physical-device testing remains pending.
+
+## 2026-12-27 — Compact Vayn character-only side boundaries
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `ar-stage-boundary.mjs`, `ar-harness.js`, `ar-desktop-preview.mjs`, `ar-walk-controller.mjs`, `ar-personality-controller.mjs`, `tests/stage-boundary.test.mjs`, collaboration docs.
+- **Commit Reference:** Base 6a6d443.
+- **Summary:** Keep the complete posed Vayn silhouette at least 24 CSS pixels from the left/right edges on compact screens. Limit outward stride with a closing footfall, preserve reverse movement, and keep all action/animation poses inside the rails using prepacked skin/morph support plus a full fur displacement allowance. Retain fixed full-screen environment, physical camera mode, desktop framing, and idle home; compact zoom is capped only to fit the maximum tested pose envelope. Automated decoded rig tests passed; physical-device verification pending.

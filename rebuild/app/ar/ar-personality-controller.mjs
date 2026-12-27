@@ -22,7 +22,7 @@ const REQUIRED = [...BAKED_PERFORM,"Turn_Left_Step","Turn_Right_Step","Fall_Back
  * directly above the unscaled GLTF scene at its origin (below AR placement pivot).
  * anchor is the stable AR placement group. Never rotate the placement anchor to turn.
  */
-export function createPersonalityController({model,heading,anchor,mixer=new AnimationMixer(model),clips,onState=()=>{},manualHead=null,random=Math.random,desktopOrbitRecovery=false,idlePersonality=false,idleRandom=Math.random,danceRandom=random}) {
+export function createPersonalityController({model,heading,anchor,mixer=new AnimationMixer(model),clips,onState=()=>{},manualHead=null,random=Math.random,desktopOrbitRecovery=false,idlePersonality=false,idleRandom=Math.random,danceRandom=random,limitStride=null}) {
   if(!model||!heading||!anchor||model.parent!==heading)throw new Error("Personality: expected model under dedicated heading group.");
   const map=new Map(clips.map(c=>[c.name,c]));
   for(const n of REQUIRED)if(!map.has(n))throw new Error("Personality missing clip "+n);
@@ -33,7 +33,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
   model.traverse(o=>{if(o.isBone&&o.name==="Head"&&o.parent?.name==="Neck")head=o;if(o.isMesh&&o.name==="Eye_L")left=o;if(o.isMesh&&o.name==="Eye_R")right=o;});
   if(!head||!left||!right||left.parent!==head||right.parent!==head)throw new Error("Personality: incompatible CG head/eye rig.");
   const poke=createLimbPokeLayer({model,heading,anchor});
-  const walk=createWalkController({model,heading,anchor});
+  const walk=createWalkController({model,heading,anchor,limitStride});
   let walkPending=null,walkBlocked=false,danceWalkBlend=false;
   let keyboardFacing=false,keyboardWalkTarget=null,keyboardMoveHeld=false,keyboardWalking=false,keyboardFallHeld=false,keyboardFallActive=false;
   let pointerAim=null,scrollWalking=false,pointerSuspended=false,homeWalking=false;
@@ -428,5 +428,5 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     transition.apply(dt);
   }
   function dispose(){reset();mixer.removeEventListener("finished",onFinished);}
-  return {request,requestPoke,setWalkIntent,noteActivity,keyboardTurn,keyboardMove,keyboardSit,keyboardSpace,keyboardFall,pointerActivity,setPointerAim,canScrollStep,requestScrollStep,placedAt,update,reset,dispose,get isWalking(){return state==="walking";},get isPoking(){return poke.active;},get state(){return state;},get activeName(){return activeName;},get idleAction(){return idleRoutine?.name??null;}};
+  return {request,requestPoke,setWalkIntent,translateWalkX:dx=>walk.translateX?.(dx),noteActivity,keyboardTurn,keyboardMove,keyboardSit,keyboardSpace,keyboardFall,pointerActivity,setPointerAim,canScrollStep,requestScrollStep,placedAt,update,reset,dispose,get isWalking(){return state==="walking";},get isPoking(){return poke.active;},get state(){return state;},get activeName(){return activeName;},get idleAction(){return idleRoutine?.name??null;}};
 }

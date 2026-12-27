@@ -280,3 +280,8 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] Relative tilt and deliberate shake using browser motion sensors, optional permission only in settings when required. No camera; preserve original rig, appearance, desktop keyboard, and dormant XR8 branch.
 - [x] Automated gesture classification, double-contact arbitration, cancellation, motion debounce and full regression suite.
 - [ ] Actual Android/iOS multitouch, motion permission and visual acceptance.
+
+### Compact studio character-only 24px side clearance (2026-12-27)
+- [x] ChatGPT — main (base 6a6d443): constrain outward walking and all final rendered poses including skin/morph/limb and fur extent, without body/canvas padding or cropping. Preserve inward walking, idle home, dance anchor lock and desktop behavior.
+- [x] Decoded-rig tests: both held walk directions settle/reverse at rails, all actions/dances at four facings and boundary positions; compact portrait/landscape zoom fit and actual vertex containment.
+- [ ] Physical-device visual and performance acceptance.

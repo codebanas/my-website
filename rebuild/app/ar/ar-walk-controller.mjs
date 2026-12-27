@@ -40,7 +40,7 @@ export function createWalkPinch(){
   return {start,move,end,cancel,sample,get engaged(){return engaged;}};
 }
 
-export function createWalkController({model,heading,anchor,onStep=()=>{}}){
+export function createWalkController({model,heading,anchor,onStep=()=>{},limitStride=null}){
   let skin;const bones={};model.traverse(o=>{if(o.isBone)bones[o.name]=o;if(o.isSkinnedMesh&&o.name==="Body_Suit")skin=o;});
   const required=["Root","Spine","Chest",...SIDES.flatMap(s=>["Hip","UpperLeg","LowerLeg","UpperArm","ForeArm","Hand"].map(n=>n+"_"+s))];
   if(!skin||required.some(n=>!bones[n]))return {start:()=>false,setIntent(){},stop(){},restore(){},reset(){},update(){},get active(){return false;}};
@@ -170,6 +170,7 @@ export function createWalkController({model,heading,anchor,onStep=()=>{}}){
       const far=at.clone().sub(placement);far.y=0;
       if(far.length()>1.15&&far.dot(p.dir)*sign>0)stride=0;
     }
+    if(limitStride&&!homing&&!closing)stride=limitStride(at,p.dir,sign,stride);
     const limited=!homing&&!closing&&stride<.002&&Math.abs(dyaw)<.055;
     if(limited){
       if(!r.started){run=null;return;}
@@ -237,5 +238,10 @@ export function createWalkController({model,heading,anchor,onStep=()=>{}}){
       if(step.final&&(r.fixedSteps||r.keyboardYaw!==null||r.homeTarget||step.limitStop||Math.abs(intent)<.08)){run=null;if(r.fixedSteps||r.keyboardYaw!==null||r.homeTarget)intent=0;}
     }
   }
-  return {start,setIntent,setKeyboardDirection,stop,restore,reset,rememberPlacement,update,get active(){return !!run;},get intent(){return intent;}};
+  function translateX(dx){
+    if(!run||!dx)return;
+    for(const target of Object.values(run.targets))target.x+=dx;
+    if(run.step)for(const key of ["from","to","anchorFrom","anchorTo"])run.step[key].x+=dx;
+  }
+  return {start,setIntent,setKeyboardDirection,stop,restore,reset,rememberPlacement,update,translateX,get active(){return !!run;},get intent(){return intent;}};
 }
