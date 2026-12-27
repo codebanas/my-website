@@ -2,6 +2,7 @@ import { AnimationMixer, LoopOnce, LoopRepeat, Quaternion, Vector3, Euler, MathU
 
 import { createWalkController } from "./ar-walk-controller.mjs";
 import { createLimbPokeLayer } from "./ar-limb-poke.mjs";
+import {createIdleGestureClips,IDLE_CHOICES,IDLE_INITIAL_DELAY,IDLE_REPEAT_DELAY} from "./ar-idle-gestures.mjs";
 
 const rad = MathUtils.degToRad;
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -17,10 +18,11 @@ const REQUIRED = [...PERFORM,"Turn_Left_Step","Turn_Right_Step","Fall_Back","Get
  * directly above the unscaled GLTF scene at its origin (below AR placement pivot).
  * anchor is the stable AR placement group. Never rotate the placement anchor to turn.
  */
-export function createPersonalityController({model,heading,anchor,mixer=new AnimationMixer(model),clips,onState=()=>{},manualHead=null,random=Math.random,desktopOrbitRecovery=false}) {
+export function createPersonalityController({model,heading,anchor,mixer=new AnimationMixer(model),clips,onState=()=>{},manualHead=null,random=Math.random,desktopOrbitRecovery=false,idlePersonality=false,idleRandom=Math.random}) {
   if(!model||!heading||!anchor||model.parent!==heading)throw new Error("Personality: expected model under dedicated heading group.");
   const map=new Map(clips.map(c=>[c.name,c]));
   for(const n of REQUIRED)if(!map.has(n))throw new Error("Personality missing clip "+n);
+  if(idlePersonality)for(const clip of createIdleGestureClips(model,map.get("Idle_Soft")))map.set(clip.name,clip);
   let head=null,left=null,right=null;
   model.traverse(o=>{if(o.isBone&&o.name==="Head"&&o.parent?.name==="Neck")head=o;if(o.isMesh&&o.name==="Eye_L")left=o;if(o.isMesh&&o.name==="Eye_R")right=o;});
   if(!head||!left||!right||left.parent!==head||right.parent!==head)throw new Error("Personality: incompatible CG head/eye rig.");
@@ -37,6 +39,8 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
   let initialHeading=0,targetHeading=0,turnDelta=0,manualUntil=0,pending=null;
   let clock=0,overheadDwell=0,turnDwell=0,recoverDwell=0,turnSign=0;
   let desktopOverheadArmed=true,desktopOverheadFall=false;
+  let idleQuiet=0,idleCycle=false,idleRoutine=null,lastIdle=null;
+  const idleCameraPosition=new Vector3(),idleCameraQ=new Quaternion(),sampleCameraPosition=new Vector3(),sampleCameraQ=new Quaternion();
   let yaw=0,pitch=0,eyeX=0,eyeY=0,blinkStart=-100,nextBlink=2+random()*2,lookAt=0,idleX=0,idleY=0,applied=false;
   const emit=()=>onState({state,animation:activeName,placed});
   function setState(s){state=s;emit();}
@@ -75,11 +79,63 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     if(Math.abs(wrap(targetHeading-heading.rotation.y))>rad(45))beginTurn(targetHeading);
     else {startIdle();if(pending){const p=pending;pending=null;request(p);}}
   }
+  function noteActivity(){
+    if(!idlePersonality)return;
+    idleQuiet=0;idleCycle=false;
+    if(!idleRoutine)return;
+    idleRoutine.interrupted=true;
+    if(state==="idleGesture"){idleRoutine=null;startIdle();}
+    else if(idleRoutine.stage==="turnHold"){idleRoutine=null;}
+    else if(state==="seated"&&idleRoutine.name==="sit"){idleRoutine.stage="stand";start("Stand_Up","standingUp");}
+  }
+  function chooseIdle(){
+    const choices=IDLE_CHOICES.filter(name=>name!==lastIdle);
+    const name=choices[Math.min(choices.length-1,Math.max(0,Math.floor(idleRandom()*choices.length)))];
+    lastIdle=name;idleCycle=true;idleQuiet=0;
+    idleRoutine={name,stage:"gesture",hold:0,interrupted:false,returnHeading:heading.rotation.y};
+    if(name==="sit"){idleRoutine.stage="sit";start("Sit","performing");}
+    else if(name==="turnLeft"||name==="turnRight"){
+      idleRoutine.stage="turnOut";beginTurn(heading.rotation.y+(name==="turnLeft"?-1:1)*Math.PI/2);
+    }else{
+      const clip=name==="waveOne"?(idleRandom()<.5?"Idle_Wave_Left":"Idle_Wave_Right"):name==="waveBoth"?"Idle_Wave_Both":name==="yoga"?"Idle_Yoga":"Idle_Look_Around";
+      start(clip,"idleGesture");
+    }
+  }
+  function finishIdleRoutine(){idleRoutine=null;idleQuiet=0;}
+  function updateIdle(dt,camera){
+    if(!idlePersonality)return;
+    camera.getWorldPosition(sampleCameraPosition);camera.getWorldQuaternion(sampleCameraQ);
+    if(sampleCameraPosition.distanceTo(idleCameraPosition)>.025||sampleCameraQ.angleTo(idleCameraQ)>rad(3)){
+      idleCameraPosition.copy(sampleCameraPosition);idleCameraQ.copy(sampleCameraQ);noteActivity();
+      return;
+    }
+    if(manualHead?.isSelected?.()){noteActivity();return;}
+    if(idleRoutine){
+      if(idleRoutine.stage==="turnHold"){
+        idleRoutine.hold+=dt;
+        if(idleRoutine.hold>=.7){idleRoutine.stage="turnReturn";beginTurn(idleRoutine.returnHeading);}
+      }else if(idleRoutine.stage==="sitHold"){
+        idleRoutine.hold+=dt;
+        if(idleRoutine.hold>=2||idleRoutine.interrupted){idleRoutine.stage="stand";start("Stand_Up","standingUp");}
+      }
+      return;
+    }
+    if(state!=="idle"||poke.active){idleQuiet=0;idleCycle=false;return;}
+    idleQuiet+=dt;
+    if(idleQuiet+1e-6>=(idleCycle?IDLE_REPEAT_DELAY:IDLE_INITIAL_DELAY))chooseIdle();
+  }
   function request(name){
     if(!placed)return false;
     const isTurn=Object.hasOwn(TURN,name);
     if(!isTurn&&!PERFORM.has(name)&&name!=="Stand_Up"&&name!=="Fall_Back"&&name!=="Get_Up")return false;
     if(name==="Stand_Up"&&state!=="seated")return false;
+    const autoSitting=idleRoutine?.name==="sit"&&state==="performing"&&activeName==="Sit";
+    noteActivity();
+    if(autoSitting&&name!=="Fall_Back"&&name!=="Get_Up"){
+      pending=name==="Stand_Up"?null:name;return true;
+    }
+    if(name==="Fall_Back"||name==="Get_Up")finishIdleRoutine();
+    if(state==="standingUp"&&name==="Stand_Up")return true;
     if(state==="walking"){walkPending=name;walk.stop();return true;}
     manualUntil=clock+3;
     if(name==="Fall_Back"){desktopOverheadFall=false;if(desktopOrbitRecovery)desktopOverheadArmed=false;overheadDwell=turnDwell=recoverDwell=0;return start("Fall_Back","falling");}
@@ -92,6 +148,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
   }
   function setWalkIntent(value){
     if(!placed)return false;
+    if(Math.abs(value)>=.08)noteActivity();
     if(Math.abs(value)<.08)walkBlocked=false;
     if(walkBlocked)return false;
     if(state==="walking"){
@@ -104,13 +161,16 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     setState("walking");return true;
   }
   function requestPoke(region){
-    if(!placed||state!=="idle"||poke.active)return false;
+    if(!placed)return false;
+    noteActivity();
+    if(state!=="idle"||poke.active)return false;
     if(!poke.start(region))return false;
     manualUntil=clock+2.1;overheadDwell=turnDwell=0;return true;
   }
   function placedAt(camera){
     reset();placed=true;initialHeading=heading.rotation.y;
     camera.getWorldPosition(camPos);anchor.getWorldPosition(anchorPos);
+    idleCameraPosition.copy(camPos);camera.getWorldQuaternion(idleCameraQ);
     initialRay.copy(camPos).sub(anchorPos);initialDistance=initialRay.length();
     if(initialDistance<1e-5){initialRay.set(0,0,1);initialDistance=1;}
     else initialRay.normalize();
@@ -121,6 +181,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     walk.reset();walkPending=null;walkBlocked=false;stopAction();resetEyes();heading.rotation.y=0;
     placed=false;pending=null;clock=0;manualUntil=0;overheadDwell=turnDwell=recoverDwell=0;
     desktopOverheadArmed=true;desktopOverheadFall=false;
+    idleQuiet=0;idleCycle=false;idleRoutine=null;lastIdle=null;
     yaw=pitch=eyeX=eyeY=idleX=idleY=0;nextBlink=2+random()*2;blinkStart=-100;lookAt=0;
     setState("unplaced");
   }
@@ -144,7 +205,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
       if(recoverDwell>.45){recoverDwell=0;start("Get_Up","recovering");}
       return;
     }
-    if(poke.active||state!=="idle"||clock<manualUntil||manualHead?.isSelected?.()){overheadDwell=turnDwell=0;return;}
+    if(idleRoutine||poke.active||state!=="idle"||clock<manualUntil||manualHead?.isSelected?.()){overheadDwell=turnDwell=0;return;}
     const overhead=el>rad(65)&&dir.y>0;
     if(desktopOrbitRecovery&&!desktopOverheadArmed){overheadDwell=0;}
     else overheadDwell=overhead?overheadDwell+dt:el<rad(56)?0:Math.max(0,overheadDwell-dt);
@@ -235,13 +296,28 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     mixer.update(dt);
     if(completed){
       completed=false;
-      if(state==="turning")finishTurn();
+      if(state==="idleGesture"){finishIdleRoutine();startIdle();}
+      else if(state==="turning"){
+        const routine=idleRoutine;
+        if(routine?.stage==="turnOut"&&!routine.interrupted&&!pending){
+          finishTurn();routine.stage="turnHold";routine.hold=0;
+        }else if(routine?.stage==="turnOut"||routine?.stage==="turnReturn"){
+          finishIdleRoutine();finishTurn();
+        }else finishTurn();
+      }
       else if(state==="falling")setState("lying"); // clamped lying pose, not stopped
       else if(state==="recovering"||state==="standingUp"){
+        if(idleRoutine?.stage==="stand")finishIdleRoutine();
         stopAction();mixer.update(0);startIdle();
         if(pending){const p=pending;pending=null;request(p);}
       }else if(state==="performing"){
-        if(activeName==="Sit")setState("seated");
+        if(activeName==="Sit"){
+          setState("seated");
+          if(idleRoutine?.name==="sit"){
+            idleRoutine.stage="sitHold";idleRoutine.hold=0;
+            if(idleRoutine.interrupted){idleRoutine.stage="stand";start("Stand_Up","standingUp");}
+          }
+        }
         else{stopAction();mixer.update(0);startIdle();}
       }
     }
@@ -257,7 +333,8 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
       }
     }else poke.advance(dt);
     model.updateWorldMatrix(true,true);gaze(camera,dt);
+    updateIdle(dt,camera);
   }
   function dispose(){reset();mixer.removeEventListener("finished",onFinished);}
-  return {request,requestPoke,setWalkIntent,placedAt,update,reset,dispose,get isWalking(){return state==="walking";},get isPoking(){return poke.active;},get state(){return state;},get activeName(){return activeName;}};
+  return {request,requestPoke,setWalkIntent,noteActivity,placedAt,update,reset,dispose,get isWalking(){return state==="walking";},get isPoking(){return poke.active;},get state(){return state;},get activeName(){return activeName;}};
 }

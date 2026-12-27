@@ -142,4 +142,9 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ### Studio shadows and responsive desktop clicks (CG, 2026-12-27)
 - [x] Isolated against 5e4ac6b7f3501a82253e783e0f36e6b09275cb6c; studio contact shadows and desktop mouse reaction timing.
 - [x] Fake-timer tests verify immediate desktop limbs/triple, 220ms double, preserved mobile 320ms; decoded robot verified provisional limb reaction safely replaced by either flip. Shadow allocation/disposal, unchanged lights, cursor/orbit/recovery and JSX checks passed.
-- [ ] Actual browser and mobile device verification pending, automatic Vercel publication authorized.
+- [ ] Actual browser and mobile device verification pending; production READY with codebanas.com alias.
+
+### Vayn random idle personality (CG, 2026-12-27)
+- [x] Isolated against f42a8bd7b1fd1a3d21dac8445c17113187feb76b; new original rig animation clips and shared idle scheduling, wider seated support.
+- [x] Decoded robot tests: all seven choices start after 15 seconds, 5-second pause after each whole routine, sit/stand completion, user/camera activity reset, wave/yoga hand positioning and wider seated hand separation with unchanged height. Existing desktop regressions passed.
+- [ ] Actual rendered desktop/mobile visual acceptance pending. Robert has authorized automatic production publication after tests.

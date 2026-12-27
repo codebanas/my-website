@@ -8,6 +8,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import styles from "./ar.module.css";
 import { ArHeadControls, useArHeadControls } from "./ar-head-controls";
 import { createPersonalityController } from "./ar-personality-controller.mjs";
+import { spreadSeatedArm } from "./ar-idle-gestures.mjs";
 import { createTapBurst } from "./ar-limb-poke.mjs";
 import { pickRobotRegion, desktopCursorStyle } from "./ar-pointer-target.mjs";
 import { createWalkPinch } from "./ar-walk-controller.mjs";
@@ -113,8 +114,6 @@ export default function ArHarness() {
   const sitArmBaseRef = useRef({ left: new THREE.Quaternion(), right: new THREE.Quaternion() });
   const sitArmWrittenRef = useRef({ left: new THREE.Quaternion(), right: new THREE.Quaternion() });
   const sitArmAppliedRef = useRef(false);
-  const sitArmQuatRef = useRef(new THREE.Quaternion());
-  const sitArmAxisRef = useRef(new THREE.Vector3(0, 0, 1));
   const sitArmSpreadRef = useRef(0);
   const knockedOutRef = useRef(null); // { elapsed: number, gotUp: boolean }
   const smoothTiltRadRef = useRef(0);
@@ -479,6 +478,7 @@ export default function ArHarness() {
                   mixer,
                   clips: gltf.animations,
                   desktopOrbitRecovery: desktop,
+                  idlePersonality: true,
                   onState: ({ animation, state }) => {
                     setWalking(state === "walking");
                     if (state === "walking") facingIdxRef.current = 0;
@@ -567,14 +567,11 @@ export default function ArHarness() {
             if (personalityRef.current.isWalking) sitArmSpreadRef.current = 0;
             if (sitArmSpreadRef.current > 0.005) {
               const { left: aL, right: aR } = sitArmBonesRef.current;
-              const spreadRad = 0.42 * sitArmSpreadRef.current; // ~24° outward each arm
               if (aL && aR) {
                 sitArmBaseRef.current.left.copy(aL.quaternion);
                 sitArmBaseRef.current.right.copy(aR.quaternion);
-                sitArmQuatRef.current.setFromAxisAngle(sitArmAxisRef.current, -spreadRad);
-                aL.quaternion.copy(sitArmBaseRef.current.left).multiply(sitArmQuatRef.current).normalize();
-                sitArmQuatRef.current.setFromAxisAngle(sitArmAxisRef.current, spreadRad);
-                aR.quaternion.copy(sitArmBaseRef.current.right).multiply(sitArmQuatRef.current).normalize();
+                spreadSeatedArm(aL,robotModelRef.current,"L",sitArmSpreadRef.current);
+                spreadSeatedArm(aR,robotModelRef.current,"R",sitArmSpreadRef.current);
                 sitArmWrittenRef.current.left.copy(aL.quaternion);
                 sitArmWrittenRef.current.right.copy(aR.quaternion);
                 sitArmAppliedRef.current = true;
@@ -842,6 +839,7 @@ export default function ArHarness() {
       refreshDesktopCursor(performance.now(),true);
     }
     drag.x=event.clientX;drag.y=event.clientY;
+    personalityRef.current?.noteActivity();
     studio.orbit(dx,dy);
     suppressClickUntilRef.current=performance.now()+450;
   }
@@ -1052,7 +1050,7 @@ export default function ArHarness() {
   }
 
   return (
-    <main className={styles.shell}>
+    <main className={styles.shell} onPointerDownCapture={()=>personalityRef.current?.noteActivity()} onKeyDownCapture={()=>personalityRef.current?.noteActivity()}>
       <canvas
         ref={canvasRef}
         className={styles.arCanvas}
