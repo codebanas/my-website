@@ -120,7 +120,7 @@ export function createWalkController({model,heading,anchor,onStep=()=>{}}){
     for(const s of SIDES){const c=contact(feet[s]);offsets[s]=c.mean.clone();offsets[s].y=0;targets[s]=heading.localToWorld(c.mean.clone());targets[s].y=floor;}
     const center=offsets.L.clone().add(offsets.R).multiplyScalar(.5);
     for(const s of SIDES)offsets[s].sub(center);
-    run={feet,targets,offsets,center,floor,side:"L",step:null,lead:.18,started:false,stop:false,direction:1,firstIntent:intent,fixedSteps,completedSteps:0,fixedYaw:heading.rotation.y,keyboardYaw,keyboardReleased:false,progressSteps:0,homeTarget,homeSettle:false,homeAlignedSteps:0};
+    run={feet,targets,offsets,center,floor,side:"L",step:null,lead:keyboardYaw!==null?0:.18,started:false,stop:false,direction:1,firstIntent:intent,fixedSteps,completedSteps:0,fixedYaw:heading.rotation.y,keyboardYaw,keyboardReleased:false,progressSteps:0,homeTarget,homeSettle:false,homeAlignedSteps:0};
     return true;
   }
   function setIntent(value){intent=clamp(Number.isFinite(value)?value:0,-1,1);if(run&&Math.abs(intent)>.08)run.stop=false;}
@@ -148,13 +148,18 @@ export function createWalkController({model,heading,anchor,onStep=()=>{}}){
     }
     if(!homing&&(r.fixedSteps||keyboard)){p.desired=keyboard?r.keyboardYaw:r.fixedYaw;p.dir.set(Math.sin(p.desired),0,Math.cos(p.desired)).applyQuaternion(anchor.getWorldQuaternion(hq));}
     const command=!r.started&&!r.stop&&Math.abs(intent)<.08?r.firstIntent:intent;
-    const amount=Math.abs(command),closing=r.stop||amount<.08||(r.fixedSteps>0&&r.completedSteps>=r.fixedSteps-1)||(keyboard&&r.keyboardReleased&&r.progressSteps>0);
+    const amount=Math.abs(command),keyboardAligned=!keyboard||Math.abs(wrap(r.keyboardYaw-heading.rotation.y))<.055;
+    const closing=r.stop||amount<.08||(r.fixedSteps>0&&r.completedSteps>=r.fixedSteps-1)||(keyboard&&r.keyboardReleased&&r.progressSteps>0&&keyboardAligned);
     if(closing&&!r.started){run=null;return;}
     const currentYaw=heading.rotation.y,dyaw=closing?0:wrap(p.desired-currentYaw);
     const yawDelta=clamp(dyaw,keyboard||homing?-1.05:-.51,keyboard||homing?1.05:.51),newYaw=wrap(currentYaw+yawDelta);
     const sign=command>=0?1:-1;
-    // Deliberate tiny pivot steps first, so the body does not spin in place.
-    let stride=!closing&&p.dir.lengthSq()>.5&&Math.abs(dyaw)<.48?(.20+.26*amount)*kScale:0;
+    // Keyboard steering advances during the pivot, rather than waiting for
+    // several turn-only footfalls. Use a smaller stride at larger angles;
+    // the planted foot and IK still constrain the movement. Other modes retain
+    // their original pivot-first timing.
+    const steer=keyboard?lerp(1,.28,smooth(Math.abs(dyaw)/Math.PI)):Math.abs(dyaw)<.48?1:0;
+    let stride=!closing&&p.dir.lengthSq()>.5?(.20+.26*amount)*kScale*steer:0;
     const minDist=Math.max(.20,kScale*1.4);
     if(homing){stride=Math.min(stride,p.distance*.85);}
     else if(r.fixedSteps||keyboard){
@@ -187,7 +192,7 @@ export function createWalkController({model,heading,anchor,onStep=()=>{}}){
     mid.sub(r.center.clone().multiplyScalar(kScale).applyQuaternion(qYaw));mid.y=r.floor;
     if(homeFinal)mid.copy(r.homeTarget.position).setY(r.floor);
     r.step={side:s,stand:k,from:r.targets[s].clone(),to:end,anchorFrom:at,anchorTo:mid,yawFrom:currentYaw,yawTo:finalYaw,
-      t:0,duration:final?.42:(keyboard||homing)&&Math.abs(dyaw)>.48?.29:lerp(.59,.36,amount),final,limitStop:limited,stride,sign,homeAligned,homeFinal};
+      t:0,duration:keyboard?(final?.28:Math.abs(dyaw)>.48?.22:.31):final?.42:homing&&Math.abs(dyaw)>.48?.29:lerp(.59,.36,amount),final,limitStop:limited,stride,sign,homeAligned,homeFinal};
     r.started=true;r.direction=sign;
   }
   function pose(r,step,t){

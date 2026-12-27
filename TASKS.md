@@ -172,4 +172,10 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ### Fixed desktop camera, focus and Difference cursor (CG, 2026-12-27)
 - [x] Isolated against 6c9048bd2d11fa958f0192ab433ef5620304bf47; latest upstream CSS fetched and verified, keyboard focus and cursor, fixed desktop camera only.
 - [x] Tests: focused button accepts WASD, native Space still works on explicitly focused buttons, panel edit guard, canvas focus restoration, no runtime orbit, fixed camera across frame/zoom, 8/16px cursor styles and exact posed silhouette; all decoded-rig and idle return regressions passed. JSX parse passed.
-- [ ] Actual live browser CSS compositing, pointer feel and focus acceptance pending; automatic Vercel publication authorized.
+- [ ] Actual live browser CSS compositing, pointer feel and focus acceptance pending; production READY with codebanas.com alias.
+
+### Responsive WASD and direct desktop launch (CG, 2026-12-27)
+- [x] Remove 180ms keyboard gait lead; blend into keyboard walking over 75ms, allow reduced forward stride while pivoting, shorten keyboard-only footfalls/settle. Keep other transitions and mobile timing. Suppress idle countdown while a key remains held at the boundary.
+- [x] Auto-launch large fine-pointer viewport without camera permission; no start-card flash; preserve mobile Start AR and desktop retry on failure.
+- [x] Decoded rig: first detectable movement 17–50ms vs 200–217ms; directional steps, planted gait, settle, idle return, scroll, action transitions. JSX and auto-launch guard checks.
+- [ ] Actual rendered desktop start, motion feel and physical mobile acceptance pending; production deployment authorized.

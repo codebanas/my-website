@@ -10,14 +10,14 @@ export function createPoseTransition(model,duration=.18){
   if(node.isSkinnedMesh&&node.morphTargetInfluences?.length){const n=node.morphTargetInfluences.length;morphs.push({node,last:new Float32Array(n),from:new Float32Array(n),raw:new Float32Array(n)});}
  });
  const lastRoot=new Matrix4(),localRoot=new Matrix4(),scale=new Vector3();
- let hasLast=false,marked=false,elapsed=duration,written=false;
+ let hasLast=false,marked=false,elapsed=duration,written=false,blendDuration=duration,pendingDuration=duration;
  function restore(){
   if(!written)return;
   for(const b of bones){b.node.position.copy(b.rawP);b.node.quaternion.copy(b.rawQ);}
   for(const m of morphs)for(let i=0;i<m.raw.length;i++)m.node.morphTargetInfluences[i]=m.raw[i];
   written=false;
  }
- function mark(){marked=true;}
+ function mark(seconds=duration){marked=true;pendingDuration=Math.max(.001,seconds); }
  function apply(dt){
   if(marked){
    marked=false;
@@ -25,14 +25,14 @@ export function createPoseTransition(model,duration=.18){
     for(const b of bones){b.fromP.copy(b.lastP);b.fromQ.copy(b.lastQ);}
     for(const m of morphs)m.from.set(m.last);
     if(root){root.node.parent.updateWorldMatrix(true,false);localRoot.copy(root.node.parent.matrixWorld).invert().multiply(lastRoot).decompose(root.fromP,root.fromQ,scale);}
-    elapsed=0;
+    blendDuration=pendingDuration;elapsed=0;
    }
   }
-  if(elapsed<duration){
-   const t=MathUtils.clamp(elapsed/duration,0,1),w=t*t*(3-2*t);
+  if(elapsed<blendDuration){
+   const t=MathUtils.clamp(elapsed/blendDuration,0,1),w=t*t*(3-2*t);
    for(const b of bones){b.rawP.copy(b.node.position);b.rawQ.copy(b.node.quaternion);b.node.position.lerpVectors(b.fromP,b.rawP,w);b.node.quaternion.copy(b.fromQ).slerp(b.rawQ,w).normalize();}
    for(const m of morphs){m.raw.set(m.node.morphTargetInfluences);for(let i=0;i<m.raw.length;i++)m.node.morphTargetInfluences[i]=MathUtils.lerp(m.from[i],m.raw[i],w);}
-   written=true;elapsed=Math.min(duration,elapsed+dt);
+   written=true;elapsed=Math.min(blendDuration,elapsed+dt);
   }
   model.updateWorldMatrix(true,true);
   for(const b of bones){b.lastP.copy(b.node.position);b.lastQ.copy(b.node.quaternion);}
@@ -40,6 +40,6 @@ export function createPoseTransition(model,duration=.18){
   if(root)lastRoot.copy(root.node.matrixWorld);
   hasLast=true;
  }
- function reset(){restore();hasLast=false;marked=false;elapsed=duration;}
- return {restore,mark,apply,reset,get active(){return marked||elapsed<duration;}};
+ function reset(){restore();hasLast=false;marked=false;elapsed=duration;blendDuration=pendingDuration=duration;}
+ return {restore,mark,apply,reset,get active(){return marked||elapsed<blendDuration;}};
 }

@@ -68,6 +68,7 @@ export default function ArHarness() {
   const canvasRef = useRef(null);
   const desktopSessionRef = useRef(null);
   const desktopSessionIdRef = useRef(0);
+  const desktopAutoStartedRef=useRef(false);
   const botRootRef = useRef(null);
   const shadowPlaneRef = useRef(null);
   const reticleRef = useRef(null);
@@ -226,6 +227,17 @@ export default function ArHarness() {
     media.addEventListener("change", sync);
     return () => media.removeEventListener("change", sync);
   }, []);
+
+  // WebGL preview does not need user activation or real camera permission.
+  // Defer one frame so strict-mode effect teardown can cancel the first mount.
+  useEffect(()=>{
+    if(!desktopViewport||mode!=="idle"||desktopAutoStartedRef.current)return;
+    const frame=requestAnimationFrame(()=>{
+      if(desktopAutoStartedRef.current||!isDesktopPreviewViewport())return;
+      desktopAutoStartedRef.current=true;startAr();
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[desktopViewport,mode]);
 
   useEffect(() => {
     const session = desktopSessionRef.current;
@@ -1202,15 +1214,15 @@ export default function ArHarness() {
           </div>
         </header>
 
-        {mode !== "slam" && (
-          <section className={styles.centerCard} aria-label="Start AR">
+        {mode !== "slam" && (mode === "error" || !desktopViewport) && (
+          <section className={styles.centerCard} data-auto-launch={mode!=="error"} aria-label="Start AR">
             <h1 className={styles.title}>AR Robot</h1>
             <p className={styles.body}>
               {desktopViewport ? "Explore the robot in a large interactive 3D preview." : "Scan your desk or tabletop and tap to place it."}
             </p>
             {errorMsg && <div className={styles.errorBox} role="alert">{errorMsg}</div>}
             <button type="button" className={styles.primaryButton} onClick={startAr} disabled={mode === "starting"}>
-              {mode === "starting" ? "Loading…" : desktopViewport ? "Start preview" : "Start AR"}
+              {mode === "starting" ? "Loading…" : desktopViewport ? "Retry preview" : "Start AR"}
             </button>
           </section>
         )}

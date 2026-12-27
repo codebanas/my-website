@@ -334,3 +334,7 @@
 @media (prefers-reduced-motion: reduce) {
   .desktopCursor { transition-duration: 0ms; }
 }
+
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .centerCard[data-auto-launch="true"] { display: none; }
+}

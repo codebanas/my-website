@@ -368,3 +368,9 @@ Each entry records:
 - Stage receives focus automatically on launch, HUD toggles and appearance closure; capture keyboard movement even when the eye has focus, while preserving modal/input and native focused-button Space behavior. Remove desktop user orbit API and drag camera motion, keep original camera angle/zoom and true AR tracking. Pointer press movement only suppresses unintended clicks.
 - Live desktop canvas uses an 8px white circle with 200ms scale/color transition to 16px inherited brand-blue on the exact posed clickable surface; CSS Difference compositing, immediate cursor position, no pointer events, native HUD/touch cursors. Existing head follow exclusion on body/press and click reactions preserved.
 - Input, cursor CSS/hit tests, fixed camera frame/zoom, decoded robot/click/idle/return and JSX regressions passed. Actual rendered browser compositing and focus acceptance pending.
+
+## 2026-12-27 — Responsive WASD and direct desktop launch
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`, `rebuild/app/ar/ar-walk-controller.mjs`, `rebuild/app/ar/ar-personality-controller.mjs`, `rebuild/app/ar/ar-pose-transition.mjs`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar.module.css`, `rebuild/app/ar/tests/wasd-responsiveness.test.mjs`
+- **Commit Reference:** Based on 61f8c81f97d43a60c58c685d394857ae4fad157e.
+- **Summary:** Direct desktop launch without real camera activation; retain mobile Start AR and desktop error retry. WASD starts immediately, progresses during turning with reduced strides, and blends in 75ms while preserving shared 180ms default, mobile gait, scroll, and idle return. Hold input prevents idle countdown at the boundary. Decoded rig benchmark and automated regressions; actual rendered experience remains pending.

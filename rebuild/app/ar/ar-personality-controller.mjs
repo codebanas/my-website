@@ -30,7 +30,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
   const poke=createLimbPokeLayer({model,heading,anchor});
   const walk=createWalkController({model,heading,anchor});
   let walkPending=null,walkBlocked=false;
-  let keyboardFacing=false,keyboardWalkTarget=null,keyboardWalking=false,keyboardFallHeld=false,keyboardFallActive=false;
+  let keyboardFacing=false,keyboardWalkTarget=null,keyboardMoveHeld=false,keyboardWalking=false,keyboardFallHeld=false,keyboardFallActive=false;
   let pointerAim=null,scrollWalking=false,pointerSuspended=false,homeWalking=false;
   const homePosition=new Vector3(),homeSample=new Vector3();let homeHeading=0;
   const transition=createPoseTransition(model);
@@ -48,7 +48,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
   const idleCameraPosition=new Vector3(),idleCameraQ=new Quaternion(),sampleCameraPosition=new Vector3(),sampleCameraQ=new Quaternion();
   let yaw=0,pitch=0,eyeX=0,eyeY=0,blinkStart=-100,nextBlink=2+random()*2,lookAt=0,idleX=0,idleY=0,applied=false;
   const emit=()=>onState({state,animation:activeName,placed});
-  function setState(s){if(s!==state&&(s==="walking"||state==="walking"))transition.mark();state=s;emit();}
+  function setState(s){if(s!==state&&(s==="walking"||state==="walking"))transition.mark(s==="walking"&&keyboardWalking&&!scrollWalking ? .075 : undefined);state=s;emit();}
   function restoreHead(){
     if(applied&&1-Math.abs(head.quaternion.dot(written))<1e-10)head.quaternion.copy(base);
     applied=false;
@@ -100,9 +100,9 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
   }
   function keyboardMove(name){
     if(!placed)return false;
-    if(name===null){keyboardWalkTarget=null;if(keyboardWalking&&!scrollWalking)walk.setKeyboardDirection(null);return true;}
+    if(name===null){if(keyboardMoveHeld){idleQuiet=0;idleCycle=false;}keyboardMoveHeld=false;keyboardWalkTarget=null;if(keyboardWalking&&!scrollWalking)walk.setKeyboardDirection(null);return true;}
     if(!Object.hasOwn(TURN,name))return false;
-    noteActivity();keyboardFacing=true;
+    noteActivity();keyboardFacing=true;keyboardMoveHeld=true;
     if(keyboardWalking&&!scrollWalking&&walk.setKeyboardDirection(initialHeading+TURN[name]))return true;
     keyboardWalkTarget=name;
     if(state==="seated")request("Stand_Up");
@@ -117,7 +117,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
   function pointerActivity(){if(!idleRoutine)noteActivity();if(!scrollWalking)pointerSuspended=false;}
   function setPointerAim(aim){pointerAim=aim;}
   function canScrollStep(camera){
-    if(!desktopOrbitRecovery||!placed||!camera||state!=="idle"||idleRoutine||idleCycle||poke.active||keyboardWalkTarget||keyboardFallHeld||manualHead?.isSelected?.()||Math.abs(wrap(heading.rotation.y-initialHeading))>=rad(6))return false;
+    if(!desktopOrbitRecovery||!placed||!camera||state!=="idle"||idleRoutine||idleCycle||poke.active||keyboardWalkTarget||keyboardMoveHeld||keyboardFallHeld||manualHead?.isSelected?.()||Math.abs(wrap(heading.rotation.y-initialHeading))>=rad(6))return false;
     camera.getWorldPosition(sampleCameraPosition);head.getWorldPosition(headPos);heading.getWorldQuaternion(headingQ).invert();dir.copy(sampleCameraPosition).sub(headPos).applyQuaternion(headingQ);
     return Math.abs(Math.atan2(dir.x,dir.z))<rad(30)&&Math.abs(Math.atan2(dir.y,Math.hypot(dir.x,dir.z)))<rad(45);
   }
@@ -174,7 +174,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
       }
       return;
     }
-    if((state!=="idle"&&state!=="seated")||poke.active||keyboardWalkTarget||keyboardFallHeld){idleQuiet=0;idleCycle=false;return;}
+    if((state!=="idle"&&state!=="seated")||poke.active||keyboardWalkTarget||keyboardMoveHeld||keyboardFallHeld){idleQuiet=0;idleCycle=false;return;}
     idleQuiet+=dt;
     if(idleQuiet+1e-6>=(idleCycle?IDLE_REPEAT_DELAY:IDLE_INITIAL_DELAY)){
       if(state==="seated"){idleQuiet=0;idleRoutine={name:"returnHome",stage:"homeStand",hold:0,interrupted:false};start("Stand_Up","standingUp");}
@@ -236,7 +236,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     startIdle();
   }
   function reset(){
-    transition.reset();walk.reset();walkPending=null;walkBlocked=false;keyboardFacing=false;keyboardWalkTarget=null;keyboardWalking=false;keyboardFallHeld=false;keyboardFallActive=false;pointerAim=null;scrollWalking=false;pointerSuspended=false;homeWalking=false;stopAction();resetEyes();heading.rotation.y=0;
+    transition.reset();walk.reset();walkPending=null;walkBlocked=false;keyboardFacing=false;keyboardWalkTarget=null;keyboardMoveHeld=false;keyboardWalking=false;keyboardFallHeld=false;keyboardFallActive=false;pointerAim=null;scrollWalking=false;pointerSuspended=false;homeWalking=false;stopAction();resetEyes();heading.rotation.y=0;
     placed=false;pending=null;clock=0;manualUntil=0;overheadDwell=turnDwell=recoverDwell=0;
     desktopOverheadArmed=true;desktopOverheadFall=false;
     idleQuiet=0;idleCycle=false;idleRoutine=null;lastIdle=null;
