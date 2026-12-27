@@ -439,3 +439,8 @@ Each entry records:
 - **Responsible AI:** ChatGPT
 - **Base commit:** 001f05526b6b3d92b982b61747be1820e8ad1c72
 - **Summary:** Only the listed neutral palette swatch changes with system appearance. The shared black/white/gray track remains white-left/black-right (Figma 6296:148), thumb position and selected color remain fixed, and neutral outline uses physical tokens. Retain Difference thumb, chromatic ramps, previews and Save. All 251 shades map identically regardless of mode; device visual review pending.
+
+## 2026-12-27 — Fixed white neutral swatch
+- **Responsible AI:** ChatGPT
+- **Base commit:** fae158cfd3cd7077fac52cc7e7edff9751ea70c2
+- **Summary:** As a troubleshooting step requested by Robert, use the same physical white swatch (#FAFAFA) in light and dark modes; no theme observer in the desktop picker. The existing fixed white-to-black slider, Difference thumb, active shade, colored ramps and Save behavior are unchanged. Light-mode visual review pending.

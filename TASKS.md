@@ -264,3 +264,7 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] ChatGPT — main (base 001f055): only neutral palette swatch follows theme foreground; neutral range always white-left/black-right with unchanged thumb, shade and physical outline. Keep Difference thumb, colored ramps and existing Save flow.
 - [x] Test 251 grayscale round trips with identical mapping/track in both modes; system theme and JSX/CSS parsing passed.
 - [ ] Actual browser visual review.
+
+### Neutral swatch troubleshooting (2026-12-27)
+- [x] ChatGPT — main (base fae158c): per Robert's request, use the dark-mode white palette swatch in both modes; disconnect picker color selection from system appearance, retain the fixed grayscale slider and Difference thumb.
+- [ ] Light-mode visual confirmation by Robert.

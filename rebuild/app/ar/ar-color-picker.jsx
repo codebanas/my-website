@@ -1,15 +1,13 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { VAYN_PALETTE, shadeColor, shadeTrack, swapVaynColors, isNeutralColor, neutralSlider, neutralColorAt } from "./ar-color-picker.mjs";
-import { watchSystemAppearance } from "../system-appearance.mjs";
 import styles from "./ar-color-picker.module.css";
 
 const assets="/ar/color-picker";
 const icon=(name)=><img src={`${assets}/${name}.svg`} alt="" width="20" height="20" draggable={false}/>;
 export function ArColorPicker({value,onChange,onPreview,onClose}){
-  const [appearance,setAppearance]=useState({mode:"dark",foreground:"#FAFAFA",background:"#000000"});
-  useEffect(()=>watchSystemAppearance(setAppearance),[]);
-  const neutral=appearance.foreground.toLowerCase();
+  // Use the same physical white swatch in both appearances.
+  const neutral=neutralColorAt(0);
   const [editing,setEditing]=useState(null);
   const [base,setBase]=useState(value.colorA.toLowerCase());
   const [offset,setOffset]=useState(0);
@@ -63,7 +61,7 @@ export function ArColorPicker({value,onChange,onPreview,onClose}){
         {editing?<>
           <div ref={paletteRef} className={styles.palette} role="group" aria-label={editing==="colorA"?"Choose start color":"Choose end color"}>
             <button key="neutral" type="button" className={styles.swatch} aria-pressed={isNeutral} data-neutral="true"
-              aria-label={neutral==="#000000"?"Select black":"Select white"} title={neutral==="#000000"?"Black":"White"} onClick={()=>pick(neutral)}><span style={{backgroundColor:neutral}}/></button>
+              aria-label="Select white" title="White" onClick={()=>pick(neutral)}><span style={{backgroundColor:neutral}}/></button>
             {VAYN_PALETTE.slice(1).map(hex=><button key={hex} type="button" className={styles.swatch} aria-pressed={base===hex} aria-label={`Select ${hex}`} title={hex} onClick={()=>pick(hex)}><span style={{backgroundColor:hex}}/></button>)}
           </div>
           <div className={styles.contrast} data-node-id="6296:148" data-neutral={isNeutral}
