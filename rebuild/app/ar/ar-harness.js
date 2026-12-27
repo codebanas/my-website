@@ -8,6 +8,7 @@ import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import styles from "./ar.module.css";
 import { ArHeadControls, useArHeadControls } from "./ar-head-controls";
+import { DANCE_OPTIONS, isDanceClip } from "./ar-dances.mjs";
 import { createPersonalityController } from "./ar-personality-controller.mjs";
 import { createDesktopKeyboard, createDesktopWheel } from "./ar-desktop-input.mjs";
 import { spreadSeatedArm } from "./ar-idle-gestures.mjs";
@@ -218,13 +219,14 @@ export default function ArHarness() {
     tapBurstRef.current?.cancel();
     pinchRef.current.cancel();
     if (!personalityRef.current) return;
+    autoDancingRef.current=false;
+    vertDanceHoldRef.current=0;
     if (!name) {
       personalityRef.current.request("front");
       setActiveClip("");
       return;
     }
     personalityRef.current.request(name);
-    setActiveClip(name);
   }
 
   useEffect(() => {
@@ -276,7 +278,7 @@ export default function ArHarness() {
       if (Math.abs(ay) > 0.75) {
         vertDanceActiveAtRef.current = now;
         vertDanceHoldRef.current += dtM;
-        if (vertDanceHoldRef.current > 0.25 && !autoDancingRef.current) {
+        if (vertDanceHoldRef.current > 0.25 && !autoDancingRef.current && !isDanceClip(personalityRef.current.activeName)) {
           autoDancingRef.current = true;
           personalityRef.current.request("Dance");
         }
@@ -648,7 +650,7 @@ export default function ArHarness() {
             if (autoDancingRef.current && performance.now() - vertDanceActiveAtRef.current > 900) {
               autoDancingRef.current = false;
               vertDanceHoldRef.current = 0;
-              personalityRef.current.request("Dance"); // toggles Dance off -> Idle_Soft
+              if(personalityRef.current.activeName==="Dance")personalityRef.current.request("Dance"); // stop phone-triggered original only
             }
           }
 
@@ -662,7 +664,7 @@ export default function ArHarness() {
             const cf = closeFactorRef.current;
             const { left: eL, right: eR } = eyeMeshesRef.current;
             // Smoothly squint eyes down to 25% height while dancing (joyful vibe!), back to normal after
-            const isDancingNow = !personalityRef.current?.isWalking && (autoDancingRef.current || personalityRef.current?.activeName === "Dance");
+            const isDancingNow = !personalityRef.current?.isWalking && (autoDancingRef.current || isDanceClip(personalityRef.current?.activeName));
             // Lock anchor position while dancing so camera shake / brief SLAM jitter won't slide him
             const bot = botRootRef.current;
             if (bot) {
@@ -1245,12 +1247,12 @@ export default function ArHarness() {
           <footer className={styles.bottomBar}>
             {errorMsg && <div className={styles.errorBox} role="alert">{errorMsg}</div>}
             {clipNames.length > 0 && (
-              <div className={styles.controlRow} role="group" aria-label="Animations">
-                {clipNames.map(name => (
+              <div className={styles.animRow} role="group" aria-label="Animations">
+                {clipNames.filter(name=>!isDanceClip(name)).map(name => (
                   <button
                     key={name}
                     type="button"
-                    className={activeClip === name ? styles.primaryButton : styles.secondaryButton}
+                    className={styles.animChip} data-active={activeClip===name} aria-pressed={activeClip===name} disabled={!placed||!modelReady}
                     onClick={() => playAnimation(name)}
                   >
                     {name === "Jump_360" ? "Jump 360" : name.replace(/_/g, " ")}
@@ -1258,11 +1260,22 @@ export default function ArHarness() {
                 ))}
                 <button
                   type="button"
-                  className={activeClip === "" ? styles.primaryButton : styles.secondaryButton}
+                  className={styles.animChip} data-active={activeClip===""} disabled={!placed||!modelReady}
                   onClick={() => playAnimation("")}
                 >
                   Rest
                 </button>
+              </div>
+            )}
+            {clipNames.includes("Dance") && (
+              <div className={styles.danceRow} role="group" aria-label="Dances">
+                <span className={styles.sliderLabel}>Dances</span>
+                <div className={styles.animRow}>
+                  {DANCE_OPTIONS.map(({name,label})=>(
+                    <button key={name} type="button" className={styles.animChip} data-active={activeClip===name}
+                      aria-pressed={activeClip===name} disabled={!placed||!modelReady} onClick={()=>playAnimation(name)}>{label}</button>
+                  ))}
+                </div>
               </div>
             )}
             <div className={styles.controlRow} role="group" aria-label="Turn body">

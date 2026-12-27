@@ -228,3 +228,9 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] Black/white endpoint ramps have opposite high-contrast thumbs; chromatic range remains centered. Light studio soft contact shadows follow the rig; dark releases shadow resources.
 - [x] C sits only, never restarts seated poses. Space stands only when seated/sitting; fresh Space after standing jumps. Automated decoded-rig and theme regression tests.
 - [ ] Visual acceptance on the live site.
+
+### Vayn dances (2026-12-27)
+- [x] Add Groove, Disco, Robot Pop, Shuffle and Bounce beside the existing dance; shared HUD and smooth loop/stop/switch/keyboard interruption.
+- [x] Test generated tracks, matching loop endpoints, distinct poses, stationary placement and decoded-rig action continuity.
+- [ ] Visual acceptance of the actual dances on desktop/mobile.
+- [x] Fix neutral slider state across live theme changes: semantic neutral draft, opposite thumb and endpoint, live preview, committed colors unchanged until Save.

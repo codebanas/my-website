@@ -371,3 +371,6 @@
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
   .centerCard[data-auto-launch="true"] { display: none; }
 }
+
+.danceRow { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.danceRow > .animRow { flex: 1; min-width: 0; }

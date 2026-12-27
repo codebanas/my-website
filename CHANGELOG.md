@@ -401,3 +401,11 @@ Each entry records:
 - **Responsible AI:** ChatGPT
 - **Base commit:** 1fc60ec7e541c96ee2dc6fac96ecd2fd2a74d493
 - **Summary:** Black slider begins at far right with white thumb and usable lighter-to-black 30-point HSL ramp; white starts far left with black thumb and darkens over 30 points. Existing chromatic ramps unchanged. Restore soft contact blobs in light studio only, allocate/release them on live theme changes, preserve physical AR. Desktop C is sit-only; Space stands when seated (or smoothly after the sit animation finishes), and jumps on a fresh press after standing. No queued jump or repeated sit restart. Automated tests passed; browser visual acceptance pending.
+
+## 2026-12-27 — Five new Vayn dances
+- **Responsible AI:** ChatGPT
+- **Base commit:** 6df3ad1db081f939d1d1fba01eaad7b294e83595
+- **Summary:** Five new selectable looping routines: Groove, Disco, Robot Pop, Shuffle and Bounce. The last two reuse and retime existing user-owned lower-body dance footwork with newly authored arms and torso; the others use planted feet and bespoke upper-body moves. Generated once in memory, no GLB replacement, no additional per-frame generation. Shared pose transitions, stationary anchor, eye expression, dance toggle, existing action controls, original shake dance and idle choices preserved. Scrollable/pointer-accessible HUD uses themed existing animation chips. Automated decoded-rig tests passed; actual device visual acceptance pending.
+
+### Neutral picker live theme follow-up
+- The first swatch now resolves the current physical neutral token even during an active edit. Changing appearance updates its track, thumb and preview immediately, with no stale neutral shade or gradient commit. Chromatic editing stays independent.

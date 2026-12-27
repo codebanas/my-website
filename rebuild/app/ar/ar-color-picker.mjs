@@ -36,3 +36,11 @@ export function shadeTrack(hex){
 }
 export function swapVaynColors(value){return {...value,colorA:value.colorB,colorB:value.colorA};}
 export function setVaynColor(value,key,base,offset){return {...value,[key]:shadeColor(base,offset)};}
+
+// The first swatch represents the active neutral token, not a fixed hex.
+// Its draft resets to the appropriate endpoint on an appearance change.
+export const SYSTEM_NEUTRAL="system-neutral";
+export function resolveColorDraft(choice,neutral,adjustment){
+  const base=(choice===SYSTEM_NEUTRAL?neutral:choice).toLowerCase();
+  return {base,offset:adjustment?.base===base?adjustment.value:0};
+}

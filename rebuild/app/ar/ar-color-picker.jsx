@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { VAYN_PALETTE, setVaynColor, shadeColor, shadeRange, shadeTrack, swapVaynColors } from "./ar-color-picker.mjs";
+import { VAYN_PALETTE, setVaynColor, shadeColor, shadeRange, shadeTrack, swapVaynColors, SYSTEM_NEUTRAL, resolveColorDraft } from "./ar-color-picker.mjs";
 import { watchSystemAppearance } from "../system-appearance.mjs";
 import styles from "./ar-color-picker.module.css";
 
@@ -10,8 +10,19 @@ export function ArColorPicker({value,onChange,onPreview,onClose}){
   const [neutral,setNeutral]=useState("#fafafa");
   useEffect(()=>watchSystemAppearance(({foreground})=>setNeutral(foreground.toLowerCase())),[]);
   const [editing,setEditing]=useState(null);
-  const [base,setBase]=useState(value.colorA);
-  const [offset,setOffset]=useState(0);
+  const [choice,setChoice]=useState(value.colorA);
+  const [adjustment,setAdjustment]=useState(null);
+  const {base,offset}=resolveColorDraft(choice,neutral,adjustment);
+  const setOffset=delta=>setAdjustment({base,value:delta});
+  const previousNeutral=useRef(neutral);
+  useEffect(()=>{
+    if(previousNeutral.current===neutral)return;
+    previousNeutral.current=neutral;
+    if(editing&&choice===SYSTEM_NEUTRAL){
+      setAdjustment(null);
+      onPreview(setVaynColor(value,editing,neutral,0));
+    }
+  },[neutral,editing,choice,value,onPreview]);
   const range=shadeRange(base);
   const closeRef=useRef(null);
   const paletteRef=useRef(null),contrastRef=useRef(null);
@@ -30,8 +41,8 @@ export function ArColorPicker({value,onChange,onPreview,onClose}){
     const key=e=>{if(e.key==="Escape"){e.preventDefault();close();}};
     window.addEventListener("keydown",key);return()=>window.removeEventListener("keydown",key);
   },[editing,value,onPreview,onClose]);
-  function open(key){setEditing(key);setBase(value[key]);setOffset(0);}
-  function pick(hex){setBase(hex);setOffset(0);onPreview(setVaynColor(value,editing,hex,0));}
+  function open(key){setEditing(key);setChoice(value[key].toLowerCase()===neutral?SYSTEM_NEUTRAL:value[key]);setAdjustment(null);}
+  function pick(hex,system=false){setChoice(system?SYSTEM_NEUTRAL:hex);setAdjustment(null);onPreview(setVaynColor(value,editing,hex,0));}
   function adjust(delta){setOffset(delta);onPreview(setVaynColor(value,editing,base,delta));}
   function save(){
     if(!editing)return;
@@ -51,7 +62,9 @@ export function ArColorPicker({value,onChange,onPreview,onClose}){
       <div className={styles.colors}>
         {editing?<>
           <div ref={paletteRef} className={styles.palette} role="group" aria-label={editing==="colorA"?"Choose start color":"Choose end color"}>
-            {[neutral,...VAYN_PALETTE.slice(1)].map(hex=><button key={hex} type="button" className={styles.swatch} aria-pressed={base===hex} aria-label={`Select ${hex}`} title={hex} onClick={()=>pick(hex)}><span style={{backgroundColor:hex}}/></button>)}
+            <button key={SYSTEM_NEUTRAL} type="button" className={styles.swatch} aria-pressed={base===neutral} data-neutral="true"
+              aria-label={neutral==="#000000"?"Select black":"Select white"} title={neutral==="#000000"?"Black":"White"} onClick={()=>pick(neutral,true)}><span style={{backgroundColor:neutral}}/></button>
+            {VAYN_PALETTE.slice(1).map(hex=><button key={hex} type="button" className={styles.swatch} aria-pressed={base===hex} aria-label={`Select ${hex}`} title={hex} onClick={()=>pick(hex)}><span style={{backgroundColor:hex}}/></button>)}
           </div>
           <input ref={contrastRef} className={styles.contrast} type="range" min={range.min} max={range.max} data-thumb={range.thumb} step="1" value={offset} aria-label="Color lightness" aria-valuetext={`${offset>0?"+":""}${offset} lightness, ${shadeColor(base,offset)}`} style={{background:shadeTrack(base)}} onChange={e=>adjust(Number(e.target.value))}/>
         </>:<div className={styles.activeColors} role="group" aria-label="Active colors">

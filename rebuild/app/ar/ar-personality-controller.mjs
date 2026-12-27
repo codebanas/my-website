@@ -5,14 +5,17 @@ import { createWalkController } from "./ar-walk-controller.mjs";
 import { createLimbPokeLayer } from "./ar-limb-poke.mjs";
 import {createIdleGestureClips,IDLE_CHOICES,IDLE_LIMBS,IDLE_INITIAL_DELAY,IDLE_REPEAT_DELAY} from "./ar-idle-gestures.mjs";
 
+import {createDanceClips,isDanceClip,DANCE_OPTIONS} from "./ar-dances.mjs";
+
 const rad = MathUtils.degToRad;
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const clamp = MathUtils.clamp;
 const approach = (v,t,d,k=9) => MathUtils.lerp(v,t,1-Math.exp(-k*d));
 const dead = (v,d) => Math.sign(v)*Math.max(0,Math.abs(v)-d);
 const TURN = { left:-Math.PI/2, right:Math.PI/2, back:Math.PI, front:0 };
-const PERFORM = new Set(["Dance","Sit","Jump_360","Front_Flip","Back_Flip"]);
-const REQUIRED = [...PERFORM,"Turn_Left_Step","Turn_Right_Step","Fall_Back","Get_Up","Stand_Up","Idle_Soft"];
+const BAKED_PERFORM = ["Dance","Sit","Jump_360","Front_Flip","Back_Flip"];
+const PERFORM = new Set([...BAKED_PERFORM,...DANCE_OPTIONS.map(d=>d.name)]);
+const REQUIRED = [...BAKED_PERFORM,"Turn_Left_Step","Turn_Right_Step","Fall_Back","Get_Up","Stand_Up","Idle_Soft"];
 
 /**
  * One owner for the existing mixer. heading MUST be an identity yaw Group
@@ -23,6 +26,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
   if(!model||!heading||!anchor||model.parent!==heading)throw new Error("Personality: expected model under dedicated heading group.");
   const map=new Map(clips.map(c=>[c.name,c]));
   for(const n of REQUIRED)if(!map.has(n))throw new Error("Personality missing clip "+n);
+  for(const clip of createDanceClips(model,map.get("Dance")))map.set(clip.name,clip);
   if(idlePersonality)for(const clip of createIdleGestureClips(model,map.get("Idle_Soft")))map.set(clip.name,clip);
   let head=null,left=null,right=null;
   model.traverse(o=>{if(o.isBone&&o.name==="Head"&&o.parent?.name==="Neck")head=o;if(o.isMesh&&o.name==="Eye_L")left=o;if(o.isMesh&&o.name==="Eye_R")right=o;});
@@ -59,7 +63,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     if(name!=="Sit")standAfterSit=false;
     transition.mark();stopAction();
     const action=mixer.clipAction(map.get(name));action.reset();
-    const loops=name==="Dance"||name==="Idle_Soft";
+    const loops=isDanceClip(name)||name==="Idle_Soft";
     action.setLoop(loops?LoopRepeat:LoopOnce,loops?Infinity:1);
     action.clampWhenFinished=!loops;
     action.setEffectiveTimeScale(1);
@@ -107,7 +111,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     if(keyboardWalking&&!scrollWalking&&walk.setKeyboardDirection(initialHeading+TURN[name]))return true;
     keyboardWalkTarget=name;
     if(state==="seated")request("Stand_Up");
-    else if(state==="performing"&&activeName==="Dance")startIdle();
+    else if(state==="performing"&&isDanceClip(activeName))startIdle();
     updateKeyboard();return true;
   }
   function keyboardSit(){
@@ -216,7 +220,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     if(["falling","lying","recovering","standingUp","turning"].includes(state)){pending=name;return true;}
     if(state==="seated"){pending=(name==="Sit"||name==="Stand_Up")?null:name;start("Stand_Up","standingUp");return true;}
     if(isTurn){beginTurn(initialHeading+TURN[name]);return true;}
-    if(name==="Dance"&&activeName==="Dance"){stopAction();startIdle();return true;}
+    if(isDanceClip(name)&&activeName===name){startIdle();return true;}
     return start(name,"performing");
   }
   function setWalkIntent(value){

@@ -85,3 +85,9 @@
 .contrast[data-thumb="white"]::-moz-range-thumb { border: 0; }
 .contrast[data-thumb="black"]::-webkit-slider-thumb { border: 0; }
 .contrast[data-thumb="black"]::-moz-range-thumb { border: 0; }
+
+/* Give the neutral swatch a distinct selection ring even when its fill and
+   the theme foreground are identical. */
+.swatch[data-neutral="true"][aria-pressed="true"] > span {
+  box-shadow: inset 0 0 0 1px var(--theme-background);
+}
