@@ -36,20 +36,42 @@
   border-radius: 4px; box-sizing: border-box;
 }
 .swatch[aria-pressed="true"] { outline: 2px solid var(--color-text); outline-offset: -2px; }
+/* Native range remains the accessible drag/keyboard surface. The visible
+   thumb is a separate blend layer so Difference uses the actual gradient. */
 .contrast {
-  appearance: none; -webkit-appearance: none; display: block;
-  width: 100%; height: 24px; padding: 2px; margin: 0; box-sizing: border-box;
+  position: relative; isolation: isolate;
+  width: 100%; height: 24px; margin: 0; box-sizing: border-box;
   border: 0; border-radius: var(--radius-pill, 999px); cursor: pointer;
 }
-.contrast::-webkit-slider-runnable-track { height: 20px; background: transparent; }
-.contrast::-webkit-slider-thumb {
-  appearance: none; -webkit-appearance: none; width: 20px; height: 20px;
-  background: var(--contrast-thumb, var(--color-text)); border: 0; border-radius: 50%;
+.contrastInput {
+  appearance: none; -webkit-appearance: none; display: block;
+  position: absolute; inset: 0; z-index: 2;
+  width: 100%; height: 24px; margin: 0; padding: 0; border: 0;
+  opacity: 0; box-sizing: border-box; cursor: pointer; direction: ltr;
+  background: transparent;
 }
-.contrast::-moz-range-track { height: 20px; background: transparent; }
-.contrast::-moz-range-thumb {
-  width: 20px; height: 20px; background: var(--contrast-thumb, var(--color-text));
-  border: 0; border-radius: 50%; box-sizing: border-box;
+.contrastInput::-webkit-slider-runnable-track { height: 24px; background: transparent; }
+.contrastInput::-webkit-slider-thumb {
+  appearance: none; -webkit-appearance: none; width: 24px; height: 24px;
+  border: 0; border-radius: 50%;
+}
+.contrastInput::-moz-range-track { height: 24px; background: transparent; }
+.contrastInput::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; }
+.thumbRail { position: absolute; inset: 0 12px; pointer-events: none; }
+.differenceThumb, .thumbOutline {
+  position: absolute; left: var(--thumb-position); top: 50%;
+  transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+}
+.differenceThumb {
+  width: 20px; height: 20px;
+  background: var(--neutral-white); mix-blend-mode: difference;
+}
+.thumbOutline {
+  box-sizing: border-box; width: 24px; height: 24px;
+  border: 2px solid var(--neutral-white);
+}
+.contrastInput:focus-visible + .thumbRail .thumbOutline {
+  outline: 2px solid var(--color-text); outline-offset: 2px;
 }
 .iconButton {
   display: flex; align-items: center; justify-content: center;
@@ -64,7 +86,7 @@
 .save { background: var(--brand-blue); }
 .save:hover { background: var(--command-blue-hover); }
 .saveSlot { width: 32px; height: 32px; pointer-events: none; }
-.picker button:focus-visible, .contrast:focus-visible {
+.picker button:focus-visible {
   outline: 2px solid var(--color-text); outline-offset: 2px;
 }
 @media (prefers-reduced-motion: reduce) { .iconButton { transition: none; } }
@@ -74,17 +96,7 @@
   .swap img, .close img { filter: brightness(0); }
   .activeColor, .contrast { box-shadow: inset 0 0 0 1px var(--neutral-border-strong); }
   .swatch > span { border-color: var(--neutral-border-strong); }
-  .contrast::-webkit-slider-thumb { border: 1px solid var(--theme-background); }
-  .contrast::-moz-range-thumb { border: 1px solid var(--theme-background); }
 }
-
-/* Fixed opposing tokens for the neutral ramps, independent of page appearance. */
-.contrast[data-thumb="white"] { --contrast-thumb: var(--neutral-white); }
-.contrast[data-thumb="black"] { --contrast-thumb: var(--neutral-black); }
-.contrast[data-thumb="white"]::-webkit-slider-thumb { border: 0; }
-.contrast[data-thumb="white"]::-moz-range-thumb { border: 0; }
-.contrast[data-thumb="black"]::-webkit-slider-thumb { border: 0; }
-.contrast[data-thumb="black"]::-moz-range-thumb { border: 0; }
 
 /* Give the neutral swatch a distinct selection ring even when its fill and
    the theme foreground are identical. */

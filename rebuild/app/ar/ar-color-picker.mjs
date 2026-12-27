@@ -14,33 +14,39 @@ export function hslToHex({h,s,l}){
   const channel=n=>{const k=(n+h/30)%12;const v=light-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(v*255).toString(16).padStart(2,"0");};
   return "#"+channel(0)+channel(8)+channel(4);
 }
-// The neutral endpoints need a one-sided usable range, not a clipped HSL track.
-export function shadeRange(hex){
-  switch(hex.toLowerCase()){
-    case "#000000": return {min:-30,max:0,thumb:"white"};
-    case "#fafafa": case "#ffffff": return {min:0,max:30,thumb:"black"};
-    default: return {min:-15,max:15,thumb:"theme"};
-  }
-}
+// Chromatic swatches keep the original HSL lightness range.
 export function shadeColor(hex,offset=0){
-  const {min,max,thumb}=shadeRange(hex);
-  const delta=clamp(offset,min,max);
+  const delta=clamp(offset,-15,15);
   if(!delta)return hex.toLowerCase();
   const hsl=hexToHsl(hex);
-  // Neutral slider positions run from lighter on the left to darker on the right.
-  return hslToHex({...hsl,l:clamp(hsl.l+(thumb==="theme"?delta:-delta),0,100)});
+  return hslToHex({...hsl,l:clamp(hsl.l+delta,0,100)});
 }
 export function shadeTrack(hex){
-  const {min,max}=shadeRange(hex);
-  return `linear-gradient(to right, ${shadeColor(hex,min)} 0%, ${shadeColor(hex,(min+max)/2)} 50%, ${shadeColor(hex,max)} 100%)`;
+  return `linear-gradient(to right, ${shadeColor(hex,-15)} 0%, ${hex} 50%, ${shadeColor(hex,15)} 100%)`;
 }
 export function swapVaynColors(value){return {...value,colorA:value.colorB,colorB:value.colorA};}
 export function setVaynColor(value,key,base,offset){return {...value,[key]:shadeColor(base,offset)};}
 
-// The first swatch represents the active neutral token, not a fixed hex.
-// Its draft resets to the appropriate endpoint on an appearance change.
-export const SYSTEM_NEUTRAL="system-neutral";
-export function resolveColorDraft(choice,neutral,adjustment){
-  const base=(choice===SYSTEM_NEUTRAL?neutral:choice).toLowerCase();
-  return {base,offset:adjustment?.base===base?adjustment.value:0};
+export function isNeutralColor(hex){
+  return typeof hex==="string"&&/^#([0-9a-f]{2})\1\1$/i.test(hex);
+}
+const channel=hex=>parseInt(hex.slice(1,3),16);
+function neutralBounds({mode,foreground,background}){
+  const light=mode==="light";
+  const white=channel(light?background:foreground),black=channel(light?foreground:background);
+  return {light,white,black,max:white-black};
+}
+// The selected grayscale is independent of the UI direction. Light mode
+// renders white -> black as in Figma; dark mode renders black -> white.
+export function neutralSlider(hex,appearance){
+  const {light,white,black,max}=neutralBounds(appearance);
+  const color=clamp(channel(hex),black,white);
+  return {min:0,max,value:light?white-color:color-black,
+    track:light?"linear-gradient(to right, var(--neutral-white) 12px, var(--neutral-black) calc(100% - 12px))":"linear-gradient(to right, var(--neutral-black) 12px, var(--neutral-white) calc(100% - 12px))"};
+}
+export function neutralColorAt(position,appearance){
+  const {light,white,black,max}=neutralBounds(appearance);
+  const v=Math.round(clamp(position,0,max));
+  const hex=(light?white-v:black+v).toString(16).padStart(2,"0");
+  return "#"+hex.repeat(3);
 }

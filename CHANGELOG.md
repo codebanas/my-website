@@ -414,3 +414,8 @@ Each entry records:
 - **Responsible AI:** ChatGPT
 - **Base commit:** 77931c1a1cfebbe23e82b9c44be65f3f3f18d686
 - **Summary:** Keep Original, Shuffle, Bounce; remove Groove, Disco, Robot Pop. Add Side Step, Kick Step, Heel Tap, Double Hop, Diagonal Step with separate authored full-body footwork. Randomly choose a ±35° root yaw at each dance entry, keep it throughout the loop, smoothly restore the prior facing on exit, retain the stable placement anchor and actual camera. Offline keyframes use cached sole geometry/analytic leg targets, no runtime per-frame IK. Existing full animation, appearance, mobile AR and adaptive-fur regressions passed. Visual acceptance pending.
+
+## 2026-12-27 — Shared black/white slider with Difference thumb
+- **Responsible AI:** ChatGPT
+- **Base commit:** ab50129575b6574e63fdea98ba78f50e88a22b96
+- **Summary:** Figma node 6296:148 reference. One complete physical neutral-token ramp replaces the separate 30-point ramps. Light theme white-to-black, dark theme black-to-white; the selected grayscale remains exact through theme changes and the handle mirrors accordingly. Use real CSS Difference compositing, a thin visible ring at mid-gray, and a native range input for mouse/touch/keyboard. All 251 shades round-trip in both directions, saved grayscale reopens at the chosen color, and chromatic HSL range/draft cancellation remain intact.

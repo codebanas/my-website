@@ -1,29 +1,22 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { VAYN_PALETTE, setVaynColor, shadeColor, shadeRange, shadeTrack, swapVaynColors, SYSTEM_NEUTRAL, resolveColorDraft } from "./ar-color-picker.mjs";
+import { VAYN_PALETTE, shadeColor, shadeTrack, swapVaynColors, isNeutralColor, neutralSlider, neutralColorAt } from "./ar-color-picker.mjs";
 import { watchSystemAppearance } from "../system-appearance.mjs";
 import styles from "./ar-color-picker.module.css";
 
 const assets="/ar/color-picker";
 const icon=(name)=><img src={`${assets}/${name}.svg`} alt="" width="20" height="20" draggable={false}/>;
 export function ArColorPicker({value,onChange,onPreview,onClose}){
-  const [neutral,setNeutral]=useState("#fafafa");
-  useEffect(()=>watchSystemAppearance(({foreground})=>setNeutral(foreground.toLowerCase())),[]);
+  const [appearance,setAppearance]=useState({mode:"dark",foreground:"#FAFAFA",background:"#000000"});
+  useEffect(()=>watchSystemAppearance(setAppearance),[]);
+  const neutral=appearance.foreground.toLowerCase();
   const [editing,setEditing]=useState(null);
-  const [choice,setChoice]=useState(value.colorA);
-  const [adjustment,setAdjustment]=useState(null);
-  const {base,offset}=resolveColorDraft(choice,neutral,adjustment);
-  const setOffset=delta=>setAdjustment({base,value:delta});
-  const previousNeutral=useRef(neutral);
-  useEffect(()=>{
-    if(previousNeutral.current===neutral)return;
-    previousNeutral.current=neutral;
-    if(editing&&choice===SYSTEM_NEUTRAL){
-      setAdjustment(null);
-      onPreview(setVaynColor(value,editing,neutral,0));
-    }
-  },[neutral,editing,choice,value,onPreview]);
-  const range=shadeRange(base);
+  const [base,setBase]=useState(value.colorA.toLowerCase());
+  const [offset,setOffset]=useState(0);
+  const isNeutral=isNeutralColor(base);
+  const selectedColor=isNeutral?base:shadeColor(base,offset);
+  const range=isNeutral?neutralSlider(base,appearance):{min:-15,max:15,value:offset,track:shadeTrack(base)};
+  const thumbPosition=100*(range.value-range.min)/(range.max-range.min);
   const closeRef=useRef(null);
   const paletteRef=useRef(null),contrastRef=useRef(null);
   const startRef=useRef(null),endRef=useRef(null);
@@ -41,19 +34,26 @@ export function ArColorPicker({value,onChange,onPreview,onClose}){
     const key=e=>{if(e.key==="Escape"){e.preventDefault();close();}};
     window.addEventListener("keydown",key);return()=>window.removeEventListener("keydown",key);
   },[editing,value,onPreview,onClose]);
-  function open(key){setEditing(key);setChoice(value[key].toLowerCase()===neutral?SYSTEM_NEUTRAL:value[key]);setAdjustment(null);}
-  function pick(hex,system=false){setChoice(system?SYSTEM_NEUTRAL:hex);setAdjustment(null);onPreview(setVaynColor(value,editing,hex,0));}
-  function adjust(delta){setOffset(delta);onPreview(setVaynColor(value,editing,base,delta));}
+  function open(key){setEditing(key);setBase(value[key].toLowerCase());setOffset(0);}
+  function pick(hex){setBase(hex);setOffset(0);onPreview({...value,[editing]:hex});}
+  function adjust(position){
+    if(isNeutral){
+      const color=neutralColorAt(position,appearance);
+      setBase(color);onPreview({...value,[editing]:color});
+    }else{
+      setOffset(position);onPreview({...value,[editing]:shadeColor(base,position)});
+    }
+  }
   function save(){
     if(!editing)return;
-    onChange(setVaynColor(value,editing,base,offset));
+    onChange({...value,[editing]:selectedColor});
     restoreFocus.current=editing;setEditing(null);setOffset(0);
   }
   function swap(){
     const next=swapVaynColors(value);onChange(next);
     if(editing){
       const other=editing==="colorA"?"colorB":"colorA";
-      setEditing(other);onPreview(setVaynColor(next,other,base,offset));
+      setEditing(other);onPreview({...next,[other]:selectedColor});
     }
   }
   return <section className={styles.picker} role="dialog" aria-label="Change Vayn colors" data-node-id="6292:117">
@@ -62,11 +62,20 @@ export function ArColorPicker({value,onChange,onPreview,onClose}){
       <div className={styles.colors}>
         {editing?<>
           <div ref={paletteRef} className={styles.palette} role="group" aria-label={editing==="colorA"?"Choose start color":"Choose end color"}>
-            <button key={SYSTEM_NEUTRAL} type="button" className={styles.swatch} aria-pressed={base===neutral} data-neutral="true"
-              aria-label={neutral==="#000000"?"Select black":"Select white"} title={neutral==="#000000"?"Black":"White"} onClick={()=>pick(neutral,true)}><span style={{backgroundColor:neutral}}/></button>
+            <button key="neutral" type="button" className={styles.swatch} aria-pressed={isNeutral} data-neutral="true"
+              aria-label={neutral==="#000000"?"Select black":"Select white"} title={neutral==="#000000"?"Black":"White"} onClick={()=>pick(neutral)}><span style={{backgroundColor:neutral}}/></button>
             {VAYN_PALETTE.slice(1).map(hex=><button key={hex} type="button" className={styles.swatch} aria-pressed={base===hex} aria-label={`Select ${hex}`} title={hex} onClick={()=>pick(hex)}><span style={{backgroundColor:hex}}/></button>)}
           </div>
-          <input ref={contrastRef} className={styles.contrast} type="range" min={range.min} max={range.max} data-thumb={range.thumb} step="1" value={offset} aria-label="Color lightness" aria-valuetext={`${offset>0?"+":""}${offset} lightness, ${shadeColor(base,offset)}`} style={{background:shadeTrack(base)}} onChange={e=>adjust(Number(e.target.value))}/>
+          <div className={styles.contrast} data-node-id="6296:148" data-neutral={isNeutral}
+            style={{background:range.track,"--thumb-position":`${thumbPosition}%`}}>
+            <input ref={contrastRef} className={styles.contrastInput} type="range" min={range.min} max={range.max}
+              step="1" value={range.value} aria-label={isNeutral?"Black to white color":"Color lightness"} aria-valuetext={selectedColor}
+              onChange={e=>adjust(Number(e.target.value))}/>
+            <span className={styles.thumbRail} aria-hidden="true">
+              <span className={styles.differenceThumb}/>
+              <span className={styles.thumbOutline}/>
+            </span>
+          </div>
         </>:<div className={styles.activeColors} role="group" aria-label="Active colors">
           <button type="button" ref={startRef} className={styles.activeColor} style={{backgroundColor:value.colorA}} onClick={()=>open("colorA")} aria-label={`Edit start color ${value.colorA}`}/>
           <button type="button" ref={endRef} className={styles.activeColor} style={{backgroundColor:value.colorB}} onClick={()=>open("colorB")} aria-label={`Edit end color ${value.colorB}`}/>

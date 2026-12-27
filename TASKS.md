@@ -239,3 +239,8 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] Keep Original, Shuffle, Bounce; remove Groove, Disco, Robot Pop; add five original footwork choices. Random 35° side per dance start, smooth entry and return, stationary placement.
 - [x] Actual decoded rig tests for both side choices, loop seams, transitions, distinct moves, ground contact and keyboard action takeover.
 - [ ] Visual approval on the live device.
+
+### Shared neutral slider (2026-12-27)
+- [x] Figma 6296:148 full-range white/black slider replaces separate neutral ramps. Track reverses with appearance; exact selected shade remains unchanged and native range thumb mirrors correctly.
+- [x] Test all 251 neutral shades in both directions, Difference compositing implementation, existing chromatic range and draft/commit behavior.
+- [ ] Browser/device visual review of actual rendered blend.
