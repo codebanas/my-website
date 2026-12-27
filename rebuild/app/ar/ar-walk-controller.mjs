@@ -113,14 +113,14 @@ export function createWalkController({model,heading,anchor,onStep=()=>{}}){
   }
   let run=null,intent=0,placement=null;
   function rememberPlacement(){placement=currentAnchor();}
-  function start({fixedSteps=0,keyboardYaw=null}={}){
+  function start({fixedSteps=0,keyboardYaw=null,homeTarget=null}={}){
     if(run)return true;
     anchor.updateMatrixWorld(true);
     const floor=currentAnchor().y,feet={L:capture("L"),R:capture("R")},targets={},offsets={};
     for(const s of SIDES){const c=contact(feet[s]);offsets[s]=c.mean.clone();offsets[s].y=0;targets[s]=heading.localToWorld(c.mean.clone());targets[s].y=floor;}
     const center=offsets.L.clone().add(offsets.R).multiplyScalar(.5);
     for(const s of SIDES)offsets[s].sub(center);
-    run={feet,targets,offsets,center,floor,side:"L",step:null,lead:.18,started:false,stop:false,direction:1,firstIntent:intent,fixedSteps,completedSteps:0,fixedYaw:heading.rotation.y,keyboardYaw,keyboardReleased:false,progressSteps:0};
+    run={feet,targets,offsets,center,floor,side:"L",step:null,lead:.18,started:false,stop:false,direction:1,firstIntent:intent,fixedSteps,completedSteps:0,fixedYaw:heading.rotation.y,keyboardYaw,keyboardReleased:false,progressSteps:0,homeTarget,homeSettle:false,homeAlignedSteps:0};
     return true;
   }
   function setIntent(value){intent=clamp(Number.isFinite(value)?value:0,-1,1);if(run&&Math.abs(intent)>.08)run.stop=false;}
@@ -137,43 +137,57 @@ export function createWalkController({model,heading,anchor,onStep=()=>{}}){
   }
   function plan(camera,r){
     const s=r.side,k=other(s),p=cameraPlan(camera,r);
-    const keyboard=r.keyboardYaw!==null;
-    if(r.fixedSteps||keyboard){p.desired=keyboard?r.keyboardYaw:r.fixedYaw;p.dir.set(Math.sin(p.desired),0,Math.cos(p.desired)).applyQuaternion(anchor.getWorldQuaternion(hq));}
+    const keyboard=r.keyboardYaw!==null,homing=!!r.homeTarget&&!r.stop;
+    const kScale=scale(),at=currentAnchor();
+    if(homing){
+      p.dir.copy(r.homeTarget.position).sub(at);p.dir.y=0;p.distance=p.dir.length();
+      if(p.distance<=Math.max(.045,kScale*.48))r.homeSettle=true;
+      if(p.distance>1e-7)p.dir.multiplyScalar(1/p.distance);
+      anchor.getWorldQuaternion(hq).invert();const local=p.dir.clone().applyQuaternion(hq);
+      p.desired=r.homeSettle?r.homeTarget.heading:Math.atan2(local.x,local.z);
+    }
+    if(!homing&&(r.fixedSteps||keyboard)){p.desired=keyboard?r.keyboardYaw:r.fixedYaw;p.dir.set(Math.sin(p.desired),0,Math.cos(p.desired)).applyQuaternion(anchor.getWorldQuaternion(hq));}
     const command=!r.started&&!r.stop&&Math.abs(intent)<.08?r.firstIntent:intent;
     const amount=Math.abs(command),closing=r.stop||amount<.08||(r.fixedSteps>0&&r.completedSteps>=r.fixedSteps-1)||(keyboard&&r.keyboardReleased&&r.progressSteps>0);
     if(closing&&!r.started){run=null;return;}
     const currentYaw=heading.rotation.y,dyaw=closing?0:wrap(p.desired-currentYaw);
-    const yawDelta=clamp(dyaw,keyboard?-1.05:-.51,keyboard?1.05:.51),newYaw=wrap(currentYaw+yawDelta);
-    const kScale=scale(),at=currentAnchor();
+    const yawDelta=clamp(dyaw,keyboard||homing?-1.05:-.51,keyboard||homing?1.05:.51),newYaw=wrap(currentYaw+yawDelta);
     const sign=command>=0?1:-1;
     // Deliberate tiny pivot steps first, so the body does not spin in place.
     let stride=!closing&&p.dir.lengthSq()>.5&&Math.abs(dyaw)<.48?(.20+.26*amount)*kScale:0;
     const minDist=Math.max(.20,kScale*1.4);
-    if(r.fixedSteps||keyboard){
+    if(homing){stride=Math.min(stride,p.distance*.85);}
+    else if(r.fixedSteps||keyboard){
       if(placement){const far=at.clone().sub(placement);far.y=0;if(far.length()>.32&&far.dot(p.dir)*sign>0)stride=0;}
     }else if(sign>0)stride=Math.min(stride,Math.max(0,p.distance-minDist));
     else stride=Math.min(stride,Math.max(0,2.0-p.distance));
-    if(placement){
+    if(placement&&!homing){
       const far=at.clone().sub(placement);far.y=0;
       if(far.length()>1.15&&far.dot(p.dir)*sign>0)stride=0;
     }
-    const limited=!closing&&stride<.002&&Math.abs(dyaw)<.055;
+    const limited=!homing&&!closing&&stride<.002&&Math.abs(dyaw)<.055;
     if(limited){
       if(!r.started){run=null;return;}
       r.stop=true;
     }
-    const final=closing||limited;
-    const qYaw=new Quaternion().setFromAxisAngle(Y,final?currentYaw:newYaw);
+    const homeAligned=homing&&r.homeSettle&&Math.abs(wrap(r.homeTarget.heading-newYaw))<.001;
+    const homeFinal=homeAligned&&r.homeAlignedSteps>=1;
+    const final=closing||limited||homeFinal;
+    const finalYaw=homeFinal?r.homeTarget.heading:final?currentYaw:newYaw;
+    const qYaw=new Quaternion().setFromAxisAngle(Y,finalYaw);
     anchor.getWorldQuaternion(hq);qYaw.premultiply(hq);
     const delta=r.offsets[s].clone().sub(r.offsets[k]).multiplyScalar(kScale).applyQuaternion(qYaw);
     const end=r.targets[k].clone().add(delta);
-    if(!final)end.addScaledVector(p.dir,sign*stride);
+    if(homing&&r.homeSettle){
+      end.copy(r.homeTarget.position).add(r.offsets[s].clone().add(r.center).multiplyScalar(kScale).applyQuaternion(qYaw));
+    }else if(!final)end.addScaledVector(p.dir,sign*stride);
     end.y=r.floor;
     const mid=end.clone().add(r.targets[k]).multiplyScalar(.5);
     // Neutral midpoint offset is usually within <1mm of the heading origin.
     mid.sub(r.center.clone().multiplyScalar(kScale).applyQuaternion(qYaw));mid.y=r.floor;
-    r.step={side:s,stand:k,from:r.targets[s].clone(),to:end,anchorFrom:at,anchorTo:mid,yawFrom:currentYaw,yawTo:final?currentYaw:newYaw,
-      t:0,duration:final?.42:keyboard&&Math.abs(dyaw)>.48?.29:lerp(.59,.36,amount),final,limitStop:limited,stride,sign};
+    if(homeFinal)mid.copy(r.homeTarget.position).setY(r.floor);
+    r.step={side:s,stand:k,from:r.targets[s].clone(),to:end,anchorFrom:at,anchorTo:mid,yawFrom:currentYaw,yawTo:finalYaw,
+      t:0,duration:final?.42:(keyboard||homing)&&Math.abs(dyaw)>.48?.29:lerp(.59,.36,amount),final,limitStop:limited,stride,sign,homeAligned,homeFinal};
     r.started=true;r.direction=sign;
   }
   function pose(r,step,t){
@@ -214,8 +228,8 @@ export function createWalkController({model,heading,anchor,onStep=()=>{}}){
     if(!run||!r.step)return;
     const step=r.step;step.t=Math.min(step.duration,step.t+dt);pose(r,step,step.t/step.duration);
     if(step.t>=step.duration-1e-8){
-      r.targets[step.side].copy(step.to);r.side=other(step.side);r.step=null;r.completedSteps++;if(!step.final&&step.stride>.002)r.progressSteps++;onStep({number:r.completedSteps,final:step.final});
-      if(step.final&&(r.fixedSteps||r.keyboardYaw!==null||step.limitStop||Math.abs(intent)<.08)){run=null;if(r.fixedSteps||r.keyboardYaw!==null)intent=0;}
+      r.targets[step.side].copy(step.to);r.side=other(step.side);r.step=null;r.completedSteps++;if(step.homeAligned)r.homeAlignedSteps++;else r.homeAlignedSteps=0;if(!step.final&&step.stride>.002)r.progressSteps++;onStep({number:r.completedSteps,final:step.final});
+      if(step.final&&(r.fixedSteps||r.keyboardYaw!==null||r.homeTarget||step.limitStop||Math.abs(intent)<.08)){run=null;if(r.fixedSteps||r.keyboardYaw!==null||r.homeTarget)intent=0;}
     }
   }
   return {start,setIntent,setKeyboardDirection,stop,restore,reset,rememberPlacement,update,get active(){return !!run;},get intent(){return intent;}};

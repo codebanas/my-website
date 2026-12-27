@@ -162,4 +162,9 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ### Vayn idle limb reactions (CG, 2026-12-27)
 - [x] Isolated against d2d8ffe752b208b57b1227bf19adf616112b9b19; random idle selection only, use existing arm/foot tap layer and leave head/fall, manual controls and timing unchanged.
 - [x] Decoded rig tests confirm seven choices, exact manual tap limb pose parity, no idle turn/fall, 15s/5s timing, no consecutive repeats, auto stand, manual interruption and existing desktop regressions.
-- [ ] Live rendered visual/device acceptance pending; automatic Vercel publication authorized.
+- [ ] Live rendered visual/device acceptance pending; production READY.
+
+### Vayn smooth idle return to launch (CG, 2026-12-27)
+- [x] Isolated against 452978a2821d75851a0bc1e9916cff695c692c3b; return to placed starting stance with planted gait before random idles, no teleport.
+- [x] Rig test: four directions return to exact original position and facing (largest anchor step under 5mm/frame at 60Hz), starts only after 15s, manual seated stand and nonzero real-world placement, user movement interruption, existing idle and desktop regressions pass.
+- [ ] Live desktop and physical mobile visual acceptance pending; production publishing authorized.
