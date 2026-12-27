@@ -374,3 +374,59 @@
 
 .danceRow { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .danceRow > .animRow { flex: 1; min-width: 0; }
+
+/* The studio stays full screen; controls respect the notch and browser chrome. */
+.hudToggle { top: max(64px, calc(env(safe-area-inset-top, 0px) + 48px)); right: max(16px, env(safe-area-inset-right, 0px)); }
+.hudToggle[data-hidden="true"] { top: max(16px, env(safe-area-inset-top, 0px)); }
+.touchControls {
+  position: fixed; z-index: 3; left: max(12px, env(safe-area-inset-left, 0px));
+  right: max(12px, env(safe-area-inset-right, 0px));
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 8px;
+  pointer-events: none; user-select: none; -webkit-user-select: none;
+}
+.directionPad, .touchActions { display: grid; gap: 4px; pointer-events: auto; touch-action: none; }
+.directionPad { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 44px); }
+.touchActions { grid-template-columns: repeat(2, minmax(44px, 1fr)); }
+.touchButton {
+  min-width: 44px; min-height: 44px; padding: 4px 8px; border: 1px solid var(--neutral-border-strong);
+  border-radius: 24px; background: var(--surface-popup); color: var(--color-text);
+  font: inherit; font-size: 12px; line-height: 16px; touch-action: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: background-color 120ms ease, color 120ms ease;
+}
+.directionPad .touchButton { font-size: 20px; line-height: 24px; padding: 0; }
+.touchButton[data-action="back"] { grid-area: 1 / 2; }
+.touchButton[data-action="left"] { grid-area: 2 / 1; }
+.touchButton[data-action="front"] { grid-area: 2 / 2; }
+.touchButton[data-action="right"] { grid-area: 2 / 3; }
+.touchButton[data-action="fall"] { grid-column: 1 / -1; }
+.touchButton[data-held="true"], .touchButton:active { background: var(--highlight-neutral); }
+.touchButton:focus-visible { outline: 2px solid var(--color-text); outline-offset: 2px; }
+
+@media (max-width: 767px), (any-pointer: coarse) {
+  .shell { height: 100dvh; min-height: 0; }
+  .hud { padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); gap: 12px; }
+  .statusPanel { min-width: 0; max-width: 65%; backdrop-filter: none; }
+  .badge { flex-shrink: 0; }
+  .bottomBar { min-height: 0; max-height: 46dvh; overflow-y: auto; overscroll-behavior: contain; gap: 8px; padding: 12px; backdrop-filter: none; -webkit-backdrop-filter: none; touch-action: pan-y; }
+  .bottomBar > * { flex-shrink: 0; }
+  .animChip, .secondaryButton { min-height: 44px; }
+  .controlRow { flex-wrap: wrap; gap: 8px; }
+  .controlRow > .slider { flex-basis: 36%; min-height: 44px; }
+  .danceRow { flex-direction: column; align-items: stretch; gap: 4px; }
+  .danceRow > .animRow { flex: 0 0 auto; }
+  .animRow { touch-action: pan-x; }
+  .hudToggle { min-width: 44px; min-height: 44px; }
+  .centerCard { box-sizing: border-box; }
+}
+@media (max-width: 360px) {
+  .touchControls { left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); }
+  .touchButton { padding-inline: 4px; }
+  .statusPanel { max-width: 56%; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .bottomBar { max-height: 58dvh; }
+}
+@media (max-width: 767px), (any-pointer: coarse) {
+  .animRow { flex-wrap: wrap; overflow-x: visible; touch-action: pan-y; }
+}

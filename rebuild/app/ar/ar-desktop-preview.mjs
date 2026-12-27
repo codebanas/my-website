@@ -19,7 +19,10 @@ export function isDesktopPreviewViewport(win=globalThis.window){
 // The viewport, not any HUD or panel, defines the camera frustum.
 export function desktopPreviewFrame(width,height,zoom=DEFAULT_PREVIEW_ZOOM){
   const w=Math.max(1,width),h=Math.max(1,height);
-  const target=Math.min(h*.78,w*.77)*THREE.MathUtils.clamp(zoom,75,120)/100*FIXED_PREVIEW_SCALE;
+  const base=w<768&&h>w
+    ? Math.min(h*.48,w*.78,Math.max(100,h-240)/1.2)
+    : Math.min(h*.78,w*.77)*FIXED_PREVIEW_SCALE;
+  const target=base*THREE.MathUtils.clamp(zoom,75,120)/100;
   const viewHeight=.25*h/Math.max(1,target),viewWidth=viewHeight*w/h;
   return {left:-viewWidth/2,right:viewWidth/2,top:viewHeight/2,bottom:-viewHeight/2,targetPixels:target};
 }

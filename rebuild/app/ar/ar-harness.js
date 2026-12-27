@@ -11,6 +11,8 @@ import { ArHeadControls, useArHeadControls } from "./ar-head-controls";
 import { DANCE_OPTIONS, isDanceClip } from "./ar-dances.mjs";
 import { createPersonalityController } from "./ar-personality-controller.mjs";
 import { createDesktopKeyboard, createDesktopWheel } from "./ar-desktop-input.mjs";
+import { createTouchInput } from "./ar-touch-input.mjs";
+import ArTouchControls from "./ar-touch-controls.jsx";
 import { spreadSeatedArm } from "./ar-idle-gestures.mjs";
 import { createTapBurst } from "./ar-limb-poke.mjs";
 import { pickRobotRegion, desktopCursorState } from "./ar-pointer-target.mjs";
@@ -19,8 +21,11 @@ import { createArAppearance, DEFAULT_APPEARANCE, robotAppearanceDefaults, normal
 import { ArAppearancePanel } from "./ar-appearance-controls.jsx";
 import { ArColorPicker } from "./ar-color-picker.jsx";
 import { createMobileRobotLook } from "./ar-mobile-realism.mjs";
-import { createDesktopPreview, isDesktopPreviewViewport, DEFAULT_PREVIEW_ZOOM, DESKTOP_PREVIEW_QUERY } from "./ar-desktop-preview.mjs";
+import { createDesktopPreview, isDesktopPreviewViewport, DEFAULT_PREVIEW_ZOOM } from "./ar-desktop-preview.mjs";
 
+// Camera placement remains implemented, but is not a launch mode until explicitly enabled.
+const CAMERA_AR_ENABLED = false;
+const TOUCH_QUERY = "(max-width: 767px), (any-pointer: coarse)";
 const MODEL = { id: "ar-robot", label: "AR Robot", src: "/cli/ar-robot.glb" };
 const DEFAULT_SCALE_METERS = 0.25;
 
@@ -119,9 +124,13 @@ export default function ArHarness() {
   const appearanceOpenRef=useRef(false);
   const desktopHoverSampleRef = useRef(-Infinity);
   const desktopPointerAimRef = useRef(null);
+  const touchAimRef = useRef(null);
+  const touchPressRef = useRef(null);
   const desktopHeadProjectionRef = useRef(new THREE.Vector3());
   const keyboardRef = useRef(null);
   if (!keyboardRef.current) keyboardRef.current=createDesktopKeyboard(()=>desktopSessionRef.current&&placedRef.current?personalityRef.current:null,()=>!appearanceOpenRef.current);
+  const touchInputRef = useRef(null);
+  if (!touchInputRef.current) touchInputRef.current=createTouchInput(keyboardRef.current,direction=>personalityRef.current?.requestScrollStep(direction,xrContextRef.current?.trackingCamera)??false);
   const wheelRef = useRef(null);
   if(!wheelRef.current)wheelRef.current=createDesktopWheel(direction=>personalityRef.current?.requestScrollStep(direction,xrContextRef.current?.trackingCamera)??false);
   const pinchRef = useRef(null);
@@ -146,10 +155,10 @@ export default function ArHarness() {
   const closeHeadBoneRef = useRef(null);
 
   const [mode, setMode] = useState("idle"); // idle | starting | slam | error
-  const [status, setStatus] = useState("Ready to scan a desk or tabletop.");
+  const [status, setStatus] = useState("Loading Vayn…");
   const [errorMsg, setErrorMsg] = useState("");
   const [scaleMeters, setScaleMeters] = useState(DEFAULT_SCALE_METERS);
-  const [desktopViewport, setDesktopViewport] = useState(false);
+  const [touchControls, setTouchControls] = useState(false);
   const [desktopPreview, setDesktopPreview] = useState(false);
   const [previewZoom, setPreviewZoom] = useState(DEFAULT_PREVIEW_ZOOM);
   const [loadMs, setLoadMs] = useState(null);
@@ -194,7 +203,7 @@ export default function ArHarness() {
   appearanceOpenRef.current=appearanceOpen;
   useEffect(()=>{
     if(desktopPreview&&mode==="slam"&&placed&&!appearanceOpen)canvasRef.current?.focus({preventScroll:true});
-    if(appearanceOpen)keyboardRef.current.clear();
+    if(appearanceOpen){touchInputRef.current.clear();keyboardRef.current.clear();touchAimRef.current=null;}
   },[desktopPreview,mode,placed,hudHidden,appearanceOpen]);
 
   headSelectedRef.current = headControls.selected;
@@ -208,7 +217,7 @@ export default function ArHarness() {
       if(Math.abs(e.deltaY)>=Math.abs(e.deltaX)){e.preventDefault();wheel.wheel(e,performance.now());}
     };
     canvas?.addEventListener("wheel",onWheel,{passive:false});
-    const down=e=>{if(keyboard.down(e))e.stopPropagation();},up=e=>keyboard.up(e),clear=()=>{keyboard.clear();desktopHoverRef.current=null;refreshDesktopCursor(performance.now(),true);};
+    const down=e=>{if(keyboard.down(e))e.stopPropagation();},up=e=>keyboard.up(e),clear=()=>{touchInputRef.current.clear();keyboard.clear();touchAimRef.current=null;touchPressRef.current=null;desktopHoverRef.current=null;refreshDesktopCursor(performance.now(),true);};
     const visibility=()=>{if(document.hidden)clear();};
     window.addEventListener("keydown",down,true);window.addEventListener("keyup",up,true);window.addEventListener("blur",clear);
     document.addEventListener("visibilitychange",visibility);
@@ -230,23 +239,24 @@ export default function ArHarness() {
   }
 
   useEffect(() => {
-    const media = window.matchMedia(DESKTOP_PREVIEW_QUERY);
-    const sync = () => setDesktopViewport(media.matches);
+    const media = window.matchMedia(TOUCH_QUERY);
+    const sync = () => setTouchControls(media.matches);
     sync();
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
+    if(media.matches)setHudHidden(true);
+    if(media.addEventListener)media.addEventListener("change",sync);else media.addListener(sync);
+    return () => {if(media.removeEventListener)media.removeEventListener("change",sync);else media.removeListener(sync);};
   }, []);
 
-  // WebGL preview does not need user activation or real camera permission.
+  // All screens launch the same camera-free studio, without user permission.
   // Defer one frame so strict-mode effect teardown can cancel the first mount.
   useEffect(()=>{
-    if(!desktopViewport||mode!=="idle"||desktopAutoStartedRef.current)return;
+    if(mode!=="idle"||desktopAutoStartedRef.current)return;
     const frame=requestAnimationFrame(()=>{
-      if(desktopAutoStartedRef.current||!isDesktopPreviewViewport())return;
+      if(desktopAutoStartedRef.current)return;
       desktopAutoStartedRef.current=true;startAr();
     });
     return ()=>cancelAnimationFrame(frame);
-  },[desktopViewport,mode]);
+  },[mode]);
 
   useEffect(() => {
     const session = desktopSessionRef.current;
@@ -334,7 +344,7 @@ export default function ArHarness() {
   }
 
   function stopDesktopPreview() {
-    keyboardRef.current.clear();wheelRef.current.clear();desktopPointerAimRef.current=null;
+    touchInputRef.current.clear();keyboardRef.current.clear();wheelRef.current.clear();desktopPointerAimRef.current=null;touchAimRef.current=null;touchPressRef.current=null;
     desktopPressRef.current=null;
     desktopHoverRef.current=null;
     if(canvasRef.current)delete canvasRef.current.dataset.desktopCursor;
@@ -352,7 +362,7 @@ export default function ArHarness() {
   }
 
   async function startAr() {
-    keyboardRef.current.clear();wheelRef.current.clear();desktopPointerAimRef.current=null;
+    touchInputRef.current.clear();keyboardRef.current.clear();wheelRef.current.clear();desktopPointerAimRef.current=null;touchAimRef.current=null;touchPressRef.current=null;
     setErrorMsg("");
     tapBurstRef.current?.cancel();tapBurstRef.current=null;
     desktopPressRef.current=null;
@@ -361,7 +371,7 @@ export default function ArHarness() {
     if(canvasRef.current)delete canvasRef.current.dataset.desktopCursor;
     desktopHotRef.current=false;
     setMode("starting");
-    const desktop = isDesktopPreviewViewport();
+    const desktop = !CAMERA_AR_ENABLED || isDesktopPreviewViewport();
     setDesktopPreview(desktop);
     const initialAppearance = robotAppearanceDefaults(desktop);
     appearanceSettingsRef.current = initialAppearance;
@@ -571,7 +581,7 @@ export default function ArHarness() {
                 reticle.visible = false;
                 placedRef.current = true;
                 setPlaced(true);
-                setStatus("Robot ready. Use the controls or click a limb.");
+                setStatus("Vayn ready. Use the controls or tap a limb.");
               } else setStatus("Move phone over your desk, then tap to place the robot.");
             },
             undefined,
@@ -616,7 +626,7 @@ export default function ArHarness() {
           if (placedRef.current && personalityRef.current) {
             if(desktop){
               keyboardRef.current.update(dt);
-              const mouse=desktopPointerAimRef.current;
+              const mouse=touchAimRef.current??desktopPointerAimRef.current;
               const head=closeHeadBoneRef.current,canvas=canvasRef.current;
               let aim=null;
               if(mouse&&head&&canvas&&!desktopPressRef.current&&document.elementFromPoint(mouse.x,mouse.y)===canvas){
@@ -890,14 +900,32 @@ export default function ArHarness() {
     refreshDesktopCursor(performance.now(),true);
   }
   function handleDesktopPointerDown(event) {
-    if(!desktopSessionRef.current||!placedRef.current||event.pointerType==="touch"||event.button!==0||!event.isPrimary)return;
+    if(!desktopSessionRef.current||!placedRef.current||event.button!==0||!event.isPrimary)return;
+    if(event.pointerType==="touch"){
+      suppressClickUntilRef.current=0;desktopHoverRef.current=null;desktopPointerAimRef.current=null;
+      touchPressRef.current={id:event.pointerId,x:event.clientX,y:event.clientY,moved:false,background:!getRobotRegionAt(event.currentTarget,event.clientX,event.clientY)};
+      event.currentTarget.setPointerCapture(event.pointerId);
+      return;
+    }
     suppressClickUntilRef.current=0;
     event.currentTarget.focus({preventScroll:true});
     desktopPressRef.current={id:event.pointerId,x:event.clientX,y:event.clientY,moved:false};
     desktopPointerAimRef.current=null;
   }
+  function handleStudioTouchMove(event){
+      const press=touchPressRef.current;
+      if(!press||press.id!==event.pointerId)return;
+      if(Math.hypot(event.clientX-press.x,event.clientY-press.y)>=6){press.moved=true;tapBurstRef.current?.cancel();}
+      if(press.background&&press.moved){
+        const now=performance.now();
+        if(now-(press.sampleAt??-Infinity)>=65){press.sampleAt=now;press.hot=!!getRobotRegionAt(event.currentTarget,event.clientX,event.clientY);}
+        touchAimRef.current=press.hot?null:{x:event.clientX,y:event.clientY};
+        personalityRef.current?.pointerActivity();
+      }
+  }
   function handleDesktopPointerMove(event) {
-    if(!desktopSessionRef.current||event.pointerType==="touch")return;
+    if(!desktopSessionRef.current)return;
+    if(event.pointerType==="touch"){handleStudioTouchMove(event);return;}
     desktopHoverRef.current={x:event.clientX,y:event.clientY};
     const press=desktopPressRef.current;
     if(press&&press.id===event.pointerId){
@@ -907,6 +935,13 @@ export default function ArHarness() {
     desktopPointerAimRef.current=desktopHotRef.current||press?null:desktopHoverRef.current;
   }
   function handleDesktopPointerEnd(event) {
+    if(event.pointerType==="touch"){
+      const touch=touchPressRef.current;
+      if(!touch||touch.id!==event.pointerId)return;
+      touchPressRef.current=null;touchAimRef.current=null;
+      if(touch.moved||event.type!=="pointerup")suppressClickUntilRef.current=performance.now()+450;
+      return;
+    }
     const press=desktopPressRef.current;
     if(!press||press.id!==event.pointerId)return;
     desktopPressRef.current=null;
@@ -981,6 +1016,7 @@ export default function ArHarness() {
   }
 
   function handleTouchStart(event) {
+    if(desktopSessionRef.current)return;
     if (pinchRef.current.start(event.touches, performance.now())) {
       cancelSingleTouchForPinch();
       return;
@@ -999,6 +1035,7 @@ export default function ArHarness() {
   }
 
   function handleTouchMove(event) {
+    if(desktopSessionRef.current)return;
     if (pinchRef.current.move(event.touches, performance.now())) {
       cancelSingleTouchForPinch();
       return;
@@ -1023,6 +1060,7 @@ export default function ArHarness() {
   }
 
   function handleTouchEnd(event) {
+    if(desktopSessionRef.current)return;
     if (pinchRef.current.end(event.touches)) {
       cancelSingleTouchForPinch();
       personalityRef.current?.setWalkIntent(0);
@@ -1073,7 +1111,7 @@ export default function ArHarness() {
   }
 
   function resetPlacement() {
-    keyboardRef.current.clear();wheelRef.current.clear();desktopPointerAimRef.current=null;
+    touchInputRef.current.clear();keyboardRef.current.clear();wheelRef.current.clear();desktopPointerAimRef.current=null;touchAimRef.current=null;touchPressRef.current=null;
     tapBurstRef.current?.cancel();
     pinchRef.current.cancel();
     facingIdxRef.current = 0;
@@ -1129,6 +1167,7 @@ export default function ArHarness() {
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
         onTouchCancel={() => {
+          if(desktopSessionRef.current)return;
           pinchRef.current.cancel();
           personalityRef.current?.setWalkIntent(0);
           if (headHoldTimerRef.current) clearTimeout(headHoldTimerRef.current);
@@ -1146,12 +1185,12 @@ export default function ArHarness() {
         <button
           type="button"
           onClick={() => setHudHidden(h => !h)}
-          aria-label={hudHidden ? "Show AR controls" : "Hide AR controls"}
-          title={hudHidden ? "Show AR controls" : "Hide AR controls"}
+          aria-label={hudHidden ? "Show Vayn controls" : "Hide Vayn controls"}
+          title={hudHidden ? "Show Vayn controls" : "Hide Vayn controls"}
+          className={styles.hudToggle}
+          data-hidden={hudHidden}
           style={{
             position: "fixed",
-            top: hudHidden ? 16 : 64,
-            right: 16,
             zIndex: 60,
             width: 36,
             height: 36,
@@ -1213,10 +1252,10 @@ export default function ArHarness() {
         </div>
       )}
 
-      <div className={styles.hud} style={hudHidden ? { display: "none" } : undefined}>
+      <div className={styles.hud} style={hudHidden && mode!=="error" ? { display: "none" } : undefined}>
         <header className={styles.topBar}>
           <div className={styles.statusPanel}>
-            <p className={styles.eyebrow}>AR Robot · Local Preview</p>
+            <p className={styles.eyebrow}>Vayn · 3D Studio</p>
             <p className={styles.statusText}>{status}</p>
             <p className={styles.metaText}>
               ar-robot.glb
@@ -1230,15 +1269,15 @@ export default function ArHarness() {
           </div>
         </header>
 
-        {mode !== "slam" && (mode === "error" || !desktopViewport) && (
-          <section className={styles.centerCard} data-auto-launch={mode!=="error"} aria-label="Start AR">
+        {mode === "error" && (
+          <section className={styles.centerCard} data-auto-launch={mode!=="error"} aria-label="Retry preview">
             <h1 className={styles.title}>AR Robot</h1>
             <p className={styles.body}>
-              {desktopViewport ? "Explore the robot in a large interactive 3D preview." : "Scan your desk or tabletop and tap to place it."}
+              Explore Vayn in the interactive 3D studio.
             </p>
             {errorMsg && <div className={styles.errorBox} role="alert">{errorMsg}</div>}
             <button type="button" className={styles.primaryButton} onClick={startAr} disabled={mode === "starting"}>
-              {mode === "starting" ? "Loading…" : desktopViewport ? "Retry preview" : "Start AR"}
+              Retry preview
             </button>
           </section>
         )}
@@ -1325,6 +1364,7 @@ export default function ArHarness() {
           </footer>
         )}
       </div>
+      {desktopPreview && mode==="slam" && placed && modelReady && touchControls && hudHidden && !appearanceOpen && <ArTouchControls input={touchInputRef.current}/>}
       {desktopPreview ? (mode === "slam" && appearanceOpen && <ArColorPicker value={appearanceSettings} onChange={changeAppearance} onPreview={value=>changeAppearance(value,{preview:true})} onClose={closeAppearance}/>) :
         <ArAppearancePanel open={mode === "slam" && appearanceOpen} value={appearanceSettings} onChange={changeAppearance} onClose={closeAppearance} />}
     </main>

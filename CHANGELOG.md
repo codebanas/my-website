@@ -444,3 +444,9 @@ Each entry records:
 - **Responsible AI:** ChatGPT
 - **Base commit:** fae158cfd3cd7077fac52cc7e7edff9751ea70c2
 - **Summary:** As a troubleshooting step requested by Robert, use the same physical white swatch (#FAFAFA) in light and dark modes; no theme observer in the desktop picker. The existing fixed white-to-black slider, Difference thumb, active shade, colored ramps and Save behavior are unchanged. Light-mode visual review pending.
+
+## 2026-12-27 — Responsive camera-free Vayn studio
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `ar-touch-input.mjs`, `ar-touch-controls.jsx`, `ar-desktop-preview.mjs`, `ar.module.css`, `ar-color-picker.jsx`, `ar-color-picker.module.css`, `page.js`, AR regression tests, `AGENTS.md`, `TASKS.md`.
+- **Commit Reference:** Base 3c03f41; responsive studio update.
+- **Summary:** Auto-launch the same fixed 3D environment on every device with shared themes, adaptive fur and animations; reserve camera/motion permissions and XR8 setup for a future explicitly enabled mode. Add captured touch walk/action buttons and front-only background head tracking, keep body taps and hardware input, fit portrait and landscape, wrap and scroll touch settings, and adapt the proven color picker without altering its neutral or chromatic color logic. Actual touch-device visual verification remains pending.

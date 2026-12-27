@@ -268,3 +268,9 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 ### Neutral swatch troubleshooting (2026-12-27)
 - [x] ChatGPT — main (base fae158c): per Robert's request, use the dark-mode white palette swatch in both modes; disconnect picker color selection from system appearance, retain the fixed grayscale slider and Difference thumb.
 - [ ] Light-mode visual confirmation by Robert.
+
+### Responsive Vayn studio on every device (2026-12-27)
+- [x] ChatGPT — main (base 3c03f41): same camera-free studio, fur, live theme, portrait/landscape fit and shared input/animation paths on phone, tablet and desktop. Preserve dormant XR8 camera placement for a future opt-in feature.
+- [x] Touch walk/step/jump/sit/hold-fall, body taps, background head tracking; wrap/scroll all settings and resize the existing color picker without changing color mapping.
+- [x] Automated input equivalence, framing, existing rig regression and source checks.
+- [ ] Actual phone/tablet touch and visual review on Robert’s devices, including both appearances.

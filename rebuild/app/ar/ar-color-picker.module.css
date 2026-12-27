@@ -114,3 +114,26 @@
 .swatch[data-neutral="true"][aria-pressed="true"] > span {
   box-shadow: inset 0 0 0 1px var(--theme-background);
 }
+
+@media (max-width: 767px), (any-pointer: coarse) {
+  .picker { bottom: max(48px, calc(env(safe-area-inset-bottom, 0px) + 12px)); width: min(420px, calc(100% - 24px)); gap: 12px; }
+  .row { grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 8px; }
+  .iconButton, .saveSlot { width: 44px; height: 44px; border-radius: 24px; }
+  .activeColor, .swatch { min-height: 36px; }
+  .swatch { max-width: none; padding: 2px; }
+  .contrast { height: 32px; }
+  .contrastInput { height: 32px; }
+  .contrastInput::-webkit-slider-runnable-track { height: 32px; }
+  .contrastInput::-webkit-slider-thumb { margin-top: 4px; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .picker { bottom: max(12px, env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 767px), (any-pointer: coarse) {
+  .swatch > span { height: auto; aspect-ratio: 1; max-height: 24px; }
+}
+@media (max-width: 420px) {
+  .row[data-editing="true"] { grid-template-columns: 44px minmax(0, 1fr) 44px; }
+  .row[data-editing="true"] .palette { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+  .row[data-editing="true"] .swatch { min-height: 36px; }
+}

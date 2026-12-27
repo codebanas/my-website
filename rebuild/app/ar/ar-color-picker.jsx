@@ -55,7 +55,7 @@ export function ArColorPicker({value,onChange,onPreview,onClose}){
     }
   }
   return <section className={styles.picker} role="dialog" aria-label="Change Vayn colors" data-node-id="6292:117">
-    <div className={styles.row}>
+    <div className={styles.row} data-editing={!!editing}>
       <button type="button" className={`${styles.iconButton} ${styles.swap}`} onClick={swap} aria-label="Swap colors" title="Swap colors">{icon("swap")}</button>
       <div className={styles.colors}>
         {editing?<>
