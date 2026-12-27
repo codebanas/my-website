@@ -3,7 +3,7 @@ import { AnimationMixer, LoopOnce, LoopRepeat, Quaternion, Vector3, Euler, MathU
 import {createPoseTransition} from "./ar-pose-transition.mjs";
 import { createWalkController } from "./ar-walk-controller.mjs";
 import { createLimbPokeLayer } from "./ar-limb-poke.mjs";
-import {createIdleGestureClips,IDLE_CHOICES,IDLE_INITIAL_DELAY,IDLE_REPEAT_DELAY} from "./ar-idle-gestures.mjs";
+import {createIdleGestureClips,IDLE_CHOICES,IDLE_LIMBS,IDLE_INITIAL_DELAY,IDLE_REPEAT_DELAY} from "./ar-idle-gestures.mjs";
 
 const rad = MathUtils.degToRad;
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -89,7 +89,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     if(!idleRoutine)return;
     idleRoutine.interrupted=true;
     if(state==="idleGesture"){idleRoutine=null;startIdle();}
-    else if(idleRoutine.stage==="turnHold"){idleRoutine=null;}
+    else if(idleRoutine.stage==="limb"){transition.mark();transition.restore();poke.cancel();idleRoutine=null;}
     else if(state==="seated"&&idleRoutine.name==="sit"){idleRoutine.stage="stand";start("Stand_Up","standingUp");}
   }
   function keyboardTurn(name){
@@ -137,12 +137,13 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     const choices=IDLE_CHOICES.filter(name=>name!==lastIdle);
     const name=choices[Math.min(choices.length-1,Math.max(0,Math.floor(idleRandom()*choices.length)))];
     lastIdle=name;idleCycle=true;idleQuiet=0;
-    idleRoutine={name,stage:"gesture",hold:0,interrupted:false,returnHeading:heading.rotation.y};
+    idleRoutine={name,stage:"gesture",hold:0,interrupted:false};
     if(name==="sit"){idleRoutine.stage="sit";start("Sit","performing");}
-    else if(name==="turnLeft"||name==="turnRight"){
-      idleRoutine.stage="turnOut";beginTurn(heading.rotation.y+(name==="turnLeft"?-1:1)*Math.PI/2);
+    else if(IDLE_LIMBS.includes(name)){
+      idleRoutine.stage="limb";
+      if(poke.start(name))transition.mark();else finishIdleRoutine();
     }else{
-      const clip=name==="waveOne"?(idleRandom()<.5?"Idle_Wave_Left":"Idle_Wave_Right"):name==="waveBoth"?"Idle_Wave_Both":name==="yoga"?"Idle_Yoga":"Idle_Look_Around";
+      const clip=name==="waveOne"?(idleRandom()<.5?"Idle_Wave_Left":"Idle_Wave_Right"):"Idle_Wave_Both";
       start(clip,"idleGesture");
     }
   }
@@ -156,10 +157,8 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     }
     if(manualHead?.isSelected?.()){noteActivity();return;}
     if(idleRoutine){
-      if(idleRoutine.stage==="turnHold"){
-        idleRoutine.hold+=dt;
-        if(idleRoutine.hold>=.7){idleRoutine.stage="turnReturn";beginTurn(idleRoutine.returnHeading);}
-      }else if(idleRoutine.stage==="sitHold"){
+      if(idleRoutine.stage==="limb"&&!poke.active){transition.mark();finishIdleRoutine();}
+      else if(idleRoutine.stage==="sitHold"){
         idleRoutine.hold+=dt;
         if(idleRoutine.hold>=2||idleRoutine.interrupted){idleRoutine.stage="stand";start("Stand_Up","standingUp");}
       }
@@ -351,14 +350,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     if(completed){
       completed=false;
       if(state==="idleGesture"){finishIdleRoutine();startIdle();}
-      else if(state==="turning"){
-        const routine=idleRoutine;
-        if(routine?.stage==="turnOut"&&!routine.interrupted&&!pending){
-          finishTurn();routine.stage="turnHold";routine.hold=0;
-        }else if(routine?.stage==="turnOut"||routine?.stage==="turnReturn"){
-          finishIdleRoutine();finishTurn();
-        }else finishTurn();
-      }
+      else if(state==="turning")finishTurn();
       else if(state==="falling")setState("lying"); // clamped lying pose, not stopped
       else if(state==="recovering"||state==="standingUp"){
         if(idleRoutine?.stage==="stand")finishIdleRoutine();
@@ -391,5 +383,5 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     transition.apply(dt);
   }
   function dispose(){reset();mixer.removeEventListener("finished",onFinished);}
-  return {request,requestPoke,setWalkIntent,noteActivity,keyboardTurn,keyboardMove,keyboardSit,keyboardFall,cameraDrag,pointerActivity,setPointerAim,canScrollStep,requestScrollStep,placedAt,update,reset,dispose,get isWalking(){return state==="walking";},get isPoking(){return poke.active;},get state(){return state;},get activeName(){return activeName;}};
+  return {request,requestPoke,setWalkIntent,noteActivity,keyboardTurn,keyboardMove,keyboardSit,keyboardFall,cameraDrag,pointerActivity,setPointerAim,canScrollStep,requestScrollStep,placedAt,update,reset,dispose,get isWalking(){return state==="walking";},get isPoking(){return poke.active;},get state(){return state;},get activeName(){return activeName;},get idleAction(){return idleRoutine?.name??null;}};
 }

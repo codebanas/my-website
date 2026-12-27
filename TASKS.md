@@ -157,4 +157,9 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ### Desktop scroll steps, game-style WASD and shared seamless pose transitions (CG, 2026-12-27)
 - [x] Isolated against 7208f6ae16653a69962ce068ffcad6cdf1595d90; desktop wheel input, continuous WASD gait replacing tap-turn/three-step behavior, shared rig transitions, no asset changes.
 - [x] Decoded rig: scroll direction, timing/guards, head neutral and resume, busy/side/back rejection, exact step/closing gait; last visible bone world pose equals transition first frame for scroll/sit/stand/jump/interrupted fall and both 90° turn commits. Updated keyboard tests verify tap-to-walk, directional steering, continuous hold, release/settle and existing other keys; cursor, framing, orbit, fall, click and seven idle tests pass. JSX syntax passed.
-- [ ] Actual rendered desktop/mobile transition quality and device input acceptance pending; automatic Vercel publication authorized.
+- [ ] Actual rendered desktop/mobile transition quality and device input acceptance pending; production READY with codebanas.com alias.
+
+### Vayn idle limb reactions (CG, 2026-12-27)
+- [x] Isolated against d2d8ffe752b208b57b1227bf19adf616112b9b19; random idle selection only, use existing arm/foot tap layer and leave head/fall, manual controls and timing unchanged.
+- [x] Decoded rig tests confirm seven choices, exact manual tap limb pose parity, no idle turn/fall, 15s/5s timing, no consecutive repeats, auto stand, manual interruption and existing desktop regressions.
+- [ ] Live rendered visual/device acceptance pending; automatic Vercel publication authorized.
