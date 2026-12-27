@@ -73,3 +73,8 @@ Scope: this repository (`codebanas/my-website`) is the Next.js website; keep the
 - **Always keep `RoomEnvironment` + `PMREMGenerator` active** in `rebuild/app/ar/ar-harness.js` (`scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture`). During the 2026-12-26 mobile-realism integration, removing `RoomEnvironment` caused both the robot and a plain `MeshStandardMaterial` diagnostic sphere to render completely black with `AmbientLight = 0` on iPhone Safari (and flat dark red with `AmbientLight = 1.1`), proving that `XR8.Threejs` requires `RoomEnvironment` PMREM for 3D PBR shading.
 - When pairing `RoomEnvironment` with `ar-mobile-realism.mjs`, pass `reflection: false` to `createMobileRobotLook({ scene, renderer, reflection: false })` so CG's probe doesn't overwrite `scene.environment`, while keeping its 3 soft contact blobs and light definitions (ensure `targetHemi`/`targetKey` always match initial `hemi`/`key` intensities).
 - When removing legacy shadow planes, remove any early-return null checks referencing `shadowPlaneRef.current` inside `handleCanvasClick` so tap-to-place still sets `bot.visible = true`.
+
+<!-- CG-AR-DESKTOP-PREVIEW-2026-12-27 -->
+### AR presentation modes
+- Large mouse/trackpad displays use a separate interactive 3D studio camera; fit the standing robot to roughly 78% of the unobstructed preview stage. Keep desktop zoom independent of the physical robot scale.
+- Small/touch-first devices retain the real XR8 tracking and physical placement pipeline. Do not apply desktop framing/zoom to mobile AR. Keep the shared animation, personality, appearance, eye, and gesture controllers intact.

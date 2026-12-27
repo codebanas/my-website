@@ -13,6 +13,7 @@ import { createWalkPinch } from "./ar-walk-controller.mjs";
 import { createArAppearance, DEFAULT_APPEARANCE, normalizeAppearance } from "./ar-appearance.mjs";
 import { ArAppearancePanel } from "./ar-appearance-controls.jsx";
 import { createMobileRobotLook } from "./ar-mobile-realism.mjs";
+import { createDesktopPreview, isDesktopPreviewViewport, DEFAULT_PREVIEW_ZOOM, DESKTOP_PREVIEW_QUERY } from "./ar-desktop-preview.mjs";
 
 const MODEL = { id: "ar-robot", label: "AR Robot", src: "/cli/ar-robot.glb" };
 const DEFAULT_SCALE_METERS = 0.25;
@@ -62,6 +63,9 @@ function waitForXr8(timeoutMs = 20000) {
 export default function ArHarness() {
   const headControls = useArHeadControls();
   const canvasRef = useRef(null);
+  const desktopSessionRef = useRef(null);
+  const desktopSessionIdRef = useRef(0);
+  const footerRef = useRef(null);
   const botRootRef = useRef(null);
   const shadowPlaneRef = useRef(null);
   const reticleRef = useRef(null);
@@ -126,6 +130,9 @@ export default function ArHarness() {
   const [status, setStatus] = useState("Ready to scan a desk or tabletop.");
   const [errorMsg, setErrorMsg] = useState("");
   const [scaleMeters, setScaleMeters] = useState(DEFAULT_SCALE_METERS);
+  const [desktopViewport, setDesktopViewport] = useState(false);
+  const [desktopPreview, setDesktopPreview] = useState(false);
+  const [previewZoom, setPreviewZoom] = useState(DEFAULT_PREVIEW_ZOOM);
   const [loadMs, setLoadMs] = useState(null);
   const [placed, setPlaced] = useState(false);
   const [modelReady, setModelReady] = useState(false);
@@ -180,13 +187,36 @@ export default function ArHarness() {
   }
 
   useEffect(() => {
+    const media = window.matchMedia(DESKTOP_PREVIEW_QUERY);
+    const sync = () => setDesktopViewport(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    const session = desktopSessionRef.current;
+    if (!session || mode !== "slam") return;
+    const fit = () => {
+      const footer = footerRef.current;
+      const stageBottom = footer && !hudHidden && !appearanceOpen ? footer.getBoundingClientRect().top : null;
+      session.fit({stageBottom, zoom: previewZoom});
+    };
+    fit();
+    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(fit) : null;
+    if (observer && footerRef.current) observer.observe(footerRef.current);
+    window.addEventListener("resize", fit);
+    return () => {observer?.disconnect();window.removeEventListener("resize", fit);};
+  }, [mode, desktopPreview, previewZoom, hudHidden, appearanceOpen, clipNames.length]);
+
+  useEffect(() => {
     const onOrientation = e => {
-      if (typeof e.gamma === "number" && Number.isFinite(e.gamma)) {
+      if (!desktopSessionRef.current && typeof e.gamma === "number" && Number.isFinite(e.gamma)) {
         phoneGammaRef.current = e.gamma;
       }
     };
     const onMotion = e => {
-      if (!placedRef.current || !personalityRef.current || knockedOutRef.current || personalityRef.current.isPoking || personalityRef.current.isWalking || pinchRef.current.engaged) return;
+      if (desktopSessionRef.current || !placedRef.current || !personalityRef.current || knockedOutRef.current || personalityRef.current.isPoking || personalityRef.current.isWalking || pinchRef.current.engaged) return;
       const lin = e.acceleration;
       const ay = (lin && typeof lin.y === "number")
         ? lin.y
@@ -220,6 +250,9 @@ export default function ArHarness() {
       personalityRef.current?.dispose?.();
       personalityRef.current = null;
       headControls.detach();
+      desktopSessionIdRef.current++;
+      desktopSessionRef.current?.dispose();
+      desktopSessionRef.current = null;
       try {
         window.XR8?.stop?.();
         window.XR8?.clearCameraPipelineModules?.();
@@ -250,36 +283,54 @@ export default function ArHarness() {
     }
   }
 
+  function stopDesktopPreview() {
+    desktopSessionIdRef.current++;
+    tapBurstRef.current?.cancel();pinchRef.current.cancel();
+    appearanceRef.current?.dispose();appearanceRef.current=null;
+    mobileLookRef.current?.dispose?.();mobileLookRef.current=null;
+    personalityRef.current?.dispose?.();personalityRef.current=null;
+    headControls.detach();
+    desktopSessionRef.current?.dispose();desktopSessionRef.current=null;
+    xrContextRef.current=null;botRootRef.current=null;placedRef.current=false;
+    setPlaced(false);setModelReady(false);setAppearanceReady(false);
+    setClipNames([]);setActiveClip("");
+  }
+
   async function startAr() {
     setErrorMsg("");
     setMode("starting");
-    setStatus("Loading self-hosted 8th Wall SLAM engine…");
+    const desktop = isDesktopPreviewViewport();
+    setDesktopPreview(desktop);
+    setPreviewZoom(DEFAULT_PREVIEW_ZOOM);
+    setStatus(desktop ? "Loading 3D preview…" : "Loading self-hosted 8th Wall SLAM engine…");
 
-    if (typeof window === "undefined" || !window.isSecureContext) {
+    if (!desktop && (typeof window === "undefined" || !window.isSecureContext)) {
       setMode("error");
       setErrorMsg("Camera and AR require HTTPS. Open over HTTPS to start AR.");
       setStatus("Insecure origin blocked.");
       return;
     }
 
-    try {
-      await requestMotionPermissionIfNeeded();
-    } catch (err) {
-      setMode("error");
-      setErrorMsg(err.message);
-      setStatus("Motion permission denied.");
-      return;
+    if (!desktop) {
+      try {await requestMotionPermissionIfNeeded();}
+      catch (err) {
+        setMode("error");setErrorMsg(err.message);setStatus("Motion permission denied.");return;
+      }
     }
 
     window.THREE = THREE;
 
     try {
-      await loadScriptOnce("/xr/xr.js");
-      const XR8 = await waitForXr8();
-
-      XR8.XrController.configure({
-        disableWorldTracking: false,
-      });
+      let XR8 = null, studio = null;
+      const sessionId = ++desktopSessionIdRef.current;
+      if (desktop) {
+        studio = createDesktopPreview(canvasRef.current);
+        desktopSessionRef.current = studio;
+      } else {
+        await loadScriptOnce("/xr/xr.js");
+        XR8 = await waitForXr8();
+        XR8.XrController.configure({disableWorldTracking: false});
+      }
 
       const raycaster = new THREE.Raycaster();
       const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -289,7 +340,7 @@ export default function ArHarness() {
       const customModule = {
         name: "vayn-desk-placement",
         onStart: () => {
-          const { scene, camera, renderer } = XR8.Threejs.xrScene();
+          const { scene, camera, renderer } = desktop ? studio : XR8.Threejs.xrScene();
 
           // Proven RoomEnvironment PMREM lighting (restores 3D shading on XR8 iPhone Safari)
           const pmrem = new THREE.PMREMGenerator(renderer);
@@ -324,11 +375,13 @@ export default function ArHarness() {
 
           xrContextRef.current = { scene, camera, raycaster, groundPlane };
 
-          camera.position.set(0, 0.45, 0.6);
-          XR8.XrController.updateCameraProjectionMatrix({
-            origin: camera.position,
-            facing: camera.quaternion,
-          });
+          if (!desktop) {
+            camera.position.set(0, 0.45, 0.6);
+            XR8.XrController.updateCameraProjectionMatrix({
+              origin: camera.position,
+              facing: camera.quaternion,
+            });
+          }
 
           const loader = new GLTFLoader();
           const dracoLoader = new DRACOLoader();
@@ -339,6 +392,17 @@ export default function ArHarness() {
             MODEL.src,
             gltf => {
               const model = gltf.scene;
+              if (desktop && (studio.disposed || sessionId !== desktopSessionIdRef.current)) {
+                model.traverse(o => {
+                  o.geometry?.dispose();
+                  for (const m of (Array.isArray(o.material) ? o.material : o.material ? [o.material] : [])) {
+                    for (const v of Object.values(m)) if (v?.isTexture) v.dispose();
+                    m.dispose();
+                  }
+                });
+                dracoLoader.dispose();return;
+              }
+              if (desktop) dracoLoader.dispose();
               const box = new THREE.Box3().setFromObject(model);
               const size = new THREE.Vector3();
               const center = new THREE.Vector3();
@@ -431,10 +495,22 @@ export default function ArHarness() {
                 setAppearanceReady(false);
               }
               setLoadMs(Math.round(performance.now() - t0));
-              setStatus("Move phone over your desk, then tap to place the robot.");
+              if (desktop) {
+                botAnchor.position.set(0, 0, 0);
+                botAnchor.updateMatrixWorld(true);
+                personalityRef.current?.placedAt?.(camera);
+                botAnchor.visible = true;
+                reticle.visible = false;
+                placedRef.current = true;
+                setPlaced(true);
+                setStatus("Robot ready. Use the controls or click a limb.");
+              } else setStatus("Move phone over your desk, then tap to place the robot.");
             },
             undefined,
             err => {
+              if (desktop) dracoLoader.dispose();
+              if (desktop && (studio.disposed || sessionId !== desktopSessionIdRef.current)) return;
+              if (desktop) {customModule.onException(err);return;}
               setErrorMsg(`Failed to load ${MODEL.src}.`);
               console.error("[WebAR] GLB load error:", err);
             },
@@ -598,7 +674,7 @@ export default function ArHarness() {
 
           // Lightweight 1 Hz low-light check on the camera <video> (does not alter RoomEnvironment/lighting)
           lightClockRef.current += dt;
-          if (lightClockRef.current >= 1.0) {
+          if (!desktop && lightClockRef.current >= 1.0) {
             lightClockRef.current = 0;
             const vid = document.querySelector("video");
             if (vid && vid.readyState >= 2) {
@@ -636,7 +712,7 @@ export default function ArHarness() {
           }
           appearanceRef.current?.update(dt, { placed: placedRef.current });
 
-          if (!placedRef.current) {
+          if (!desktop && !placedRef.current) {
             ctx.raycaster.setFromCamera(centerNdc, ctx.camera);
             const hit = ctx.raycaster.ray.intersectPlane(ctx.groundPlane, hitPoint);
             const dist = hit ? hitPoint.distanceTo(ctx.camera.position) : Infinity;
@@ -651,10 +727,19 @@ export default function ArHarness() {
         },
         onException: err => {
           setMode("error");
-          setErrorMsg(err?.message || "SLAM camera session encountered an error.");
-          setStatus("AR session error.");
+          setErrorMsg(err?.message || (desktop ? "3D preview session encountered an error." : "SLAM camera session encountered an error."));
+          setStatus(desktop ? "Preview session error." : "AR session error.");
+          if (desktop) stopDesktopPreview();
         },
       };
+
+      if (desktop) {
+        customModule.onStart();
+        setMode("slam");
+        setStatus("Loading robot preview…");
+        studio.start(customModule.onUpdate, customModule.onException, () => personalityRef.current?.activeName);
+        return;
+      }
 
       XR8.clearCameraPipelineModules();
       XR8.addCameraPipelineModules([
@@ -674,8 +759,9 @@ export default function ArHarness() {
       });
     } catch (err) {
       setMode("error");
-      setErrorMsg(err?.message || "Unable to start 8th Wall SLAM engine.");
-      setStatus("SLAM startup failed.");
+      setErrorMsg(err?.message || (desktop ? "Unable to start 3D preview." : "Unable to start 8th Wall SLAM engine."));
+      if (desktop) stopDesktopPreview();
+      setStatus(desktop ? "Preview startup failed." : "SLAM startup failed.");
     }
   }
 
@@ -724,6 +810,7 @@ export default function ArHarness() {
       return;
     }
 
+    if (desktopSessionRef.current) return;
     const target = new THREE.Vector3();
     const ndc = new THREE.Vector2(
       (event.clientX / window.innerWidth) * 2 - 1,
@@ -870,7 +957,18 @@ export default function ArHarness() {
     if (botRootRef.current) botRootRef.current.visible = false;
     if (shadowPlaneRef.current) shadowPlaneRef.current.visible = false;
     if (reticleRef.current) reticleRef.current.visible = false;
-    setStatus("Placement reset. Aim at desk and tap to place.");
+    const studio = desktopSessionRef.current;
+    const bot = botRootRef.current;
+    if (studio && bot && modelReady) {
+      setPreviewZoom(DEFAULT_PREVIEW_ZOOM);
+      bot.position.set(0, 0, 0);
+      bot.updateMatrixWorld(true);
+      personalityRef.current?.placedAt?.(studio.camera);
+      bot.visible = true;
+      placedRef.current = true;
+      setPlaced(true);
+      setStatus("Robot recentered.");
+    } else setStatus("Placement reset. Aim at desk and tap to place.");
   }
 
   return (
@@ -894,7 +992,7 @@ export default function ArHarness() {
           tapBurstRef.current?.cancel();
         }}
       />
-      {mode === "slam" && !placed && <div className={styles.centerReticle} aria-hidden="true" />}
+      {mode === "slam" && !desktopPreview && !placed && <div className={styles.centerReticle} aria-hidden="true" />}
 
       {mode === "slam" && (
         <button
@@ -937,7 +1035,7 @@ export default function ArHarness() {
         </button>
       )}
 
-      {mode === "slam" && tooDark && (
+      {mode === "slam" && !desktopPreview && tooDark && (
         <div
           role="status"
           aria-live="polite"
@@ -975,12 +1073,12 @@ export default function ArHarness() {
             <p className={styles.metaText}>
               ar-robot.glb
               {loadMs !== null ? ` · ${loadMs} ms` : ""}
-              {` · ${scaleMeters.toFixed(2)}m`}
+              {desktopPreview ? " · "+previewZoom+"% preview" : " · "+scaleMeters.toFixed(2)+"m"}
             </p>
           </div>
           <div className={styles.badge}>
             <span className={styles.dot} aria-hidden="true" />
-            <span>{mode === "slam" ? "6DoF SLAM" : "Ready"}</span>
+            <span>{mode === "slam" ? (desktopPreview ? "3D Preview" : "6DoF SLAM") : "Ready"}</span>
           </div>
         </header>
 
@@ -988,17 +1086,17 @@ export default function ArHarness() {
           <section className={styles.centerCard} aria-label="Start AR">
             <h1 className={styles.title}>AR Robot</h1>
             <p className={styles.body}>
-              Clean static model (no animations yet). Scan your desk or tabletop and tap to place it.
+              {desktopViewport ? "Explore the robot in a large interactive 3D preview." : "Scan your desk or tabletop and tap to place it."}
             </p>
             {errorMsg && <div className={styles.errorBox} role="alert">{errorMsg}</div>}
             <button type="button" className={styles.primaryButton} onClick={startAr} disabled={mode === "starting"}>
-              {mode === "starting" ? "Loading SLAM…" : "Start AR"}
+              {mode === "starting" ? "Loading…" : desktopViewport ? "Start preview" : "Start AR"}
             </button>
           </section>
         )}
 
         {mode === "slam" && !appearanceOpen && (
-          <footer className={styles.bottomBar}>
+          <footer ref={footerRef} className={styles.bottomBar}>
             {errorMsg && <div className={styles.errorBox} role="alert">{errorMsg}</div>}
             {clipNames.length > 0 && (
               <div className={styles.controlRow} role="group" aria-label="Animations">
@@ -1047,18 +1145,18 @@ export default function ArHarness() {
             />
             <div className={styles.controlRow}>
               <label className={styles.sliderLabel} htmlFor="ar-scale">
-                Scale ({scaleMeters.toFixed(2)}m)
+                {desktopPreview ? "Preview size ("+previewZoom+"%)" : "Scale ("+scaleMeters.toFixed(2)+"m)"}
               </label>
               <input
                 id="ar-scale"
                 className={styles.slider}
                 type="range"
-                min="0.08"
-                max="0.35"
-                step="0.01"
-                value={scaleMeters}
+                min={desktopPreview ? 75 : 0.08}
+                max={desktopPreview ? 120 : 0.35}
+                step={desktopPreview ? 1 : 0.01}
+                value={desktopPreview ? previewZoom : scaleMeters}
                 disabled={walking}
-                onChange={event => setScaleMeters(Number(event.target.value))}
+                onChange={event => desktopPreview ? setPreviewZoom(Number(event.target.value)) : setScaleMeters(Number(event.target.value))}
               />
               <button ref={appearanceButtonRef} type="button" className={styles.secondaryButton} disabled={!modelReady || !appearanceReady} aria-haspopup="dialog" onClick={() => setAppearanceOpen(true)}>Appearance</button>
               <button type="button" className={styles.secondaryButton} onClick={resetPlacement}>

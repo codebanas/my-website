@@ -292,3 +292,10 @@ Each entry records:
 - **Affected files:** rebuild/app/ar/ar-appearance.mjs, rebuild/app/ar/ar-appearance-controls.jsx, new rebuild/app/ar/ar-fur-textures.mjs, TASKS.md, CHANGELOG.md.
 - **Commit reference:** Uncommitted, local-only.
 - **Summary:** Added six deterministic seamless procedural fur fields (one 256px advanced texture active at a time), rest-coordinate projection and groom direction, bounded PBR normal detail, independent style defaults/length/density/texture detail/sheen/movement strength, adaptive shell budgets (Auto up to 6; manual High up to 8 for long fur). Preserved all original appearance options, original Fluffy default, GLB, rig, 11 clips, 23 corrective morphs, gestures, walking if already installed, eyes, PMREM, contact shadows, CSS and harness/controller. Installer guards pre/post-walking source profiles and appends docs without overwriting previous entries. CG simulation and offline shader preview validation passed; physical iPhone and full browser PBR pending.
+
+<!-- CG-AR-DESKTOP-PREVIEW-2026-12-27 -->
+### 2026-12-27 — Desktop AR presentation (CG, approved GitHub/Vercel update)
+- Added a desktop-only Three.js studio camera, automatically placed robot, responsive default framing, independent preview zoom, and temporary wider camera framing for aerial actions.
+- Small/touch-first devices continue to use the existing XR8 real-world pipeline and physical scale. No model, clip, appearance, personality, walking, or lighting module edits.
+- Projection checks passed; actual browser and iPhone verification pending.
+- User approved this release. AG should fast-forward its local checkout to main before further changes; preserve local uncommitted work and do not reapply the old installer. Production verification tracked in TASKS.md.

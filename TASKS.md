@@ -92,3 +92,12 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 - **Scope:** Six new mobile-oriented surfaces (Micro Suede, Teddy Plush, Curly Sherpa, Shaggy Fur, Fleece, Brushed Mohair), legacy Rubber/Velvet/Fluffy retained. Existing Fluffy defaults unchanged. Per-style length/density settings, texture detail, groom direction for long fur, sheen and motion strength; original color/gradient options retained.
 - **Validation:** Five Node/Three.js simulation suites passed using decoded-equivalent current GLB, including walking, existing clips, limb poke, all new presets and shader uniforms. Actual inserted GLSL snippets compiled and rendered in the offline OpenGL ES 3 studio test. Full browser PBR and iPhone AR acceptance are pending.
 - **Next:** Test on localhost/iPhone; select Shaggy Fur and Auto quality, cycle styles/gradients/animations, inspect visor/vents/shadows, switch quality and assess performance. No commit/push/deploy until Robert approves.
+
+<!-- CG-AR-DESKTOP-PREVIEW-2026-12-27 -->
+### Desktop AR preview sizing
+- [x] Implement independent large-screen studio preview and responsive camera fit.
+- [x] Check camera projection, desktop layout math, zoom and hit ray.
+- [ ] On localhost: verify 1920×936 approximately 520px standing character height, controls accessible, every animation and fur preset, limb clicks, desktop reset and resize.
+- [ ] On iPhone: verify XR8 permission, tap placement, physical sizing, shadows, and pinch-walk remain unchanged.
+- [x] User explicitly approved publishing this desktop update (2026-12-27). Future changes still require approval.
+- [ ] Confirm production deployment and desktop/iPhone visual regression. AG: pull latest main before further work; do not re-install the ZIP over this committed change.
