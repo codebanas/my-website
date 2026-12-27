@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import * as T from 'three';
+import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
+import {createDesktopQuality,desktopRenderRatio,DESKTOP_QUALITY_TIERS,lowEndDesktop} from '../ar-desktop-quality.mjs';
+import {createArAppearance,robotAppearanceDefaults,normalizeRobotGradient} from '../ar-appearance.mjs';
+import {createPersonalityController} from '../ar-personality-controller.mjs';
+import {createDesktopInteractionCamera} from '../ar-desktop-preview.mjs';
+assert.equal(lowEndDesktop({deviceMemory:4,hardwareConcurrency:8}),true);
+assert.equal(lowEndDesktop({deviceMemory:16,hardwareConcurrency:8}),false);
+assert.equal(lowEndDesktop({}),false);
+const q=createDesktopQuality();let time=0;
+function simulate(seconds,fps,active=true){let changes=0;for(let i=0;i<seconds*fps;i++){time+=1000/fps;if(q.sample(time,active))changes++;}return changes;}
+assert.equal(q.tier.shells,4);
+assert.equal(simulate(4,20),1);assert.equal(q.tier.shells,3);
+assert.equal(simulate(10,15),0);assert.equal(q.tier.shells,3);
+assert.equal(simulate(20,60,false),0);assert.equal(q.tier.shells,3);
+assert.equal(simulate(11,60),1);assert.equal(q.tier.shells,4);
+assert.equal(simulate(11,60),1);assert.equal(q.tier.shells,6);
+assert.equal(simulate(11,60),1);assert.equal(q.tier.shells,8);
+time+=10000;assert.equal(q.sample(time),false);assert.equal(q.tier.shells,8);
+assert.equal(simulate(9,20),3);assert.equal(q.tier.shells,3);
+const weak=createDesktopQuality({lowEnd:true});assert.equal(weak.tier.shells,3);
+for(const [w,h,dpr] of [[1920,1080,1],[3840,2160,2],[1366,768,1]]){
+ const ratios=DESKTOP_QUALITY_TIERS.map(t=>desktopRenderRatio(t,w,h,dpr));
+ assert.ok(ratios.every((r,i)=>r<=dpr&&(i===0||r>=ratios[i-1])));
+ console.log(w,h,'drawing-buffer ratios',ratios.map(x=>x.toFixed(2)));
+}
+console.log('PASS performance tiers, hysteresis, minimum fur, hidden tab guard, high-DPI pixel budgets');
+globalThis.self=globalThis;globalThis.createImageBitmap=async()=>({width:128,height:128,close(){}});
+const bytes=fs.readFileSync(process.argv[2]);const g=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
+const scene=new T.Scene(),anchor=new T.Group(),heading=new T.Group(),model=g.scene;
+scene.add(anchor);anchor.add(heading);heading.add(model);
+const b=new T.Box3().setFromObject(model),size=b.getSize(new T.Vector3());model.position.sub(b.getCenter(new T.Vector3()));model.position.y+=size.y/2;anchor.scale.setScalar(.25/Math.max(...size.toArray()));scene.updateMatrixWorld(true);
+const initial=robotAppearanceDefaults(true),appearance=createArAppearance(model,initial,{layerLimit:3});
+function checkFur(n){let count=0;
+ model.traverse(o=>{if(o.userData.cgFurShell&&o.visible){count++;assert.equal(o.geometry,o.parent.geometry);if(o.isSkinnedMesh){assert.equal(o.skeleton,o.parent.skeleton);assert.equal(o.morphTargetInfluences,o.parent.morphTargetInfluences);}const shader={vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader,uniforms:{}};o.material.onBeforeCompile(shader);assert.ok(shader.uniforms.cgFurLength.value>0);assert.equal(shader.uniforms.cgDensity.value,1);assert.equal(shader.uniforms.cgColorMode.value,2);assert.ok(shader.uniforms.cgShell.value>0);}});
+ assert.equal(appearance.layers,n);assert.equal(count,n*2);
+}
+checkFur(3);appearance.set(normalizeRobotGradient({...initial,colorA:'#ff00ff'},true));checkFur(3);
+appearance.setLayerLimit(8);checkFur(8);appearance.setLayerLimit(3);checkFur(3);
+const controller=createPersonalityController({scene,anchor,heading,model,clips:g.animations,desktopOrbitRecovery:true,idlePersonality:true,random:()=>.2});const camera=createDesktopInteractionCamera();controller.placedAt(camera);
+const step=n=>{for(let i=0;i<n;i++){controller.update(1/30,camera);appearance.update(1/30);scene.updateMatrixWorld(true);}};
+controller.keyboardMove('left');step(20);controller.keyboardMove(null);step(35);assert.equal(controller.state,'idle');checkFur(3);
+controller.request('Jump_360');step(130);assert.equal(controller.state,'idle');checkFur(3);
+controller.keyboardSit();step(100);assert.equal(controller.state,'seated');checkFur(3);controller.keyboardSit();step(100);assert.equal(controller.state,'idle');
+controller.keyboardFall(true);step(100);assert.equal(controller.state,'lying');controller.keyboardFall(false);step(150);assert.equal(controller.state,'idle');checkFur(3);
+controller.dispose();appearance.dispose();
+const mobile=createArAppearance(model,robotAppearanceDefaults(false));assert.equal(mobile.layers,4);mobile.dispose();
+console.log('PASS real rig low-tier fur, preserved color and full-length shells, movement/jump/sit/fall/get-up, unchanged mobile layers');

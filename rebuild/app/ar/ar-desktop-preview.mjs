@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import {createDesktopQuality,desktopRenderRatio,lowEndDesktop} from "./ar-desktop-quality.mjs";
 export const DESKTOP_PREVIEW_QUERY="(min-width: 1024px) and (hover: hover) and (pointer: fine)";
 export const DEFAULT_PREVIEW_ZOOM=100;
 // The previous aerial camera settled at 68% of the original framing.
@@ -54,19 +55,22 @@ export function createDesktopEnvironment(scene,darkColor){
   return floor;
 }
 export function createDesktopPreview(canvas){
-  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  const lowEnd=lowEndDesktop();
+  const quality=createDesktopQuality({lowEnd});
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:!lowEnd,alpha:false});
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
   const scene=new THREE.Scene();
   createDesktopEnvironment(scene,desktopDarkColor(canvas));
   const trackingCamera=createDesktopInteractionCamera();
   const camera=trackingCamera.clone();
-  let disposed=false,frame=0,zoom=DEFAULT_PREVIEW_ZOOM,width=0,height=0;
+  let disposed=false,frame=0,zoom=DEFAULT_PREVIEW_ZOOM,width=0,height=0,pixelRatio=0;
   function fit({zoom:nextZoom=zoom}={}){
     if(disposed)return;
     const rect=canvas.getBoundingClientRect(),w=Math.max(1,rect.width||window.innerWidth),h=Math.max(1,rect.height||window.innerHeight);
     zoom=nextZoom;
+    const ratio=desktopRenderRatio(quality.tier,w,h,window.devicePixelRatio);
+    if(ratio!==pixelRatio){renderer.setPixelRatio(ratio);pixelRatio=ratio;}
     if(w!==width||h!==height){renderer.setSize(w,h,false);width=w;height=h;}
     fitDesktopPreviewCamera(camera,w,h,zoom);
   }
@@ -74,11 +78,14 @@ export function createDesktopPreview(canvas){
     positionDesktopInteractionCamera(trackingCamera);
     fit({zoom:DEFAULT_PREVIEW_ZOOM});
   }
-  function start(update,onError){
+  function start(update,onError,{isReady=()=>true,onQuality=()=>{}}={}){
     // Only resize and manual zoom affect framing; the optical axis stays fixed.
-    const tick=()=>{
+    const tick=now=>{
       if(disposed)return;
       try{
+        if(quality.sample(now,isReady()&&!document.hidden)){
+          fit();onQuality(quality.tier);
+        }
         update();
         renderer.render(scene,camera);
       }catch(error){onError(error);return;}
@@ -93,5 +100,5 @@ export function createDesktopPreview(canvas){
     for(const g of geometries)g.dispose();for(const m of materials)m.dispose();for(const t of textures)t.dispose();
     scene.environment?.dispose();renderer.dispose();
   }
-  return {scene,camera,trackingCamera,renderer,fit,resetView,start,dispose,get disposed(){return disposed;}};
+  return {scene,camera,trackingCamera,renderer,fit,resetView,start,dispose,get quality(){return quality.tier;},get disposed(){return disposed;}};
 }

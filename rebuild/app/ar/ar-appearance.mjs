@@ -226,7 +226,7 @@ function localBounds(mesh,modelInverse){
 }
 const U=value=>({value});
 const maxLayers=8;
-export function createArAppearance(model,initial=DEFAULT_APPEARANCE){
+export function createArAppearance(model,initial=DEFAULT_APPEARANCE,{layerLimit=maxLayers}={}){
   if(!model)throw new Error("Appearance needs the loaded robot model");
   // Only the two red meshes; never recolor eyes, visor, vent holes, reticle,
   // shadow blobs or any of the original collision/hit-test geometry.
@@ -240,7 +240,7 @@ export function createArAppearance(model,initial=DEFAULT_APPEARANCE){
   });
   const inv=model.matrixWorld.clone().invert(),records=sources.map(mesh=>({mesh,original:mesh.material,...localBounds(mesh,inv),shells:[],base:null}));
   const bounds=new THREE.Box3();for(const r of records)bounds.union(r.box);
-  if(bounds.isEmpty())return {set(){},update(){},dispose(){},get layers(){return 0;},get ready(){return false;}};
+  if(bounds.isEmpty())return {set(){},setLayerLimit(){},update(){},dispose(){},get layers(){return 0;},get ready(){return false;}};
   const size=bounds.getSize(new THREE.Vector3());size.set(Math.max(size.x,.001),Math.max(size.y,.001),Math.max(size.z,.001));
   const norm=p=>p.clone().sub(bounds.min).divide(size);
   const visorBox=visor?localBounds(visor,inv).box:new THREE.Box3(new THREE.Vector3(-.25,1.63,.27),new THREE.Vector3(.25,1.88,.31));
@@ -262,6 +262,7 @@ export function createArAppearance(model,initial=DEFAULT_APPEARANCE){
     cgStyle:U(0),cgPatternScale:U(1),cgBlendFur:U(0),cgBumpWorld:U(0),cgGroom:U(new THREE.Vector2(1,0)),
   };
   let settings=normalizeAppearance(initial),disposed=false,autoLayers=4,layers=0,avg=.016,lowFor=0,goodFor=0;
+  let renderLimit=clamp(Math.floor(Number.isFinite(layerLimit)?layerLimit:maxLayers),3,maxLayers);
   const lastPos=new THREE.Vector3(),pos=new THREE.Vector3(),worldScale=new THREE.Vector3();
   const motionBone=model.getObjectByName("Head");let hasPos=false;
   function makeMaterial(r,shell){
@@ -303,6 +304,7 @@ export function createArAppearance(model,initial=DEFAULT_APPEARANCE){
     return Math.min(quality,p.cap);
   }
   function setLayers(n){
+    n=Math.min(n,renderLimit);
     layers=n;
     common.cgBlendFur.value=FUR_PRESETS[settings.mode] && n>=4?1:0;
     for(const r of records){
@@ -311,6 +313,14 @@ export function createArAppearance(model,initial=DEFAULT_APPEARANCE){
       }
       for(let i=n;i<r.shells.length;i++)r.shells[i].mesh.visible=false;
     }
+  }
+  // Rendering budget is separate from the appearance settings: changing the
+  // gradient never resets it, and the full-length outer fur shell remains.
+  function setLayerLimit(limit){
+    if(disposed||!Number.isFinite(limit))return;
+    const next=clamp(Math.floor(limit),3,maxLayers);
+    if(next===renderLimit)return;
+    renderLimit=next;setLayers(layerBudget());
   }
   function set(next){
     if(disposed)return;
@@ -384,5 +394,5 @@ export function createArAppearance(model,initial=DEFAULT_APPEARANCE){
     texture.dispose();styleTexture?.dispose();styleTexture=null;
   }
   try { set(settings); } catch (err) { dispose(); throw err; }
-  return {set,update,dispose,get layers(){return layers;},get ready(){return true;}};
+  return {set,setLayerLimit,update,dispose,get layers(){return layers;},get ready(){return true;}};
 }

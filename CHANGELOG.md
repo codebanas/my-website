@@ -374,3 +374,9 @@ Each entry records:
 - **Affected Files:** `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`, `rebuild/app/ar/ar-walk-controller.mjs`, `rebuild/app/ar/ar-personality-controller.mjs`, `rebuild/app/ar/ar-pose-transition.mjs`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar.module.css`, `rebuild/app/ar/tests/wasd-responsiveness.test.mjs`
 - **Commit Reference:** Based on 61f8c81f97d43a60c58c685d394857ae4fad157e.
 - **Summary:** Direct desktop launch without real camera activation; retain mobile Start AR and desktop error retry. WASD starts immediately, progresses during turning with reduced strides, and blends in 75ms while preserving shared 180ms default, mobile gait, scroll, and idle return. Hold input prevents idle countdown at the boundary. Decoded rig benchmark and automated regressions; actual rendered experience remains pending.
+
+## 2026-12-27 — Adaptive desktop Vayn performance
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`, `rebuild/app/ar/ar-desktop-quality.mjs`, `rebuild/app/ar/ar-desktop-preview.mjs`, `rebuild/app/ar/ar-appearance.mjs`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/tests/desktop-quality.test.mjs`
+- **Commit Reference:** Based on 7ec2471d8778ba910e5f0026b99195b7cd72401f.
+- **Summary:** Adaptive 3/4/6/8 visible fur shells with resolution budget and slow/fast frame hysteresis; start at 3 on limited hardware (no MSAA), 4 otherwise, increase as performance allows. Preserve full rig, gradient, fur length/density, action timings and input, framing, lighting, physical AR pipeline and mobile 4-shell appearance. Simulated tier policy and decoded rig regressions pass; device FPS and final visual checks pending.

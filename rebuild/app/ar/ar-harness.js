@@ -545,7 +545,7 @@ export default function ArHarness() {
 
               appearanceRef.current?.dispose();
               try {
-                appearanceRef.current = createArAppearance(model, appearanceSettingsRef.current);
+                appearanceRef.current = createArAppearance(model, appearanceSettingsRef.current, desktop ? {layerLimit:studio.quality.shells} : undefined);
                 setAppearanceReady(appearanceRef.current.ready);
               } catch (err) {
                 console.warn("AR appearance setup failed; retaining original materials", err);
@@ -804,7 +804,10 @@ export default function ArHarness() {
         customModule.onStart();
         setMode("slam");
         setStatus("Loading robot preview…");
-        studio.start(customModule.onUpdate, customModule.onException);
+        studio.start(customModule.onUpdate, customModule.onException, {
+          isReady:()=>placedRef.current&&!!appearanceRef.current?.ready,
+          onQuality:tier=>appearanceRef.current?.setLayerLimit(tier.shells),
+        });
         return;
       }
 

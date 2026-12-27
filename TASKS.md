@@ -179,3 +179,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 - [x] Auto-launch large fine-pointer viewport without camera permission; no start-card flash; preserve mobile Start AR and desktop retry on failure.
 - [x] Decoded rig: first detectable movement 17–50ms vs 200–217ms; directional steps, planted gait, settle, idle return, scroll, action transitions. JSX and auto-launch guard checks.
 - [ ] Actual rendered desktop start, motion feel and physical mobile acceptance pending; production deployment authorized.
+
+### Adaptive desktop rendering for lower-end computers (CG, 2026-12-27)
+- [x] Desktop adaptive 3/4/6/8-shell rendering and internal resolution budget, starting conservatively; never remove fur or skip action updates. Low-memory/few-core devices start at economy with no MSAA. Hysteresis, background-tab guard, unchanged CSS framing/hit testing and mobile rendering.
+- [x] Simulated frame-time transitions and decoded real rig checks: all budget levels, gradient retention, shared skeleton/morphs, walk/jump/sit/fall/recovery with economy fur, unchanged mobile 4 shells; previous regressions and JSX parse.
+- [ ] Actual lower-end browser FPS and appearance acceptance pending; production deployment authorized.
