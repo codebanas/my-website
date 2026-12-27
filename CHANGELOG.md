@@ -315,3 +315,8 @@ Each entry records:
 - Affected: ar-desktop-preview.mjs, ar-harness.js, tests/desktop-preview-orbit.test.mjs, AGENTS.md, TASKS.md, CHANGELOG.md. Base: 9b461938ae24617b9e1eb71178c33c9739ab7624; recorded in this release commit.
 - Desktop primary-pointer drag orbits both optical and virtual interaction cameras around the robot at fixed radius; horizontal yaw stays level, elevation clamps at 70° to activate the original fall reaction, reset returns to front. Pointer capture and threshold preserve limb click vs drag; mobile is unchanged.
 - Projection/zoom/floor checks, decoded model plus exact controller fall/recovery/turn test, and JSX parse passed. Browser drag and iPhone acceptance pending.
+
+### 2026-12-27 — Invert vertical drag and match desktop AR studio to dark token (CG, approved production update)
+- Affected: ar-desktop-preview.mjs, tests/desktop-preview-orbit.test.mjs, AGENTS.md, TASKS.md, CHANGELOG.md. Base: e390c4dc7863aa1a60cc9d0e2be5ac1d47f39f56; recorded in this release commit.
+- Downward pointer drag raises the camera, upward drag lowers it. Same limits, yaw, fixed framing and robot reaction behavior. Studio floor/background read the site's computed --dark token at session start; floor is unlit and non-tone-mapped for exact color. PMREM, lighting, mobile and avatar materials untouched.
+- Node/Three.js orbit, token/material, framing and decoded robot fall/recovery tests passed. Browser smoke blocked by missing Chromium binary; actual rendered visual acceptance pending. Black contact shadows blend into the black floor.

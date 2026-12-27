@@ -11,7 +11,7 @@ const ORBIT_SPEED=THREE.MathUtils.degToRad(.3);
 export function desktopOrbitAngles(azimuth,elevation,dx,dy){
   return {
     azimuth:THREE.MathUtils.euclideanModulo(azimuth-dx*ORBIT_SPEED+Math.PI,2*Math.PI)-Math.PI,
-    elevation:THREE.MathUtils.clamp(elevation-dy*ORBIT_SPEED,DEFAULT_ORBIT_ELEVATION,MAX_ORBIT_ELEVATION),
+    elevation:THREE.MathUtils.clamp(elevation+dy*ORBIT_SPEED,DEFAULT_ORBIT_ELEVATION,MAX_ORBIT_ELEVATION),
   };
 }
 export function positionDesktopInteractionCamera(camera,azimuth=0,elevation=DEFAULT_ORBIT_ELEVATION){
@@ -49,16 +49,26 @@ export function fitDesktopPreviewCamera(camera,width,height,zoom,azimuth=0,eleva
   camera.far=Math.max(30,retreat+top/Math.abs(direction.y)+10);
   camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
 }
+// Resolve the same inherited token that paints the site's body. The floor is
+// deliberately unlit / not tone-mapped so studio lighting cannot turn black gray.
+export function desktopDarkColor(canvas,readStyle=node=>window.getComputedStyle(node)){
+  return readStyle(canvas).getPropertyValue("--dark").trim() || "#000000";
+}
+export function createDesktopEnvironment(scene,darkColor){
+  scene.background=new THREE.Color(darkColor);
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshBasicMaterial({color:darkColor,toneMapped:false}));
+  floor.rotation.x=-Math.PI/2;floor.position.y=-.004;scene.add(floor);
+  return floor;
+}
 export function createDesktopPreview(canvas){
   const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
-  const scene=new THREE.Scene();scene.background=new THREE.Color(0x07080b);
+  const scene=new THREE.Scene();
+  createDesktopEnvironment(scene,desktopDarkColor(canvas));
   const trackingCamera=createDesktopInteractionCamera();
   const camera=trackingCamera.clone();
-  const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshStandardMaterial({color:0x11131a,roughness:1,metalness:0}));
-  floor.rotation.x=-Math.PI/2;floor.position.y=-.004;scene.add(floor);
   let disposed=false,frame=0,zoom=DEFAULT_PREVIEW_ZOOM,width=0,height=0;
   let azimuth=0,elevation=DEFAULT_ORBIT_ELEVATION;
   function fit({zoom:nextZoom=zoom}={}){

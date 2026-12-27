@@ -121,4 +121,9 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ### Desktop drag camera orbit (CG, 2026-12-27)
 - [x] Local isolated change against main 9b461938ae24617b9e1eb71178c33c9739ab7624; desktop camera/gesture and regression tests only.
 - [x] Existing viewport/zoom and new orbit/floor/ray checks passed. Decoded-equivalent robot with exact upstream personality controller falls at the upper stop, recovers at the original front view, and turns when the camera circles it.
-- [ ] Browser drag/click/HUD interaction and physical iPhone XR8 regression need testing. User approved pushing this update (2026-12-27); production verification pending. AG: pull latest main before further work; do not reapply old installers.
+- [ ] Browser drag/click/HUD interaction and physical iPhone XR8 regression need testing. User approved pushing this update (2026-12-27); Vercel production READY with codebanas.com alias. AG: pull latest main before further work; do not reapply old installers.
+
+### Inverted vertical orbit and shared dark environment (CG, 2026-12-27)
+- [x] Isolated local update based on e390c4dc7863aa1a60cc9d0e2be5ac1d47f39f56; desktop only.
+- [x] Existing framing, inverted direction, token lookup, unlit floor and preserved lighting references, decoded model fall/recovery/turn tests passed.
+- [ ] Actual browser visual/drag acceptance needs testing (local Chromium executable unavailable). Pure black floor makes black contact shadows visually blend in. Mobile unchanged. User approved pushing to Vercel (2026-12-27); production verification pending. AG: pull latest main before further changes.
