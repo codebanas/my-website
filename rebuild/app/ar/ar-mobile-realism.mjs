@@ -42,7 +42,7 @@ function makeShadowTexture(){
  * model is the GLTF scene beneath your normalization/heading group.
  * No camera stream is started, and no WebGL canvas readback is performed.
  */
-export function createMobileRobotLook({scene,renderer,reflection=true,video=null}={}){
+export function createMobileRobotLook({scene,renderer,reflection=true,video=null,contactShadows=true}={}){
   if(!scene)throw new Error("AR realism needs the existing Three scene");
   const oldEnvironment=scene.environment;
   let envTarget=null,probe=null,pmrem=null;
@@ -59,9 +59,9 @@ export function createMobileRobotLook({scene,renderer,reflection=true,video=null
   key.position.set(-1.6,2.8,1.9);key.castShadow=false;
   key.target.position.set(0,0,0);
   scene.add(hemi,key,key.target);
-  const tex=makeShadowTexture(),geometry=new THREE.PlaneGeometry(1,1);
-  geometry.rotateX(-Math.PI/2);
-  const blobs=Array.from({length:3},(_,i)=>{
+  const tex=contactShadows?makeShadowTexture():null,geometry=contactShadows?new THREE.PlaneGeometry(1,1):null;
+  geometry?.rotateX(-Math.PI/2);
+  const blobs=Array.from({length:contactShadows?3:0},(_,i)=>{
     const mat=new THREE.MeshBasicMaterial({map:tex,color:0x000000,transparent:true,opacity:0,depthWrite:false,
       side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,toneMapped:false});
     const o=new THREE.Mesh(geometry,mat);o.visible=false;o.renderOrder=1+i;scene.add(o);return o;
@@ -156,7 +156,7 @@ export function createMobileRobotLook({scene,renderer,reflection=true,video=null
     tint.lerp(targetTint,a);hemi.color.copy(hemiWarm).multiply(tint);key.color.copy(keyWarm).multiply(tint);
     hemi.intensity=mix(hemi.intensity,targetHemi,a);key.intensity=mix(key.intensity,targetKey,a);
     if(eye)eye.emissiveIntensity=mix(eye.emissiveIntensity,eyeBase+clamp((.25-luma)*1.4,0,.3),a);
-    if(!placed||!bound||!anchor){for(const b of blobs)b.visible=false;return;}
+    if(!contactShadows||!placed||!bound||!anchor){for(const b of blobs)b.visible=false;return;}
     // All positions come from existing evaluated bone matrices. No skinned-vertex traversal or Box3 per frame.
     anchor.getWorldPosition(origin);bound.getWorldScale(worldScale);
     const k=Math.max(.0001,Math.abs(worldScale.x)),floor=origin.y;
@@ -186,7 +186,7 @@ export function createMobileRobotLook({scene,renderer,reflection=true,video=null
     if(disposed)return;disposed=true;
     scene.remove(hemi,key,...blobs);
     for(const b of blobs)b.material.dispose();
-    geometry.dispose();tex.dispose();
+    geometry?.dispose();tex?.dispose();
     if(envTarget){if(scene.environment===envTarget.texture)scene.environment=oldEnvironment;envTarget.dispose();}
     bound=anchor=null;feet=[];head=spine=eye=video=null;ctx=null;
   }

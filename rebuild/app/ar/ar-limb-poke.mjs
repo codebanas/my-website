@@ -34,12 +34,21 @@ export function classifyRobotHit(hit) {
   const key=Object.keys(score).sort((a,b)=>score[b]-score[a])[0];
   return score[key]>.40?key:"body";
 }
-// One delayed event for a burst: the third tap wins before any poke/flip fires.
-export function createTapBurst({onSingle,onDouble,onTriple,delay=320,setTimer=setTimeout,clearTimer=clearTimeout}){
+// Mobile retains the original delayed, exclusive burst. Desktop can start a
+// provisional limb reaction at once; a later combo replaces it with the flip.
+export function createTapBurst({onSingle,onDouble,onTriple,delay=320,immediateSingle=false,immediateTriple=false,setTimer=setTimeout,clearTimer=clearTimeout}){
   let count=0,first=null,timer=null;
   function cancel(){if(timer!==null)clearTimer(timer);timer=null;count=0;first=null;}
-  function tap(region){if(!count)first=region;count++;if(timer!==null)clearTimer(timer);
-    timer=setTimer(()=>{const n=count,r=first;cancel();if(n>=3)onTriple();else if(n===2)onDouble();else if(limbRE.test(r||""))onSingle(r);},delay);
+  function tap(region){
+    if(!count)first=region;
+    count++;
+    if(timer!==null)clearTimer(timer);
+    if(count===1&&immediateSingle&&limbRE.test(region||""))onSingle(region);
+    if(count>=3&&immediateTriple){cancel();onTriple();return;}
+    timer=setTimer(()=>{
+      const n=count,r=first;cancel();
+      if(n>=3)onTriple();else if(n===2)onDouble();else if(!immediateSingle&&limbRE.test(r||""))onSingle(r);
+    },delay);
   }
   return {tap,cancel};
 }

@@ -287,7 +287,7 @@ export default function ArHarness() {
     desktopHoverRef.current=null;
     if(canvasRef.current)canvasRef.current.style.cursor="";
     desktopSessionIdRef.current++;
-    tapBurstRef.current?.cancel();pinchRef.current.cancel();
+    tapBurstRef.current?.cancel();tapBurstRef.current=null;pinchRef.current.cancel();
     appearanceRef.current?.dispose();appearanceRef.current=null;
     mobileLookRef.current?.dispose?.();mobileLookRef.current=null;
     personalityRef.current?.dispose?.();personalityRef.current=null;
@@ -300,6 +300,7 @@ export default function ArHarness() {
 
   async function startAr() {
     setErrorMsg("");
+    tapBurstRef.current?.cancel();tapBurstRef.current=null;
     desktopDragRef.current=null;
     desktopHoverRef.current=null;
     desktopHoverSampleRef.current=-Infinity;
@@ -362,7 +363,7 @@ export default function ArHarness() {
           setAppearanceReady(false);
           // CG mobile-realism 3 soft contact blobs & material bindings
           mobileLookRef.current?.dispose?.();
-          mobileLookRef.current = createMobileRobotLook({ scene, renderer, reflection: false });
+          mobileLookRef.current = createMobileRobotLook({ scene, renderer, reflection: false, contactShadows: !desktop });
 
           const reticleGeo = new THREE.RingGeometry(0.055, 0.072, 40);
           reticleGeo.rotateX(-Math.PI / 2);
@@ -818,6 +819,8 @@ export default function ArHarness() {
 
   function handleDesktopPointerDown(event) {
     if (!desktopSessionRef.current || !placedRef.current || event.pointerType === "touch" || event.button !== 0 || !event.isPrimary) return;
+    // A new real desktop press is not the synthetic click ending a prior drag.
+    suppressClickUntilRef.current=0;
     desktopDragRef.current = {id:event.pointerId, x:event.clientX, y:event.clientY, dragging:false};
     event.currentTarget.setPointerCapture(event.pointerId);
   }
@@ -876,6 +879,7 @@ export default function ArHarness() {
           return;
         }
         if (!tapBurstRef.current) tapBurstRef.current = createTapBurst({
+          ...(desktopSessionRef.current ? {delay:220,immediateSingle:true,immediateTriple:true} : {}),
           onSingle: name => { if (placedRef.current && !knockedOutRef.current) personalityRef.current?.requestPoke(name); },
           onDouble: () => { if (placedRef.current && !knockedOutRef.current) personalityRef.current?.request("Front_Flip"); },
           onTriple: () => { if (placedRef.current && !knockedOutRef.current) personalityRef.current?.request("Back_Flip"); },

@@ -331,3 +331,8 @@ Each entry records:
 - Affected: ar-harness.js, ar-pointer-target.mjs, tests/desktop-pointer-target.test.mjs, AGENTS.md, TASKS.md, CHANGELOG.md. Base 6fddf59ccb26157b74a2b7a87fa9d604ff85b679; recorded in release commit.
 - Desktop hand pointer on clickable posed surface, grab outside, grabbing throughout camera drag. Shared exact triangle hit test for hover/click; throttle animated hover raycasts to 80ms, never raycast during drag or for touch. No changes to camera movement, reactions, visual appearance, or mobile controls.
 - Cursor/mesh/decoded robot and previous orbit/recovery regression checks and JSX parse passed; live mouse interaction pending.
+
+### 2026-12-27 — Desktop studio shadows and faster click response (CG)
+- Affected: ar-harness.js, ar-mobile-realism.mjs, ar-limb-poke.mjs, tests/desktop-response.test.mjs, AGENTS.md, TASKS.md, CHANGELOG.md. Base 5e4ac6b7f3501a82253e783e0f36e6b09275cb6c; recorded in release commit.
+- No desktop contact shadow geometry, texture or updates; real-world XR8 keeps all three contact blobs and both modes preserve PMREM, lights, and eye/material updates. Desktop limb clicks start immediately, double click wait drops 320→220ms, triple triggers immediately; a later flip cancels the initial poke cleanly. New genuine mouse press clears drag-generated-click suppression. Mobile timing unchanged.
+- Timer, decoded model, shadow allocation/disposal, lights, cursor, orbit and recovery checks and JSX parse passed; live interaction/device acceptance pending.
