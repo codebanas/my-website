@@ -20,7 +20,7 @@ export function isDesktopPreviewViewport(win=globalThis.window){
 export function desktopPreviewFrame(width,height,zoom=DEFAULT_PREVIEW_ZOOM){
   const w=Math.max(1,width),h=Math.max(1,height);
   const base=w<768&&h>w
-    ? Math.min(h*.48,w*.78,Math.max(100,h-240)/1.2)
+    ? Math.min(h*.54,w*.78)
     : Math.min(h*.78,w*.77)*FIXED_PREVIEW_SCALE;
   const target=base*THREE.MathUtils.clamp(zoom,75,120)/100;
   const viewHeight=.25*h/Math.max(1,target),viewWidth=viewHeight*w/h;

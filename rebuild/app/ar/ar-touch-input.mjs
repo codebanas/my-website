@@ -22,3 +22,101 @@ export function createTouchInput(keyboard,step){
   function clear(){for(const id of [...held.keys()])up(id);}
   return {down,up,clear};
 }
+
+// A gesture is classified once. Extra fingers cancel held actions, and no
+// action survives a cancelled pointer or a hidden page.
+export function createStudioGestures({input,tap,aim,settings,activity=()=>{},interrupt=()=>{}}){
+  const fingers=new Map();
+  let gesture=null;
+  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  const holdMs=280,swipePx=24;
+  function release(){input.clear();aim(null);}
+  function down(id,x,y,region,now){
+    if(fingers.has(id))return;
+    const p={x,y,startX:x,startY:y,region};
+    fingers.set(id,p);activity();
+    if(fingers.size===1){gesture={kind:"pending",id,start:now,region};return;}
+    if(fingers.size===2&&gesture?.kind==="pending"){
+      interrupt();release();
+      gesture={kind:"pair",start:now,initial:distance(...fingers.values()),moved:false,fired:false};
+    }else{interrupt();release();gesture={kind:"blocked"};}
+  }
+  function update(now){
+    if(gesture?.kind!=="pending"||fingers.size!==1||now-gesture.start<holdMs)return;
+    interrupt();
+    if(gesture.region){gesture.kind="fall";input.down("gesture","fall");}
+    else gesture.kind="look";
+  }
+  function move(id,x,y,now){
+    const p=fingers.get(id);if(!p||!gesture)return;
+    p.x=x;p.y=y;activity();
+    if(gesture.kind==="pair"&&fingers.size===2){
+      const delta=distance(...fingers.values())-gesture.initial;
+      if(Math.hypot(x-p.startX,y-p.startY)>12||Math.abs(delta)>12)gesture.moved=true;
+      if(!gesture.fired&&Math.abs(delta)>=swipePx){
+        gesture.fired=true;gesture.moved=true;input.down("pinch",delta<0?"stepForward":"stepBack");
+      }
+      return;
+    }
+    if(fingers.size!==1)return;
+    const dx=x-p.startX,dy=y-p.startY;
+    if(gesture.kind==="pending"&&Math.hypot(dx,dy)>=swipePx){
+      interrupt();
+      if(gesture.region&&Math.abs(dy)>Math.abs(dx)){
+        gesture.kind="action";input.down("gesture",dy<0?"jump":"sit");input.up("gesture");return;
+      }
+      gesture.kind="walk";
+    }else if(gesture.kind==="pending"&&Math.hypot(dx,dy)<8)update(now);
+    if(gesture.kind==="walk"){
+      const dir=Math.abs(dx)>Math.abs(dy)?dx<0?"left":"right":dy<0?"back":"front";
+      if(Math.hypot(dx,dy)<12){input.up("gesture");gesture.dir=null;}
+      else if(dir!==gesture.dir&&Math.hypot(dx,dy)>=swipePx){input.up("gesture");input.down("gesture",dir);gesture.dir=dir;}
+    }else if(gesture.kind==="look")aim({x,y});
+  }
+  function up(id,x,y,now,cancelled=false){
+    const p=fingers.get(id);if(!p)return;
+    // A release can include the final movement even when no move event arrived.
+    if(!cancelled&&gesture?.kind==="pending"&&Math.hypot(x-p.startX,y-p.startY)>=swipePx)move(id,x,y,now);
+    fingers.delete(id);
+    if(cancelled){release();gesture=fingers.size?{kind:"blocked"}:null;return;}
+    if(gesture?.kind==="pair"){
+      if(Math.hypot(x-p.startX,y-p.startY)>12)gesture.moved=true;
+      if(!fingers.size){
+        if(!gesture.moved&&!gesture.fired&&now-gesture.start<400)settings();
+        release();gesture=null;
+      }
+      return;
+    }
+    if(gesture?.kind==="pending"&&now-gesture.start<holdMs&&Math.hypot(x-p.startX,y-p.startY)<12&&p.region)tap(x,y);
+    release();gesture=fingers.size?{kind:"blocked"}:null;
+  }
+  function clear(){release();fingers.clear();gesture=null;}
+  return {down,move,up,update,clear,get active(){return fingers.size>0;}};
+}
+
+// Relative tilt (calibrated on first reading) and a deliberate two-pulse shake.
+// No gravity estimate is used as linear acceleration, avoiding false dances
+// while simply rotating or holding the phone.
+export function createStudioMotion(){
+  let base=null,firstPulse=-Infinity,lastPulse=-Infinity,locked=false;
+  const clamp=x=>Math.max(-1,Math.min(1,x));
+  const wrap=x=>((x+180)%360+360)%360-180;
+  function tilt(beta,gamma,angle=0){
+    if(!Number.isFinite(beta)||!Number.isFinite(gamma))return null;
+    if(!base||base.angle!==angle)base={beta,gamma,angle};
+    const a=angle*Math.PI/180,dx=wrap(gamma-base.gamma),dy=wrap(beta-base.beta);
+    const dead=x=>Math.abs(x)<3?0:clamp((x-Math.sign(x)*3)/25);
+    return {x:dead(dx*Math.cos(a)+dy*Math.sin(a)),y:dead(dy*Math.cos(a)-dx*Math.sin(a))};
+  }
+  function shake(acceleration,now){
+    const {x,y,z}=acceleration??{};
+    if(![x,y,z].every(Number.isFinite))return false;
+    if(Math.hypot(x,y,z)<5.5){if(now-lastPulse>750){locked=false;firstPulse=-Infinity;}return false;}
+    if(now-lastPulse<90)return false;
+    lastPulse=now;if(locked)return false;
+    if(now-firstPulse>500){firstPulse=now;return false;}
+    locked=true;return true;
+  }
+  function reset(){base=null;firstPulse=lastPulse=-Infinity;locked=false;}
+  return {tilt,shake,reset};
+}

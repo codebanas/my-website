@@ -450,3 +450,9 @@ Each entry records:
 - **Affected Files:** `rebuild/app/ar/ar-harness.js`, `ar-touch-input.mjs`, `ar-touch-controls.jsx`, `ar-desktop-preview.mjs`, `ar.module.css`, `ar-color-picker.jsx`, `ar-color-picker.module.css`, `page.js`, AR regression tests, `AGENTS.md`, `TASKS.md`.
 - **Commit Reference:** Base 3c03f41; responsive studio update.
 - **Summary:** Auto-launch the same fixed 3D environment on every device with shared themes, adaptive fur and animations; reserve camera/motion permissions and XR8 setup for a future explicitly enabled mode. Add captured touch walk/action buttons and front-only background head tracking, keep body taps and hardware input, fit portrait and landscape, wrap and scroll touch settings, and adapt the proven color picker without altering its neutral or chromatic color logic. Actual touch-device visual verification remains pending.
+
+## 2026-12-27 — Gesture-first touch studio
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `ar-harness.js`, `ar-touch-input.mjs`, `ar.module.css`, `ar-desktop-preview.mjs`, `tests/touch-studio.test.mjs`, collaboration docs.
+- **Commit Reference:** Base 9732c9b.
+- **Summary:** Replace touch movement pad and action buttons with classified one/two-finger gestures; reuse the smooth desktop action paths. Two-finger tap opens settings, pinch steps, swipe/hold walks, body swipe jumps/sits, hold/release falls/recovers, hold-drag looks. Keep existing body taps, flips, full appearance settings, dances, and desktop controls; add calibrated optional motion tilt/shake without camera permission. Physical-device testing remains pending.

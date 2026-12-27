@@ -274,3 +274,9 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] Touch walk/step/jump/sit/hold-fall, body taps, background head tracking; wrap/scroll all settings and resize the existing color picker without changing color mapping.
 - [x] Automated input equivalence, framing, existing rig regression and source checks.
 - [ ] Actual phone/tablet touch and visual review on Robert’s devices, including both appearances.
+
+### Gesture-first Vayn mobile studio (2026-12-27)
+- [x] ChatGPT — main (base 9732c9b): remove on-stage movement buttons; tap, swipe/hold walking, swipe body jump/sit, hold/release fall, hold-drag head, pinch wheel-equivalent steps, two-finger tap settings.
+- [x] Relative tilt and deliberate shake using browser motion sensors, optional permission only in settings when required. No camera; preserve original rig, appearance, desktop keyboard, and dormant XR8 branch.
+- [x] Automated gesture classification, double-contact arbitration, cancellation, motion debounce and full regression suite.
+- [ ] Actual Android/iOS multitouch, motion permission and visual acceptance.

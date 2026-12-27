@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import * as T from "three";
 import {createDesktopKeyboard} from "../ar-desktop-input.mjs";
-import {createTouchInput} from "../ar-touch-input.mjs";
+import {createTouchInput,createStudioGestures,createStudioMotion} from "../ar-touch-input.mjs";
 import {desktopPreviewFrame,fitDesktopPreviewCamera,createDesktopInteractionCamera} from "../ar-desktop-preview.mjs";
 const calls=[];
 const ctl={
@@ -32,13 +32,38 @@ for(const [w,h] of [[320,480],[320,568],[360,640],[390,844],[430,932],[768,1024]
  }
 }
 const harness=fs.readFileSync(new URL("../ar-harness.js",import.meta.url),"utf8");
-const controls=fs.readFileSync(new URL("../ar-touch-controls.jsx",import.meta.url),"utf8");
 const css=fs.readFileSync(new URL("../ar.module.css",import.meta.url),"utf8");
 assert.match(harness,/const CAMERA_AR_ENABLED = false/);
 assert.match(harness,/const desktop = !CAMERA_AR_ENABLED \|\| isDesktopPreviewViewport\(\)/);
 assert.match(harness,/if\(desktopSessionRef.current\)return;/);
 assert.match(harness,/touchAimRef.current\?\?desktopPointerAimRef.current/);
-assert.match(harness,/<ArTouchControls input=/);
-assert.match(controls,/onPointerCancel=\{release\} onLostPointerCapture=\{release\}/);
+assert.doesNotMatch(harness,/<ArTouchControls/);
+assert.match(harness,/onPointerCancel=\{handleDesktopPointerEnd\}/);
+assert.match(css,/data-touch-studio="true"\]\[data-hidden="true"\]/);
 assert.match(css,/max-height: 46dvh; overflow-y: auto/);
 console.log("PASS shared touch and keyboard actions, held recovery, multi-direction release, scroll equivalents, portrait/landscape framing, camera-free launch and touch-safe settings");
+
+const output=[];
+const gest=createStudioGestures({input:touch,tap:(x,y)=>output.push(["tap",x,y]),aim:p=>{if(p)output.push(["aim",p.x,p.y]);},settings:()=>output.push(["settings"])});
+for(const [x,y,dir] of [[50,0,"right"],[-50,0,"left"],[0,-50,"back"],[0,50,"front"]]){
+ gest.down(1,0,0,null,0);gest.move(1,x,y,55);assert.deepEqual(calls.splice(0),[["walk",dir]]);
+ gest.update(500);keyboard.update(.3);assert.deepEqual(calls,[]);gest.up(1,x,y,600);assert.deepEqual(calls.splice(0),[["walk",null]]);
+}
+gest.down(1,10,10,"arm_L",0);gest.up(1,10,10,50);assert.deepEqual(output.splice(0),[["tap",10,10]]);
+gest.down(1,0,0,"head",0);gest.move(1,0,-40,40);gest.up(1,0,-40,80);assert.deepEqual(calls.splice(0),[["space"]]);assert.deepEqual(output,[]);
+gest.down(1,0,0,"leg_L",0);gest.move(1,0,40,40);gest.up(1,0,40,80);assert.deepEqual(calls.splice(0),[["sit"]]);
+gest.down(1,0,0,"body",0);gest.update(290);keyboard.update(.26);assert.deepEqual(calls.splice(0),[["fall",true]]);gest.up(1,0,0,600);assert.deepEqual(calls.splice(0),[["fall",false]]);
+gest.down(1,0,0,null,0);gest.update(290);gest.move(1,50,20,310);gest.up(1,50,20,350);assert.deepEqual(output.splice(0),[["aim",50,20]]);assert.deepEqual(calls,[]);
+gest.down(1,0,0,null,0);gest.down(2,100,0,null,20);gest.move(2,65,0,60);gest.up(2,65,0,100);gest.up(1,0,0,110);assert.deepEqual(calls.splice(0),[["step",1]]);assert.deepEqual(output,[]);
+gest.down(1,0,0,null,0);gest.down(2,100,0,null,20);gest.move(2,135,0,60);gest.up(1,0,0,100);gest.up(2,135,0,110);assert.deepEqual(calls.splice(0),[["step",-1]]);
+gest.down(1,0,0,null,0);gest.down(2,100,0,null,25);gest.up(1,0,0,90);gest.up(2,100,0,110);assert.deepEqual(output.splice(0),[["settings"]]);
+gest.down(1,0,0,null,0);gest.move(1,50,0,30);gest.down(2,100,0,null,50);gest.up(2,100,0,100);gest.up(1,50,0,110);assert.deepEqual(calls.splice(0),[["walk","right"],["walk",null]]);assert.deepEqual(output,[]);
+gest.down(1,0,0,null,0);gest.move(1,-50,0,50);gest.up(1,-50,0,100,true);assert.deepEqual(calls.splice(0),[["walk","left"],["walk",null]]);assert.equal(gest.active,false);
+gest.down(1,0,0,"head",0);gest.update(290);keyboard.update(.26);gest.clear();assert.deepEqual(calls.splice(0),[["fall",true],["fall",false]]);assert.equal(gest.active,false);
+const motion=createStudioMotion();
+assert.deepEqual(motion.tilt(30,5),{x:0,y:0});assert.ok(motion.tilt(30,25).x>.5);
+assert.deepEqual(motion.tilt(30,25,90),{x:0,y:0});
+assert.equal(motion.shake({x:0,y:0,z:9},0),false);assert.equal(motion.shake({x:0,y:0,z:-9},130),true);assert.equal(motion.shake({x:0,y:0,z:9},270),false);
+assert.equal(motion.shake({x:0,y:0,z:0},1200),false);
+assert.equal(motion.shake({x:9,y:0,z:0},1400),false);assert.equal(motion.shake({x:-9,y:0,z:0},1540),true);
+console.log("PASS taps, swipes/holds, body jump/sit, held fall, hold-look, pinch steps, two-finger settings, cancellation, calibrated motion and shake debounce");
