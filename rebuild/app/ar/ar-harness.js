@@ -15,6 +15,7 @@ import { pickRobotRegion, desktopCursorState } from "./ar-pointer-target.mjs";
 import { createWalkPinch } from "./ar-walk-controller.mjs";
 import { createArAppearance, DEFAULT_APPEARANCE, robotAppearanceDefaults, normalizeRobotGradient } from "./ar-appearance.mjs";
 import { ArAppearancePanel } from "./ar-appearance-controls.jsx";
+import { ArColorPicker } from "./ar-color-picker.jsx";
 import { createMobileRobotLook } from "./ar-mobile-realism.mjs";
 import { createDesktopPreview, isDesktopPreviewViewport, DEFAULT_PREVIEW_ZOOM, DESKTOP_PREVIEW_QUERY } from "./ar-desktop-preview.mjs";
 
@@ -160,12 +161,14 @@ export default function ArHarness() {
   const [appearanceOpen, setAppearanceOpen] = useState(false);
   const [appearanceReady, setAppearanceReady] = useState(false);
   const [appearanceSettings, setAppearanceSettings] = useState({...DEFAULT_APPEARANCE});
-  function changeAppearance(value) {
+  function changeAppearance(value, { preview=false } = {}) {
     const next = normalizeRobotGradient(value, desktopPreview);
     try {
       appearanceRef.current?.set(next);
-      appearanceSettingsRef.current = next;
-      setAppearanceSettings(next);
+      if(!preview){
+        appearanceSettingsRef.current = next;
+        setAppearanceSettings(next);
+      }
     } catch (err) {
       // Fall back to original rubber if the fixed fur setup fails.
       console.warn("AR appearance unavailable", err);
@@ -1303,7 +1306,8 @@ export default function ArHarness() {
           </footer>
         )}
       </div>
-      <ArAppearancePanel open={mode === "slam" && appearanceOpen} value={appearanceSettings} onChange={changeAppearance} onClose={closeAppearance} />
+      {desktopPreview ? (mode === "slam" && appearanceOpen && <ArColorPicker value={appearanceSettings} onChange={changeAppearance} onPreview={value=>changeAppearance(value,{preview:true})} onClose={closeAppearance}/>) :
+        <ArAppearancePanel open={mode === "slam" && appearanceOpen} value={appearanceSettings} onChange={changeAppearance} onClose={closeAppearance} />}
     </main>
   );
 }

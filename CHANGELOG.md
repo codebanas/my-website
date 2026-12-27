@@ -386,3 +386,8 @@ Each entry records:
 - **Affected Files:** `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`, `rebuild/app/ar/ar.module.css`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar-desktop-input.mjs`, `rebuild/app/ar/ar-walk-controller.mjs`, `rebuild/app/ar/ar-personality-controller.mjs`, `rebuild/app/ar/tests/desktop-pointer-target.test.mjs`, `rebuild/app/ar/tests/desktop-scroll-transition.test.mjs`
 - **Commit Reference:** Based on 617aff74727d26925a11a5d5f5cdb1bb795c9f50.
 - **Summary:** Native white cursor position independent of JS/WebGL, centered 8px and 16px assets, stepped 160ms growth/shrink, no blending/blue or canvas outline; preserve HUD native cursor and focus. Sensitive wheel input threshold 4px vs 24px, immediate wheel gait and quicker settle, preserved pose blend, front/action guards and mobile gait. Low-end adaptive fur remains. Automated rig and source checks; actual browser/device acceptance pending.
+
+## 2026-12-27 — Desktop Vayn color picker from Figma
+- **Responsible AI:** ChatGPT
+- **Base commit:** bfee294ef7cbe0146fb97f831436990827c9ae4c
+- **Summary:** New desktop Appearance panel matching Figma node 6292:117 with current endpoint colors, exact swatches/icons, center 48px bottom, draft HSL lightness −15 to +15, live preview, save/cancel and swap. Preserve gradient geometry, appearance/quality and mobile panel. Uses site highlight and brand-blue tokens. Automated color/asset and existing AR regressions, visual browser acceptance pending.

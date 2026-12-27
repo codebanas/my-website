@@ -213,3 +213,8 @@ Robert requested this handoff. Latest deployed application baseline is **e31f3a0
 
 ### Verification and next steps
 All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed. Vercel production READY. Actual browser cursor appearance, white border removal, wheel feel, low-end GPU FPS/visual fur quality, and physical mobile AR still require device acceptance; do not claim device measurements. Test these before proposing further changes. Robert expects test-first, scoped commits and automatic push to Vercel after changes pass; preserve the live version if tests fail.
+
+### Vayn Figma color picker (CG, 2026-12-27)
+- [x] Desktop Appearance entry opens centered 48px-bottom Figma component; 11 matching swatches, 20px exact Figma icons, active-color pills, HSL lightness slider, live preview, commit/cancel, swap, existing tokens. Retain mobile panel and gradient renderer.
+- [x] Pure color math, asset/dimension, draft/commit, token and regression tests; JSX syntax.
+- [ ] Actual visual and interactive browser acceptance pending; production deploy authorized.
