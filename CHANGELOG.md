@@ -320,3 +320,9 @@ Each entry records:
 - Affected: ar-desktop-preview.mjs, tests/desktop-preview-orbit.test.mjs, AGENTS.md, TASKS.md, CHANGELOG.md. Base: e390c4dc7863aa1a60cc9d0e2be5ac1d47f39f56; recorded in this release commit.
 - Downward pointer drag raises the camera, upward drag lowers it. Same limits, yaw, fixed framing and robot reaction behavior. Studio floor/background read the site's computed --dark token at session start; floor is unlit and non-tone-mapped for exact color. PMREM, lighting, mobile and avatar materials untouched.
 - Node/Three.js orbit, token/material, framing and decoded robot fall/recovery tests passed. Browser smoke blocked by missing Chromium binary; actual rendered visual acceptance pending. Black contact shadows blend into the black floor.
+
+### 2026-12-27 — Desktop overhead fall recovery (CG, approved production update)
+- Affected: ar-personality-controller.mjs, ar-harness.js, tests/desktop-fall-recovery.test.mjs, AGENTS.md, TASKS.md, CHANGELOG.md. Base b3ff6682b3946e64dd77fd197108cd0f51da4bcb; recorded in this release commit.
+- Desktop-only camera-triggered falls now wait until Fall_Back finishes, hold lying for one second, then play the existing Get_Up regardless of camera yaw or height. Overhead falling is latched until the camera drops below 45° anchor-relative elevation; physical XR8 camera-return and manual recovery retain their original behavior.
+- Decoded robot tests passed for staying overhead, sideways recovery, repeat prevention, rearm, manual get-up and XR8 recovery. Existing orbit/viewport and JSX checks passed; real browser acceptance pending.
+- Robert established a standing preference to automatically publish requested tested website updates to Vercel. AGENTS.md now replaces per-change approval with test-first publishing; risky/out-of-scope changes remain gated.

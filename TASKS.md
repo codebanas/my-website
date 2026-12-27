@@ -3,6 +3,7 @@
 Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **ChatGPT**, **Gemini**, and **Antigravity**.
 
 ## Workflow Rules
+- As of 2026-12-27, Robert requests automatic Vercel production publishing after relevant checks pass for requested website changes. This supersedes any earlier per-release approval notes below.
 - Check this file before starting any task to avoid duplicate or conflicting work.
 - Use separate branches when working simultaneously.
 - Update task status and responsible AI when starting, pausing, or completing work.
@@ -126,4 +127,9 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ### Inverted vertical orbit and shared dark environment (CG, 2026-12-27)
 - [x] Isolated local update based on e390c4dc7863aa1a60cc9d0e2be5ac1d47f39f56; desktop only.
 - [x] Existing framing, inverted direction, token lookup, unlit floor and preserved lighting references, decoded model fall/recovery/turn tests passed.
-- [ ] Actual browser visual/drag acceptance needs testing (local Chromium executable unavailable). Pure black floor makes black contact shadows visually blend in. Mobile unchanged. User approved pushing to Vercel (2026-12-27); production verification pending. AG: pull latest main before further changes.
+- [ ] Actual browser visual/drag acceptance needs testing (local Chromium executable unavailable). Pure black floor makes black contact shadows visually blend in. Mobile unchanged. User approved pushing to Vercel (2026-12-27); production READY with codebanas.com alias. AG: pull latest main before further changes.
+
+### Desktop overhead fall recovery (CG, 2026-12-27)
+- [x] Isolated against b3ff6682b3946e64dd77fd197108cd0f51da4bcb; controller, desktop option and regression only.
+- [x] Decoded robot regression: automatic get-up while overhead or after orbiting sideways, repeat prevention, rearm on lowering, manual recovery, and unchanged physical AR camera-return recovery. Camera projection/token tests and JSX syntax passed.
+- [ ] Real browser acceptance pending; Robert authorized automatic Vercel publication for tested requested website changes. Production verification pending.

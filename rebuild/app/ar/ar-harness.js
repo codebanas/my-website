@@ -469,6 +469,7 @@ export default function ArHarness() {
                   anchor: botAnchor,
                   mixer,
                   clips: gltf.animations,
+                  desktopOrbitRecovery: desktop,
                   onState: ({ animation, state }) => {
                     setWalking(state === "walking");
                     if (state === "walking") facingIdxRef.current = 0;

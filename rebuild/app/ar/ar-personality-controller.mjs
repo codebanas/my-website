@@ -17,7 +17,7 @@ const REQUIRED = [...PERFORM,"Turn_Left_Step","Turn_Right_Step","Fall_Back","Get
  * directly above the unscaled GLTF scene at its origin (below AR placement pivot).
  * anchor is the stable AR placement group. Never rotate the placement anchor to turn.
  */
-export function createPersonalityController({model,heading,anchor,mixer=new AnimationMixer(model),clips,onState=()=>{},manualHead=null,random=Math.random}) {
+export function createPersonalityController({model,heading,anchor,mixer=new AnimationMixer(model),clips,onState=()=>{},manualHead=null,random=Math.random,desktopOrbitRecovery=false}) {
   if(!model||!heading||!anchor||model.parent!==heading)throw new Error("Personality: expected model under dedicated heading group.");
   const map=new Map(clips.map(c=>[c.name,c]));
   for(const n of REQUIRED)if(!map.has(n))throw new Error("Personality missing clip "+n);
@@ -36,6 +36,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
   let initialDistance=0,placed=false,state="unplaced",active=null,activeName=null,completed=false;
   let initialHeading=0,targetHeading=0,turnDelta=0,manualUntil=0,pending=null;
   let clock=0,overheadDwell=0,turnDwell=0,recoverDwell=0,turnSign=0;
+  let desktopOverheadArmed=true,desktopOverheadFall=false;
   let yaw=0,pitch=0,eyeX=0,eyeY=0,blinkStart=-100,nextBlink=2+random()*2,lookAt=0,idleX=0,idleY=0,applied=false;
   const emit=()=>onState({state,animation:activeName,placed});
   function setState(s){state=s;emit();}
@@ -81,8 +82,8 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     if(name==="Stand_Up"&&state!=="seated")return false;
     if(state==="walking"){walkPending=name;walk.stop();return true;}
     manualUntil=clock+3;
-    if(name==="Fall_Back"){overheadDwell=turnDwell=0;return start("Fall_Back","falling");}
-    if(name==="Get_Up"){recoverDwell=0;return start("Get_Up","recovering");}
+    if(name==="Fall_Back"){desktopOverheadFall=false;if(desktopOrbitRecovery)desktopOverheadArmed=false;overheadDwell=turnDwell=recoverDwell=0;return start("Fall_Back","falling");}
+    if(name==="Get_Up"){desktopOverheadFall=false;recoverDwell=0;return start("Get_Up","recovering");}
     if(["falling","lying","recovering","standingUp","turning"].includes(state)){pending=name;return true;}
     if(state==="seated"){pending=(name==="Sit"||name==="Stand_Up")?null:name;start("Stand_Up","standingUp");return true;}
     if(isTurn){beginTurn(initialHeading+TURN[name]);return true;}
@@ -119,6 +120,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
   function reset(){
     walk.reset();walkPending=null;walkBlocked=false;stopAction();resetEyes();heading.rotation.y=0;
     placed=false;pending=null;clock=0;manualUntil=0;overheadDwell=turnDwell=recoverDwell=0;
+    desktopOverheadArmed=true;desktopOverheadFall=false;
     yaw=pitch=eyeX=eyeY=idleX=idleY=0;nextBlink=2+random()*2;blinkStart=-100;lookAt=0;
     setState("unplaced");
   }
@@ -128,7 +130,15 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     dir.copy(camPos).sub(headPos).applyQuaternion(headingQ);
     const az=Math.atan2(dir.x,dir.z),el=Math.atan2(dir.y,Math.hypot(dir.x,dir.z));
     ray.copy(camPos).sub(anchorPos);const dist=ray.length();if(dist>1e-5)ray.multiplyScalar(1/dist);
+    // Desktop orbit is a view control, not physical movement. Use the stable
+    // anchor-to-camera elevation to rearm, so a lying head cannot rearm itself.
+    if(desktopOrbitRecovery&&Math.atan2(ray.y,Math.hypot(ray.x,ray.z))<rad(45))desktopOverheadArmed=true;
     if(state==="lying"){
+      if(desktopOverheadFall){
+        recoverDwell+=dt;
+        if(recoverDwell>=1){desktopOverheadFall=false;recoverDwell=0;start("Get_Up","recovering");}
+        return;
+      }
       const home=ray.dot(initialRay)>Math.cos(rad(24))&&dist>initialDistance*.52&&dist<initialDistance*1.9;
       recoverDwell=home?recoverDwell+dt:0;
       if(recoverDwell>.45){recoverDwell=0;start("Get_Up","recovering");}
@@ -136,8 +146,13 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     }
     if(poke.active||state!=="idle"||clock<manualUntil||manualHead?.isSelected?.()){overheadDwell=turnDwell=0;return;}
     const overhead=el>rad(65)&&dir.y>0;
-    overheadDwell=overhead?overheadDwell+dt:el<rad(56)?0:Math.max(0,overheadDwell-dt);
-    if(overheadDwell>.45){overheadDwell=turnDwell=0;start("Fall_Back","falling");return;}
+    if(desktopOrbitRecovery&&!desktopOverheadArmed){overheadDwell=0;}
+    else overheadDwell=overhead?overheadDwell+dt:el<rad(56)?0:Math.max(0,overheadDwell-dt);
+    if(overheadDwell>.45){
+      overheadDwell=turnDwell=recoverDwell=0;
+      if(desktopOrbitRecovery){desktopOverheadArmed=false;desktopOverheadFall=true;}
+      start("Fall_Back","falling");return;
+    }
     if(overhead){turnDwell=0;return;}
     const sign=Math.sign(az);
     if(Math.abs(az)>rad(58)){
