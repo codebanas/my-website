@@ -234,3 +234,8 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] Test generated tracks, matching loop endpoints, distinct poses, stationary placement and decoded-rig action continuity.
 - [ ] Visual acceptance of the actual dances on desktop/mobile.
 - [x] Fix neutral slider state across live theme changes: semantic neutral draft, opposite thumb and endpoint, live preview, committed colors unchanged until Save.
+
+### Dance selection refinement (2026-12-27)
+- [x] Keep Original, Shuffle, Bounce; remove Groove, Disco, Robot Pop; add five original footwork choices. Random 35° side per dance start, smooth entry and return, stationary placement.
+- [x] Actual decoded rig tests for both side choices, loop seams, transitions, distinct moves, ground contact and keyboard action takeover.
+- [ ] Visual approval on the live device.

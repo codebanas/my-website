@@ -409,3 +409,8 @@ Each entry records:
 
 ### Neutral picker live theme follow-up
 - The first swatch now resolves the current physical neutral token even during an active edit. Changing appearance updates its track, thumb and preview immediately, with no stale neutral shade or gradient commit. Chromatic editing stays independent.
+
+## 2026-12-27 — Alternate dance choices and randomized 35° facing
+- **Responsible AI:** ChatGPT
+- **Base commit:** 77931c1a1cfebbe23e82b9c44be65f3f3f18d686
+- **Summary:** Keep Original, Shuffle, Bounce; remove Groove, Disco, Robot Pop. Add Side Step, Kick Step, Heel Tap, Double Hop, Diagonal Step with separate authored full-body footwork. Randomly choose a ±35° root yaw at each dance entry, keep it throughout the loop, smoothly restore the prior facing on exit, retain the stable placement anchor and actual camera. Offline keyframes use cached sole geometry/analytic leg targets, no runtime per-frame IK. Existing full animation, appearance, mobile AR and adaptive-fur regressions passed. Visual acceptance pending.

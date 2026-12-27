@@ -5,7 +5,7 @@ import { createWalkController } from "./ar-walk-controller.mjs";
 import { createLimbPokeLayer } from "./ar-limb-poke.mjs";
 import {createIdleGestureClips,IDLE_CHOICES,IDLE_LIMBS,IDLE_INITIAL_DELAY,IDLE_REPEAT_DELAY} from "./ar-idle-gestures.mjs";
 
-import {createDanceClips,isDanceClip,DANCE_OPTIONS} from "./ar-dances.mjs";
+import {createDanceClips,createAngledDanceClip,isDanceClip,DANCE_OPTIONS} from "./ar-dances.mjs";
 
 const rad = MathUtils.degToRad;
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -22,18 +22,19 @@ const REQUIRED = [...BAKED_PERFORM,"Turn_Left_Step","Turn_Right_Step","Fall_Back
  * directly above the unscaled GLTF scene at its origin (below AR placement pivot).
  * anchor is the stable AR placement group. Never rotate the placement anchor to turn.
  */
-export function createPersonalityController({model,heading,anchor,mixer=new AnimationMixer(model),clips,onState=()=>{},manualHead=null,random=Math.random,desktopOrbitRecovery=false,idlePersonality=false,idleRandom=Math.random}) {
+export function createPersonalityController({model,heading,anchor,mixer=new AnimationMixer(model),clips,onState=()=>{},manualHead=null,random=Math.random,desktopOrbitRecovery=false,idlePersonality=false,idleRandom=Math.random,danceRandom=random}) {
   if(!model||!heading||!anchor||model.parent!==heading)throw new Error("Personality: expected model under dedicated heading group.");
   const map=new Map(clips.map(c=>[c.name,c]));
   for(const n of REQUIRED)if(!map.has(n))throw new Error("Personality missing clip "+n);
   for(const clip of createDanceClips(model,map.get("Dance")))map.set(clip.name,clip);
+  const angledDances=new Map(DANCE_OPTIONS.map(({name})=>[name,[createAngledDanceClip(map.get(name),-1),createAngledDanceClip(map.get(name),1)]]));
   if(idlePersonality)for(const clip of createIdleGestureClips(model,map.get("Idle_Soft")))map.set(clip.name,clip);
   let head=null,left=null,right=null;
   model.traverse(o=>{if(o.isBone&&o.name==="Head"&&o.parent?.name==="Neck")head=o;if(o.isMesh&&o.name==="Eye_L")left=o;if(o.isMesh&&o.name==="Eye_R")right=o;});
   if(!head||!left||!right||left.parent!==head||right.parent!==head)throw new Error("Personality: incompatible CG head/eye rig.");
   const poke=createLimbPokeLayer({model,heading,anchor});
   const walk=createWalkController({model,heading,anchor});
-  let walkPending=null,walkBlocked=false;
+  let walkPending=null,walkBlocked=false,danceWalkBlend=false;
   let keyboardFacing=false,keyboardWalkTarget=null,keyboardMoveHeld=false,keyboardWalking=false,keyboardFallHeld=false,keyboardFallActive=false;
   let pointerAim=null,scrollWalking=false,pointerSuspended=false,homeWalking=false;
   const homePosition=new Vector3(),homeSample=new Vector3();let homeHeading=0;
@@ -52,7 +53,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
   const idleCameraPosition=new Vector3(),idleCameraQ=new Quaternion(),sampleCameraPosition=new Vector3(),sampleCameraQ=new Quaternion();
   let yaw=0,pitch=0,eyeX=0,eyeY=0,blinkStart=-100,nextBlink=2+random()*2,lookAt=0,idleX=0,idleY=0,applied=false;
   const emit=()=>onState({state,animation:activeName,placed});
-  function setState(s){if(s!==state&&(s==="walking"||state==="walking"))transition.mark(s==="walking"&&keyboardWalking ? (scrollWalking?.10:.075) : undefined);state=s;emit();}
+  function setState(s){if(s!==state&&(s==="walking"||state==="walking")){transition.mark(s==="walking"&&danceWalkBlend ? .24 : s==="walking"&&keyboardWalking ? (scrollWalking ? .10 : .075) : undefined);danceWalkBlend=false;}state=s;emit();}
   function restoreHead(){
     if(applied&&1-Math.abs(head.quaternion.dot(written))<1e-10)head.quaternion.copy(base);
     applied=false;
@@ -61,8 +62,9 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
   function stopAction(){transition.restore();poke.cancel();restoreHead();manualHead?.beforeMixer?.();mixer.stopAllAction();active=null;activeName=null;completed=false;}
   function start(name,next){
     if(name!=="Sit")standAfterSit=false;
-    transition.mark();stopAction();
-    const action=mixer.clipAction(map.get(name));action.reset();
+    transition.mark((isDanceClip(name)||isDanceClip(activeName)) ? .40 : undefined);stopAction();
+    const clip=isDanceClip(name)?angledDances.get(name)[danceRandom()<.5?0:1]:map.get(name);
+    const action=mixer.clipAction(clip);action.reset();
     const loops=isDanceClip(name)||name==="Idle_Soft";
     action.setLoop(loops?LoopRepeat:LoopOnce,loops?Infinity:1);
     action.clampWhenFinished=!loops;
@@ -111,7 +113,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     if(keyboardWalking&&!scrollWalking&&walk.setKeyboardDirection(initialHeading+TURN[name]))return true;
     keyboardWalkTarget=name;
     if(state==="seated")request("Stand_Up");
-    else if(state==="performing"&&isDanceClip(activeName))startIdle();
+    else if(state==="performing"&&isDanceClip(activeName)){danceWalkBlend=true;startIdle();}
     updateKeyboard();return true;
   }
   function keyboardSit(){
@@ -256,7 +258,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     startIdle();
   }
   function reset(){
-    transition.reset();walk.reset();walkPending=null;walkBlocked=false;keyboardFacing=false;keyboardWalkTarget=null;keyboardMoveHeld=false;keyboardWalking=false;keyboardFallHeld=false;keyboardFallActive=false;pointerAim=null;scrollWalking=false;pointerSuspended=false;homeWalking=false;stopAction();resetEyes();heading.rotation.y=0;
+    transition.reset();walk.reset();walkPending=null;walkBlocked=false;danceWalkBlend=false;keyboardFacing=false;keyboardWalkTarget=null;keyboardMoveHeld=false;keyboardWalking=false;keyboardFallHeld=false;keyboardFallActive=false;pointerAim=null;scrollWalking=false;pointerSuspended=false;homeWalking=false;stopAction();resetEyes();heading.rotation.y=0;
     placed=false;pending=null;standAfterSit=false;clock=0;manualUntil=0;overheadDwell=turnDwell=recoverDwell=0;
     desktopOverheadArmed=true;desktopOverheadFall=false;
     idleQuiet=0;idleCycle=false;idleRoutine=null;lastIdle=null;

@@ -14,7 +14,9 @@ model.position.sub(box.getCenter(new T.Vector3()));model.position.y+=size.y/2;an
 const bones=[];model.traverse(o=>{if(o.isBone)bones.push(o);});
 const snapshots=()=>bones.map(b=>({p:b.position.clone(),q:b.quaternion.clone()}));
 const before=snapshots(),source=g.animations.find(c=>c.name==="Dance"),clips=createDanceClips(model,source);
-assert.equal(clips.length,5);assert.deepEqual(clips.map(c=>c.name),DANCE_OPTIONS.slice(1).map(d=>d.name));
+assert.equal(clips.length,7);
+assert.deepEqual(DANCE_OPTIONS.slice(0,3).map(d=>d.name),["Dance","Dance_Shuffle","Dance_Bounce"]);
+for(const removed of ["Dance_Groove","Dance_Disco","Dance_RobotPop"])assert.ok(!isDanceClip(removed));assert.deepEqual(clips.map(c=>c.name),DANCE_OPTIONS.slice(1).map(d=>d.name));
 assert.ok(clips.every(c=>isDanceClip(c.name)&&c.validate()));
 for(const [i,b] of bones.entries()){assert.ok(b.position.distanceTo(before[i].p)<1e-8);assert.ok(b.quaternion.angleTo(before[i].q)<.001);}
 function sample(clip,t){return clip.tracks.filter(x=>x.name.endsWith(".quaternion")).map(track=>new T.Quaternion().fromArray(track.createInterpolant().evaluate(t)));}
@@ -28,19 +30,52 @@ for(let a=0;a<clips.length;a++)for(let b=a+1;b<clips.length;b++){
   let max=0;for(let f=0;f<1;f+=.05){const x=sample(clips[a],f*clips[a].duration),y=sample(clips[b],f*clips[b].duration);max=Math.max(max,...x.map((q,i)=>q.angleTo(y[i])));}
   assert.ok(max>.3,"distinct dance pose");
 }
-const camera=createDesktopInteractionCamera(),ctl=createPersonalityController({model,heading,anchor,clips:g.animations,desktopOrbitRecovery:true,idlePersonality:true,random:()=>.3});
+// Check the actual skinned foot vertices against the decoded rig's neutral floor.
+const skin=model.getObjectByName("Body_Suit"),attrs=skin.geometry.attributes,mix=new T.AnimationMixer(model),v=new T.Vector3();
+mix.clipAction(source).play();mix.setTime(0);model.updateWorldMatrix(true,true);
+const feet={};
+for(const side of ["L","R"]){
+  const lower=skin.skeleton.bones.find(b=>b.name==="LowerLeg_"+side),idx=skin.skeleton.bones.indexOf(lower),rows=[];
+  for(let i=0;i<attrs.position.count;i++){
+    let w=0;for(let j=0;j<4;j++)if(attrs.skinIndex.getComponent(i,j)===idx)w+=attrs.skinWeight.getComponent(i,j);
+    if(w<.98)continue;
+    skin.getVertexPosition(i,v).applyMatrix4(skin.matrixWorld);rows.push([i,v.y]);
+  }
+  rows.sort((a,b)=>a[1]-b[1]);feet[side]={floor:rows[0][1],ids:rows.filter(x=>x[1]<rows[0][1]+.105*anchor.scale.x).map(x=>x[0])};
+}
+for(const clip of clips.slice(2)){
+  mix.stopAllAction();mix.clipAction(clip).reset().play();let worst=0,air=0,lift=0;
+  for(let t=0;t<clip.duration;t+=.065){
+    mix.setTime(t);model.updateWorldMatrix(true,true);
+    const heights=Object.values(feet).map(f=>{
+      let low=Infinity;for(const idx of f.ids){skin.getVertexPosition(idx,v).applyMatrix4(skin.matrixWorld);low=Math.min(low,v.y);}
+      return (low-f.floor)/anchor.scale.x;
+    });
+    worst=Math.min(worst,...heights);air=Math.max(air,Math.min(...heights));lift=Math.max(lift,...heights);
+  }
+  assert.ok(worst>-.035,clip.name+" bounded sole penetration");
+  assert.ok(lift>.025,clip.name+" visible foot lift");
+  assert.ok(clip.name==="Dance_DoubleHop"?air>.05:air<.015,clip.name+" intended ground contact");
+}
+mix.stopAllAction();mix.uncacheRoot(model);model.updateWorldMatrix(true,true);
+let nextSide=0;
+const camera=createDesktopInteractionCamera(),ctl=createPersonalityController({model,heading,anchor,clips:g.animations,desktopOrbitRecovery:true,idlePersonality:true,random:()=>.3,danceRandom:()=>nextSide++%2===0?.1:.9});
 ctl.placedAt(camera);
 const update=n=>{for(let i=0;i<n;i++){ctl.update(1/60,camera);scene.updateMatrixWorld(true);}};
 update(30);const initialAnchor=anchor.position.clone();
-for(const {name} of DANCE_OPTIONS){
+for(const [i,{name}] of DANCE_OPTIONS.entries()){
   const out=snapshots();assert.ok(ctl.request(name));update(1);assert.equal(ctl.activeName,name);
   for(const [i,b] of bones.entries()){assert.ok(b.position.distanceTo(out[i].p)<.002,name+" position continuity");assert.ok(b.quaternion.angleTo(out[i].q)<.025,name+" rotation continuity");}
+  update(45);
+  const yaw=new T.Euler().setFromQuaternion(model.getObjectByName("Root").quaternion,"YXZ").y;
+  assert.ok(Math.abs(yaw-(i%2===0?-1:1)*35*Math.PI/180)<.01,name+" random 35-degree side");
   update(380);assert.equal(ctl.activeName,name,"dance loops");assert.equal(ctl.state,"performing");assert.ok(anchor.position.distanceTo(initialAnchor)<1e-7,"dance never moves placement anchor");
 }
-ctl.request("Dance_Bounce");update(30);assert.equal(ctl.state,"idle","repeat selected dance stops");
-ctl.request("Dance_RobotPop");update(30);ctl.keyboardMove("right");update(30);assert.equal(ctl.state,"walking");ctl.keyboardMove(null);update(180);assert.equal(ctl.state,"idle");
-ctl.request("Dance_Disco");update(30);ctl.keyboardSit();update(180);assert.equal(ctl.state,"seated");ctl.keyboardSpace();update(180);assert.equal(ctl.state,"idle");ctl.dispose();
+ctl.request("Dance_Diagonal");update(35);assert.equal(ctl.state,"idle","repeat selected dance stops");
+assert.ok(Math.abs(new T.Euler().setFromQuaternion(model.getObjectByName("Root").quaternion,"YXZ").y)<.01,"dance exit restores original facing");
+ctl.request("Dance_KickStep");update(30);ctl.keyboardMove("right");update(30);assert.equal(ctl.state,"walking");ctl.keyboardMove(null);update(180);assert.equal(ctl.state,"idle");
+ctl.request("Dance_HeelTap");update(30);ctl.keyboardSit();update(180);assert.equal(ctl.state,"seated");ctl.keyboardSpace();update(180);assert.equal(ctl.state,"idle");ctl.dispose();
 const harness=fs.readFileSync(new URL("../ar-harness.js",import.meta.url),"utf8");
 assert.match(harness,/aria-label="Dances"/);assert.match(harness,/DANCE_OPTIONS.map/);
 assert.match(harness,/isDanceClip\(personalityRef.current\?\.activeName\)/);
-console.log("PASS five distinct original looping dances, seamless seams and cross-dance entry, stationary anchor, toggle, walk/sit interruption, and shared HUD");
+console.log("PASS kept dances and five fresh footwork dances, random 35-degree side, seamless seams and cross-dance entry, stationary anchor, toggle, walk/sit interruption, and shared HUD");
