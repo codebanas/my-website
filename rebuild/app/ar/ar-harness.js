@@ -8,7 +8,8 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import styles from "./ar.module.css";
 import { ArHeadControls, useArHeadControls } from "./ar-head-controls";
 import { createPersonalityController } from "./ar-personality-controller.mjs";
-import { classifyRobotHit, createTapBurst } from "./ar-limb-poke.mjs";
+import { createTapBurst } from "./ar-limb-poke.mjs";
+import { pickRobotRegion, desktopCursorStyle } from "./ar-pointer-target.mjs";
 import { createWalkPinch } from "./ar-walk-controller.mjs";
 import { createArAppearance, DEFAULT_APPEARANCE, robotAppearanceDefaults, normalizeRobotGradient } from "./ar-appearance.mjs";
 import { ArAppearancePanel } from "./ar-appearance-controls.jsx";
@@ -103,6 +104,8 @@ export default function ArHarness() {
   const tapBurstRef = useRef(null);
   const suppressClickUntilRef = useRef(0);
   const desktopDragRef = useRef(null);
+  const desktopHoverRef = useRef(null);
+  const desktopHoverSampleRef = useRef(-Infinity);
   const pinchRef = useRef(null);
   if (!pinchRef.current) pinchRef.current = createWalkPinch();
   const eyeMeshesRef = useRef({ left: null, right: null });
@@ -281,6 +284,8 @@ export default function ArHarness() {
 
   function stopDesktopPreview() {
     desktopDragRef.current=null;
+    desktopHoverRef.current=null;
+    if(canvasRef.current)canvasRef.current.style.cursor="";
     desktopSessionIdRef.current++;
     tapBurstRef.current?.cancel();pinchRef.current.cancel();
     appearanceRef.current?.dispose();appearanceRef.current=null;
@@ -296,6 +301,9 @@ export default function ArHarness() {
   async function startAr() {
     setErrorMsg("");
     desktopDragRef.current=null;
+    desktopHoverRef.current=null;
+    desktopHoverSampleRef.current=-Infinity;
+    if(canvasRef.current)canvasRef.current.style.cursor="";
     setMode("starting");
     const desktop = isDesktopPreviewViewport();
     setDesktopPreview(desktop);
@@ -713,6 +721,7 @@ export default function ArHarness() {
             }
           }
           appearanceRef.current?.update(dt, { placed: placedRef.current });
+          if(desktop)refreshDesktopCursor(now);
 
           if (!desktop && !placedRef.current) {
             ctx.raycaster.setFromCamera(centerNdc, ctx.camera);
@@ -767,6 +776,46 @@ export default function ArHarness() {
     }
   }
 
+  function getRobotRegionAt(canvas,x,y) {
+    const ctx=xrContextRef.current;
+    if(!ctx)return null;
+    return pickRobotRegion({
+      model:robotModelRef.current,anchor:botRootRef.current,
+      raycaster:ctx.raycaster,camera:ctx.camera,rect:canvas.getBoundingClientRect(),x,y,
+    });
+  }
+
+  function refreshDesktopCursor(now,force=false) {
+    const canvas=canvasRef.current;
+    if(!canvas)return;
+    const ready=!!desktopSessionRef.current&&placedRef.current;
+    const dragging=!!desktopDragRef.current?.dragging;
+    const hover=desktopHoverRef.current;
+    let region=null;
+    if(ready&&!dragging&&hover){
+      // Raycasts include animated skin; cap hover sampling to ~12Hz and
+      // refresh even for a stationary pointer as Vayn moves beneath it.
+      if(!force&&now-desktopHoverSampleRef.current<80)return;
+      desktopHoverSampleRef.current=now;
+      if(document.elementFromPoint(hover.x,hover.y)===canvas){
+        region=getRobotRegionAt(canvas,hover.x,hover.y);
+      }
+    }
+    const cursor=desktopCursorStyle({ready,dragging,region});
+    if(canvas.style.cursor!==cursor)canvas.style.cursor=cursor;
+  }
+
+  function handleDesktopPointerEnter(event) {
+    if(!desktopSessionRef.current||event.pointerType==="touch")return;
+    desktopHoverRef.current={x:event.clientX,y:event.clientY};
+    refreshDesktopCursor(performance.now(),true);
+  }
+
+  function handleDesktopPointerLeave() {
+    desktopHoverRef.current=null;
+    refreshDesktopCursor(performance.now(),true);
+  }
+
   function handleDesktopPointerDown(event) {
     if (!desktopSessionRef.current || !placedRef.current || event.pointerType === "touch" || event.button !== 0 || !event.isPrimary) return;
     desktopDragRef.current = {id:event.pointerId, x:event.clientX, y:event.clientY, dragging:false};
@@ -776,12 +825,18 @@ export default function ArHarness() {
   function handleDesktopPointerMove(event) {
     const drag = desktopDragRef.current;
     const studio = desktopSessionRef.current;
-    if (!studio || !drag || drag.id !== event.pointerId) return;
+    if(!studio||event.pointerType==="touch")return;
+    desktopHoverRef.current={x:event.clientX,y:event.clientY};
+    if (!drag || drag.id !== event.pointerId) {
+      refreshDesktopCursor(performance.now());
+      return;
+    }
     const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
     if (!drag.dragging && Math.hypot(dx,dy)<5) return;
     if (!drag.dragging) {
       drag.dragging=true;
       tapBurstRef.current?.cancel();
+      refreshDesktopCursor(performance.now(),true);
     }
     drag.x=event.clientX;drag.y=event.clientY;
     studio.orbit(dx,dy);
@@ -793,7 +848,10 @@ export default function ArHarness() {
     if (!drag || drag.id!==event.pointerId) return;
     desktopDragRef.current=null;
     if (drag.dragging) suppressClickUntilRef.current=performance.now()+450;
+    if(event.type==="pointerup")desktopHoverRef.current={x:event.clientX,y:event.clientY};
+    else desktopHoverRef.current=null;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+    refreshDesktopCursor(performance.now(),true);
   }
 
   function handleCanvasClick(event) {
@@ -808,22 +866,8 @@ export default function ArHarness() {
     // - Double-tap body -> Front Flip, triple-tap body -> Back Flip
     if (placedRef.current) {
       if (personalityRef.current) {
-        bot.updateMatrixWorld(true);
-        const rect = event.currentTarget.getBoundingClientRect();
-        const ndc = new THREE.Vector2(
-          ((event.clientX - rect.left) / rect.width) * 2 - 1,
-          -((event.clientY - rect.top) / rect.height) * 2 + 1,
-        );
-        ctx.raycaster.setFromCamera(ndc, ctx.camera);
-
-        // Nearest visible, posed surface hit; use the triangle's skin weights
-        // rather than guessing from screen halves or unposed joint centers.
-        const model = robotModelRef.current;
-        if (!model || knockedOutRef.current) return;
-        model.traverse(o => { if (o.isSkinnedMesh) { o.boundingSphere = null; o.boundingBox = null; } });
-        const hits = ctx.raycaster.intersectObject(model, true);
-        let region = null;
-        for (const hit of hits) { region = classifyRobotHit(hit); if (region) break; }
+        if (!robotModelRef.current || knockedOutRef.current) return;
+        const region=getRobotRegionAt(event.currentTarget,event.clientX,event.clientY);
         if (!region) return;
         if (region === "head") {
           tapBurstRef.current?.cancel();
@@ -1011,6 +1055,8 @@ export default function ArHarness() {
         onClick={handleCanvasClick}
         onPointerDown={handleDesktopPointerDown}
         onPointerMove={handleDesktopPointerMove}
+        onPointerEnter={handleDesktopPointerEnter}
+        onPointerLeave={handleDesktopPointerLeave}
         onPointerUp={handleDesktopPointerEnd}
         onPointerCancel={handleDesktopPointerEnd}
         onLostPointerCapture={handleDesktopPointerEnd}

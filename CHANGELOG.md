@@ -326,3 +326,8 @@ Each entry records:
 - Desktop-only camera-triggered falls now wait until Fall_Back finishes, hold lying for one second, then play the existing Get_Up regardless of camera yaw or height. Overhead falling is latched until the camera drops below 45° anchor-relative elevation; physical XR8 camera-return and manual recovery retain their original behavior.
 - Decoded robot tests passed for staying overhead, sideways recovery, repeat prevention, rearm, manual get-up and XR8 recovery. Existing orbit/viewport and JSX checks passed; real browser acceptance pending.
 - Robert established a standing preference to automatically publish requested tested website updates to Vercel. AGENTS.md now replaces per-change approval with test-first publishing; risky/out-of-scope changes remain gated.
+
+### 2026-12-27 — Desktop Vayn hover cursor (CG)
+- Affected: ar-harness.js, ar-pointer-target.mjs, tests/desktop-pointer-target.test.mjs, AGENTS.md, TASKS.md, CHANGELOG.md. Base 6fddf59ccb26157b74a2b7a87fa9d604ff85b679; recorded in release commit.
+- Desktop hand pointer on clickable posed surface, grab outside, grabbing throughout camera drag. Shared exact triangle hit test for hover/click; throttle animated hover raycasts to 80ms, never raycast during drag or for touch. No changes to camera movement, reactions, visual appearance, or mobile controls.
+- Cursor/mesh/decoded robot and previous orbit/recovery regression checks and JSX parse passed; live mouse interaction pending.

@@ -132,4 +132,9 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ### Desktop overhead fall recovery (CG, 2026-12-27)
 - [x] Isolated against b3ff6682b3946e64dd77fd197108cd0f51da4bcb; controller, desktop option and regression only.
 - [x] Decoded robot regression: automatic get-up while overhead or after orbiting sideways, repeat prevention, rearm on lowering, manual recovery, and unchanged physical AR camera-return recovery. Camera projection/token tests and JSX syntax passed.
-- [ ] Real browser acceptance pending; Robert authorized automatic Vercel publication for tested requested website changes. Production verification pending.
+- [ ] Real browser acceptance pending; Robert authorized automatic Vercel publication for tested requested website changes. Vercel production READY with codebanas.com alias.
+
+### Desktop Vayn hover cursor (CG, 2026-12-27)
+- [x] Isolated against 6fddf59ccb26157b74a2b7a87fa9d604ff85b679; desktop cursor and shared click hit testing only.
+- [x] Cursor state, canvas offset and bounds, visibility, moved mesh, decoded GLB front/side/back/falling hit tests, existing orbit/framing/recovery tests and JSX parse passed.
+- [ ] Actual live browser mouse interactions and mobile regression need testing; automatic production publication authorized, deployment pending.

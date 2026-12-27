@@ -86,3 +86,5 @@ Scope: this repository (`codebanas/my-website`) is the Next.js website; keep the
 - Match the desktop AR studio floor and backdrop to the inherited main-site `--dark` token (currently #000000). Use an unlit, non-tone-mapped visible floor so lighting cannot make it gray; preserve the RoomEnvironment reflection probe and robot illumination.
 
 - Desktop overhead-triggered falls automatically recover after the fall clip completes and one second in the lying pose, regardless of azimuth/elevation. No repeat fall until camera elevation from the anchor drops below 45°. Preserve manual tap knockdown recovery and original mobile camera-return recovery.
+
+- Desktop AR cursor: use the existing clickable posed-mesh hit test for a hand pointer on Vayn, grab on the surrounding canvas, and grabbing during camera drag. Refresh while the model moves, and leave touch/HUD controls unchanged.
