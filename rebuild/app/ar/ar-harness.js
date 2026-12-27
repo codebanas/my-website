@@ -735,7 +735,7 @@ export default function ArHarness() {
         customModule.onStart();
         setMode("slam");
         setStatus("Loading robot preview…");
-        studio.start(customModule.onUpdate, customModule.onException, () => personalityRef.current?.activeName);
+        studio.start(customModule.onUpdate, customModule.onException);
         return;
       }
 

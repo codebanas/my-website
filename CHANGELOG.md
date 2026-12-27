@@ -305,3 +305,8 @@ Each entry records:
 - Desktop uses viewport-only centered orthographic framing, with render-camera retreat along the optical axis to avoid virtual-floor clipping. Separate virtual interaction camera preserves the prior reaction/walking distance; mobile XR8 uses the original camera. HUD and appearance panels overlay the whole viewport.
 - Fixed Shaggy Fur at requested values, High desktop / Balanced mobile, linear #A84032 to #F3A66C default. Gradient-only public controls; randomize colors, swap, reset gradient. No changes to model, clips, controller modules or lighting.
 - Projection/corner rays, default and random color checks, JSX syntax and real decoded asset shell/morph checks passed. Live visual and physical device checks pending. User approved GitHub/Vercel publishing. AG should synchronize main before further edits.
+
+<!-- CG-AR-FIXED-CAMERA-2026-12-27 -->
+### 2026-12-27 — Fixed desktop aerial-safe framing (CG)
+- Adopted the old settled aerial camera target (68% of previous framing) as permanent desktop 100% view; remove animation-driven camera zoom. Keep full-screen background, original virtual interaction camera, manual 75–120% preview zoom and mobile XR8 unaffected. At 1920×936 default nominal standing height is about 494px.
+- Seven viewport/corner projection checks and sampled decoded GLB jump/flip mesh bounds including fur allowance passed. Manual zoom above default can crop the largest pose. Live browser animation and physical iPhone verification pending. User approved update.

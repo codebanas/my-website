@@ -110,3 +110,10 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 - [ ] Verify live desktop: full gray floor without black edge, hide/show HUD without camera shifts, all animations and limb hit tests.
 - [ ] Verify iPhone: real tracking, physical scale, Balanced fur performance, gradient edits and pinch walk.
 - User approved publishing this change. AG: pull latest main before further work; do not reapply previous installers.
+
+<!-- CG-AR-FIXED-CAMERA-2026-12-27 -->
+### Fixed desktop camera framing
+- [x] Set old aerial target (68% of former size) as new default 100% preview. Remove all animation-driven zoom interpolation.
+- [x] Projection/corner coverage tests at seven screen sizes and manual zoom limits passed. Sampled actual decoded Jump_360, Front_Flip and Back_Flip mesh vertices at 30 Hz; all within the default frame including conservative fur allowance. JSX syntax passed.
+- [ ] Verify live desktop flips/jumps, no automatic zoom movement, and manual slider/reset. Manual enlargement may crop aerial poses; reset to 100% for full clearance. iPhone AR unchanged and still needs device verification.
+- User approved this update. AG: pull latest main before further work; do not reapply old installers.
