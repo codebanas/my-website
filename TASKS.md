@@ -178,7 +178,7 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 - [x] Remove 180ms keyboard gait lead; blend into keyboard walking over 75ms, allow reduced forward stride while pivoting, shorten keyboard-only footfalls/settle. Keep other transitions and mobile timing. Suppress idle countdown while a key remains held at the boundary.
 - [x] Auto-launch large fine-pointer viewport without camera permission; no start-card flash; preserve mobile Start AR and desktop retry on failure.
 - [x] Decoded rig: first detectable movement 17–50ms vs 200–217ms; directional steps, planted gait, settle, idle return, scroll, action transitions. JSX and auto-launch guard checks.
-- [ ] Actual rendered desktop start, motion feel and physical mobile acceptance pending; production deployment authorized.
+- [ ] Actual rendered desktop start, motion feel and physical mobile acceptance pending; production READY.
 
 ### Adaptive desktop rendering for lower-end computers (CG, 2026-12-27)
 - [x] Desktop adaptive 3/4/6/8-shell rendering and internal resolution budget, starting conservatively; never remove fur or skip action updates. Low-memory/few-core devices start at economy with no MSAA. Hysteresis, background-tab guard, unchanged CSS framing/hit testing and mobile rendering.
@@ -189,4 +189,27 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 - [x] Replace DOM-following Difference/blue cursor with centered native white 8–16px images and 160ms stepped size animation. Exact posed hover stays in render loop; click remains exact. Remove focus outline only on canvas, keep keyboard focus.
 - [x] Lower wheel threshold from 24 to 4 normalized pixels; remove wheel-only gait lead, use .33s advancing/.28s settling and .10s entry blend; accept scroll in quiet gaps between idle actions but not active routines. Preserve front-only/other-action guards and no buffered motion.
 - [x] Decoded rig tests for cursor/scroll, quicker first movement and settle, seamless transition, WASD, idle/fall/mobile and render-tier regressions; JSX passed.
-- [ ] Actual browser cursor animation and outline visual acceptance and lower-end FPS pending; production deployment authorized.
+- [ ] Actual browser cursor animation and outline visual acceptance and lower-end FPS pending; production READY with codebanas.com alias.
+
+
+## Antigravity (AG) — final CG handoff, 2026-12-27
+
+Robert requested this handoff. Latest deployed application baseline is **e31f3a095b04d51ea14d6219130cf5ab356fdbbb**, production Vercel deployment **dpl_3e5faqEBAvY4fcobcRVxmBy1wYPb**, https://codebanas.com/ar, verified READY. The documentation-only handoff commit follows it. Before working, fetch origin/main, inspect git status and reconcile any local AG changes; do not reset or overwrite uncommitted work. Do not reapply obsolete local patches or zip installers. Read AGENTS.md for the current rules.
+
+### Final accepted implementation requirements
+- Desktop opens directly without a camera permission prompt or start card; fixed camera with no drag/orbit; shared dark site token; no desktop contact shadows. Mobile/touch-first AR retains camera permission, physical tracking, placement, lighting, shadows and pinch walking.
+- Native centered white cursor: 8×8 outside Vayn, 16×16 on exact posed clickable meshes, stepped 160ms growth/shrink; no blue, Difference blend, DOM-following cursor or canvas focus outline. Preserve keyboard focus and native HUD controls.
+- Game-style continuous WASD; no standalone turn action, immediate gait entry, turn while advancing, smooth planted feet and release settle. W back, A left, S front, D right. Space jumps, C toggles sit/stand, hold Ctrl 250ms falls and release recovers. 75ms entry blend only for WASD; default 180ms shared pose transition otherwise except wheel entry 100ms.
+- Wheel up forward/down backward with 4px normalized threshold (was 24), one advancing step plus closing footfall, immediate start, .33s/.28s gait. Only while normally standing/front-facing with no active action; no queued wheel motion. Neutral head on scroll, resume pointer tracking only on a genuine mouse movement. Head-only pointer tracking when permitted, front-facing, outside the body.
+- Idle begins after 15s of inactivity; 5s between completed routines; random one/two-hand wave, arm/foot reactions, sitting then standing. No head fall, yoga, looking around or turning as idle. Smoothly walk back to launch position and original heading before random idle; hold inputs prevent idle even at movement boundary.
+- Desktop adaptive render tiers with 3/4/6/8 visible fur shells, pixel budget and frame-time hysteresis. Preserve shaggy fur, color/gradient settings, full rig, animation and action logic. Weak hardware starts at 3 shells with no MSAA; other desktop starts 4, and upgrades/downgrades automatically. Mobile remains 4 shells. Do not sacrifice actions or disable fur.
+- Preserve RoomEnvironment/PMREM, original GLB, skeleton/morphs, current appearance gradient controls and XR8 physical AR pipeline.
+
+### Latest commits
+- `61f8c81f97d43a60c58c685d394857ae4fad157e`: focus and fixed camera (old Difference cursor superseded).
+- `7ec2471d8778ba910e5f0026b99195b7cd72401f`: responsive WASD and direct desktop launch.
+- `617aff74727d26925a11a5d5f5cdb1bb795c9f50`: adaptive desktop fur and render resolution.
+- `e31f3a095b04d51ea14d6219130cf5ab356fdbbb`: final native white cursor, no outline, sensitive wheel.
+
+### Verification and next steps
+All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed. Vercel production READY. Actual browser cursor appearance, white border removal, wheel feel, low-end GPU FPS/visual fur quality, and physical mobile AR still require device acceptance; do not claim device measurements. Test these before proposing further changes. Robert expects test-first, scoped commits and automatic push to Vercel after changes pass; preserve the live version if tests fail.
