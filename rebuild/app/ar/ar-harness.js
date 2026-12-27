@@ -1,96 +1,66 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import styles from "./ar.module.css";
+import { ArHeadControls, useArHeadControls } from "./ar-head-controls";
+import { createPersonalityController } from "./ar-personality-controller.mjs";
+import { classifyRobotHit, createTapBurst } from "./ar-limb-poke.mjs";
+import { createWalkPinch } from "./ar-walk-controller.mjs";
+import { createArAppearance, DEFAULT_APPEARANCE, normalizeAppearance } from "./ar-appearance.mjs";
+import { ArAppearancePanel } from "./ar-appearance-controls.jsx";
+import { createMobileRobotLook } from "./ar-mobile-realism.mjs";
 
 const MODEL = { id: "ar-robot", label: "AR Robot", src: "/cli/ar-robot.glb" };
-
-const ANIMATION_BUTTONS = [
-  { name: "Jump_360", label: "Jump 360" },
-  { name: "Turn_Right", label: "Left" },
-  { name: "Turn_Left", label: "Right" },
-  { name: "Turn_Back", label: "Back" },
-  { name: "Turn_Front", label: "Front" },
-  { name: "Bend", label: "Bend" },
-  { name: "Bend_Look", label: "Bend Look" },
-  { name: "Eyes_Look", label: "Eyes Look" },
-  { name: "Blink", label: "Blink" },
-];
-
 const DEFAULT_SCALE_METERS = 0.25;
 
-let xrScriptPromise;
 function loadScriptOnce(src) {
-  if (window.XR8?.Threejs && window.XR8?.XrController) return Promise.resolve();
-  if (!xrScriptPromise) {
-    xrScriptPromise = new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      script.src = src;
-      script.async = true;
-      script.crossOrigin = "anonymous";
-      script.setAttribute("data-preload-chunks", "slam");
-      const timer = setTimeout(() => fail(new Error("8th Wall script load timed out.")), 20000);
-      function fail(error) {
-        clearTimeout(timer);
-        script.remove();
-        reject(error);
-      }
-      script.onload = () => { clearTimeout(timer); resolve(); };
-      script.onerror = () => fail(new Error(`Failed to load ${src}`));
-      document.head.appendChild(script);
-    }).catch(error => {
-      xrScriptPromise = undefined;
-      throw error;
-    });
-  }
-  return xrScriptPromise;
+  return new Promise((resolve, reject) => {
+    if (document.querySelector(`script[src="${src}"]`)) {
+      resolve();
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+    script.crossOrigin = "anonymous";
+    script.setAttribute("data-preload-chunks", "slam");
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error(`Failed to load ${src}`));
+    document.head.appendChild(script);
+  });
 }
 
 function waitForXr8(timeoutMs = 20000) {
   return new Promise((resolve, reject) => {
-    const ready = () => window.XR8?.Threejs && window.XR8?.XrController &&
-      window.XR8?.GlTextureRenderer && window.XR8?.FullWindowCanvas;
-    if (ready()) return resolve(window.XR8);
-    const deadline = performance.now() + timeoutMs;
-    const timer = setInterval(() => {
-      if (ready()) {
-        clearInterval(timer);
-        resolve(window.XR8);
-      } else if (performance.now() >= deadline) {
-        clearInterval(timer);
-        reject(new Error("8th Wall XR8 engine timed out while initializing. Reload and try again."));
-      }
-    }, 100);
-  });
-}
-
-const TURN_YAWS = { Turn_Right: -Math.PI / 2, Turn_Left: Math.PI / 2, Turn_Back: Math.PI, Turn_Front: 0 };
-
-function disposeObject(object) {
-  const disposed = new Set();
-  object?.traverse(node => {
-    const materials = Array.isArray(node.material) ? node.material : [node.material];
-    for (const item of [node.geometry, ...materials]) {
-      if (!item || disposed.has(item)) continue;
-      disposed.add(item);
-      if (item.isMaterial) {
-        for (const value of Object.values(item)) {
-          if (value?.isTexture && !disposed.has(value)) {
-            disposed.add(value);
-            value.dispose();
-          }
-        }
-      }
-      item.dispose?.();
+    if (window.XR8 && window.XR8.Threejs && window.XR8.XrController) {
+      resolve(window.XR8);
+      return;
     }
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      window.removeEventListener("xrloaded", finish);
+      resolve(window.XR8);
+    };
+    const timer = setTimeout(() => {
+      if (done) return;
+      done = true;
+      window.removeEventListener("xrloaded", finish);
+      if (window.XR8) resolve(window.XR8);
+      else reject(new Error("8th Wall XR8 engine timed out while initializing."));
+    }, timeoutMs);
+    window.addEventListener("xrloaded", finish, { once: true });
   });
 }
 
 export default function ArHarness() {
+  const headControls = useArHeadControls();
   const canvasRef = useRef(null);
   const botRootRef = useRef(null);
   const shadowPlaneRef = useRef(null);
@@ -98,37 +68,59 @@ export default function ArHarness() {
   const xrContextRef = useRef(null);
   const placedRef = useRef(false);
   const mixerRef = useRef(null);
-  const actionsRef = useRef({});
-  const currentActionRef = useRef(null);
-  const clockRef = useRef(new THREE.Clock());
-  const audioCtxRef = useRef(null);
-  const blinkTimerRef = useRef(null);
-  const idleTimerRef = useRef(null);
-  const bonesRef = useRef({ eyeL: null, eyeR: null, eyeLBase: null, eyeRBase: null });
-  const activeAnimNameRef = useRef("idle");
-  const sessionRef = useRef(null);
-  const modelReadyRef = useRef(false);
-  const scaleRef = useRef(DEFAULT_SCALE_METERS);
-  const placementValidRef = useRef(false);
-  const eyeOffsetRef = useRef({ x: 0, z: 0 });
-  const manualTurnUntilRef = useRef(0);
-  const targetYawRef = useRef(0);
-  const isTurningRef = useRef(false);
-  const tmpVecRef = useRef(new THREE.Vector3());
-  const tmpInvMatRef = useRef(new THREE.Matrix4());
-  const glowMatsRef = useRef({ visor: null, eye: null });
-  const glowAmountRef = useRef(0);
-  const lightEstRef = useRef({
-    hemi: null,
-    dir: null,
-    sampleCanvas: null,
-    sampleCtx: null,
-    lastSample: 0,
-    luma: 0.5,
-    targetColor: new THREE.Color(0xfffaf0),
-    targetHemiIntensity: 0.9,
-    targetDirIntensity: 1.0,
-  });
+  const personalityRef = useRef(null);
+  const mobileLookRef = useRef(null);
+  const appearanceRef = useRef(null);
+  const appearanceSettingsRef = useRef({...DEFAULT_APPEARANCE});
+  const appearanceButtonRef = useRef(null);
+  const headSelectedRef = useRef("neutral");
+  const lastTimeRef = useRef(0);
+  const swipeStartRef = useRef(null);
+  const headHoldTimerRef = useRef(null);
+  const headDragActiveRef = useRef(false);
+  const analogTargetRef = useRef({ x: 0, y: 0 }); // -1..1 normalized analog stick
+  const analogSmoothRef = useRef({ x: 0, y: 0 });
+  const analogPitchQuatRef = useRef(new THREE.Quaternion());
+  const analogPitchAxisRef = useRef(new THREE.Vector3(1, 0, 0));
+  const facingIdxRef = useRef(0); // 0: front, 1: right, 2: back, 3: left
+  const prevCamPosRef = useRef(new THREE.Vector3());
+  const prevCamQuatRef = useRef(new THREE.Quaternion());
+  const camInitRef = useRef(false);
+  const camDanceDwellRef = useRef(0);
+  const camStillDwellRef = useRef(0);
+  const autoDancingRef = useRef(false);
+  const vertDanceActiveAtRef = useRef(0);
+  const vertDanceHoldRef = useRef(0);
+  const lastMotionAtRef = useRef(0);
+  const danceSquintRef = useRef(0); // 0 = normal eyes, 1 = happy 25% height dancing squint
+  const lockedDancePosRef = useRef(null);
+  const headMeshRef = useRef(null);
+  const bodyMeshRef = useRef(null);
+  const robotModelRef = useRef(null);
+  const tapBurstRef = useRef(null);
+  const suppressClickUntilRef = useRef(0);
+  const pinchRef = useRef(null);
+  if (!pinchRef.current) pinchRef.current = createWalkPinch();
+  const eyeMeshesRef = useRef({ left: null, right: null });
+  const sitArmBonesRef = useRef({ left: null, right: null });
+  const sitArmBaseRef = useRef({ left: new THREE.Quaternion(), right: new THREE.Quaternion() });
+  const sitArmWrittenRef = useRef({ left: new THREE.Quaternion(), right: new THREE.Quaternion() });
+  const sitArmAppliedRef = useRef(false);
+  const sitArmQuatRef = useRef(new THREE.Quaternion());
+  const sitArmAxisRef = useRef(new THREE.Vector3(0, 0, 1));
+  const sitArmSpreadRef = useRef(0);
+  const knockedOutRef = useRef(null); // { elapsed: number, gotUp: boolean }
+  const smoothTiltRadRef = useRef(0);
+  const closeTiltQuatRef = useRef(new THREE.Quaternion());
+  const closeTiltAxisRef = useRef(new THREE.Vector3(0, 0, 1));
+  const closeHeadBaseRef = useRef(new THREE.Quaternion());
+  const closeHeadWrittenRef = useRef(new THREE.Quaternion());
+  const closeHeadAppliedRef = useRef(false);
+  const phoneGammaRef = useRef(0);
+  const closeFactorRef = useRef(0);
+  const closeHeadPosRef = useRef(new THREE.Vector3());
+  const closeCamPosRef = useRef(new THREE.Vector3());
+  const closeHeadBoneRef = useRef(null);
 
   const [mode, setMode] = useState("idle"); // idle | starting | slam | error
   const [status, setStatus] = useState("Ready to scan a desk or tabletop.");
@@ -137,224 +129,112 @@ export default function ArHarness() {
   const [loadMs, setLoadMs] = useState(null);
   const [placed, setPlaced] = useState(false);
   const [modelReady, setModelReady] = useState(false);
-  const [availableAnimations, setAvailableAnimations] = useState([]);
-  const [activeAnim, setActiveAnim] = useState("idle");
-
-  const activeModel = MODEL;
-
-  function releaseSession() {
-    const session = sessionRef.current;
-    sessionRef.current = null;
-    if (session) {
-      clearTimeout(session.timeout);
-      try { session.xr?.stop(); } catch {}
-      try { session.xr?.clearCameraPipelineModules(); } catch {}
-      session.draco?.dispose();
-      if (session.scene && session.environment && session.scene.environment === session.environment.texture) session.scene.environment = null;
-      session.environment?.dispose();
-      for (const object of session.objects) {
-        object.removeFromParent();
-        disposeObject(object);
+  const [clipNames, setClipNames] = useState([]);
+  const [activeClip, setActiveClip] = useState("");
+  const [walking, setWalking] = useState(false);
+  const [hudHidden, setHudHidden] = useState(false);
+  const [tooDark, setTooDark] = useState(false);
+  const lightCanvasRef = useRef(null);
+  const lightClockRef = useRef(0);
+  const darkCountRef = useRef(0);
+  const brightCountRef = useRef(0);
+  const [appearanceOpen, setAppearanceOpen] = useState(false);
+  const [appearanceReady, setAppearanceReady] = useState(false);
+  const [appearanceSettings, setAppearanceSettings] = useState({...DEFAULT_APPEARANCE});
+  function changeAppearance(value) {
+    const next = normalizeAppearance(value);
+    try {
+      appearanceRef.current?.set(next);
+      appearanceSettingsRef.current = next;
+      setAppearanceSettings(next);
+    } catch (err) {
+      // Keep the approved rubber look usable if a runtime appearance setup fails.
+      console.warn("AR appearance unavailable", err);
+      try { appearanceRef.current?.set(DEFAULT_APPEARANCE); } catch {
+        appearanceRef.current?.dispose();
+        appearanceRef.current = null;
+        setAppearanceReady(false);
       }
-      session.grain?.dispose();
-    }
-    clearTimeout(blinkTimerRef.current);
-    clearTimeout(idleTimerRef.current);
-    mixerRef.current?.stopAllAction();
-    mixerRef.current = null;
-    actionsRef.current = {};
-    currentActionRef.current = null;
-    botRootRef.current = shadowPlaneRef.current = reticleRef.current = xrContextRef.current = null;
-    placedRef.current = false;
-    modelReadyRef.current = false;
-    placementValidRef.current = false;
-    activeAnimNameRef.current = "idle";
-    targetYawRef.current = 0;
-    manualTurnUntilRef.current = 0;
-    isTurningRef.current = false;
-    bonesRef.current = {};
-    glowMatsRef.current = {};
-    glowAmountRef.current = 0;
-    eyeOffsetRef.current = { x: 0, z: 0 };
-    Object.assign(lightEstRef.current, {
-      hemi: null, dir: null, sampleCtx: null, sampleCanvas: null, lastSample: 0,
-      luma: 0.5, targetHemiIntensity: 0.9, targetDirIntensity: 1,
-    });
-    clockRef.current.stop();
-    if (audioCtxRef.current) {
-      audioCtxRef.current.close().catch(() => {});
-      audioCtxRef.current = null;
+      appearanceSettingsRef.current = {...DEFAULT_APPEARANCE};
+      setAppearanceSettings({...DEFAULT_APPEARANCE});
     }
   }
+  const closeAppearance = useCallback(() => {
+    setAppearanceOpen(false);
+    requestAnimationFrame(() => appearanceButtonRef.current?.focus({preventScroll:true}));
+  }, []);
 
-  function clearUi() {
-    setPlaced(false);
-    setModelReady(false);
-    setAvailableAnimations([]);
-    setLoadMs(null);
-    setActiveAnim("idle");
-  }
+  headSelectedRef.current = headControls.selected;
 
-  function stopAr() {
-    releaseSession();
-    clearUi();
-    scaleRef.current = DEFAULT_SCALE_METERS;
-    setScaleMeters(DEFAULT_SCALE_METERS);
-    setMode("idle");
-    setErrorMsg("");
-    setStatus("Ready to scan a desk or tabletop.");
+  function playAnimation(name) {
+    tapBurstRef.current?.cancel();
+    pinchRef.current.cancel();
+    if (!personalityRef.current) return;
+    if (!name) {
+      personalityRef.current.request("front");
+      setActiveClip("");
+      return;
+    }
+    personalityRef.current.request(name);
+    setActiveClip(name);
   }
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    const onContextLost = event => {
-      event.preventDefault();
-      if (!sessionRef.current) return;
-      releaseSession();
-      clearUi();
-      setMode("error");
-      setErrorMsg("Graphics context lost. Reload this page before restarting AR.");
-      setStatus("Graphics interrupted.");
+    const onOrientation = e => {
+      if (typeof e.gamma === "number" && Number.isFinite(e.gamma)) {
+        phoneGammaRef.current = e.gamma;
+      }
     };
-    const onPageHide = () => { if (sessionRef.current) stopAr(); };
-    canvas?.addEventListener("webglcontextlost", onContextLost);
-    window.addEventListener("pagehide", onPageHide);
+    const onMotion = e => {
+      if (!placedRef.current || !personalityRef.current || knockedOutRef.current || personalityRef.current.isPoking || personalityRef.current.isWalking || pinchRef.current.engaged) return;
+      const lin = e.acceleration;
+      const ay = (lin && typeof lin.y === "number")
+        ? lin.y
+        : (e.accelerationIncludingGravity?.y ?? 0) - 9.8;
+      const now = performance.now();
+      const dtM = lastMotionAtRef.current ? Math.min((now - lastMotionAtRef.current) / 1000, 0.1) : 0.016;
+      lastMotionAtRef.current = now;
+      // Gentle vertical up/down phone movement (> 0.75 m/s^2) starts/sustains Dance loop
+      if (Math.abs(ay) > 0.75) {
+        vertDanceActiveAtRef.current = now;
+        vertDanceHoldRef.current += dtM;
+        if (vertDanceHoldRef.current > 0.25 && !autoDancingRef.current) {
+          autoDancingRef.current = true;
+          personalityRef.current.request("Dance");
+        }
+      } else {
+        vertDanceHoldRef.current = Math.max(0, vertDanceHoldRef.current - dtM * 0.8);
+      }
+    };
+    window.addEventListener("deviceorientation", onOrientation, { passive: true });
+    window.addEventListener("devicemotion", onMotion, { passive: true });
     return () => {
-      canvas?.removeEventListener("webglcontextlost", onContextLost);
-      window.removeEventListener("pagehide", onPageHide);
-      releaseSession();
+      window.removeEventListener("deviceorientation", onOrientation);
+      window.removeEventListener("devicemotion", onMotion);
+      tapBurstRef.current?.cancel();
+      pinchRef.current.cancel();
+      appearanceRef.current?.dispose();
+      appearanceRef.current = null;
+      mobileLookRef.current?.dispose?.();
+      mobileLookRef.current = null;
+      personalityRef.current?.dispose?.();
+      personalityRef.current = null;
+      headControls.detach();
+      try {
+        window.XR8?.stop?.();
+        window.XR8?.clearCameraPipelineModules?.();
+      } catch {
+        // Ignore teardown errors
+      }
     };
   }, []);
 
-  function getAudioCtx() {
-    if (typeof window === "undefined") return null;
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return null;
-    if (!audioCtxRef.current) {
-      audioCtxRef.current = new AudioCtx();
-    }
-    if (audioCtxRef.current.state === "suspended") {
-      audioCtxRef.current.resume().catch(() => {});
-    }
-    return audioCtxRef.current;
-  }
-
-  function playTone(ctx, startTime, freqStart, freqEnd, duration, volume = 0.22, type = "sine") {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freqStart, startTime);
-    if (freqEnd !== freqStart) {
-      osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), startTime + duration);
-    }
-    gain.gain.setValueAtTime(0.0001, startTime);
-    gain.gain.linearRampToValueAtTime(volume, startTime + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(startTime);
-    osc.stop(startTime + duration + 0.02);
-  }
-
-  function playRobotSound(name) {
-    const ctx = getAudioCtx();
-    if (!ctx) return;
-    const t = ctx.currentTime;
-
-    if (name === "Blink") {
-      playTone(ctx, t, 980, 720, 0.05, 0.12, "sine");
-      return;
-    }
-    if (name === "Walk") {
-      playTone(ctx, t, 280, 420, 0.16, 0.22, "triangle");
-      playTone(ctx, t + 0.18, 220, 180, 0.09, 0.2, "sine");
-      playTone(ctx, t + 0.36, 260, 200, 0.09, 0.2, "sine");
-      playTone(ctx, t + 0.56, 400, 260, 0.16, 0.22, "triangle");
-      playTone(ctx, t + 0.80, 240, 190, 0.09, 0.2, "sine");
-      playTone(ctx, t + 1.00, 280, 210, 0.09, 0.2, "sine");
-      return;
-    }
-    if (name === "Jump_360") {
-      playTone(ctx, t + 0.25, 220, 680, 0.24, 0.28, "sine");
-      playTone(ctx, t + 0.52, 520, 780, 0.18, 0.2, "triangle");
-      playTone(ctx, t + 0.72, 740, 420, 0.20, 0.2, "triangle");
-      playTone(ctx, t + 1.15, 160, 75, 0.14, 0.28, "sine");
-      return;
-    }
-    if (name === "Turn_Body" || name.startsWith("Turn_")) {
-      playTone(ctx, t, 260, 380, 0.14, 0.2, "triangle");
-      playTone(ctx, t + 0.16, 360, 240, 0.14, 0.18, "sine");
-      return;
-    }
-    if (name === "Bend") {
-      playTone(ctx, t, 340, 190, 0.28, 0.22, "sine");
-      playTone(ctx, t + 0.65, 190, 340, 0.28, 0.22, "sine");
-      return;
-    }
-    if (name === "Bend_Look") {
-      playTone(ctx, t, 340, 190, 0.26, 0.22, "sine");
-      playTone(ctx, t + 0.42, 520, 620, 0.09, 0.18, "triangle");
-      playTone(ctx, t + 0.72, 620, 480, 0.09, 0.18, "triangle");
-      playTone(ctx, t + 1.05, 190, 340, 0.26, 0.22, "sine");
-      return;
-    }
-    if (name === "Eyes_Look") {
-      playTone(ctx, t, 660, 780, 0.07, 0.18, "sine");
-      playTone(ctx, t + 0.14, 780, 620, 0.07, 0.18, "sine");
-      playTone(ctx, t + 0.30, 560, 880, 0.11, 0.18, "triangle");
-    }
-  }
-
-  function stopCurrentAnimation() {
-    currentActionRef.current?.stop();
-    currentActionRef.current = null;
-    activeAnimNameRef.current = "idle";
-    const { eyeL, eyeR, eyeLBase, eyeRBase } = bonesRef.current;
-    if (eyeL && eyeLBase) eyeL.position.copy(eyeLBase);
-    if (eyeR && eyeRBase) eyeR.position.copy(eyeRBase);
-    eyeOffsetRef.current = { x: 0, z: 0 };
-  }
-
-  function playAnimation(name, isAuto = false) {
-    if (!placedRef.current || !modelReadyRef.current) return;
-    const isTurn = Object.hasOwn(TURN_YAWS, name);
-    const next = actionsRef.current[name];
-    if (!isTurn && !next) return;
-    if (isAuto && (activeAnimNameRef.current !== "idle" || isTurningRef.current)) return;
-    stopCurrentAnimation();
-    if (!isAuto) { try { playRobotSound(name); } catch {} }
-    const bot = botRootRef.current;
-    if (isTurn) {
-      // This asset has no Turn_* clips: rotate its anchor without touching the animated rig.
-      const yaw = TURN_YAWS[name];
-      const diff = Math.atan2(Math.sin(yaw - bot.rotation.y), Math.cos(yaw - bot.rotation.y));
-      targetYawRef.current = bot.rotation.y + diff;
-      isTurningRef.current = true;
-      manualTurnUntilRef.current = performance.now() + 4500;
-    } else {
-      // One full-body clip at a time; the GLB's Blink also keys Root/Head.
-      isTurningRef.current = false;
-      targetYawRef.current = bot.rotation.y;
-      next.reset();
-      next.setLoop(THREE.LoopOnce, 1);
-      next.clampWhenFinished = false;
-      next.enabled = true;
-      next.setEffectiveWeight(1);
-      next.play();
-      currentActionRef.current = next;
-    }
-    activeAnimNameRef.current = name;
-    setActiveAnim(name);
-  }
-
   useEffect(() => {
-    scaleRef.current = scaleMeters;
     const bot = botRootRef.current;
-    if (!bot || !modelReadyRef.current) return;
+    if (!bot) return;
     const base = bot.userData.baseScale || 1;
     const factor = scaleMeters / DEFAULT_SCALE_METERS;
     bot.scale.setScalar(base * factor);
-    shadowPlaneRef.current?.scale.setScalar(factor);
   }, [scaleMeters]);
 
   async function requestMotionPermissionIfNeeded() {
@@ -371,46 +251,31 @@ export default function ArHarness() {
   }
 
   async function startAr() {
-    if (sessionRef.current) return;
-    const session = { objects: [], timeout: null, xr: null, scene: null };
-    sessionRef.current = session;
-    const alive = () => sessionRef.current === session;
-    function fail(message, status = "AR session error.") {
-      if (!alive()) return;
-      releaseSession();
-      clearUi();
-      setMode("error");
-      setErrorMsg(message);
-      setStatus(status);
-    }
-    try { getAudioCtx(); } catch {} // Audio is optional.
-    clearUi();
     setErrorMsg("");
     setMode("starting");
     setStatus("Loading self-hosted 8th Wall SLAM engine…");
 
     if (typeof window === "undefined" || !window.isSecureContext) {
-      fail("Camera and AR require HTTPS. Open codebanas.com/ar over HTTPS.", "Insecure origin blocked.");
+      setMode("error");
+      setErrorMsg("Camera and AR require HTTPS. Open over HTTPS to start AR.");
+      setStatus("Insecure origin blocked.");
       return;
     }
 
     try {
       await requestMotionPermissionIfNeeded();
     } catch (err) {
-      fail(err.message, "Motion permission denied.");
+      setMode("error");
+      setErrorMsg(err.message);
+      setStatus("Motion permission denied.");
       return;
     }
 
-    if (!alive()) return;
-    // 8th Wall's Threejs pipeline expects global THREE
     window.THREE = THREE;
 
     try {
       await loadScriptOnce("/xr/xr.js");
       const XR8 = await waitForXr8();
-      if (!alive()) return;
-      session.xr = XR8;
-      session.timeout = setTimeout(() => fail("Camera or model did not become ready. Check permissions and your connection, then retry."), 45000);
 
       XR8.XrController.configure({
         disableWorldTracking: false,
@@ -424,49 +289,21 @@ export default function ArHarness() {
       const customModule = {
         name: "vayn-desk-placement",
         onStart: () => {
-          if (!alive() || session.scene) return;
           const { scene, camera, renderer } = XR8.Threejs.xrScene();
-          session.scene = scene;
-          const add = object => { scene.add(object); session.objects.push(object); };
-          setMode("slam");
-          setStatus("Loading robot model…");
-          clockRef.current.start();
-          renderer.shadowMap.enabled = true;
-          renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-          // Room lighting environment for realistic rough plastic shading
+          // Proven RoomEnvironment PMREM lighting (restores 3D shading on XR8 iPhone Safari)
           const pmrem = new THREE.PMREMGenerator(renderer);
-          const room = new RoomEnvironment();
-          try {
-            session.environment = pmrem.fromScene(room, 0.04);
-            scene.environment = session.environment.texture;
-          } catch {
-            // Direct and hemisphere lighting remain available on low-memory devices.
-          } finally {
-            room.dispose?.();
-            pmrem.dispose();
-          }
+          scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+          pmrem.dispose();
 
-          const hemi = new THREE.HemisphereLight(0xfffaf0, 0x262626, 0.9);
-          add(hemi);
+          // Release only the previous appearance layer on a new AR session.
+          appearanceRef.current?.dispose();
+          appearanceRef.current = null;
+          setAppearanceReady(false);
+          // CG mobile-realism 3 soft contact blobs & material bindings
+          mobileLookRef.current?.dispose?.();
+          mobileLookRef.current = createMobileRobotLook({ scene, renderer, reflection: false });
 
-          const dir = new THREE.DirectionalLight(0xffffff, 1.0);
-          dir.position.set(0.6, 1.5, 0.8);
-          dir.castShadow = true;
-          dir.shadow.mapSize.set(512, 512);
-          dir.shadow.radius = 6;
-          add(dir);
-
-          // Tiny 16x16 offscreen canvas for lightweight live camera light estimation
-          const sampleCanvas = document.createElement("canvas");
-          sampleCanvas.width = 16;
-          sampleCanvas.height = 16;
-          lightEstRef.current.hemi = hemi;
-          lightEstRef.current.dir = dir;
-          lightEstRef.current.sampleCanvas = sampleCanvas;
-          lightEstRef.current.sampleCtx = sampleCanvas.getContext("2d", { willReadFrequently: true });
-
-          // Mint placement reticle on the real-world ground/desk plane
           const reticleGeo = new THREE.RingGeometry(0.055, 0.072, 40);
           reticleGeo.rotateX(-Math.PI / 2);
           const reticleMat = new THREE.MeshBasicMaterial({
@@ -477,43 +314,16 @@ export default function ArHarness() {
           });
           const reticle = new THREE.Mesh(reticleGeo, reticleMat);
           reticle.visible = false;
-          add(reticle);
+          scene.add(reticle);
           reticleRef.current = reticle;
-
-          // Soft circular radial contact shadow (CircleGeometry guarantees zero square edges!)
-          const shadowCanvas = document.createElement("canvas");
-          shadowCanvas.width = 128;
-          shadowCanvas.height = 128;
-          const sCtx = shadowCanvas.getContext("2d");
-          const grad = sCtx.createRadialGradient(64, 64, 4, 64, 64, 58);
-          grad.addColorStop(0.0, "rgba(0, 0, 0, 0.38)");
-          grad.addColorStop(0.5, "rgba(0, 0, 0, 0.14)");
-          grad.addColorStop(1.0, "rgba(0, 0, 0, 0.0)");
-          sCtx.fillStyle = grad;
-          sCtx.fillRect(0, 0, 128, 128);
-          const shadowTex = new THREE.CanvasTexture(shadowCanvas);
-
-          const shadowGeo = new THREE.CircleGeometry(0.17, 48);
-          shadowGeo.rotateX(-Math.PI / 2);
-          const shadowMat = new THREE.MeshBasicMaterial({
-            map: shadowTex,
-            transparent: true,
-            depthWrite: false,
-          });
-          const shadowPlane = new THREE.Mesh(shadowGeo, shadowMat);
-          shadowPlane.position.y = 0.001;
-          shadowPlane.visible = false;
-          add(shadowPlane);
-          shadowPlaneRef.current = shadowPlane;
 
           const botAnchor = new THREE.Group();
           botAnchor.visible = false;
-          add(botAnchor);
+          scene.add(botAnchor);
           botRootRef.current = botAnchor;
 
           xrContextRef.current = { scene, camera, raycaster, groundPlane };
 
-          // Initial camera position hint for 8th Wall SLAM
           camera.position.set(0, 0.45, 0.6);
           XR8.XrController.updateCameraProjectionMatrix({
             origin: camera.position,
@@ -523,289 +333,326 @@ export default function ArHarness() {
           const loader = new GLTFLoader();
           const dracoLoader = new DRACOLoader();
           dracoLoader.setDecoderPath("https://www.gstatic.com/draco/versioned/decoders/1.5.6/");
-          session.draco = dracoLoader;
           loader.setDRACOLoader(dracoLoader);
           const t0 = performance.now();
           loader.load(
-            activeModel.src,
+            MODEL.src,
             gltf => {
               const model = gltf.scene;
-              if (!alive()) { disposeObject(model); return; }
-              dracoLoader.dispose();
-              session.draco = null;
               const box = new THREE.Box3().setFromObject(model);
               const size = new THREE.Vector3();
               const center = new THREE.Vector3();
               box.getSize(size);
               box.getCenter(center);
 
-              const maxDim = Math.max(size.x, size.y, size.z);
-              if (!Number.isFinite(maxDim) || maxDim <= 0) {
-                disposeObject(model);
-                fail("Robot model has invalid geometry.");
-                return;
-              }
+              const maxDim = Math.max(size.x, size.y, size.z) || 1;
               const normalizedScale = DEFAULT_SCALE_METERS / maxDim;
-              // Keep the normalized offset outside the animated glTF root.
-              const pivot = new THREE.Group();
-              pivot.position.set(-center.x, -box.min.y, -center.z);
-              pivot.add(model);
-              // Shared tiny 128x128 procedural micro-grain texture for realistic molded plastic (zero download cost!)
-              const grainCanvas = document.createElement("canvas");
-              grainCanvas.width = 128;
-              grainCanvas.height = 128;
-              const gCtx = grainCanvas.getContext("2d");
-              const imgData = gCtx.createImageData(128, 128);
-              for (let i = 0; i < imgData.data.length; i += 4) {
-                const v = 118 + Math.floor((Math.random() - 0.5) * 34);
-                imgData.data[i] = v;
-                imgData.data[i + 1] = v;
-                imgData.data[i + 2] = v;
-                imgData.data[i + 3] = 255;
-              }
-              gCtx.putImageData(imgData, 0, 0);
-              const grainTex = new THREE.CanvasTexture(grainCanvas);
-              session.grain = grainTex;
-              grainTex.wrapS = THREE.RepeatWrapping;
-              grainTex.wrapT = THREE.RepeatWrapping;
-              grainTex.repeat.set(3, 3);
+              model.position.sub(center);
+              model.position.y += size.y / 2;
 
+              const heading = new THREE.Group();
+              botAnchor.clear();
+              botAnchor.add(heading);
+              heading.add(model);
+              botAnchor.userData.baseScale = normalizedScale;
+              botAnchor.scale.setScalar(normalizedScale);
+
+              // Cache Head & Eye meshes for tap-to-knock-down + dizzy spinning eyes
+              let hMesh = null, bMesh = null, hBone = null, eyeL = null, eyeR = null, sArmL = null, sArmR = null;
               model.traverse(node => {
+                if (node.isBone) {
+                  if (node.name === "Head" && node.parent?.isBone && node.parent.name === "Neck") hBone = node;
+                  else if (node.name === "UpperArm_L") sArmL = node;
+                  else if (node.name === "UpperArm_R") sArmR = node;
+                }
                 if (node.isMesh) {
-                  // Hide all belts, straps, buckles, keepers, and rivets (keep fan & backpack)
-                  if (
-                    node.name.startsWith("Belt_") ||
-                    node.name.startsWith("Strap_")
-                  ) {
-                    node.visible = false;
-                    return;
-                  }
-                  node.castShadow = true;
-                  node.receiveShadow = true;
-                  const mat = node.material;
-                  if (mat && mat.name) {
-                    if (mat.name === "Robot_Red" || mat.name === "Robot_DarkCharcoal" || mat.name === "Robot_Strap") {
-                      mat.bumpMap = grainTex;
-                      mat.bumpScale = 0.0022;
-                      mat.envMapIntensity = 0.45;
-                    } else if (mat.name === "Robot_EyeGlow") {
-                      glowMatsRef.current.eye = mat;
-                      glowMatsRef.current.eyeBase = mat.emissiveIntensity;
-                    } else if (mat.name === "Robot_VisorBlack") {
-                      mat.envMapIntensity = 0.95;
-                      mat.emissive = new THREE.Color(0x161b26);
-                      mat.emissiveIntensity = 0;
-                      glowMatsRef.current.visor = mat;
-                    } else if (mat.name === "Robot_MetalGrill") {
-                      mat.envMapIntensity = 1.2;
-                    }
-                    mat.needsUpdate = true;
-                  }
+                  const n = node.name.toLowerCase();
+                  if (n.includes("head") && !hMesh) hMesh = node;
+                  else if (n === "eye_l") eyeL = node;
+                  else if (n === "eye_r") eyeR = node;
+                  else if (!n.includes("visor") && !n.includes("back_hole") && !bMesh) bMesh = node;
                 }
               });
+              sitArmBonesRef.current = { left: sArmL, right: sArmR };
+              closeHeadBoneRef.current = hBone;
+              headMeshRef.current = hMesh;
+              bodyMeshRef.current = bMesh;
+              eyeMeshesRef.current = { left: eyeL, right: eyeR };
 
-              botAnchor.clear();
-              botAnchor.add(pivot);
-              botAnchor.userData.baseScale = normalizedScale;
-              const scaleFactor = scaleRef.current / DEFAULT_SCALE_METERS;
-              botAnchor.scale.setScalar(normalizedScale * scaleFactor);
-              shadowPlane.scale.setScalar(scaleFactor);
+              robotModelRef.current = model;
+              // Keep realism alive after bind; dispose only during session teardown.
+              mobileLookRef.current?.bind(model, botAnchor);
+              personalityRef.current?.dispose?.();
+              personalityRef.current = null;
+              headControls.detach();
+              headControls.attach(model);
+              setModelReady(true);
 
-              // Wire up AnimationMixer: Fan_Spin & random Blink loop; all other clips play once smoothly
-              const mixer = new THREE.AnimationMixer(model);
-              mixerRef.current = mixer;
-              const actionMap = {};
-              gltf.animations.forEach(clip => {
-                actionMap[clip.name] = mixer.clipAction(clip);
-              });
-              actionsRef.current = actionMap;
-
-              // Cache bones & their exact rest positions for eye tracking
-              // Resolve the actual animated parent nodes (the GLB duplicates eye mesh names).
-              const eyeTracks = gltf.animations.find(clip => clip.name === "Eyes_Look")?.tracks || [];
-              const eyeNode = name => {
-                const track = eyeTracks.find(track => track.name.startsWith(name) && track.name.endsWith(".position"));
-                return track ? model.getObjectByName(track.name.slice(0, -".position".length)) : null;
-              };
-              const eyeL = eyeNode("Eye_L");
-              const eyeR = eyeNode("Eye_R");
-              bonesRef.current = {
-                eyeL,
-                eyeR,
-                eyeLBase: eyeL ? eyeL.position.clone() : null,
-                eyeRBase: eyeR ? eyeR.position.clone() : null,
-              };
-
-              mixer.addEventListener("finished", e => {
-                if (!alive() || e.action !== currentActionRef.current) return;
-                stopCurrentAnimation();
-                setActiveAnim("idle");
-              });
-
-              if (actionMap.Fan_Spin) {
-                actionMap.Fan_Spin.setLoop(THREE.LoopRepeat, Infinity);
-                actionMap.Fan_Spin.play();
+              if (mixerRef.current) {
+                mixerRef.current.stopAllAction();
+                mixerRef.current = null;
+              }
+              if (gltf.animations && gltf.animations.length > 0) {
+                const mixer = new THREE.AnimationMixer(model);
+                mixerRef.current = mixer;
+                const names = gltf.animations.map(c => c.name);
+                setClipNames(names.filter(n => !n.startsWith("Turn_") && n !== "Fall_Back" && n !== "Get_Up" && n !== "Idle_Soft"));
+                lastTimeRef.current = performance.now();
+                personalityRef.current = createPersonalityController({
+                  model,
+                  heading,
+                  anchor: botAnchor,
+                  mixer,
+                  clips: gltf.animations,
+                  onState: ({ animation, state }) => {
+                    setWalking(state === "walking");
+                    if (state === "walking") facingIdxRef.current = 0;
+                    if (animation) setActiveClip(animation);
+                    else setActiveClip("");
+                  },
+                  manualHead: {
+                    isSelected: () => headSelectedRef.current !== "neutral",
+                    beforeMixer: () => headControls.beforeMixer(),
+                    afterMixer: d => headControls.afterMixer(d),
+                  },
+                });
+              } else {
+                setClipNames([]);
+                setActiveClip("");
               }
 
-              // Blink only while idle: the asset keys all bones in every clip.
-              const scheduleBlink = () => {
-                if (!alive()) return;
-                blinkTimerRef.current = setTimeout(() => {
-                  if (alive() && placedRef.current && activeAnimNameRef.current === "idle" &&
-                      !isTurningRef.current && performance.now() > manualTurnUntilRef.current) {
-                    playAnimation("Blink", true);
-                  }
-                  scheduleBlink();
-                }, 2500 + Math.random() * 2500);
-              };
-              scheduleBlink();
-
-              // Random idle behaviors (bend / bend_look / eyes_look) when idle
-              const idleChoices = ["Bend", "Bend_Look", "Eyes_Look"].filter(n => actionMap[n]);
-              const scheduleIdle = () => {
-                if (!alive()) return;
-                if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
-                idleTimerRef.current = setTimeout(() => {
-                  if (
-                    placedRef.current &&
-                    activeAnimNameRef.current === "idle" &&
-                    performance.now() > manualTurnUntilRef.current &&
-                    idleChoices.length > 0
-                  ) {
-                    const pick = idleChoices[Math.floor(Math.random() * idleChoices.length)];
-                    playAnimation(pick, true);
-                  }
-                  scheduleIdle();
-                }, 3500 + Math.random() * 2500);
-              };
-              scheduleIdle();
-
-              clearTimeout(session.timeout);
-              modelReadyRef.current = true;
-              setModelReady(true);
-              setAvailableAnimations(Object.keys(actionMap));
+              appearanceRef.current?.dispose();
+              try {
+                appearanceRef.current = createArAppearance(model, appearanceSettingsRef.current);
+                setAppearanceReady(appearanceRef.current.ready);
+              } catch (err) {
+                console.warn("AR appearance setup failed; retaining original materials", err);
+                appearanceRef.current = null;
+                setAppearanceReady(false);
+              }
               setLoadMs(Math.round(performance.now() - t0));
-              setStatus("Aim down toward the estimated surface, then tap to place.");
+              setStatus("Move phone over your desk, then tap to place the robot.");
             },
             undefined,
             err => {
-              if (!alive()) return;
-              fail("Robot model or Draco decoder could not load. Check your connection and retry.", "Model load failed.");
+              setErrorMsg(`Failed to load ${MODEL.src}.`);
               console.error("[WebAR] GLB load error:", err);
             },
           );
         },
         onUpdate: () => {
-          if (!alive()) return;
-          const delta = Math.min(clockRef.current.getDelta(), 0.05);
-          if (mixerRef.current) {
-            mixerRef.current.update(delta);
-          }
+          const now = performance.now();
+          const dt = lastTimeRef.current ? Math.min((now - lastTimeRef.current) / 1000, 0.05) : 0.016;
+          lastTimeRef.current = now;
 
-          // Sample live camera feed every 500ms to match ambient room brightness & tint
-          const est = lightEstRef.current;
-          const nowMs = performance.now();
-          if (est.hemi && est.dir && est.sampleCtx && canvasRef.current) {
-            if (nowMs - est.lastSample > 500) {
-              est.lastSample = nowMs;
-              try {
-                est.sampleCtx.drawImage(canvasRef.current, 0, 0, 16, 16);
-                const data = est.sampleCtx.getImageData(0, 0, 16, 16).data;
-                let r = 0, g = 0, b = 0, alpha = 0;
-                const count = 16 * 16;
-                for (let i = 0; i < data.length; i += 4) {
-                  r += data[i];
-                  g += data[i + 1];
-                  b += data[i + 2];
-                  alpha += data[i + 3];
-                }
-                r /= count * 255;
-                g /= count * 255;
-                b /= count * 255;
-                const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-                // WebGL drawing buffers can be cleared before readback. Ignore empty frames.
-                if (alpha === 0 || luma < 0.004) throw new Error("Empty camera sample");
-                est.luma = luma;
-                // Blend tint gently toward white so robot red stays accurate
-                est.targetColor.setRGB(
-                  THREE.MathUtils.lerp(1.0, r / Math.max(luma, 0.15), 0.38),
-                  THREE.MathUtils.lerp(1.0, g / Math.max(luma, 0.15), 0.38),
-                  THREE.MathUtils.lerp(1.0, b / Math.max(luma, 0.15), 0.38),
-                );
-                est.targetHemiIntensity = THREE.MathUtils.clamp(0.45 + luma * 1.15, 0.45, 1.45);
-                est.targetDirIntensity = THREE.MathUtils.clamp(0.4 + luma * 1.25, 0.4, 1.65);
-              } catch {
-                // Ignore transient frame read errors
-              }
-            }
-            const lerpT = Math.min(delta * 2.5, 0.15);
-            est.hemi.color.lerp(est.targetColor, lerpT);
-            est.hemi.intensity = THREE.MathUtils.lerp(est.hemi.intensity, est.targetHemiIntensity, lerpT);
-            est.dir.intensity = THREE.MathUtils.lerp(est.dir.intensity, est.targetDirIntensity, lerpT);
-
-            // Calm phone-screen glow when room gets dark
-            const targetGlow = THREE.MathUtils.clamp((0.24 - est.luma) / 0.16, 0, 1);
-            glowAmountRef.current = THREE.MathUtils.lerp(glowAmountRef.current, targetGlow, lerpT);
-            const gAmt = glowAmountRef.current;
-            const gm = glowMatsRef.current;
-            if (gm.visor) gm.visor.emissiveIntensity = gAmt * 0.28;
-            if (gm.eye) gm.eye.emissiveIntensity = Math.max(1, gm.eyeBase || 1) + gAmt * 0.85;
-          }
           const ctx = xrContextRef.current;
-          const bot = botRootRef.current;
-          if (ctx && bot && placedRef.current) {
-            // Use time-based shortest-path rotation. Never change the world anchor during a turn.
-            const yawDiff = targetYawRef.current - bot.rotation.y;
-            if (isTurningRef.current) {
-              const step = THREE.MathUtils.clamp(yawDiff, -delta * 3, delta * 3);
-              bot.rotation.y += step;
-              if (Math.abs(yawDiff) < 0.015 || Math.abs(step) >= Math.abs(yawDiff)) {
-                bot.rotation.y = targetYawRef.current;
-                isTurningRef.current = false;
-                activeAnimNameRef.current = "idle";
-                setActiveAnim("idle");
-              }
-            }
-            if (activeAnimNameRef.current === "idle" && !isTurningRef.current &&
-                nowMs > manualTurnUntilRef.current) {
-            // Eye tracking only in idle mode (never during a turn or animation).
-            const { eyeL, eyeR, eyeLBase, eyeRBase } = bonesRef.current;
-            const localCam = tmpVecRef.current.copy(ctx.camera.position);
-            bot.updateMatrixWorld(true);
-            tmpInvMatRef.current.copy(bot.matrixWorld).invert();
-            localCam.applyMatrix4(tmpInvMatRef.current);
-
-            const yawAngle = Math.atan2(localCam.x, localCam.z);
-            const targetX = THREE.MathUtils.clamp(yawAngle * 0.14, -0.075, 0.075);
-
-            eyeOffsetRef.current.x = THREE.MathUtils.lerp(eyeOffsetRef.current.x, targetX, delta * 6);
-
-            // In idle mode, eyes gently track the phone camera (no fighting bone turns!)
-            if (eyeL && eyeR && eyeLBase && eyeRBase) {
-              eyeL.position.x = eyeLBase.x + eyeOffsetRef.current.x;
-              eyeR.position.x = eyeRBase.x + eyeOffsetRef.current.x;
-            }
-            }
-          }
           const reticle = reticleRef.current;
           if (!ctx || !reticle) return;
 
-          if (!placedRef.current && modelReadyRef.current) {
+          // Undo previous frame's seated arm-spread overlay so rotations never accumulate
+          if (sitArmAppliedRef.current) {
+            const { left: aL, right: aR } = sitArmBonesRef.current;
+            if (aL && 1 - Math.abs(aL.quaternion.dot(sitArmWrittenRef.current.left)) < 1e-6) {
+              aL.quaternion.copy(sitArmBaseRef.current.left);
+            }
+            if (aR && 1 - Math.abs(aR.quaternion.dot(sitArmWrittenRef.current.right)) < 1e-6) {
+              aR.quaternion.copy(sitArmBaseRef.current.right);
+            }
+            sitArmAppliedRef.current = false;
+          }
+
+          // Undo previous frame's close-up head tilt so rotations never accumulate
+          if (closeHeadAppliedRef.current && closeHeadBoneRef.current) {
+            if (1 - Math.abs(closeHeadBoneRef.current.quaternion.dot(closeHeadWrittenRef.current)) < 1e-6) {
+              closeHeadBoneRef.current.quaternion.copy(closeHeadBaseRef.current);
+            }
+            closeHeadAppliedRef.current = false;
+          }
+
+          if (placedRef.current && personalityRef.current) {
+            personalityRef.current.setWalkIntent(pinchRef.current.sample(now));
+            personalityRef.current.update(dt, ctx.camera);
+
+            // Spread arms slightly outward while sitting so they stay clearly visible from the front
+            const targetSitSpread = personalityRef.current.activeName === "Sit" ? 1 : 0;
+            sitArmSpreadRef.current += (targetSitSpread - sitArmSpreadRef.current) * Math.min(1, dt * 6);
+            // A previous seated overlay must never override the walking arm swing.
+            if (personalityRef.current.isWalking) sitArmSpreadRef.current = 0;
+            if (sitArmSpreadRef.current > 0.005) {
+              const { left: aL, right: aR } = sitArmBonesRef.current;
+              const spreadRad = 0.42 * sitArmSpreadRef.current; // ~24° outward each arm
+              if (aL && aR) {
+                sitArmBaseRef.current.left.copy(aL.quaternion);
+                sitArmBaseRef.current.right.copy(aR.quaternion);
+                sitArmQuatRef.current.setFromAxisAngle(sitArmAxisRef.current, -spreadRad);
+                aL.quaternion.copy(sitArmBaseRef.current.left).multiply(sitArmQuatRef.current).normalize();
+                sitArmQuatRef.current.setFromAxisAngle(sitArmAxisRef.current, spreadRad);
+                aR.quaternion.copy(sitArmBaseRef.current.right).multiply(sitArmQuatRef.current).normalize();
+                sitArmWrittenRef.current.left.copy(aL.quaternion);
+                sitArmWrittenRef.current.right.copy(aR.quaternion);
+                sitArmAppliedRef.current = true;
+              }
+            }
+
+            // Keep dancing while gentle vertical up/down phone motion continues; stop after 0.9s quiet
+            if (autoDancingRef.current && performance.now() - vertDanceActiveAtRef.current > 900) {
+              autoDancingRef.current = false;
+              vertDanceHoldRef.current = 0;
+              personalityRef.current.request("Dance"); // toggles Dance off -> Idle_Soft
+            }
+          }
+
+          // Close-up face reaction: asymmetric smaller eyes (preserving blink) + smooth non-accumulating phone tilt -> head lean (clamped to ±20°)
+          if (placedRef.current && closeHeadBoneRef.current && !knockedOutRef.current) {
+            ctx.camera.getWorldPosition(closeCamPosRef.current);
+            closeHeadBoneRef.current.getWorldPosition(closeHeadPosRef.current);
+            const faceDist = closeCamPosRef.current.distanceTo(closeHeadPosRef.current);
+            const targetClose = Math.max(0, Math.min(1, (0.55 - faceDist) / 0.27));
+            closeFactorRef.current += (targetClose - closeFactorRef.current) * Math.min(1, dt * 8);
+            const cf = closeFactorRef.current;
+            const { left: eL, right: eR } = eyeMeshesRef.current;
+            // Smoothly squint eyes down to 25% height while dancing (joyful vibe!), back to normal after
+            const isDancingNow = !personalityRef.current?.isWalking && (autoDancingRef.current || personalityRef.current?.activeName === "Dance");
+            // Lock anchor position while dancing so camera shake / brief SLAM jitter won't slide him
+            const bot = botRootRef.current;
+            if (bot) {
+              if (isDancingNow) {
+                if (!lockedDancePosRef.current) {
+                  lockedDancePosRef.current = bot.position.clone();
+                } else {
+                  bot.position.copy(lockedDancePosRef.current);
+                }
+              } else if (lockedDancePosRef.current) {
+                lockedDancePosRef.current = null;
+              }
+            }
+            const targetSquint = isDancingNow ? 1 : 0;
+            danceSquintRef.current += (targetSquint - danceSquintRef.current) * Math.min(1, dt * 8);
+            const squintY = 1 - 0.75 * danceSquintRef.current; // 1.0 -> 0.25 (25% height)
+            if (eL && eR) {
+              const sL = 1 - 0.44 * cf;
+              const sR = 1 - 0.22 * cf;
+              eL.scale.x *= sL;
+              eL.scale.y *= sL * squintY;
+              eR.scale.x *= sR;
+              eR.scale.y *= sR * squintY;
+            }
+            // Combine close-up phone tilt + smooth 360° analog hold-and-drag stick (paused while dancing)
+            const maxRad = (20 * Math.PI) / 180;
+            const normTilt = Math.max(-1, Math.min(1, -phoneGammaRef.current / 28));
+            const targetTiltRad = !personalityRef.current?.isWalking && !personalityRef.current?.isPoking && (cf > 0.05 || isDancingNow) ? normTilt * maxRad * (isDancingNow ? 1 : cf) : 0;
+            smoothTiltRadRef.current += (targetTiltRad - smoothTiltRadRef.current) * Math.min(1, dt * 8);
+
+            const aLerp = Math.min(1, dt * 10);
+            const targetAx = isDancingNow || personalityRef.current?.isPoking || personalityRef.current?.isWalking ? 0 : analogTargetRef.current.x;
+            const targetAy = isDancingNow || personalityRef.current?.isPoking || personalityRef.current?.isWalking ? 0 : analogTargetRef.current.y;
+            analogSmoothRef.current.x += (targetAx - analogSmoothRef.current.x) * aLerp;
+            analogSmoothRef.current.y += (targetAy - analogSmoothRef.current.y) * aLerp;
+            const ax = analogSmoothRef.current.x;
+            const ay = analogSmoothRef.current.y;
+            const rollRad = Math.max(-maxRad, Math.min(maxRad, smoothTiltRadRef.current - ax * maxRad));
+            const pitchRad = Math.max(-maxRad, Math.min(maxRad, ay * maxRad));
+
+            if (!personalityRef.current?.isWalking && !personalityRef.current?.isPoking && (Math.abs(rollRad) > 0.001 || Math.abs(pitchRad) > 0.001)) {
+              closeHeadBaseRef.current.copy(closeHeadBoneRef.current.quaternion);
+              closeTiltQuatRef.current.setFromAxisAngle(closeTiltAxisRef.current, rollRad);
+              analogPitchQuatRef.current.setFromAxisAngle(analogPitchAxisRef.current, pitchRad);
+              closeHeadBoneRef.current.quaternion
+                .copy(closeHeadBaseRef.current)
+                .multiply(closeTiltQuatRef.current)
+                .multiply(analogPitchQuatRef.current)
+                .normalize();
+              closeHeadWrittenRef.current.copy(closeHeadBoneRef.current.quaternion);
+              closeHeadAppliedRef.current = true;
+            }
+          }
+          // Playful knocked-down dizzy eye spin (Eye_L clockwise, Eye_R counter-clockwise)
+          // followed by delayed Get_Up (looks up -> sit -> stand)
+          const ko = knockedOutRef.current;
+          if (ko) {
+            ko.elapsed += dt;
+            const { left: eL, right: eR } = eyeMeshesRef.current;
+            if (ko.elapsed < 2.2) {
+              const spinSpeed = 7.5; // rad/s
+              if (eL) eL.rotation.z = -ko.elapsed * spinSpeed;
+              if (eR) eR.rotation.z = ko.elapsed * spinSpeed;
+            } else {
+              if (eL) eL.rotation.z = 0;
+              if (eR) eR.rotation.z = 0;
+              if (!ko.gotUp) {
+                ko.gotUp = true;
+                personalityRef.current?.request("Get_Up");
+              }
+              if (ko.elapsed > 6.2) {
+                facingIdxRef.current = 0;
+    camInitRef.current = false;
+    camDanceDwellRef.current = 0;
+    camStillDwellRef.current = 0;
+    autoDancingRef.current = false;
+    lockedDancePosRef.current = null;
+    knockedOutRef.current = null;
+              }
+            }
+          }
+          mobileLookRef.current?.update(dt, { placed: placedRef.current });
+
+          // Lightweight 1 Hz low-light check on the camera <video> (does not alter RoomEnvironment/lighting)
+          lightClockRef.current += dt;
+          if (lightClockRef.current >= 1.0) {
+            lightClockRef.current = 0;
+            const vid = document.querySelector("video");
+            if (vid && vid.readyState >= 2) {
+              if (!lightCanvasRef.current) {
+                const c = document.createElement("canvas");
+                c.width = 8;
+                c.height = 8;
+                lightCanvasRef.current = c;
+              }
+              const lCtx = lightCanvasRef.current.getContext("2d", { willReadFrequently: true });
+              if (lCtx) {
+                try {
+                  lCtx.drawImage(vid, 0, 0, 8, 8);
+                  const d = lCtx.getImageData(0, 0, 8, 8).data;
+                  let sum = 0, n = 0;
+                  for (let i = 0; i < d.length; i += 4) {
+                    sum += (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255;
+                    n++;
+                  }
+                  const luma = n ? sum / n : 1;
+                  if (luma < 0.14) {
+                    darkCountRef.current += 1;
+                    brightCountRef.current = 0;
+                    if (darkCountRef.current >= 2) setTooDark(true);
+                  } else if (luma >= 0.20) {
+                    brightCountRef.current += 1;
+                    darkCountRef.current = 0;
+                    if (brightCountRef.current >= 1) setTooDark(false);
+                  }
+                } catch {
+                  // Ignore cross-origin / transient video read errors
+                }
+              }
+            }
+          }
+          appearanceRef.current?.update(dt, { placed: placedRef.current });
+
+          if (!placedRef.current) {
             ctx.raycaster.setFromCamera(centerNdc, ctx.camera);
             const hit = ctx.raycaster.ray.intersectPlane(ctx.groundPlane, hitPoint);
             const dist = hit ? hitPoint.distanceTo(ctx.camera.position) : Infinity;
-            const valid = !!hit && dist >= 0.15 && dist <= 2.5;
-            if (valid) reticle.position.set(hitPoint.x, 0.002, hitPoint.z);
-            reticle.visible = valid;
-            if (valid !== placementValidRef.current) {
-              placementValidRef.current = valid;
-              setStatus(valid ? "Tap the reticle to place the robot." : "Aim down toward a nearby surface.");
+            if (hit && dist >= 0.15 && dist <= 2.5) {
+              reticle.position.set(hitPoint.x, 0, hitPoint.z);
+            } else {
+              ctx.raycaster.ray.at(0.55, hitPoint);
+              reticle.position.set(hitPoint.x, 0, hitPoint.z);
             }
+            reticle.visible = false;
           }
         },
         onException: err => {
-          // Avoid stopping the engine re-entrantly during its pipeline callback.
-          queueMicrotask(() => fail(err?.message || "SLAM camera session encountered an error."));
+          setMode("error");
+          setErrorMsg(err?.message || "SLAM camera session encountered an error.");
+          setStatus("AR session error.");
         },
       };
 
@@ -818,92 +665,322 @@ export default function ArHarness() {
         customModule,
       ]);
 
+      setMode("slam");
       setStatus("Starting 6DoF camera tracking…");
 
-      await XR8.run({
+      XR8.run({
         canvas: canvasRef.current,
         allowedDevices: XR8.XrConfig.device().ANY,
       });
     } catch (err) {
-      fail(err?.message || "Unable to start 8th Wall SLAM engine.", "SLAM startup failed.");
+      setMode("error");
+      setErrorMsg(err?.message || "Unable to start 8th Wall SLAM engine.");
+      setStatus("SLAM startup failed.");
     }
   }
 
   function handleCanvasClick(event) {
-    if (mode !== "slam" || placedRef.current || !modelReadyRef.current) return;
+    if (mode !== "slam" || pinchRef.current.engaged || personalityRef.current?.isWalking || performance.now() < suppressClickUntilRef.current) return;
     const ctx = xrContextRef.current;
     const bot = botRootRef.current;
-    const shadow = shadowPlaneRef.current;
     const reticle = reticleRef.current;
-    if (!ctx || !bot || !shadow || !reticle) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
+    if (!ctx || !bot || !reticle) return;
+
+    // After placement:
+    // - Tap head -> knock down with spinning dizzy eyes
+    // - Double-tap body -> Front Flip, triple-tap body -> Back Flip
+    if (placedRef.current) {
+      if (personalityRef.current) {
+        bot.updateMatrixWorld(true);
+        const rect = event.currentTarget.getBoundingClientRect();
+        const ndc = new THREE.Vector2(
+          ((event.clientX - rect.left) / rect.width) * 2 - 1,
+          -((event.clientY - rect.top) / rect.height) * 2 + 1,
+        );
+        ctx.raycaster.setFromCamera(ndc, ctx.camera);
+
+        // Nearest visible, posed surface hit; use the triangle's skin weights
+        // rather than guessing from screen halves or unposed joint centers.
+        const model = robotModelRef.current;
+        if (!model || knockedOutRef.current) return;
+        model.traverse(o => { if (o.isSkinnedMesh) { o.boundingSphere = null; o.boundingBox = null; } });
+        const hits = ctx.raycaster.intersectObject(model, true);
+        let region = null;
+        for (const hit of hits) { region = classifyRobotHit(hit); if (region) break; }
+        if (!region) return;
+        if (region === "head") {
+          tapBurstRef.current?.cancel();
+          knockedOutRef.current = { elapsed: 0, gotUp: false };
+          personalityRef.current.request("Fall_Back");
+          return;
+        }
+        if (!tapBurstRef.current) tapBurstRef.current = createTapBurst({
+          onSingle: name => { if (placedRef.current && !knockedOutRef.current) personalityRef.current?.requestPoke(name); },
+          onDouble: () => { if (placedRef.current && !knockedOutRef.current) personalityRef.current?.request("Front_Flip"); },
+          onTriple: () => { if (placedRef.current && !knockedOutRef.current) personalityRef.current?.request("Back_Flip"); },
+        });
+        tapBurstRef.current.tap(region);
+      }
+      return;
+    }
+
     const target = new THREE.Vector3();
     const ndc = new THREE.Vector2(
-      (event.clientX - rect.left) / rect.width * 2 - 1,
-      -(event.clientY - rect.top) / rect.height * 2 + 1,
+      (event.clientX / window.innerWidth) * 2 - 1,
+      -(event.clientY / window.innerHeight) * 2 + 1,
     );
     ctx.raycaster.setFromCamera(ndc, ctx.camera);
     const hit = ctx.raycaster.ray.intersectPlane(ctx.groundPlane, target);
     const dist = hit ? target.distanceTo(ctx.camera.position) : Infinity;
     if (!hit || dist < 0.15 || dist > 2.5) {
-      setStatus("No nearby surface at that point. Aim down and tap again.");
-      return;
+      ctx.raycaster.ray.at(0.55, target);
     }
+
     bot.position.copy(target);
-    shadow.position.set(target.x, target.y + 0.001, target.z);
+    bot.updateMatrixWorld(true);
+    personalityRef.current?.placedAt?.(ctx.camera);
     bot.visible = true;
-    shadow.visible = true;
     reticle.visible = false;
     placedRef.current = true;
     setPlaced(true);
-    setStatus("Robot anchored. Use Reset to place somewhere else.");
+    setStatus("Bot placed. Use Reset to place somewhere else.");
+  }
+
+  function cancelSingleTouchForPinch() {
+    if (headHoldTimerRef.current) clearTimeout(headHoldTimerRef.current);
+    headHoldTimerRef.current = null;
+    swipeStartRef.current = null;
+    headDragActiveRef.current = false;
+    analogTargetRef.current = { x: 0, y: 0 };
+    tapBurstRef.current?.cancel();
+    suppressClickUntilRef.current = performance.now() + 450;
+  }
+
+  function handleTouchStart(event) {
+    if (pinchRef.current.start(event.touches, performance.now())) {
+      cancelSingleTouchForPinch();
+      return;
+    }
+    if (mode !== "slam" || !placedRef.current) return;
+    const t = event.touches?.[0];
+    if (!t) return;
+    swipeStartRef.current = { x: t.clientX, y: t.clientY };
+    headDragActiveRef.current = false;
+    analogTargetRef.current = { x: 0, y: 0 };
+    if (headHoldTimerRef.current) clearTimeout(headHoldTimerRef.current);
+    headHoldTimerRef.current = setTimeout(() => {
+      headDragActiveRef.current = true;
+      tapBurstRef.current?.cancel();
+    }, 220);
+  }
+
+  function handleTouchMove(event) {
+    if (pinchRef.current.move(event.touches, performance.now())) {
+      cancelSingleTouchForPinch();
+      return;
+    }
+    const start = swipeStartRef.current;
+    if (!start || !headDragActiveRef.current || mode !== "slam" || !placedRef.current) return;
+    const t = event.touches?.[0];
+    if (!t) return;
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    const radius = 64; // full deflection at 64px in any 360° direction
+    const mag = Math.hypot(dx, dy);
+    if (mag < 6) {
+      analogTargetRef.current = { x: 0, y: 0 };
+      return;
+    }
+    const clamped = Math.min(1, mag / radius);
+    analogTargetRef.current = {
+      x: (dx / mag) * clamped,
+      y: (dy / mag) * clamped,
+    };
+  }
+
+  function handleTouchEnd(event) {
+    if (pinchRef.current.end(event.touches)) {
+      cancelSingleTouchForPinch();
+      personalityRef.current?.setWalkIntent(0);
+      return;
+    }
+    if (headHoldTimerRef.current) {
+      clearTimeout(headHoldTimerRef.current);
+      headHoldTimerRef.current = null;
+    }
+    const start = swipeStartRef.current;
+    const wasHeadDrag = headDragActiveRef.current;
+    swipeStartRef.current = null;
+    headDragActiveRef.current = false;
+    if (wasHeadDrag) {
+      suppressClickUntilRef.current = performance.now() + 450;
+      tapBurstRef.current?.cancel();
+      analogTargetRef.current = { x: 0, y: 0 };
+      return;
+    }
+    if (!start || mode !== "slam" || !placedRef.current || !personalityRef.current) return;
+    const t = event.changedTouches?.[0];
+    if (!t) return;
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    const threshold = 45;
+    if (Math.hypot(dx, dy) >= threshold) {
+      suppressClickUntilRef.current = performance.now() + 450;
+      tapBurstRef.current?.cancel();
+    }
+    if (Math.abs(dx) >= threshold && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      const order = ["front", "right", "back", "left"];
+      const step = dx > 0 ? 1 : 3;
+      const nextIdx = (facingIdxRef.current + step) % 4;
+      facingIdxRef.current = nextIdx;
+      personalityRef.current.request(order[nextIdx]);
+      return;
+    }
+    if (Math.abs(dy) < threshold || Math.abs(dy) < Math.abs(dx) * 1.2) return;
+    if (dy < 0) {
+      if (activeClip === "Sit") {
+        personalityRef.current.request("Stand_Up");
+      } else {
+        personalityRef.current.request("Jump_360");
+      }
+    } else {
+      personalityRef.current.request("Sit");
+    }
   }
 
   function resetPlacement() {
+    tapBurstRef.current?.cancel();
+    pinchRef.current.cancel();
+    facingIdxRef.current = 0;
+    camInitRef.current = false;
+    camDanceDwellRef.current = 0;
+    camStillDwellRef.current = 0;
+    autoDancingRef.current = false;
+    lockedDancePosRef.current = null;
+    knockedOutRef.current = null;
+    const { left: eL, right: eR } = eyeMeshesRef.current;
+    if (eL) eL.rotation.z = 0;
+    if (eR) eR.rotation.z = 0;
+    personalityRef.current?.reset?.();
+    mobileLookRef.current?.update(0, { placed: false });
+    headControls.reset();
     placedRef.current = false;
     setPlaced(false);
-    stopCurrentAnimation();
-    setActiveAnim("idle");
-    targetYawRef.current = 0;
-    isTurningRef.current = false;
-    manualTurnUntilRef.current = 0;
-    placementValidRef.current = false;
-    scaleRef.current = DEFAULT_SCALE_METERS;
     setScaleMeters(DEFAULT_SCALE_METERS);
-    const bot = botRootRef.current;
-    if (bot) {
-      bot.visible = false;
-      bot.rotation.set(0, 0, 0);
-      bot.scale.setScalar(bot.userData.baseScale || 1);
-    }
-    if (shadowPlaneRef.current) {
-      shadowPlaneRef.current.visible = false;
-      shadowPlaneRef.current.scale.setScalar(1);
-    }
+    if (botRootRef.current) botRootRef.current.visible = false;
+    if (shadowPlaneRef.current) shadowPlaneRef.current.visible = false;
     if (reticleRef.current) reticleRef.current.visible = false;
-    setStatus("Placement reset. Aim down and tap to place.");
+    setStatus("Placement reset. Aim at desk and tap to place.");
   }
 
   return (
     <main className={styles.shell}>
-      <canvas ref={canvasRef} className={styles.arCanvas} onClick={handleCanvasClick} />
+      <canvas
+        ref={canvasRef}
+        className={styles.arCanvas}
+        onClick={handleCanvasClick}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={() => {
+          pinchRef.current.cancel();
+          personalityRef.current?.setWalkIntent(0);
+          if (headHoldTimerRef.current) clearTimeout(headHoldTimerRef.current);
+          headHoldTimerRef.current = null;
+          swipeStartRef.current = null;
+          headDragActiveRef.current = false;
+          analogTargetRef.current = { x: 0, y: 0 };
+          suppressClickUntilRef.current = performance.now() + 450;
+          tapBurstRef.current?.cancel();
+        }}
+      />
+      {mode === "slam" && !placed && <div className={styles.centerReticle} aria-hidden="true" />}
 
+      {mode === "slam" && (
+        <button
+          type="button"
+          onClick={() => setHudHidden(h => !h)}
+          aria-label={hudHidden ? "Show AR controls" : "Hide AR controls"}
+          title={hudHidden ? "Show AR controls" : "Hide AR controls"}
+          style={{
+            position: "fixed",
+            top: hudHidden ? 16 : 64,
+            right: 16,
+            zIndex: 60,
+            width: 36,
+            height: 36,
+            borderRadius: "9999px",
+            border: "1px solid rgba(255,255,255,0.22)",
+            background: "rgba(18,18,18,0.62)",
+            backdropFilter: "blur(10px)",
+            WebkitBackdropFilter: "blur(10px)",
+            color: "#F5F5F5",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 0,
+            cursor: "pointer",
+          }}
+        >
+          {hudHidden ? (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          ) : (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+              <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+              <line x1="1" y1="1" x2="23" y2="23" />
+            </svg>
+          )}
+        </button>
+      )}
 
-      <div className={styles.hud}>
+      {mode === "slam" && tooDark && (
+        <div
+          role="status"
+          aria-live="polite"
+          style={{
+            position: "fixed",
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            zIndex: 70,
+            maxWidth: 280,
+            width: "calc(100% - 48px)",
+            padding: 20,
+            borderRadius: 16,
+            border: "1px solid rgba(255,255,255,0.16)",
+            background: "rgba(18,18,18,0.86)",
+            backdropFilter: "blur(12px)",
+            WebkitBackdropFilter: "blur(12px)",
+            color: "#F5F5F5",
+            textAlign: "center",
+            pointerEvents: "none",
+          }}
+        >
+          <p style={{ margin: "0 0 8px", fontSize: 16, fontWeight: 600 }}>It&apos;s too dark</p>
+          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, opacity: 0.85 }}>
+            Move to a brighter area or turn on a light so AR tracking can see your surface. This message will close automatically once lighting improves.
+          </p>
+        </div>
+      )}
+
+      <div className={styles.hud} style={hudHidden ? { display: "none" } : undefined}>
         <header className={styles.topBar}>
           <div className={styles.statusPanel}>
-            <p className={styles.eyebrow}>Vayn WebAR · 8th Wall SLAM</p>
-            <p className={styles.statusText} role="status">{status}</p>
+            <p className={styles.eyebrow}>AR Robot · Local Preview</p>
+            <p className={styles.statusText}>{status}</p>
             <p className={styles.metaText}>
-              {activeModel.src.replace("/cli/", "")}
+              ar-robot.glb
               {loadMs !== null ? ` · ${loadMs} ms` : ""}
               {` · ${scaleMeters.toFixed(2)}m`}
             </p>
           </div>
           <div className={styles.badge}>
             <span className={styles.dot} aria-hidden="true" />
-            <span>{mode === "slam" ? "6DoF SLAM" : mode === "starting" ? "Starting" : mode === "error" ? "Error" : "Ready"}</span>
+            <span>{mode === "slam" ? "6DoF SLAM" : "Ready"}</span>
           </div>
         </header>
 
@@ -911,34 +988,63 @@ export default function ArHarness() {
           <section className={styles.centerCard} aria-label="Start AR">
             <h1 className={styles.title}>AR Robot</h1>
             <p className={styles.body}>
-              Use your camera to place the robot on the estimated horizontal plane. Move slowly in a well-lit area for better tracking.
+              Clean static model (no animations yet). Scan your desk or tabletop and tap to place it.
             </p>
             {errorMsg && <div className={styles.errorBox} role="alert">{errorMsg}</div>}
             <button type="button" className={styles.primaryButton} onClick={startAr} disabled={mode === "starting"}>
-              {mode === "starting" ? "Loading SLAM…" : mode === "error" ? "Retry AR" : "Start AR"}
+              {mode === "starting" ? "Loading SLAM…" : "Start AR"}
             </button>
-            {mode === "starting" && <button type="button" className={styles.secondaryButton} onClick={stopAr}>Cancel</button>}
           </section>
         )}
 
-        {mode === "slam" && (
+        {mode === "slam" && !appearanceOpen && (
           <footer className={styles.bottomBar}>
             {errorMsg && <div className={styles.errorBox} role="alert">{errorMsg}</div>}
-            <div className={styles.animRow} role="group" aria-label="Robot animations">
-              {ANIMATION_BUTTONS.map(btn => (
+            {clipNames.length > 0 && (
+              <div className={styles.controlRow} role="group" aria-label="Animations">
+                {clipNames.map(name => (
+                  <button
+                    key={name}
+                    type="button"
+                    className={activeClip === name ? styles.primaryButton : styles.secondaryButton}
+                    onClick={() => playAnimation(name)}
+                  >
+                    {name === "Jump_360" ? "Jump 360" : name.replace(/_/g, " ")}
+                  </button>
+                ))}
                 <button
-                  key={btn.name}
                   type="button"
-                  className={styles.animChip}
-                  data-active={activeAnim === btn.name}
-                  aria-pressed={activeAnim === btn.name}
-                  disabled={!placed || !modelReady || (!Object.hasOwn(TURN_YAWS, btn.name) && !availableAnimations.includes(btn.name))}
-                  onClick={() => playAnimation(btn.name)}
+                  className={activeClip === "" ? styles.primaryButton : styles.secondaryButton}
+                  onClick={() => playAnimation("")}
                 >
-                  {btn.label}
+                  Rest
+                </button>
+              </div>
+            )}
+            <div className={styles.controlRow} role="group" aria-label="Turn body">
+              {["left", "right", "back", "front"].map(dir => (
+                <button
+                  key={dir}
+                  type="button"
+                  className={styles.secondaryButton}
+                  onClick={() => {
+                    const order = ["front", "right", "back", "left"];
+                    const idx = order.indexOf(dir);
+                    if (idx !== -1) facingIdxRef.current = idx;
+                    personalityRef.current?.request(dir);
+                  }}
+                  disabled={!placed || !modelReady}
+                >
+                  {dir[0].toUpperCase() + dir.slice(1)}
                 </button>
               ))}
             </div>
+            <ArHeadControls
+              ready={headControls.ready}
+              selected={headControls.selected}
+              onSelect={headControls.select}
+              disabled={!placed || !modelReady}
+            />
             <div className={styles.controlRow}>
               <label className={styles.sliderLabel} htmlFor="ar-scale">
                 Scale ({scaleMeters.toFixed(2)}m)
@@ -948,23 +1054,21 @@ export default function ArHarness() {
                 className={styles.slider}
                 type="range"
                 min="0.08"
-                max="0.30"
+                max="0.35"
                 step="0.01"
                 value={scaleMeters}
-                disabled={!modelReady}
+                disabled={walking}
                 onChange={event => setScaleMeters(Number(event.target.value))}
               />
-              <button type="button" className={styles.secondaryButton} onClick={resetPlacement} disabled={!placed}>
-                Reset
-              </button>
-              <button type="button" className={styles.secondaryButton} onClick={stopAr}>
-                Stop
+              <button ref={appearanceButtonRef} type="button" className={styles.secondaryButton} disabled={!modelReady || !appearanceReady} aria-haspopup="dialog" onClick={() => setAppearanceOpen(true)}>Appearance</button>
+              <button type="button" className={styles.secondaryButton} onClick={resetPlacement}>
+                {placed ? "Reset" : "Recenter"}
               </button>
             </div>
           </footer>
         )}
       </div>
+      <ArAppearancePanel open={mode === "slam" && appearanceOpen} value={appearanceSettings} onChange={changeAppearance} onClose={closeAppearance} />
     </main>
   );
 }
-

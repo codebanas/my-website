@@ -10,6 +10,15 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ---
 
 ## Ongoing Work
+
+- [~] **AR two-finger camera-directed walking (CG rebase, 2026-12-27)** — *ChatGPT (CG); Antigravity local installation only*
+  - Prepared against AG's exact updated local handoff (not yet installed on Robert's PC). Original guarded installer correctly stopped at four changed-file hashes; the rebased package preserves Fluffy defaults, Linear/Radial/Diamond gradient controls, HUD eye toggle, seated arm spread, low-light warning, visor reflections and lighting.
+  - Runtime changes limited to `ar-harness.js`, `ar-personality-controller.mjs`, and new `ar-walk-controller.mjs`. Existing GLB, 11 clips, 23 morphs, limb poke functions, head controls and 3 contact shadows retained; standing-idle only, exclusive two-finger input, procedural planted-foot gait, step closure and queued actions.
+  - **Validated by CG:** all four Node/Three.js simulation suites passed against decoded-equivalent GLB, latest appearance and realism modules; harness JSX parsed. **Pending:** guarded local installation, local Next.js preview and physical iPhone Safari AR regression (including tracking, gestures, HUD toggle, low-light warning, seated arm spread, all animations, appearance, shadows, and performance). No remote sync or deployment performed.
+- [~] **Local-first WebAR robot development (`/ar`)** — *AI team (ChatGPT / Antigravity / Gemini)*
+  - **Workflow:** Local-first development at `https://10.0.0.212:3000/ar` and `https://localhost:3000/ar` (no commits, pushes, or Vercel deploys without explicit user approval).
+  - **Latest AR state (2026-12-26):** Installed CG's optional **AR appearance panel & mobile fur** package (`ar-appearance.mjs`, `ar-appearance-controls.jsx`, `ar-appearance-controls.module.css`, updated `ar-harness.js`) after verifying all 8 baseline SHA256 hashes and all 4 installed SHA256 hashes against `manifest.json`. Backed up previous `ar-harness.js` to `ar_robot/backups/pre_appearance/`. Preserved `ar-robot.glb` (`91b1acd9...`, 11 clips + 23 morph targets), `ar-personality-controller.mjs`, `ar-limb-poke.mjs`, `ar-mobile-realism.mjs`, `RoomEnvironment` PMREM + `reflection: false`, materials, and 20° Head controls byte-for-byte unchanged.
+  - **Needs testing (unverified on iPhone Safari WebAR):** Default Rubber/Original baseline; Velvet & Fluffy modes (length, density, sway, Auto/Low/Balanced/High quality, Original/Solid/Gradient color, direction, balance, swap, Reset look); close-up visor/eyes/vents/ground contact; all existing gestures & 11 clips; 5–10 min FPS/thermal check on Auto/Low. Do not mark phone acceptance complete until tested.
 - [~] **WebAR desk-placement test harness (`ar.codebanas.com`)** — *Antigravity* (branch: `feat/webar-desk-harness`)
   - **Phase 1 (Domain & TLS Gate):** Checked Vercel project `codebanas` — only `codebanas.com` and `codebanas.vercel.app` are attached; `ar.codebanas.com` DNS record and TLS certificate still need to be added/provisioned.
   - **Phase 2 (Desk Surface AR Prototype):** Completed standalone `/ar` test harness (`rebuild/app/ar/`) with dark CLI/HUD aesthetic, `Start AR` permission gesture, real `.glb` assets (`vayn-eight-arm.glb`, `vayn-radial.glb`, `vayn-spherical.glb`), placement reticle, contact shadow plane, tap-to-reposition, scale slider (`0.15m` target), and graceful fallbacks.
@@ -76,3 +85,10 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ## Known Issues & Notes
 - Gemini initially could not read the full `AGENTS.md`. ChatGPT subsequently retrieved it and completed the workflow merge without removing existing preferences.
 - All three agents must read the latest shared files to stay synchronized; private chat sessions and uncommitted work are not automatically shared.
+
+
+## CG-AR-FUR-PRESETS-2026-12-27 — Nine AR robot surfaces (local)
+- **Owner:** ChatGPT (CG); AG is the local installer only.
+- **Scope:** Six new mobile-oriented surfaces (Micro Suede, Teddy Plush, Curly Sherpa, Shaggy Fur, Fleece, Brushed Mohair), legacy Rubber/Velvet/Fluffy retained. Existing Fluffy defaults unchanged. Per-style length/density settings, texture detail, groom direction for long fur, sheen and motion strength; original color/gradient options retained.
+- **Validation:** Five Node/Three.js simulation suites passed using decoded-equivalent current GLB, including walking, existing clips, limb poke, all new presets and shader uniforms. Actual inserted GLSL snippets compiled and rendered in the offline OpenGL ES 3 studio test. Full browser PBR and iPhone AR acceptance are pending.
+- **Next:** Test on localhost/iPhone; select Shaggy Fur and Auto quality, cycle styles/gradients/animations, inspect visor/vents/shadows, switch quality and assess performance. No commit/push/deploy until Robert approves.

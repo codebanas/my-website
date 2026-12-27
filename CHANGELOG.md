@@ -13,11 +13,113 @@ Each entry records:
 
 ---
 
-## 2026-12-25 — AR robot stability and interaction fixes
-- **Responsible AI:** ChatGPT
-- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar.module.css`, `TASKS.md`, `CHANGELOG.md`
-- **Commit Reference:** `9fe0e156e35b9e51a742567d0b0d3aa5f02f7051`
-- **Summary:** Preserve the current AR robot, self-hosted 8th Wall pipeline and dark HUD. Fix four broken directional controls using shortest-path anchor rotation (the current GLB has five full-body clips and no Turn clips). Prevent early/invalid placement, show only valid projected reticles, normalize the robot independently of animation, retain its world anchor, synchronize scale/shadow and block overlapping idle animations. Add Stop/Cancel, retry, startup timeout, context-loss handling and resource cleanup. Preview `dpl_6cdrdGcLc5bb5SNzxY45YCewqYTR` READY; route HTTP 200; local mocked interaction checks using real asset clip metadata passed. Physical iOS/Android tracking, camera and lighting remain unverified; projected surface is not true desk detection. No backend, asset or billing changes.
+## 2026-12-27 — Rebase CG pinch walking onto AG's updated AR baseline (local package)
+- **Responsible AI:** ChatGPT (CG, runtime and rebase); Antigravity (installation only, pending)
+- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar-personality-controller.mjs`, `rebuild/app/ar/ar-walk-controller.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Uncommitted; no push or deploy.
+- **Summary:** Rebased the guarded two-finger walking package after AG's newer appearance/HUD/lighting revisions caused the prior installer to stop safely. Preserved latest appearance and realism modules byte-for-byte, eye HUD toggle and 1 Hz low-light warning. Sitting arm-spread uses current action state and is not applied during walking; dance lock also reads current action state. Pinch inward walks toward the camera, spread walks backward facing camera, release closes the current planted-foot step. Existing 11 clips, 23 morphs and GLB unchanged. Four offline simulation suites and JSX syntax check passed. Local installation and iPhone Safari verification pending; movement assumes a flat placement plane, not obstacle detection.
+
+## 2026-12-26 — Install CG optional AR appearance panel & mobile fur (local-only)
+- **Responsible AI:** ChatGPT (CG, `ar-appearance.mjs` shell fur & color/gradient controls) & Antigravity (local integration)
+- **Affected Files:** `rebuild/app/ar/ar-appearance.mjs`, `rebuild/app/ar/ar-appearance-controls.jsx`, `rebuild/app/ar/ar-appearance-controls.module.css`, `rebuild/app/ar/ar-harness.js`, `ar_robot/backups/pre_appearance/*`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Uncommitted (local-first workflow — awaiting explicit user approval before commit/push/deploy)
+- **Summary:** Verified all 8 baseline SHA256 hashes and all 4 installed SHA256 hashes against `manifest.json` (`python` was unavailable in sandbox) and backed up previous `ar-harness.js` to `ar_robot/backups/pre_appearance/`. Installed CG's optional Appearance panel (`Rubber` / `Velvet` / `Fluffy`, length/density/movement, `Auto`/`Low`/`Balanced`/`High` quality, `Original`/`Solid`/`Gradient` colors, direction, balance, swap, `Reset look`) using non-raycastable PBR cutout shells with 1 shared 128×128 procedural tuft texture. Preserved `ar-robot.glb` (`91b1acd9...`), `ar-personality-controller.mjs`, `ar-limb-poke.mjs`, `ar-mobile-realism.mjs`, `RoomEnvironment` PMREM + `reflection: false`, and all 20° Head controls byte-for-byte unchanged. Physical iPhone Safari WebAR verification remains pending.
+
+## 2026-12-26 — Install CG limb poke reactions & shadow lifecycle fix (local-only)
+- **Responsible AI:** ChatGPT (CG, `ar-limb-poke.mjs`, IK leg balance, controller & harness updates) & Antigravity (local integration)
+- **Affected Files:** `rebuild/app/ar/ar-limb-poke.mjs`, `rebuild/app/ar/ar-personality-controller.mjs`, `rebuild/app/ar/ar-harness.js`, `ar_robot/backups/pre_limb_reactions/*`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Uncommitted (local-first workflow — awaiting explicit user approval before commit/push/deploy)
+- **Summary:** Verified all 7 baseline SHA256 hashes and all 3 installed SHA256 hashes against `manifest.json` (`python` was unavailable in sandbox) and backed up previous files to `ar_robot/backups/pre_limb_reactions/`. Installed CG's new `ar-limb-poke.mjs` (heading-coordinate arm swings with elbow/wrist follow-through, two-bone analytic leg IK with weight transfer over the opposite grounded foot, synced head/eye look capped at 20°), additive integration in `ar-personality-controller.mjs`, skinned hit routing + delayed 320 ms tap burst in `ar-harness.js`, and shadow lifecycle fix (removed erroneous `mobileLook.dispose()` after `bind`). `ar-robot.glb` (`91b1acd9...`), `ar-mobile-realism.mjs`, `RoomEnvironment` PMREM, materials, and menus left byte-for-byte unchanged. Physical iPhone Safari verification remains pending.
+
+## 2026-12-26 — Restore AR robot dynamic contact shadow visibility (local-only)
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-mobile-realism.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Uncommitted (local-first workflow — awaiting explicit user approval before commit/push/deploy)
+- **Summary:** Shadow-only tuning to CG's 3 existing lightweight contact blobs in `ar-mobile-realism.mjs` (reusing the shared 64×64 shadow texture with zero extra passes). Increased peak opacity from `0.24`/`0.25` to `0.46` (feet) / `0.42` (body) so feathered shadows read clearly on bright desk surfaces, slightly widened footprint/height spread, lifted slightly to `floor + 0.002`, and added `side: THREE.DoubleSide` + `polygonOffsetFactor: -2`. Preserved `RoomEnvironment` PMREM, lighting, materials, rig, animations, morph targets, and controls untouched. Physical iPhone Safari testing remains pending.
+
+## 2026-12-26 — Fix AR robot black/flat shading by restoring RoomEnvironment PMREM (local-only)
+- **Responsible AI:** Antigravity (per CG diagnostic checklist)
+- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar-mobile-realism.mjs`, `ar_robot/backups/pre_black_fix/*`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Uncommitted (local-first workflow — awaiting explicit user approval before commit/push/deploy)
+- **Summary:** Fixed early return in `handleCanvasClick` (removed stale `shadowPlaneRef` check after switching to CG's 3 soft contact blobs). Isolated black/flat-red shading using a temporary `MeshStandardMaterial` reference sphere and `AmbientLight = 0` under `reflection: false`: both the sphere and robot turned completely black, proving `XR8.Threejs` required `RoomEnvironment` + `PMREMGenerator` for 3D PBR shading on iPhone Safari (and fixed `targetHemi`/`targetKey` override in `ar-mobile-realism.mjs`). Restored `RoomEnvironment` PMREM in `ar-harness.js`, removed the temporary diagnostic sphere, and kept CG's 3 soft contact blobs, all 11 clips, 23 corrective morph targets, eye tracking/blinking, and 20° Head controls intact.
+
+## 2026-12-26 — Integrate CG mobile realism package (local-only)
+- **Responsible AI:** ChatGPT (CG, PBR rubber materials, micrograin & soft contact blobs) & Antigravity (local integration)
+- **Affected Files:** `rebuild/public/cli/ar-robot.glb`, `rebuild/app/ar/ar-mobile-realism.mjs`, `rebuild/app/ar/ar-harness.js`, `ar_robot/backups/pre_mobile_realism/*`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Uncommitted (local-first workflow — awaiting explicit user approval before commit/push/deploy)
+- **Summary:** Backed up previous GLB and `ar-harness.js` to `ar_robot/backups/pre_mobile_realism/`. Verified exact refined-skin baseline SHA256 (`313352d50dc743e32b4352bd6c17534f35be3d2f5337ec8a0b32d2dc276021fc`) and installed CG's `ar-robot-mobile-realism.glb` (SHA256 `91b1acd9a4e0cee746b383b515a74f368bb31d08085a94f08ce9d52f6cab6ac7`, `6,582,612` bytes) and `ar-mobile-realism.mjs`. Replaced previous `RoomEnvironment` PMREM, directional/hemi lights, and single shadow plane in `ar-harness.js` with `createMobileRobotLook({ scene, renderer })` (bound to `gltf.scene` and `botAnchor`, updated after personality/mixer update, hidden on reset, disposed on unmount). Preserved all 11 clips, 23 corrective morph targets, `ar-personality-controller.mjs`, 20° Head controls, and menus untouched. Physical iPhone Safari testing remains pending.
+
+## 2026-12-26 — Install CG refined rubber skin with 23 corrective morph targets (local-only)
+- **Responsible AI:** ChatGPT (CG, watertight remesh & 23 pose-correction morph targets) & Antigravity (local integration)
+- **Affected Files:** `rebuild/public/cli/ar-robot.glb`, `ar_robot/ar_robot_cg_refined_skin.blend`, `ar_robot/backups/pre_refined_skin/*`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Uncommitted (local-first workflow — awaiting explicit user approval before commit/push/deploy)
+- **Summary:** Backed up previous GLB and `ar-harness.js` to `ar_robot/backups/pre_refined_skin/`. Verified exact organic-motion baseline SHA256 (`451cddfbbc3d233c3a41c39c023cd098e0d7c674b79ef637a1be3c7b8164ce07`) and installed CG's `ar-robot-refined-skin.glb` (SHA256 `313352d50dc743e32b4352bd6c17534f35be3d2f5337ec8a0b32d2dc276021fc`, `6,451,628` bytes; single watertight 8766-vert/17528-tri body mesh with 23 embedded pose-correction morph targets — 1 base + 22 flex components, position & normal correctives synced across all 11 clips). Saved optional blend separately as `ar_robot/ar_robot_cg_refined_skin.blend`. Left `ar-personality-controller.mjs`, `ar-harness.js`, and 20° Head controls untouched. Do not strip morph targets or overwrite `morphTargetInfluences`. Physical iPhone Safari WebGL2 testing remains pending.
+
+## 2026-12-26 — Install CG organic-motion revision (local-only)
+- **Responsible AI:** ChatGPT (CG, arm subdivisions/elbow flex/`Idle_Soft`/narrower aerial stance) & Antigravity (local integration)
+- **Affected Files:** `rebuild/public/cli/ar-robot.glb`, `rebuild/app/ar/ar-personality-controller.mjs`, `rebuild/app/ar/ar-harness.js`, `ar_robot/ar_robot_cg_organic_motion.blend`, `ar_robot/backups/pre_organic_motion/*`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Uncommitted (local-first workflow — awaiting explicit user approval before commit/push/deploy)
+- **Summary:** Backed up previous GLB, `ar-personality-controller.mjs`, and `ar-harness.js` to `ar_robot/backups/pre_organic_motion/`. Verified exact rubber-motion baseline SHA256 (`350fa25d43abb319eb175bd2effb0f36681e502dd5e3e453317c5777f27674e4`) and installed CG's `ar-robot-organic-motion.glb` (SHA256 `451cddfbbc3d233c3a41c39c023cd098e0d7c674b79ef637a1be3c7b8164ce07`, `1,438,688` bytes; 11 clips including internal 3.6s `Idle_Soft` loop, subdivided arm shafts `2732 → 7458` body verts, blended forearm weighting, asymmetric elbow flex/wrist follow-through, narrower airborne legs on `Jump_360` and flips) plus updated `ar-personality-controller.mjs`. Filtered `Idle_Soft` out of the UI button row in `ar-harness.js`. Saved optional blend separately as `ar_robot/ar_robot_cg_organic_motion.blend`. Preserved 20° Head controls and all previous features. Physical iPhone Safari testing remains pending.
+
+## 2026-12-26 — Install CG rubber-motion & contact revision (local-only)
+- **Responsible AI:** ChatGPT (CG, geometry/arm clearance/`Stand_Up`/3.95s `Get_Up`) & Antigravity (local integration)
+- **Affected Files:** `rebuild/public/cli/ar-robot.glb`, `rebuild/app/ar/ar-personality-controller.mjs`, `ar_robot/ar_robot_cg_rubber_motion.blend`, `ar_robot/backups/pre_rubber_motion/*`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Uncommitted (local-first workflow — awaiting explicit user approval before commit/push/deploy)
+- **Summary:** Backed up previous GLB, `ar-personality-controller.mjs`, and `ar-harness.js` to `ar_robot/backups/pre_rubber_motion/`. Verified exact personality baseline SHA256 (`5e6fcb80301f254fea9930e4a254233db795495b9e476f991ac2770cd620e55a`) and installed CG's `ar-robot-rubber-motion.glb` (SHA256 `350fa25d43abb319eb175bd2effb0f36681e502dd5e3e453317c5777f27674e4`, `1,961,276` bytes; 10 clips including new 2.5s `Stand_Up` and 3.95s roll-to-sit-to-stand `Get_Up`, relaxed `Fall_Back` hands, subtle outward leg bow, adjusted arm clearance) plus updated `ar-personality-controller.mjs`. Saved optional blend separately as `ar_robot/ar_robot_cg_rubber_motion.blend`. Preserved `ar-harness.js`, 20° Head controls, and all previous features untouched. Physical iPhone Safari testing remains pending.
+
+## 2026-12-26 — Integrate CG autonomous personality system (local-only)
+- **Responsible AI:** ChatGPT (CG, personality controller & 4 new clips) & Antigravity (local integration)
+- **Affected Files:** `rebuild/public/cli/ar-robot.glb`, `rebuild/app/ar/ar-personality-controller.mjs`, `rebuild/app/ar/ar-harness.js`, `ar_robot/ar_robot_cg_personality.blend`, `ar_robot/backups/pre_personality/*`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Uncommitted (local-first workflow — awaiting explicit user approval before commit/push/deploy)
+- **Summary:** Backed up previous GLB and `ar-harness.js` to `ar_robot/backups/pre_personality/`. Verified exact head-tuck baseline SHA256 (`f2c79f0aceeb70fd7981a530f628d0407f097c72035aae3b4b0ca8bb4340e42d`) and installed CG's `ar-robot-personality.glb` (SHA256 `5e6fcb80301f254fea9930e4a254233db795495b9e476f991ac2770cd620e55a`, `908,884` bytes; 9 clips total including `Turn_Right_Step`, `Turn_Left_Step`, `Fall_Back`, `Get_Up`) plus `ar-personality-controller.mjs`. Updated `ar-harness.js` to wrap `gltf.scene` in a dedicated `heading` Group, hand exclusive ownership of the single `AnimationMixer` and eye/head tracking to `createPersonalityController`, pass `manualHead` adapter using live `headSelectedRef`, call `placedAt(camera)` on placement, `update(dt, camera)` per frame, `reset()`/`dispose()` on cleanup, and add body-turn buttons (`Left`/`Right`/`Back`/`Front`). Saved optional blend separately as `ar_robot/ar_robot_cg_personality.blend`. Physical iPhone Safari testing remains pending.
+
+## 2026-12-26 — Install CG head-tuck flip revision (local-only)
+- **Responsible AI:** ChatGPT (CG, head-tuck flips) & Antigravity (local integration)
+- **Affected Files:** `rebuild/public/cli/ar-robot.glb`, `ar_robot/ar_robot_cg_head_tuck_flips.blend`, `ar_robot/backups/pre_head_tuck/*`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Uncommitted (local-first workflow — awaiting explicit user approval before commit/push/deploy)
+- **Summary:** Backed up previous GLB and `ar-harness.js` to `ar_robot/backups/pre_head_tuck/`. Verified exact `Jump 360` baseline SHA256 (`72bcaad56822f32abb3c29005bc0cda44eeebcb9fe3cf1b92ece76b011555f6a`) and new source SHA256 (`f2c79f0aceeb70fd7981a530f628d0407f097c72035aae3b4b0ca8bb4340e42d`) against `install-head-tuck.py` / `HEAD-TUCK-HANDOFF.md` (`python` was unavailable in sandbox). Installed CG's `ar-robot-head-tuck-flips.glb` (`671,244` bytes) into `rebuild/public/cli/ar-robot.glb` and saved optional editable blend separately as `ar_robot/ar_robot_cg_head_tuck_flips.blend`. Left rig, `Dance`, `Sit`, `Jump_360`, 20° Head controls, menus, and `ar-harness.js` untouched. Physical iPhone Safari testing remains pending.
+
+## 2026-12-26 — Integrate CG validated `Jump_360` animation (local-only)
+- **Responsible AI:** ChatGPT (CG, `Jump_360` animation & verification) & Antigravity (local integration)
+- **Affected Files:** `rebuild/public/cli/ar-robot.glb`, `ar_robot/ar_robot_cg_jump360.blend`, `rebuild/app/ar/ar-harness.js`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Uncommitted (local-first workflow — awaiting explicit user approval before commit/push/deploy)
+- **Summary:** Verified exact baseline SHA256 (`6ae5c7bda8a13d93cde4388f9332b4abd3a92f9f7b1d31a954f2535b5c0b4ecc`) against `JUMP360-HANDOFF.md` (`python` was unavailable in sandbox) and installed CG's `ar-robot-jump360.glb` (SHA256 `72bcaad56822f32abb3c29005bc0cda44eeebcb9fe3cf1b92ece76b011555f6a`, 2.0s, 121 samples at 60 Hz, peak lift 0.39 units, min ground contact ~0.00003 units, min leg gap ~0.049 units) into `rebuild/public/cli/ar-robot.glb`. Saved optional blend separately as `ar_robot/ar_robot_cg_jump360.blend`; native `ar_robot.blend`, `ar_robot_cg_fixed.blend`, and `build_bot_v6.py` untouched. Wired **`Jump 360`** button in `ar-harness.js` to `Jump_360` (`THREE.LoopOnce`, 1 repetition, `clampWhenFinished = true`) while preserving `Dance`, `Sit`, and 20° Head controls. Physical iPhone Safari verification remains pending.
+
+## 2026-12-26 — Reverted `Jump_360` attempt (local-only)
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/public/cli/ar-robot.glb`, `ar_robot/ar_robot_cg_fixed.blend`, `rebuild/app/ar/ar-harness.js`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Uncommitted (local-first workflow)
+- **Summary:** Restored working `ar-robot.glb`, `ar_robot_cg_fixed.blend`, and `ar-harness.js` from `ar_robot/backups/pre_jump360/` at user request after `Jump_360` broke the animation behavior.
+
+## 2026-12-26 — Add independent `Jump_360` animation (local-only)
+- **Responsible AI:** Antigravity
+- **Affected Files:** `ar_robot/add_jump360.py`, `ar_robot/ar_robot_cg_fixed.blend`, `rebuild/public/cli/ar-robot.glb`, `rebuild/app/ar/ar-harness.js`, `ar_robot/backups/pre_jump360/*`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Uncommitted (local-first workflow — awaiting explicit user approval before commit/push/deploy)
+- **Summary:** Backed up working GLB, blend, and `ar-harness.js` to `ar_robot/backups/pre_jump360/`. Added independent `Jump_360` action (2.0s, 49 frames @ 24 fps: prep crouch, parabolic gravity jump, complete 360° vertical spin with alternating leg waddle/arm swing/torso wobble, landing absorb + recovery bounce, returning to neutral standing at `Z=0`) directly on `ar_robot_cg_fixed.blend` without modifying CG's `Dance`, `Sit`, mesh, materials, weights, or rig. Exported Draco-compressed `ar-robot.glb` (`['Dance', 'Jump_360', 'Sit']`). Configured `ar-harness.js` to display `Jump 360` and play it once per click (`LoopOnce` + `clampWhenFinished`). Physical iPhone Safari regression and visual testing remain pending.
+
+## 2026-12-26 — Increase AR Head controls range to 20° (local-only)
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/head-pose-controller.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Uncommitted (local-first workflow — awaiting explicit user approval before commit/push/deploy)
+- **Summary:** Updated `HEAD_POSES` in `head-pose-controller.mjs` from ±10° to ±20° (`left: +20°`, `right: -20°`, `front: +20°`, `back: -20°`). Preserved 320 ms smoothstep transitions, Neutral reset, head-only bone movement, `Dance`/`Sit` compatibility, and existing UI. Physical clearance at 20° across Standing, Sitting, and Dancing (front/side/back) on iPhone Safari remains pending verification.
+
+## 2026-12-26 — Integrate CG additive Head controls on `/ar` (local-only)
+- **Responsible AI:** ChatGPT (CG, controller & UI) & Antigravity (local integration)
+- **Affected Files:** `rebuild/app/ar/head-pose-controller.mjs`, `rebuild/app/ar/ar-head-controls.jsx`, `rebuild/app/ar/ar-head-controls.module.css`, `rebuild/app/ar/ar-harness.js`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Uncommitted (local-first workflow — awaiting explicit user approval before commit/push/deploy)
+- **Summary:** Copied CG's three Head controls source files into `rebuild/app/ar/` and wired `useArHeadControls` / `<ArHeadControls>` into `ar-harness.js` without modifying `rebuild/public/cli/ar-robot.glb` or its repaired `Dance`/`Sit` animations. Attaches strictly to the `Head` bone under `Neck`, applies a 10° max 320 ms smoothstep additive quaternion overlay bracketed around `mixerRef.current.update(dt)`, clears on reset/detach, and renders below the animation row above scale/placement. Respects reduced motion. Physical iPhone Safari verification remains pending.
+
+## 2026-12-25 — Integrate CG-repaired AR robot Dance & Sit animations (local-only)
+- **Responsible AI:** ChatGPT (CG, animation repair) & Antigravity (local integration)
+- **Affected Files:** `rebuild/public/cli/ar-robot.glb`, `ar_robot/ar_robot_cg_fixed.blend`, `ar_robot/backups/pre_cg_fix/*`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Uncommitted (local-first workflow — awaiting explicit user approval before commit/push/deploy)
+- **Summary:** Backed up previous `rebuild/public/cli/ar-robot.glb` and `ar_robot/ar_robot.blend` to `ar_robot/backups/pre_cg_fix/`. Replaced runtime asset `rebuild/public/cli/ar-robot.glb` with CG's repaired Draco-compressed `ar-robot-fixed.glb` (preserving mesh, materials, skin, URL, and keeping `build_bot_v6.py` + native `ar_robot.blend` intact). Saved CG's editable copy as `ar_robot/ar_robot_cg_fixed.blend`. CG repaired `Dance` (3s, 73 samples, planted sole at `Y=0`, forward wave, seamless loop) and `Sit` (2.5s, 91 samples, wide-leg separation authored in world space, subtle bounce, palms propping behind, held final pose). Verified `ar-harness.js` keeps dynamic clip discovery (`Dance` = `LoopRepeat`, `Sit` = `LoopOnce` + `clampWhenFinished`). Physical iPhone Safari acceptance testing remains pending.
+
+## 2026-12-25 — Switch to local-first development workflow
+- **Responsible AI:** Antigravity (per User / ChatGPT handoff)
+- **Affected Files:** `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Uncommitted (local-first workflow — awaiting explicit user approval before commit/push/deploy)
+- **Summary:** Updated project workflow rules in `AGENTS.md` to require local-first development, testing, and preview (`http://localhost:3000` and `http://localhost:3000/ar`) with no commits, pushes to GitHub, or Vercel deployments without explicit user approval. Updated `TASKS.md` to preserve existing tasks and mark unverified AR functionality (placement, animations, directional controls, scaling, reset, session management, dark-room behavior, and mobile testing) as needing testing.
 
 ## 2026-12-25 — Self-hosted 8th Wall Open Source 6DoF SLAM on `/ar`
 - **Responsible AI:** Antigravity
@@ -183,3 +285,10 @@ Each entry records:
 - `7d84beda764a296be1425cbf8da4c9ac943d6315` (2026-12-21) — Move apps catalog into command results with grouped list
 - `47a2fae24e44e968bc810d39a96891b6c9942e43` (2026-12-21) — Close app drawer with Apps toggle or outside click
 - `815c88436da16a5ba473830e727545930aa8fecf` (2026-12-21) — Add drawer grab handle and toggle inline app search
+
+
+## 2026-12-27 — CG-AR-FUR-PRESETS-2026-12-27 — Add six mobile fur presets (local)
+- **Responsible AI:** ChatGPT (CG); AG installs only.
+- **Affected files:** rebuild/app/ar/ar-appearance.mjs, rebuild/app/ar/ar-appearance-controls.jsx, new rebuild/app/ar/ar-fur-textures.mjs, TASKS.md, CHANGELOG.md.
+- **Commit reference:** Uncommitted, local-only.
+- **Summary:** Added six deterministic seamless procedural fur fields (one 256px advanced texture active at a time), rest-coordinate projection and groom direction, bounded PBR normal detail, independent style defaults/length/density/texture detail/sheen/movement strength, adaptive shell budgets (Auto up to 6; manual High up to 8 for long fur). Preserved all original appearance options, original Fluffy default, GLB, rig, 11 clips, 23 corrective morphs, gestures, walking if already installed, eyes, PMREM, contact shadows, CSS and harness/controller. Installer guards pre/post-walking source profiles and appends docs without overwriting previous entries. CG simulation and offline shader preview validation passed; physical iPhone and full browser PBR pending.

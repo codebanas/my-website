@@ -1,6 +1,6 @@
 # Project preferences
 
-- After completing and verifying changes in this repository, commit and push them to the current branch's configured upstream. The user has requested this as the default; do not ask for confirmation again unless the user explicitly changes this instruction or an action requires separate approval.
+- **Local-first development workflow (replaces auto-commit/push):** Make, test, and preview all changes locally (local Next.js server at `http://localhost:3000`, AR robot at `http://localhost:3000/ar`, project reference path `C:\git\my-website\rebuild` / local workspace). **Do not commit, push to GitHub, or deploy to Vercel until the user explicitly approves the changes.** Preserve all existing design requirements, components, and functions. Keep unverified AR functionality marked as needing testing; do not report anything as fixed unless it has been tested. Do not overwrite another agent's work or publish anything without approval.
 - Use the website's default font family for text implemented from Figma, even when the design specifies a different font, unless the user requests a font override.
 - Use `#EADB99` for error, warning, and informational feedback. Reuse the `--color-feedback` token in the rebuild app. Keep activity labels such as `Typing...` in their original text color.
 - Clear stale form feedback on edit. Validate edited fields on blur and show a field-specific error 8 px below its field.
@@ -67,3 +67,9 @@ Scope: this repository (`codebanas/my-website`) is the Next.js website; keep the
 ## Vayn V2 — optional cloud inference
 
 - Keep V1 local as the primary resolver. Gemma 4 (`@cf/google/gemma-4-26b-a4b-it`) on Cloudflare Workers AI is the approved fallback for eligible unresolved Codebanas intent only. Treat model output as untrusted: permit only the fixed intent allowlist, never generated commands, approval, form submission, account details or arbitrary prose. Preserve the existing command guards and local fallback. Do not send conversation history, form data, account identifiers or arbitrary free-form text to the model; the shared cloud vocabulary gate is mandatory. No input or provider-response logs. Store credentials exclusively in server-only environment variables. Keep the free plan; do not upgrade or enable billable usage without the user's authorization. The model/provider should remain replaceable.
+
+## WebAR rendering & lighting (`XR8.Threejs`)
+
+- **Always keep `RoomEnvironment` + `PMREMGenerator` active** in `rebuild/app/ar/ar-harness.js` (`scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture`). During the 2026-12-26 mobile-realism integration, removing `RoomEnvironment` caused both the robot and a plain `MeshStandardMaterial` diagnostic sphere to render completely black with `AmbientLight = 0` on iPhone Safari (and flat dark red with `AmbientLight = 1.1`), proving that `XR8.Threejs` requires `RoomEnvironment` PMREM for 3D PBR shading.
+- When pairing `RoomEnvironment` with `ar-mobile-realism.mjs`, pass `reflection: false` to `createMobileRobotLook({ scene, renderer, reflection: false })` so CG's probe doesn't overwrite `scene.environment`, while keeping its 3 soft contact blobs and light definitions (ensure `targetHemi`/`targetKey` always match initial `hemi`/`key` intensities).
+- When removing legacy shadow planes, remove any early-return null checks referencing `shadowPlaneRef.current` inside `handleCanvasClick` so tap-to-place still sets `bot.visible = true`.
