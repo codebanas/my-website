@@ -19,7 +19,8 @@ export function pickRobotRegion({model,anchor,raycaster,camera,rect,x,y}) {
   return null;
 }
 
-export function desktopCursorStyle({ready,dragging,region}){
-  if(!ready)return "";
-  return dragging?"grabbing":region?"pointer":"grab";
+// Visibility and hot state are independent of pointer position or click timing.
+export function desktopCursorState({ready,overCanvas,region}){
+  const visible=!!(ready&&overCanvas);
+  return {visible,hot:visible&&!!region};
 }

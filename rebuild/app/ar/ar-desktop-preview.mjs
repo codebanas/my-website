@@ -7,13 +7,6 @@ export const DEFAULT_ORBIT_ELEVATION=Math.atan2(.08,.82);
 // Just above the controller's 65° head-relative overhead reaction threshold.
 export const MAX_ORBIT_ELEVATION=THREE.MathUtils.degToRad(70);
 const ORBIT_RADIUS=Math.hypot(.08,.82);
-const ORBIT_SPEED=THREE.MathUtils.degToRad(.3);
-export function desktopOrbitAngles(azimuth,elevation,dx,dy){
-  return {
-    azimuth:THREE.MathUtils.euclideanModulo(azimuth-dx*ORBIT_SPEED+Math.PI,2*Math.PI)-Math.PI,
-    elevation:THREE.MathUtils.clamp(elevation+dy*ORBIT_SPEED,DEFAULT_ORBIT_ELEVATION,MAX_ORBIT_ELEVATION),
-  };
-}
 export function positionDesktopInteractionCamera(camera,azimuth=0,elevation=DEFAULT_ORBIT_ELEVATION){
   const horizontal=ORBIT_RADIUS*Math.cos(elevation);
   camera.position.set(horizontal*Math.sin(azimuth),elevation===DEFAULT_ORBIT_ELEVATION?.205:.125+ORBIT_RADIUS*Math.sin(elevation),horizontal*Math.cos(azimuth));
@@ -34,14 +27,14 @@ export function createDesktopInteractionCamera(){
   positionDesktopInteractionCamera(camera);
   return camera;
 }
-export function fitDesktopPreviewCamera(camera,width,height,zoom,azimuth=0,elevation=DEFAULT_ORBIT_ELEVATION){
+export function fitDesktopPreviewCamera(camera,width,height,zoom){
   const {left,right,top,bottom}=desktopPreviewFrame(width,height,zoom);
   Object.assign(camera,{left,right,top,bottom});
   // Move the orthographic render camera backwards along its optical axis.
   // Projection is unchanged, but every viewport ray now starts ABOVE the
   // floor (including the lower edge at minimum manual zoom).
   // A separate interaction camera retains the old virtual viewing distance.
-  positionDesktopInteractionCamera(camera,azimuth,elevation);
+  positionDesktopInteractionCamera(camera);
   const direction=camera.getWorldDirection(new THREE.Vector3());
   const retreat=Math.max(2.5,(top+.08-camera.position.y)/Math.abs(direction.y));
   camera.position.addScaledVector(direction,-retreat);
@@ -70,27 +63,19 @@ export function createDesktopPreview(canvas){
   const trackingCamera=createDesktopInteractionCamera();
   const camera=trackingCamera.clone();
   let disposed=false,frame=0,zoom=DEFAULT_PREVIEW_ZOOM,width=0,height=0;
-  let azimuth=0,elevation=DEFAULT_ORBIT_ELEVATION;
   function fit({zoom:nextZoom=zoom}={}){
     if(disposed)return;
     const rect=canvas.getBoundingClientRect(),w=Math.max(1,rect.width||window.innerWidth),h=Math.max(1,rect.height||window.innerHeight);
     zoom=nextZoom;
     if(w!==width||h!==height){renderer.setSize(w,h,false);width=w;height=h;}
-    fitDesktopPreviewCamera(camera,w,h,zoom,azimuth,elevation);
+    fitDesktopPreviewCamera(camera,w,h,zoom);
   }
-  function orbit(dx,dy){
-    if(disposed)return;
-    ({azimuth,elevation}=desktopOrbitAngles(azimuth,elevation,dx,dy));
-    positionDesktopInteractionCamera(trackingCamera,azimuth,elevation);
-    fit();
-  }
-  function resetOrbit(){
-    azimuth=0;elevation=DEFAULT_ORBIT_ELEVATION;
-    positionDesktopInteractionCamera(trackingCamera,azimuth,elevation);
+  function resetView(){
+    positionDesktopInteractionCamera(trackingCamera);
     fit({zoom:DEFAULT_PREVIEW_ZOOM});
   }
   function start(update,onError){
-    // Only user orbit, resize and manual zoom affect framing; never animation.
+    // Only resize and manual zoom affect framing; the optical axis stays fixed.
     const tick=()=>{
       if(disposed)return;
       try{
@@ -108,5 +93,5 @@ export function createDesktopPreview(canvas){
     for(const g of geometries)g.dispose();for(const m of materials)m.dispose();for(const t of textures)t.dispose();
     scene.environment?.dispose();renderer.dispose();
   }
-  return {scene,camera,trackingCamera,renderer,fit,orbit,resetOrbit,start,dispose,get disposed(){return disposed;}};
+  return {scene,camera,trackingCamera,renderer,fit,resetView,start,dispose,get disposed(){return disposed;}};
 }

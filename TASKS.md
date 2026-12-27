@@ -167,4 +167,9 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 ### Vayn smooth idle return to launch (CG, 2026-12-27)
 - [x] Isolated against 452978a2821d75851a0bc1e9916cff695c692c3b; return to placed starting stance with planted gait before random idles, no teleport.
 - [x] Rig test: four directions return to exact original position and facing (largest anchor step under 5mm/frame at 60Hz), starts only after 15s, manual seated stand and nonzero real-world placement, user movement interruption, existing idle and desktop regressions pass.
-- [ ] Live desktop and physical mobile visual acceptance pending; production publishing authorized.
+- [ ] Live desktop and physical mobile visual acceptance pending; production READY with codebanas.com alias.
+
+### Fixed desktop camera, focus and Difference cursor (CG, 2026-12-27)
+- [x] Isolated against 6c9048bd2d11fa958f0192ab433ef5620304bf47; latest upstream CSS fetched and verified, keyboard focus and cursor, fixed desktop camera only.
+- [x] Tests: focused button accepts WASD, native Space still works on explicitly focused buttons, panel edit guard, canvas focus restoration, no runtime orbit, fixed camera across frame/zoom, 8/16px cursor styles and exact posed silhouette; all decoded-rig and idle return regressions passed. JSX parse passed.
+- [ ] Actual live browser CSS compositing, pointer feel and focus acceptance pending; automatic Vercel publication authorized.

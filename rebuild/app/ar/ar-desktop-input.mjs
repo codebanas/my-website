@@ -3,11 +3,11 @@
 export const HOLD_SECONDS=.25;
 const DIR={KeyW:"back",KeyA:"left",KeyS:"front",KeyD:"right"};
 const CTRL=new Set(["ControlLeft","ControlRight"]);
-const editable=target=>!!target?.closest?.('input, textarea, select, button, [contenteditable]:not([contenteditable="false"]), [role="textbox"]');
-export function createDesktopKeyboard(getController){
+const editable=target=>!!target?.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]');
+export function createDesktopKeyboard(getController,canUse=()=>true){
  const held=new Map();let latest=null,fallHeld=false;
  function down(e){
-  const c=getController();if(!c||editable(e.target)||e.metaKey||e.altKey||(!CTRL.has(e.code)&&e.ctrlKey))return false;
+  const c=getController();if(!c||!canUse()||editable(e.target)||(e.code==="Space"&&e.target?.closest?.("button"))||e.metaKey||e.altKey||(!CTRL.has(e.code)&&e.ctrlKey))return false;
   if(!DIR[e.code]&&!CTRL.has(e.code)&&e.code!=="Space"&&e.code!=="KeyC")return false;
   e.preventDefault();if(e.repeat||held.has(e.code))return true;
   c.noteActivity();held.set(e.code,{elapsed:0,fired:false});

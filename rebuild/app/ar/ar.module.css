@@ -309,3 +309,28 @@
     flex-basis: 36%;
   }
 }
+
+/* Desktop preview cursor: the WebGL image is the Difference backdrop. */
+.desktopCursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #fff;
+  transform: translate(-50%, -50%) scale(1);
+  mix-blend-mode: difference;
+  pointer-events: none;
+  z-index: 61;
+  visibility: hidden;
+  transition: transform 200ms cubic-bezier(.2,.75,.25,1), background-color 200ms ease;
+}
+.desktopCursor[data-visible="true"] { visibility: visible; }
+.desktopCursor[data-hot="true"] {
+  transform: translate(-50%, -50%) scale(2);
+  background-color: var(--brand-blue);
+}
+@media (prefers-reduced-motion: reduce) {
+  .desktopCursor { transition-duration: 0ms; }
+}

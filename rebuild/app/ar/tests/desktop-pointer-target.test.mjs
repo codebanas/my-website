@@ -2,13 +2,13 @@ import * as T from "three";
 import assert from "node:assert/strict";
 import {GLTFLoader} from "three/examples/jsm/loaders/GLTFLoader.js";
 import fs from "node:fs";
-import {pickRobotRegion,desktopCursorStyle} from "../ar-pointer-target.mjs";
+import {pickRobotRegion,desktopCursorState} from "../ar-pointer-target.mjs";
 import {createDesktopInteractionCamera,fitDesktopPreviewCamera} from "../ar-desktop-preview.mjs";
-assert.equal(desktopCursorStyle({ready:false,dragging:true,region:"head"}),"");
-assert.equal(desktopCursorStyle({ready:true,dragging:false,region:"head"}),"pointer");
-assert.equal(desktopCursorStyle({ready:true,dragging:false,region:null}),"grab");
-assert.equal(desktopCursorStyle({ready:true,dragging:true,region:"head"}),"grabbing");
-assert.equal(desktopCursorStyle({ready:true,dragging:true,region:null}),"grabbing");
+assert.deepEqual(desktopCursorState({ready:false,overCanvas:true,region:"head"}),{visible:false,hot:false});
+assert.deepEqual(desktopCursorState({ready:true,overCanvas:true,region:"head"}),{visible:true,hot:true});
+assert.deepEqual(desktopCursorState({ready:true,overCanvas:true,region:null}),{visible:true,hot:false});
+assert.deepEqual(desktopCursorState({ready:true,overCanvas:false,region:"head"}),{visible:false,hot:false});
+const css=fs.readFileSync(new URL("../ar.module.css",import.meta.url),"utf8");assert.match(css,/width: 8px;\s*height: 8px;\s*border-radius: 50%/);assert.match(css,/mix-blend-mode: difference/);assert.match(css,/transition: transform 200ms[^;]*background-color 200ms/);assert.match(css,/scale\(2\);\s*background-color: var\(--brand-blue\)/);assert.match(css,/pointer-events: none/);
 
 const rect={left:24,top:16,width:960,height:600},camera=createDesktopInteractionCamera(),raycaster=new T.Raycaster();
 fitDesktopPreviewCamera(camera,rect.width,rect.height,100);
@@ -34,11 +34,12 @@ if(process.argv[2]){
  anchor.scale.setScalar(.25/Math.max(...size.toArray()));anchor.updateMatrixWorld(true);
  const hit=(x,y)=>pickRobotRegion({model:g.scene,anchor,raycaster,camera,rect,x,y});
  for(const yaw of [0,Math.PI/2,Math.PI]){
-   fitDesktopPreviewCamera(camera,rect.width,rect.height,100,yaw);
+   anchor.rotation.y=yaw;anchor.updateMatrixWorld(true);
    const head=g.scene.getObjectByName("Head");const p=head.getWorldPosition(new T.Vector3());
    assert.equal(hit(...screen(p)),"head");
    assert.equal(hit(rect.left+2,rect.top+2),null);
  }
+ anchor.rotation.y=0;anchor.updateMatrixWorld(true);
  fitDesktopPreviewCamera(camera,rect.width,rect.height,100);
  const mixer=new T.AnimationMixer(g.scene);mixer.clipAction(g.animations.find(c=>c.name==="Fall_Back")).setLoop(T.LoopOnce,1).play();mixer.update(.7);anchor.updateMatrixWorld(true);
  const head=g.scene.getObjectByName("Head");assert.ok(hit(...screen(head.getWorldPosition(new T.Vector3()))),"falling silhouette is clickable even when another limb occludes the head");

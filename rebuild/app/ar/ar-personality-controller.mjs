@@ -114,7 +114,6 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     keyboardFallHeld=held;if(!held)return;
     keyboardWalkTarget=null;keyboardFallActive=true;request("Fall_Back");
   }
-  function cameraDrag(){keyboardFacing=false;noteActivity();}
   function pointerActivity(){if(!idleRoutine)noteActivity();if(!scrollWalking)pointerSuspended=false;}
   function setPointerAim(aim){pointerAim=aim;}
   function canScrollStep(camera){
@@ -404,5 +403,5 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     transition.apply(dt);
   }
   function dispose(){reset();mixer.removeEventListener("finished",onFinished);}
-  return {request,requestPoke,setWalkIntent,noteActivity,keyboardTurn,keyboardMove,keyboardSit,keyboardFall,cameraDrag,pointerActivity,setPointerAim,canScrollStep,requestScrollStep,placedAt,update,reset,dispose,get isWalking(){return state==="walking";},get isPoking(){return poke.active;},get state(){return state;},get activeName(){return activeName;},get idleAction(){return idleRoutine?.name??null;}};
+  return {request,requestPoke,setWalkIntent,noteActivity,keyboardTurn,keyboardMove,keyboardSit,keyboardFall,pointerActivity,setPointerAim,canScrollStep,requestScrollStep,placedAt,update,reset,dispose,get isWalking(){return state==="walking";},get isPoking(){return poke.active;},get state(){return state;},get activeName(){return activeName;},get idleAction(){return idleRoutine?.name??null;}};
 }
