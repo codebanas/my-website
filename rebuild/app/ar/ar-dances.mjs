@@ -249,7 +249,9 @@ export function createDanceClips(model,source){
       const {duration,kind}=spec,frames=Math.ceil(duration*36),times=[],p=[],quats=Object.fromEntries(names.map(n=>[n,[]]));
       for(let i=0;i<=frames;i++){
         const t=duration*i/frames,u=i/frames,phase=TAU*u;
-        const fade=spec.planted?.65:.36,w=smooth(t/fade)*smooth((duration-t)/fade);
+        // Dance cycles stay at full strength. Only the personality controller
+        // blends into and out of an action; never fade to rest at a loop seam.
+        const w=1;
         reset();
         if(spec.footwork){
           // Shuffle doubles the footwork cadence; bounce has an eased,

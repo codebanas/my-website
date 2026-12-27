@@ -254,3 +254,8 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] ChatGPT — main (base a9c5404): remove Kick Step and Diagonal Step as requested; lateral lead/follow Side Step, contrasting low Heel Tap, faster Body Roll (3.6s vs 5.2s). Booty Shake elbows outward and mitts forward of the thighs, actual skinned vertex envelope clearance checked; exact knee contact not forced.
 - [x] Decoded-rig tests for 12 selections, removed names, foot contact, leg angular continuity, distinct lateral root travel, limb clearance and transitions.
 - [ ] Visual review with visible fur and both randomly selected dance directions on Robert’s device.
+
+### Continuous dance loops (2026-12-27)
+- [x] ChatGPT — main (base 395bedc): remove per-cycle generated fade-to-rest; maintain full-strength choreography over every repeat, using existing shared transition only when starting/stopping/switching. Keep original dance and all 12 selections.
+- [x] Decoded-rig test verifies matched poses, ongoing movement at the seam, no fallback to neutral pose, leg/floor/arm clearance and transitions; old fade implementation fails the new seam regression.
+- [ ] Visual playback review on the live device.

@@ -429,3 +429,8 @@ Each entry records:
 - **Responsible AI:** ChatGPT
 - **Base commit:** a9c5404c62828a2c118901f5fc086e88174f303f
 - **Summary:** Remove Kick Step and Diagonal Step (12 remaining choices). Side Step travels side-to-side with lead/follow feet and open sweeping arms; Heel Tap has short low touches, a contact hold and twisting shoulders. Keep upper-body rotation above the leg hierarchy to preserve planted soles. Speed Body Roll from 5.2s to 3.6s. Bend Booty Shake elbows outward and aim the hands forward/outside the thighs rather than at knee pivots; check skinned forearm/hand vs leg vertex envelope across the sustained pose. Keep all other dances, random 35° facing, common transitions, placement, fur, and appearance. Visual review remains pending.
+
+## 2026-12-27 — Continuous dance playback
+- **Responsible AI:** ChatGPT
+- **Base commit:** 395bedc0a0398a246267d095b21e23a0d39a4027
+- **Summary:** All generated routines retain full choreography strength for the entire repeated cycle instead of fading toward a neutral stance at every loop boundary. Original clip unchanged; shared controller still handles actual dance start/stop/switch. Tests measure movement near the repeat boundary and verify a non-neutral seam pose, in addition to matching endpoints, geometry clearance, smooth transitions and action controls. Device visual review pending.

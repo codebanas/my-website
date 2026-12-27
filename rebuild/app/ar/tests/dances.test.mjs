@@ -31,7 +31,25 @@ for(const clip of clips){
   }
   const neutral=sample(clip,0);let motion=0;
   for(let t=0;t<clip.duration;t+=.1)motion=Math.max(motion,...sample(clip,t).map((q,i)=>q.angleTo(neutral[i])));
-  assert.ok(motion>.35,clip.name+" has meaningful choreography");
+  const root=clip.tracks.find(t=>t.name==="Root.position"),ip=root.createInterpolant();
+  const origin=new T.Vector3().fromArray(ip.evaluate(0));let travel=0;
+  for(let t=0;t<clip.duration;t+=.05)travel=Math.max(travel,origin.distanceTo(new T.Vector3().fromArray(ip.evaluate(t))));
+  // Unlike a pose-only seam check, test the actual motion through it.
+  const tracks=clip.tracks.filter(t=>t.name.endsWith(".quaternion")).map(t=>t.createInterpolant());
+  const speed=(t,dt)=>{let sum=0;for(const x of tracks){const a=new T.Quaternion().fromArray(x.evaluate((t+clip.duration)%clip.duration));const b=new T.Quaternion().fromArray(x.evaluate((t+dt+clip.duration)%clip.duration));sum+=a.angleTo(b)**2;}return Math.sqrt(sum);};
+  const dt=1/60,window=.18,energy=(t)=>{let e=0;for(let i=0;i<Math.ceil(window/dt);i++)e+=speed(t+i*dt,dt);return e;};
+  const seam=energy(-window/2),mean=Array.from({length:30},(_,i)=>energy(i*clip.duration/30)).reduce((a,b)=>a+b,0)/30;
+  assert.ok(seam>mean*.35,clip.name+" continuous motion near repeat boundary");
+  // The seam must stay in a dance pose, not fade to the baked neutral
+  // stance. Match joints by track name rather than track ordering.
+  const restTracks=new Map(source.tracks.map(t=>[t.name,t]));
+  const seamPose=Math.max(...clip.tracks.filter(t=>t.name.endsWith(".quaternion")).map(track=>{
+    const original=restTracks.get(track.name);
+    if(!original)return 0;
+    return new T.Quaternion().fromArray(track.values).angleTo(new T.Quaternion().fromArray(original.values));
+  }));
+  assert.ok(seamPose>.18,clip.name+" keeps choreography active at repeat boundary");
+  assert.ok(motion>.15||travel>.035,clip.name+" has meaningful choreography");
 }
 for(let a=0;a<clips.length;a++)for(let b=a+1;b<clips.length;b++){
   let max=0;for(let f=0;f<1;f+=.05){const x=sample(clips[a],f*clips[a].duration),y=sample(clips[b],f*clips[b].duration);max=Math.max(max,...x.map((q,i)=>q.angleTo(y[i])));}
@@ -77,7 +95,7 @@ for(let i=0;i<attrs.position.count;i++){
 mix.stopAllAction();mix.clipAction(booty).reset().play();
 let clearance=Infinity;
 const inv=new T.Matrix4(),p=new T.Vector3();
-for(let t=.2;t<booty.duration-.2;t+=.04){
+for(let t=0;t<booty.duration;t+=.04){
   mix.setTime(t);model.updateWorldMatrix(true,true);inv.copy(model.matrixWorld).invert();
   for(const side of ["L","R"]){
     const sign=side==="L"?-1:1,bands=new Map();
@@ -123,4 +141,4 @@ ctl.request("Dance_HeelTap");update(30);ctl.keyboardSit();update(180);assert.equ
 const harness=fs.readFileSync(new URL("../ar-harness.js",import.meta.url),"utf8");
 assert.match(harness,/aria-label="Dances"/);assert.match(harness,/DANCE_OPTIONS.map/);
 assert.match(harness,/isDanceClip\(personalityRef.current\?\.activeName\)/);
-console.log("PASS 12 dances, bounded knee rotation and floor contact, plush arm/leg clearance, distinct side/heel footwork, faster body roll, random 35-degree side, seamless seams and cross-dance entry, stationary anchor, toggle, walk/sit interruption, and shared HUD");
+console.log("PASS 12 dances, bounded knee rotation and floor contact, plush arm/leg clearance, distinct side/heel footwork, faster body roll, random 35-degree side, continuous full-strength loop seams and cross-dance entry, stationary anchor, toggle, walk/sit interruption, and shared HUD");
