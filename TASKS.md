@@ -295,3 +295,9 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] ChatGPT — main (base ae306a2): move selected and keyboard focus outlines to square swatch visuals, remove duplicate neutral inset border, retain 36px mobile hit height and existing palette/neutral slider.
 - [x] CSS parsing and color picker regression checks.
 - [ ] Physical iPhone visual review; local Chromium binary unavailable for rendered browser check.
+
+### Keyboard aliases and dedicated settings idle delay (2026-12-27)
+- [x] ChatGPT — main (base b3bdaea): arrow/WASD aliases preserve held gait and mixed release; Page Up/Down uses existing wheel-step callback and busy/front gating.
+- [x] Dedicated appearance and future settings share a two-second opening timer, preserve five-second repeat and 15-second normal delay, smoothly stop dance and complete finite recovery; settings editing doesn't restart idle. General action HUD unaffected.
+- [x] Actual rig and input regression tests.
+- [ ] Physical-device acceptance.

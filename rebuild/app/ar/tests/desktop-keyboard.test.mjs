@@ -48,3 +48,18 @@ const seatedHead=seated.model.getObjectByName('Head'),side=seatedHead.quaternion
 seatedCtl.keyboardSpace();tick(240);seatedCtl.keyboardTurn('front');tick(240);seatedCtl.setPointerAim(null);seatedCtl.keyboardSit();tick(240);assert.equal(seatedCtl.state,'seated');
 manualSelected=true;tick(60);const selectedHead=seatedHead.quaternion.clone();seatedCtl.setPointerAim({x:1,y:1});tick(60);assert.ok(seatedHead.quaternion.angleTo(selectedHead)<.04,'manual head controls win when seated');seatedCtl.dispose();
 console.log('PASS seated facing and manual-head restrictions');
+
+// Aliases share a single held direction; releasing one alias does not stop
+// its still-held counterpart or restart the planted gait.
+const aliasCalls=[],pageCalls=[];
+const aliasCtl={...mock,keyboardMove:d=>aliasCalls.push(d),noteActivity(){}};
+const aliasKey=createDesktopKeyboard(()=>aliasCtl,()=>true,d=>{pageCalls.push(d);return true;});
+for(const [arrow,key,dir] of [['ArrowUp','KeyW','back'],['ArrowLeft','KeyA','left'],['ArrowDown','KeyS','front'],['ArrowRight','KeyD','right']]){
+ aliasKey.down(evt(key));aliasKey.down(evt(arrow));aliasKey.down(evt(arrow,{repeat:true}));aliasKey.up(evt(arrow));aliasKey.up(evt(key));
+ assert.deepEqual(aliasCalls.splice(0),[dir,null]);
+}
+aliasKey.down(evt('ArrowLeft'));aliasKey.down(evt('KeyD'));aliasKey.up(evt('KeyD'));aliasKey.up(evt('ArrowLeft'));assert.deepEqual(aliasCalls.splice(0),['left','right','left',null]);
+aliasKey.down(evt('PageUp'));aliasKey.down(evt('PageUp',{repeat:true}));aliasKey.update(.8);aliasKey.up(evt('PageUp'));aliasKey.down(evt('PageDown'));aliasKey.up(evt('PageDown'));assert.deepEqual(pageCalls,[1,-1]);
+assert.equal(aliasKey.down(evt('PageUp',{target:{closest:()=>({})}})),false);assert.equal(aliasKey.down(evt('PageDown',{shiftKey:true})),false);
+assert.match(harness,/createDesktopWheel\(requestDesktopStep\)/);assert.match(harness,/\(\)=>!settingsOpenRef.current,requestDesktopStep\)/);
+console.log('PASS arrow/WASD aliases, mixed held direction, one Page Up/Down pulse per key press, same wheel callback, editable/shortcut protection');

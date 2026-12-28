@@ -121,7 +121,7 @@ export default function ArHarness() {
   const desktopPressRef = useRef(null);
   const desktopHoverRef = useRef(null);
   const desktopHotRef = useRef(false);
-  const appearanceOpenRef=useRef(false);
+  const settingsOpenRef=useRef(false);
   const desktopHoverSampleRef = useRef(-Infinity);
   const desktopPointerAimRef = useRef(null);
   const touchAimRef = useRef(null);
@@ -135,8 +135,13 @@ export default function ArHarness() {
   const hudHiddenRef=useRef(false);
   const touchDeviceRef=useRef(false);
   const desktopHeadProjectionRef = useRef(new THREE.Vector3());
+  // All studio settings editors share this input gate and the same step path.
+  const requestDesktopStep=direction=>{
+    if(settingsOpenRef.current||desktopPressRef.current||gestureRef.current?.active||!desktopSessionRef.current||!placedRef.current)return false;
+    return personalityRef.current?.requestScrollStep(direction,xrContextRef.current?.trackingCamera)??false;
+  };
   const keyboardRef = useRef(null);
-  if (!keyboardRef.current) keyboardRef.current=createDesktopKeyboard(()=>desktopSessionRef.current&&placedRef.current?personalityRef.current:null,()=>!appearanceOpenRef.current);
+  if (!keyboardRef.current) keyboardRef.current=createDesktopKeyboard(()=>desktopSessionRef.current&&placedRef.current?personalityRef.current:null,()=>!settingsOpenRef.current,requestDesktopStep);
   const touchInputRef = useRef(null);
   if (!touchInputRef.current) touchInputRef.current=createTouchInput(keyboardRef.current,direction=>personalityRef.current?.requestScrollStep(direction,xrContextRef.current?.trackingCamera)??false);
   if(!gestureRef.current)gestureRef.current=createStudioGestures({
@@ -149,12 +154,12 @@ export default function ArHarness() {
       if(now-touchSampleRef.current.at>=65){touchSampleRef.current.at=now;touchSampleRef.current.hot=!!getRobotRegionAt(c,point.x,point.y);}
       touchAimRef.current=touchSampleRef.current.hot?null:point;
     },
-    settings:()=>{if(!appearanceOpenRef.current)setHudHidden(h=>!h);},
+    settings:()=>{if(!settingsOpenRef.current)setHudHidden(h=>!h);},
     activity:()=>personalityRef.current?.pointerActivity(),
     interrupt:()=>tapBurstRef.current?.cancel(),
   });
   const wheelRef = useRef(null);
-  if(!wheelRef.current)wheelRef.current=createDesktopWheel(direction=>personalityRef.current?.requestScrollStep(direction,xrContextRef.current?.trackingCamera)??false);
+  if(!wheelRef.current)wheelRef.current=createDesktopWheel(requestDesktopStep);
   const pinchRef = useRef(null);
   if (!pinchRef.current) pinchRef.current = createWalkPinch();
   const eyeMeshesRef = useRef({ left: null, right: null });
@@ -225,11 +230,13 @@ export default function ArHarness() {
     setAppearanceOpen(false);
     requestAnimationFrame(() => (desktopSessionRef.current?canvasRef.current:appearanceButtonRef.current)?.focus({preventScroll:true}));
   }, []);
-  appearanceOpenRef.current=appearanceOpen;
+  // Include any future dedicated Vayn settings panels in this shared flag.
+  settingsOpenRef.current=appearanceOpen;
   useEffect(()=>{
     if(desktopPreview&&mode==="slam"&&placed&&!appearanceOpen)canvasRef.current?.focus({preventScroll:true});
     if(appearanceOpen||!hudHidden){gestureRef.current.clear();touchAimRef.current=null;motionAimRef.current=null;motionRef.current.reset();}
-    if(appearanceOpen)keyboardRef.current.clear();
+    if(appearanceOpen){keyboardRef.current.clear();wheelRef.current.clear();tapBurstRef.current?.cancel();desktopPointerAimRef.current=null;desktopPressRef.current=null;}
+    personalityRef.current?.setSettingsOpen(!!(desktopPreview&&settingsOpenRef.current));
   },[desktopPreview,mode,placed,hudHidden,appearanceOpen]);
 
   headSelectedRef.current = headControls.selected;
@@ -237,7 +244,7 @@ export default function ArHarness() {
   useEffect(()=>{
     const keyboard=keyboardRef.current,canvas=canvasRef.current,wheel=wheelRef.current;
     const onWheel=e=>{
-      if(!desktopSessionRef.current||!placedRef.current||e.ctrlKey||e.metaKey||e.shiftKey)return;
+      if(!desktopSessionRef.current||!placedRef.current||settingsOpenRef.current||gestureRef.current.active||e.ctrlKey||e.metaKey||e.shiftKey)return;
       const controller=personalityRef.current;
       if(desktopPressRef.current||!controller?.canScrollStep(xrContextRef.current?.trackingCamera)){wheel.clear();return;}
       if(Math.abs(e.deltaY)>=Math.abs(e.deltaX)){e.preventDefault();wheel.wheel(e,performance.now());}
@@ -310,7 +317,7 @@ export default function ArHarness() {
     }catch{setMotionPermission("denied");}
   }
   useEffect(() => {
-    const studioMotionReady=()=>touchDeviceRef.current&&motionEnabledRef.current&&hudHiddenRef.current&&!appearanceOpenRef.current&&!gestureRef.current.active&&placedRef.current&&!document.hidden;
+    const studioMotionReady=()=>touchDeviceRef.current&&motionEnabledRef.current&&hudHiddenRef.current&&!settingsOpenRef.current&&!gestureRef.current.active&&placedRef.current&&!document.hidden;
     const onOrientation = e => {
       if(desktopSessionRef.current){
         if(!studioMotionReady())return;
@@ -692,12 +699,12 @@ export default function ArHarness() {
               const mouse=touchAimRef.current??desktopPointerAimRef.current;
               const head=closeHeadBoneRef.current,canvas=canvasRef.current;
               let aim=null;
-              if(mouse&&head&&canvas&&!desktopPressRef.current&&document.elementFromPoint(mouse.x,mouse.y)===canvas){
+              if(!settingsOpenRef.current&&mouse&&head&&canvas&&!desktopPressRef.current&&document.elementFromPoint(mouse.x,mouse.y)===canvas){
                 const rect=canvas.getBoundingClientRect();
                 head.getWorldPosition(desktopHeadProjectionRef.current).project(ctx.camera);
                 aim={x:(mouse.x-rect.left-(desktopHeadProjectionRef.current.x+1)*rect.width/2)/(rect.width*.35),y:(mouse.y-rect.top-(1-desktopHeadProjectionRef.current.y)*rect.height/2)/(rect.height*.35)};
               }
-              const tilt=!gestureRef.current.active&&hudHiddenRef.current&&!appearanceOpenRef.current?motionAimRef.current:null;
+              const tilt=!gestureRef.current.active&&hudHiddenRef.current&&!settingsOpenRef.current?motionAimRef.current:null;
               personalityRef.current.setPointerAim(aim??tilt);
             }else personalityRef.current.setWalkIntent(pinchRef.current.sample(now));
             personalityRef.current.update(dt, ctx.trackingCamera);
@@ -980,9 +987,9 @@ export default function ArHarness() {
     refreshDesktopCursor(performance.now(),true);
   }
   function handleDesktopPointerDown(event) {
-    if(!desktopSessionRef.current||!placedRef.current||event.button!==0)return;
+    if(!desktopSessionRef.current||!placedRef.current||settingsOpenRef.current||event.button!==0)return;
     if(event.pointerType==="touch"){
-      if(appearanceOpenRef.current)return;
+      if(settingsOpenRef.current)return;
       suppressClickUntilRef.current=performance.now()+600;
       desktopHoverRef.current=null;desktopPointerAimRef.current=null;motionAimRef.current=null;
       gestureRef.current.down(event.pointerId,event.clientX,event.clientY,getRobotRegionAt(event.currentTarget,event.clientX,event.clientY),performance.now());
@@ -1005,7 +1012,7 @@ export default function ArHarness() {
     const press=desktopPressRef.current;
     if(press&&press.id===event.pointerId){
       if(Math.hypot(event.clientX-press.x,event.clientY-press.y)>=5){press.moved=true;tapBurstRef.current?.cancel();}
-    }else personalityRef.current?.pointerActivity();
+    }else if(!settingsOpenRef.current)personalityRef.current?.pointerActivity();
     // Pointer move does not run the expensive skinned-mesh raycast.
     desktopPointerAimRef.current=desktopHotRef.current||press?null:desktopHoverRef.current;
   }
@@ -1025,7 +1032,7 @@ export default function ArHarness() {
   }
 
   function handleCanvasClick(event,fromGesture=false) {
-    if (mode !== "slam" || pinchRef.current.engaged || personalityRef.current?.isWalking || (!fromGesture&&performance.now() < suppressClickUntilRef.current)) return;
+    if (mode !== "slam" || settingsOpenRef.current || pinchRef.current.engaged || personalityRef.current?.isWalking || (!fromGesture&&performance.now() < suppressClickUntilRef.current)) return;
     const ctx = xrContextRef.current;
     const bot = botRootRef.current;
     const reticle = reticleRef.current;
@@ -1223,7 +1230,7 @@ export default function ArHarness() {
   }
 
   return (
-    <main className={styles.shell} onPointerDownCapture={()=>personalityRef.current?.noteActivity()} onKeyDownCapture={()=>personalityRef.current?.noteActivity()}>
+    <main className={styles.shell} onPointerDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}} onKeyDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}}>
       <canvas
         ref={canvasRef}
         tabIndex={desktopPreview?0:undefined}

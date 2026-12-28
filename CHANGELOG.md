@@ -474,3 +474,9 @@ Each entry records:
 - **Affected Files:** `rebuild/app/ar/ar-color-picker.module.css`, `rebuild/app/ar/tests/color-picker.test.mjs`, collaboration docs.
 - **Commit Reference:** Base ae306a2.
 - **Summary:** Attach selected and accessible focus rings to the square visual, independent of the taller touch hit area. White uses the same single square ring as every chromatic swatch; no additional inset outline. Preserve sliders, color logic, and picker layout. CSS regression passed; physical browser visual review pending.
+
+## 2026-12-27 — Arrow/Page keyboard input and settings idle
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `ar-desktop-input.mjs`, `ar-harness.js`, `ar-personality-controller.mjs`, keyboard/idle tests, collaboration docs.
+- **Commit Reference:** Base b3bdaea.
+- **Summary:** Arrow keys alias WASD, including simultaneous mixed holds and smooth release. Page Up/Down share the wheel's front-only guarded step, one pulse per press. Dedicated settings enter random idle two seconds after opening, retain five seconds between routines and normal 15 seconds after close. Blend out dances and allow finite actions/recovery to complete; editing settings does not cancel the idle. General action/dance HUD and existing mobile gestures are unchanged.

@@ -79,3 +79,13 @@ const step=n=>{for(let i=0;i<n;i++){ctl.update(1/60,camera);a.scene.updateMatrix
 step(840);ctl.noteActivity();step(840);assert.equal(ctl.state,"idle");
 positionDesktopInteractionCamera(camera,.15);step(1);step(840);assert.equal(ctl.state,"idle");step(61);assert.equal(ctl.state,"idleGesture");ctl.noteActivity();assert.equal(ctl.state,"idle");ctl.dispose();
 console.log("PASS 15s first quiet, 5s between complete routines, all seven choices, activity reset and camera motion");
+
+// Settings is a reusable, explicit studio mode (not the action-selection HUD).
+// Opening it starts the 2-second clock and color editing cannot postpone it.
+const edit=await fixture(),editCtl=createPersonalityController({...edit,desktopOrbitRecovery:true,idlePersonality:true,idleRandom:()=>0,random:()=>.2});
+editCtl.placedAt(camera);const frames=n=>{for(let i=0;i<n;i++){editCtl.update(1/60,camera);edit.scene.updateMatrixWorld(true);}};
+frames(30);editCtl.setSettingsOpen(true);frames(119);assert.equal(editCtl.idleAction,null);editCtl.pointerActivity();frames(1);assert.equal(editCtl.idleAction,'waveOne');assert.equal(editCtl.state,'idleGesture');assert.equal(editCtl.requestScrollStep(1,camera),false);
+for(let i=0;i<900&&editCtl.idleAction;i++)frames(1);assert.equal(editCtl.idleAction,null);frames(295);assert.equal(editCtl.idleAction,null);frames(8);assert.ok(editCtl.idleAction,'settings retains 5s gap');
+editCtl.setSettingsOpen(false);assert.equal(editCtl.idleAction,null);frames(899);assert.equal(editCtl.idleAction,null);frames(2);assert.ok(editCtl.idleAction,'closing restores 15s ordinary idle');
+editCtl.noteActivity();editCtl.request('Dance');frames(60);editCtl.setSettingsOpen(true);frames(119);assert.equal(editCtl.activeName,'Dance');frames(1);assert.equal(editCtl.activeName,null,'dance settles at 2s');frames(30);assert.ok(editCtl.idleAction,'dance exit blends into auto idle');editCtl.setSettingsOpen(false);editCtl.dispose();
+console.log('PASS settings idle at 2s, no pointer reset, 5s repeat, 15s on close, smooth dance interruption and step blocking');
