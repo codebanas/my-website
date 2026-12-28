@@ -1233,10 +1233,10 @@ export default function ArHarness() {
     <main className={styles.shell} onPointerDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}} onKeyDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}}>
       {desktopPreview && (
         <div className={styles.studioHero}>
-          <h1 className={styles.studioHeroTitle}>
-            <span>HELLO, I&apos;M VAYN</span>
-            <span>NICE TO</span>
-            <span>MEET YOU</span>
+          <h1 className={styles.studioHeroTitle} aria-label="HELLO, I'M VAYN NICE TO MEET YOU">
+            <span className={styles.studioHeroLine}><span>HELLO,</span>{" "}<span>I&apos;M</span>{" "}<span>VAYN</span></span>
+            <span className={styles.studioHeroLine}><span>NICE</span>{" "}<span>TO</span></span>
+            <span className={styles.studioHeroLine}><span>MEET</span>{" "}<span>YOU</span></span>
           </h1>
         </div>
       )}

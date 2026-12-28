@@ -306,3 +306,8 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] ChatGPT — main (base 9ac5442): three centered uppercase lines behind Vayn, 16px line gap, shared theme and responsive screen gutters; preserve model, controls, lights and shadows.
 - [x] Hero regression, CSS/JSX parse and all 18 AR/system-appearance test files passed.
 - [ ] Rendered desktop/mobile visual acceptance.
+
+### Edge-aligned studio hero (2026-12-27)
+- [x] ChatGPT — main (base 6e3f4d2): justify each line word-by-word using independent 24px viewport insets, retain previous hero top, end the typography block 24px above the projected launch-shadow upper bound; preserve theme and the model's interaction area.
+- [x] CSS/JSX parsing and responsive hero geometry tests; all 18 AR/system-appearance regression test files passed.
+- [ ] Physical-device visual acceptance, including optical glyph/shadow spacing.

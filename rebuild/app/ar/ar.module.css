@@ -13,30 +13,49 @@
   inset: 0;
   z-index: 0;
   display: grid;
-  place-items: center;
-  padding-inline: max(var(--page-gutter), env(safe-area-inset-left, 0px)) max(var(--page-gutter), env(safe-area-inset-right, 0px));
+  place-items: start stretch;
+  padding-inline: max(24px, env(safe-area-inset-left, 0px)) max(24px, env(safe-area-inset-right, 0px));
   container-type: inline-size;
   pointer-events: none;
   user-select: none;
+  /* Preserve the previous centered hero's top, including its original gutters. */
+  --studio-original-width: calc(100vw - max(var(--page-gutter), env(safe-area-inset-left, 0px)) - max(var(--page-gutter), env(safe-area-inset-right, 0px)));
+  --studio-original-font: min(calc(var(--studio-original-width) * .115), calc((100dvh - 64px) / 3));
+  --studio-hero-top: calc(50dvh - var(--studio-original-font) * 1.5 - 16px);
+  --studio-hero-height: max(36px, calc(var(--studio-hero-shadow-y, 76dvh) - 24px - var(--studio-hero-top)));
 }
 
 .studioHeroTitle {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
   gap: 16px;
-  margin: 0;
+  margin: var(--studio-hero-top) 0 0;
+  width: 100%;
+  height: var(--studio-hero-height);
   color: var(--color-text);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   font-weight: var(--weight-bold);
-  font-size: min(10vw, calc((100vh - 64px) / 3));
-  font-size: min(11.5cqw, calc((100dvh - 64px) / 3));
+  font-size: min(10vw, calc((var(--studio-hero-height) - 32px) / 3));
+  font-size: min(11.5cqw, calc((var(--studio-hero-height) - 32px) / 3));
   letter-spacing: -0.045em;
   line-height: 1;
-  text-align: center;
+  text-align: left;
 }
 
-.studioHeroTitle > span {
+.studioHeroLine {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
   white-space: nowrap;
+}
+
+.studioHeroLine:first-child {
+  align-items: flex-start;
+}
+
+.studioHeroLine:last-child {
+  align-items: flex-end;
 }
 
 .cameraFeed {

@@ -60,6 +60,12 @@ export function createDesktopEnvironment(scene,darkColor,{transparent=false}={})
   floor.rotation.x=-Math.PI/2;floor.position.y=-.004;floor.visible=!transparent;scene.add(floor);
   return floor;
 }
+// Upper edge of the neutral launch shadow, measured from the original rig's
+// contact blob (center y=.002m, half-depth=.04583m). It remains fixed while
+// Vayn moves or changes pose and provides the same reference in dark mode.
+export function studioLaunchShadowY(camera,height){
+  return (1-new THREE.Vector3(0,.002,-.046).project(camera).y)*height/2;
+}
 export function createDesktopPreview(canvas){
   const lowEnd=lowEndDesktop();
   const quality=createDesktopQuality({lowEnd});
@@ -83,6 +89,7 @@ export function createDesktopPreview(canvas){
     if(w!==width||h!==height){renderer.setSize(w,h,false);width=w;height=h;}
     compact=isCompactStudio(w,!!window.matchMedia?.("(pointer: coarse)")?.matches);
     fitDesktopPreviewCamera(camera,w,h,zoom,compact);
+    canvas.parentElement?.style.setProperty("--studio-hero-shadow-y",studioLaunchShadowY(camera,h)+"px");
   }
   function resetView(){
     positionDesktopInteractionCamera(trackingCamera);

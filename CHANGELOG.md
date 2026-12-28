@@ -486,3 +486,9 @@ Each entry records:
 - **Affected Files:** `rebuild/app/ar/ar-harness.js`, `ar.module.css`, `ar-desktop-preview.mjs`, `tests/studio-hero.test.mjs`, collaboration docs.
 - **Commit Reference:** Base 9ac5442.
 - **Summary:** Center the three-line uppercase Geist hero behind Vayn on all studio viewports, with a 16px line gap, responsive sizing and existing page gutters, and automatic black/white theme foreground. Make the studio canvas transparent over the themed DOM backdrop without changing the camera, model, contact shadows or lighting. Hero does not intercept input. Keep camera AR unaffected. All 18 local regression test files and CSS/JSX parsing passed; rendered viewport acceptance pending.
+
+## 2026-12-27 — Edge-aligned Vayn hero
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `ar.module.css`, `ar-desktop-preview.mjs`, `tests/studio-hero.test.mjs`, collaboration docs.
+- **Commit Reference:** Base 6e3f4d2.
+- **Summary:** Distribute separate words on each of the three lines, left/right at a single independent 24px viewport inset (safe-area exception), using existing theme tokens. Retain previous top position and end the typography block 24px above the measured neutral launch-shadow upper bound projected by the studio camera. Keep a stable layout throughout character actions, including dark mode without visible shadows, and retain 16px row gap. Site padding, model, input and shadows are unchanged. Rendered visual review pending.
