@@ -15,7 +15,7 @@
   --neutral-black: #000000;
   --neutral-white: #FAFAFA;
   color-scheme: dark;
-  --theme-background: var(--neutral-black);
+  --theme-background: var(--surface-popup);
   --theme-foreground: var(--neutral-white);
   --color-text: var(--theme-foreground);
   --color-heading-text: color-mix(in srgb, var(--theme-foreground) 90%, transparent);

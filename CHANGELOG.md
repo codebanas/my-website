@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Use calmer dark mode background token (`--surface-popup`)
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/globals.css`, `rebuild/app/layout.js`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `6cf7d7d` on `main` (auto-deploy via Vercel)
+- **Summary:** Switched dark mode `--theme-background` from `--neutral-black` (`#000000`) to the existing `--surface-popup` token (`#101010`) so dark mode is calmer without getting too light and preserves elevation below `--surface-dark` (`#181818`) and `--typebox-tint` (`#191919`). Updated the dark `themeColor` meta value in `layout.js` to `#101010` to match browser chrome; kept `--neutral-black` intact for light-mode foregrounds and contrast tokens.
+
 ## 2026-12-28 — Vayn snug backpack straps
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/ar/ar-backpack.mjs`, `rebuild/app/ar/tests/objects.test.mjs`, `TASKS.md`, `CHANGELOG.md`
