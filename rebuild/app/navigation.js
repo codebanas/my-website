@@ -1,9 +1,9 @@
 import BrandMark from "./brand-mark";
 import styles from "./navigation.module.css";
 
-export default function Navigation({ menuOpen, onMenuToggle, menuButtonRef, leftSlot }) {
+export default function Navigation({ menuOpen, onMenuToggle, menuButtonRef, leftSlot, placement = "top" }) {
   return (
-    <header className={styles.header}>
+    <header className={styles.header} data-placement={placement === "bottom" ? "bottom" : undefined}>
       <nav className={styles.nav} aria-label="Main navigation">
         <a className={styles.brand} href="/" aria-label="Codebanas home">
           <span className={styles.logo}>

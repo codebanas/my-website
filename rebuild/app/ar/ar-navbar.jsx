@@ -21,6 +21,7 @@ export function ArNavbar() {
     <>
       <div data-vayn-cursor-solid="">
         <Navigation
+          placement="bottom"
           menuOpen={false}
           onMenuToggle={() => {
             window.location.href = "/";

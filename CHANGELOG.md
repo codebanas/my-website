@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Remove studio CTA and move /ar navigation to bottom
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/navigation.js`, `rebuild/app/navigation.module.css`, `rebuild/app/ar/ar-navbar.jsx`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar.module.css`, `rebuild/app/ar/tests/studio-hero.test.mjs`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `864451a` on `main` (auto-deploy via Vercel)
+- **Summary:** Removed `.studioCta` completely from `/ar` (`ar-harness.js` and `ar.module.css`). Added optional `placement="bottom"` prop to shared `<Navigation>` (keeping `/` at top): pins `/ar` nav to `bottom: 0`, flips `::before` gradient fade from `to bottom` (`0 0 -28px 0`) to `to top` (`-28px 0 0 0`), and flips top/bottom nav padding (`var(--nav-padding-bottom)` on top, `calc(16px + env(safe-area-inset-bottom, 0px))` on bottom).
+
 ## 2026-12-28 — Use theme black/white colors for studio CTA
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar.module.css`, `rebuild/app/ar/tests/studio-hero.test.mjs`, `CHANGELOG.md`

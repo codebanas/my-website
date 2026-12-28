@@ -182,7 +182,7 @@
 
 /* Hide on keyboard opening, reveal on an intentional swipe or keyboard dismissal. */
 @media (any-pointer: coarse) {
-  .header {
+  .header:not([data-placement="bottom"]) {
     inset-block-start: 0;
     transform: translate3d(0, 0, 0);
     opacity: 1;
@@ -190,11 +190,11 @@
     transition: opacity 240ms ease-out, transform 320ms cubic-bezier(.22, .75, .24, 1), visibility 0s;
   }
 
-  :global(html[data-mobile-keyboard="true"]) .header {
+  :global(html[data-mobile-keyboard="true"]) .header:not([data-placement="bottom"]) {
     inset-block-start: var(--visual-viewport-top, 0px);
   }
 
-  :global(html[data-mobile-keyboard="true"]:not([data-keyboard-nav-revealed="true"])) .header {
+  :global(html[data-mobile-keyboard="true"]:not([data-keyboard-nav-revealed="true"])) .header:not([data-placement="bottom"]) {
     opacity: 0;
     transform: translate3d(0, -16px, 0);
     pointer-events: none;
@@ -203,8 +203,31 @@
   }
 }
 
+.header[data-placement="bottom"] {
+  inset: auto 0 0;
+}
+
+.header[data-placement="bottom"]::before {
+  inset: -28px 0 0 0;
+  background: linear-gradient(
+    to top,
+    var(--dark) 0%,
+    color-mix(in srgb, var(--dark) 95%, transparent) 24%,
+    color-mix(in srgb, var(--dark) 82%, transparent) 42%,
+    color-mix(in srgb, var(--dark) 62%, transparent) 58%,
+    color-mix(in srgb, var(--dark) 38%, transparent) 72%,
+    color-mix(in srgb, var(--dark) 18%, transparent) 84%,
+    color-mix(in srgb, var(--dark) 6%, transparent) 93%,
+    transparent 100%
+  );
+}
+
+.header[data-placement="bottom"] .nav {
+  padding: var(--nav-padding-bottom) max(calc(var(--nav-edge-gutter) - var(--nav-hit-inset)), env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(calc(var(--nav-edge-gutter) - var(--nav-hit-inset)), env(safe-area-inset-left, 0px));
+}
+
 @media (any-pointer: coarse) and (prefers-reduced-motion: reduce) {
-  .header, :global(html[data-mobile-keyboard="true"]:not([data-keyboard-nav-revealed="true"])) .header {
+  .header:not([data-placement="bottom"]), :global(html[data-mobile-keyboard="true"]:not([data-keyboard-nav-revealed="true"])) .header:not([data-placement="bottom"]) {
     transform: none;
     transition: none;
   }

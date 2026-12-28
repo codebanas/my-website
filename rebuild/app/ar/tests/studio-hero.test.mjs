@@ -94,17 +94,11 @@ for(let w=240;w<=2560;w+=40){
 }
 assert.match(css,/--studio-hero-bottom-font: min\(8cqw, calc\(\(var\(--studio-hero-height\) - 16px\) \/ 2.25\)\)/);
 assert.match(css,/--studio-hero-bottom-font: min\(14.4cqw, calc\(\(var\(--studio-hero-height\) - 32px\) \/ 3.25\)\)/);
-const ctaStyle=css.match(/\.studioCta\s*\{([^}]+)\}/)[1];
-assert.match(ctaStyle,/position: fixed;\s*bottom: 0;\s*left: 0;\s*width: 100%;\s*height: 64px;/);
-assert.match(ctaStyle,/justify-content: space-between;/);
-assert.match(ctaStyle,/background: var\(--theme-foreground\);/);
-assert.match(ctaStyle,/color: var\(--theme-background\);/);
-assert.match(ctaStyle,/text-align: left;/);
-assert.match(jsx,/desktopPreview && mode === "slam" && hudHidden && !appearanceOpen && \(\s*<a className=\{styles.studioCta\} data-vayn-cursor-solid="" href="\/"[^>]*>/);
-assert.match(jsx,/>Want a fluffy friendly buddy to interact with\?<\/span>/);
-assert.doesNotMatch(jsx,/Want a fluffy friendly AI buddy|studioCtaButton/);
-const home=readFileSync(new URL("../../home-page.js",import.meta.url),"utf8");
-const arrowPath=home.match(/<svg className=\{styles.submitArrow\}[^>]*>\s*(<path [^>]+\/>)/)?.[1];
-assert.ok(arrowPath&&jsx.includes(arrowPath));
+assert.doesNotMatch(css,/\.studioCta\b/);
+assert.doesNotMatch(jsx,/studioCta|Want a fluffy friendly/);
+const navCss=readFileSync(new URL("../../navigation.module.css",import.meta.url),"utf8");
+assert.match(navCss,/\.header\[data-placement="bottom"\]\s*\{\s*inset: auto 0 0;/);
+assert.match(navCss,/\.header\[data-placement="bottom"\]::before\s*\{[^}]*inset: -28px 0 0 0;[^}]*linear-gradient\(\s*to top,/);
+assert.match(navCss,/\.header\[data-placement="bottom"\] \.nav\s*\{[^}]*padding: var\(--nav-padding-bottom\)/);
 assert.match(preview,/setProperty\("--studio-hero-shadow-y",studioLaunchShadowY\(camera,h\)/);
-console.log("PASS Figma signature asset, opposite-edge top, responsive one/two bottom rows, min 16px gaps, 25% top hierarchy, full-viewport center, shadow clearance and bottom CTA");
+console.log("PASS Figma signature asset, opposite-edge top, responsive one/two bottom rows, min 16px gaps, 25% top hierarchy, full-viewport center, shadow clearance and bottom-docked nav");
