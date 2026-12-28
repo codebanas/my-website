@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Outline-only Sign in button matching navbar icon stroke
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/command.module.css`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `60c2039` on `main` (auto-deploy via Vercel)
+- **Summary:** Updated `.accountButton` in `rebuild/app/command.module.css` to remove the default background fill (`background: transparent`) and use a `1.75px solid currentColor` border matching the painted `apps.svg` stroke weight (`2px` in `24×24` viewBox scaled to `20×20` = `1.67px`) with `var(--typebox-tint)` hover highlight. Verified with `next build`.
+
 ## 2026-12-28 — Hide top-right eye toggle on `/ar` for navbar clearance
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar.module.css`, `CHANGELOG.md`
