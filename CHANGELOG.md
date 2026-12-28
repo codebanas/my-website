@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Add centered legal note at top of /ar studio
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar.module.css`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `1b69f13` on `main` (auto-deploy via Vercel)
+- **Summary:** Copied the exact Terms/Privacy note from `account-sheet.js` (`.note`) to the top center of `/ar` where the navbar used to sit, spanning full width (`16px` vertical / `24px` horizontal safe-area-aware padding on the 4px grid) on a single line and wrapping only on smaller screens.
+
 ## 2026-12-28 — Remove overlay shadows, spin asterisk behind Vayn, turn Play blue on overlap, sync fart audio
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar.module.css`, `rebuild/app/ar/ar-fart-effect.mjs`, `rebuild/app/ar/tests/studio-hero.test.mjs`, `CHANGELOG.md`

@@ -8,6 +8,30 @@
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
 }
 
+.studioLegalNote {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 9;
+  box-sizing: border-box;
+  margin: 0;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) 16px max(24px, env(safe-area-inset-left, 0px));
+  text-align: center;
+  font-size: var(--font-size-12);
+  font-weight: var(--weight-regular);
+  line-height: 1.5;
+  color: var(--color-muted-text);
+  pointer-events: none;
+  user-select: none;
+}
+
+.studioLegalNote strong {
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  text-decoration: underline;
+}
+
 .studioHero {
   position: fixed;
   inset: 0;

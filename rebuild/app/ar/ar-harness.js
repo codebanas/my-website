@@ -1404,6 +1404,12 @@ export default function ArHarness() {
 
   return (
     <main className={styles.shell} onPointerDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}} onKeyDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}}>
+      {desktopPreview && (
+        <p className={styles.studioLegalNote}>
+          By continuing, you agree to Codebanas’s <strong>Terms of Use</strong>.
+          {" "}Our <strong>Privacy Policy</strong> explains how we handle your information.
+        </p>
+      )}
       <ArNavbar
         drawerOpen={!hudHidden && !appearanceOpen && mode === "slam"}
         drawerReady={mode === "slam" && !appearanceOpen && !musicActive}
