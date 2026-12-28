@@ -1234,9 +1234,13 @@ export default function ArHarness() {
       {desktopPreview && (
         <div className={styles.studioHero}>
           <h1 className={styles.studioHeroTitle} aria-label="HELLO, I'M VAYN NICE TO MEET YOU">
-            <span className={styles.studioHeroLine}><span>HELLO,</span>{" "}<span>I&apos;M</span>{" "}<span>VAYN</span></span>
-            <span className={styles.studioHeroLine}><span>NICE</span>{" "}<span>TO</span></span>
-            <span className={styles.studioHeroLine}><span>MEET</span>{" "}<span>YOU</span></span>
+            <span className={styles.studioHeroLeft}>HELLO,</span>
+            <span className={styles.studioHeroCenter}><span>I&apos;M</span></span>
+            <span className={styles.studioHeroRight}>VAYN</span>
+            <span className={styles.studioHeroLeft}>NICE</span>
+            <span className={styles.studioHeroRight}>TO</span>
+            <span className={styles.studioHeroLeft}>MEET</span>
+            <span className={styles.studioHeroRight}>YOU</span>
           </h1>
         </div>
       )}

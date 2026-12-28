@@ -311,3 +311,8 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] ChatGPT — main (base 6e3f4d2): justify each line word-by-word using independent 24px viewport insets, retain previous hero top, end the typography block 24px above the projected launch-shadow upper bound; preserve theme and the model's interaction area.
 - [x] CSS/JSX parsing and responsive hero geometry tests; all 18 AR/system-appearance regression test files passed.
 - [ ] Physical-device visual acceptance, including optical glyph/shadow spacing.
+
+### Oversized center hero word (2026-12-27)
+- [x] ChatGPT — main (base 2eef368): keep the six edge words in the same three rows; let I’M span the center column and align to the bottom, sizing to available width/height with a 16px gap on both sides. Preserve 24px independent viewport insets, theme, shadow clearance and all Vayn actions.
+- [x] CSS/JSX parsing and all 18 AR/system-appearance regression test files passed.
+- [ ] Physical-device visual acceptance, especially cap alignment and center size.

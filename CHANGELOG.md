@@ -492,3 +492,9 @@ Each entry records:
 - **Affected Files:** `rebuild/app/ar/ar-harness.js`, `ar.module.css`, `ar-desktop-preview.mjs`, `tests/studio-hero.test.mjs`, collaboration docs.
 - **Commit Reference:** Base 6e3f4d2.
 - **Summary:** Distribute separate words on each of the three lines, left/right at a single independent 24px viewport inset (safe-area exception), using existing theme tokens. Retain previous top position and end the typography block 24px above the measured neutral launch-shadow upper bound projected by the studio camera. Keep a stable layout throughout character actions, including dark mode without visible shadows, and retain 16px row gap. Site padding, model, input and shadows are unchanged. Rendered visual review pending.
+
+## 2026-12-27 — Oversized center hero word
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `ar.module.css`, `tests/studio-hero.test.mjs`, collaboration docs.
+- **Commit Reference:** Base 2eef368.
+- **Summary:** Replace the first-row I’M with a single responsive center word spanning all three rows, aligned at the bottom and sized against the available center column width and height. Keep HELLO, NICE, MEET and VAYN, TO, YOU in their existing edge rows. Reuse 16px gaps between columns/rows and the independent 24px viewport insets, launch-shadow clearance, typography theme and non-interactive backdrop. Browser/physical-device visual acceptance pending.

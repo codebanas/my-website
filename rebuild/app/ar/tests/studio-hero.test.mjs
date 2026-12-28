@@ -7,8 +7,9 @@ const source = name => readFileSync(new URL("../"+name, import.meta.url),"utf8")
 const jsx = source("ar-harness.js"), css = source("ar.module.css"), preview = source("ar-desktop-preview.mjs");
 const hero = jsx.match(/\{desktopPreview && \(\s*<div className=\{styles.studioHero\}>[\s\S]*?<\/div>\s*\)\}/)?.[0];
 assert.ok(hero);
-assert.deepEqual([...hero.matchAll(/<span>(.*?)<\/span>/g)].map(match=>match[1]),["HELLO,","I&apos;M","VAYN","NICE","TO","MEET","YOU"]);
-assert.equal((hero.match(/className=\{styles.studioHeroLine\}/g)||[]).length,3);
+assert.deepEqual([...hero.matchAll(/<span className=\{styles.studioHero(?:Left|Right)\}>(.*?)<\/span>/g)].map(match=>match[1]),["HELLO,","VAYN","NICE","TO","MEET","YOU"]);
+assert.match(hero,/<span className=\{styles.studioHeroCenter\}><span>I&apos;M<\/span><\/span>/);
+assert.match(hero,/aria-label="HELLO, I'M VAYN NICE TO MEET YOU"/);
 const heroStyle = css.match(/\.studioHero\s*\{([^}]+)\}/)[1];
 const titleStyle = css.match(/\.studioHeroTitle\s*\{([^}]+)\}/)[1];
 assert.match(heroStyle,/position: fixed;\s*inset: 0;\s*z-index: 0;/);
@@ -16,7 +17,11 @@ assert.match(heroStyle,/place-items: start stretch;/);
 assert.match(heroStyle,/padding-inline: max\(24px, env\(safe-area-inset-left, 0px\)\) max\(24px, env\(safe-area-inset-right, 0px\)\)/);
 assert.match(heroStyle,/--studio-hero-top: calc\(50dvh - var\(--studio-original-font\) \* 1.5 - 16px\)/);
 assert.match(heroStyle,/--studio-hero-shadow-y, 76dvh\) - 24px - var\(--studio-hero-top\)/);
-assert.match(css,/\.studioHeroLine\s*\{[^}]*justify-content: space-between;/);
+assert.match(titleStyle,/grid-template-columns: max-content minmax\(0, 1fr\) max-content;/);
+assert.match(css,/\.studioHeroLeft\s*\{[^}]*grid-column: 1;[^}]*justify-self: start;/);
+assert.match(css,/\.studioHeroRight\s*\{[^}]*grid-column: 3;[^}]*justify-self: end;/);
+assert.match(css,/\.studioHeroCenter\s*\{[^}]*grid-column: 2;[^}]*grid-row: 1 \/ -1;[^}]*container-type: size;[^}]*align-items: flex-end;/);
+assert.match(css,/\.studioHeroCenter > span\s*\{[^}]*font-size: min\(76cqw, 137cqh\);[^}]*text-box-edge: cap alphabetic;/);
 assert.match(titleStyle,/text-align: left;/);
 assert.match(titleStyle,/height: var\(--studio-hero-height\)/);
 assert.match(heroStyle,/pointer-events: none;/);
@@ -52,4 +57,4 @@ for(const [w,h] of [[1920,910],[1440,900],[1024,768],[768,1024],[390,844],[320,5
   assert.ok(Math.min((w-48)*.115,(blockHeight-32)/3)>0);
 }
 assert.match(preview,/setProperty\("--studio-hero-shadow-y",studioLaunchShadowY\(camera,h\)/);
-console.log("PASS justified three-line studio hero, preserved top, shadow clearance, 24px gutters, responsive theme and backdrop");
+console.log("PASS three-line edge words, full-height bottom-aligned center word, 16px column gaps, preserved top and shadow clearance");
