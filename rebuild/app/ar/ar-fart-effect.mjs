@@ -1,10 +1,16 @@
 import * as THREE from "three";
+import { isDanceClip } from "./ar-dances.mjs";
 
 export const FART_INTERVAL_SECONDS = 30;
 // Exact single-loop duration of public/vayn/fart.gif (12 frames × 80ms = 0.96s).
 export const FART_DURATION_SECONDS = 0.96;
 export const FART_ASSET_SRC = "/vayn/fart.gif";
 export const FART_SOUND_SRC = "/vayn/fart.mp3";
+
+export function isDancing({ controller, musicActive = false } = {}) {
+  if (musicActive) return true;
+  return controller?.state === "performing" && isDanceClip(controller?.activeName);
+}
 
 // Allowed states for triggering a fart: normal standing ("idle") or walking.
 // Excludes sitting, standing up, jumping, flips, dancing, turning, lying/fall,
@@ -134,6 +140,10 @@ export function createFartEffect({ getElement = () => null } = {}) {
     const allowed = canTriggerFart({ controller, placed, settingsOpen, musicActive, knockedOut });
 
     if (!active) {
+      if (isDancing({ controller, musicActive })) {
+        cooldown = 0;
+        return;
+      }
       cooldown = Math.min(FART_INTERVAL_SECONDS, cooldown + Math.max(0, dt));
       if (cooldown >= FART_INTERVAL_SECONDS && allowed) {
         cooldown = 0;

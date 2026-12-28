@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Reset fart cooldown while Vayn is dancing
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-fart-effect.mjs`, `rebuild/app/ar/tests/fart-effect.test.mjs`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `2aaf2f7` on `main` (auto-deploy via Vercel)
+- **Summary:** Added `isDancing()` check (music playback or performing a dance clip) inside `createFartEffect.update()` to reset `cooldown` to `0` so Vayn never farts immediately after dancing.
+
 ## 2026-12-28 — Add centered legal note at top of /ar studio
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar.module.css`, `CHANGELOG.md`

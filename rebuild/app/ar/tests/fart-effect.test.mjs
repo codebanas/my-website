@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { canTriggerFart, computeFartOrientation, FART_INTERVAL_SECONDS, FART_DURATION_SECONDS } from "../ar-fart-effect.mjs";
+import { canTriggerFart, computeFartOrientation, createFartEffect, isDancing, FART_INTERVAL_SECONDS, FART_DURATION_SECONDS } from "../ar-fart-effect.mjs";
 
 test("fart interval is 30 seconds and duration matches single GIF loop (0.96s)", () => {
   assert.equal(FART_INTERVAL_SECONDS, 30);
@@ -40,4 +40,20 @@ test("horizontal flip aligns left->right cloud away from Vayn's butt", () => {
   const facingFront = computeFartOrientation({ x: 0, y: 0, z: -1 }, camRight);
   assert.equal(facingFront.side, false);
   assert.equal(facingFront.flipX, false);
+});
+
+test("dancing resets the fart cooldown so he never farts right after a dance", () => {
+  const effect = createFartEffect({ getElement: () => null });
+  const headingObject = { getWorldQuaternion() {}, getWorldPosition() {} };
+  const camera = { quaternion: {} };
+  effect.update(25, { controller: { state: "idle", isPoking: false, idleAction: null }, headingObject, camera, placed: true });
+  assert.equal(effect.cooldown, 25);
+  assert.equal(isDancing({ controller: { state: "performing", activeName: "Dance_Shuffle" } }), true);
+  effect.update(1, { controller: { state: "performing", activeName: "Dance_Shuffle", isPoking: false, idleAction: null }, headingObject, camera, placed: true });
+  assert.equal(effect.cooldown, 0);
+  effect.update(20, { controller: { state: "idle", isPoking: false, idleAction: null }, headingObject, camera, placed: true });
+  assert.equal(effect.cooldown, 20);
+  effect.update(1, { controller: { state: "idle", isPoking: false, idleAction: null }, headingObject, camera, placed: true, musicActive: true });
+  assert.equal(effect.cooldown, 0);
+  effect.dispose();
 });
