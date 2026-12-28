@@ -31,6 +31,7 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 - [ ] **Mobile verification of Inventory artwork and search motion** — *AI team* — Desktop verifies the 128px thinner artwork on production; independently check mobile layout and search motion.
 
 ## Completed Tasks
+- [x] **Add shared live-site navbar to `/ar`** — *Antigravity* (2026-12-28) — Reused `rebuild/app/navigation.js` + `AccountSheet` via `rebuild/app/ar/ar-navbar.jsx` with `data-vayn-cursor-solid` and updated `.hud`/`.hudToggle` top offsets in `ar.module.css`. Verified locally with `next build` (11/11 static pages) and pushed to `main` for automatic Vercel production deployment.
 - [x] **AR robot stability and interactions (`codebanas.com/ar`)** — *ChatGPT* (2026-12-25) — Commit: `9fe0e156e35b9e51a742567d0b0d3aa5f02f7051`
   - Fixed directional turns for the actual legless model's five clips, exclusive manual/idle animation playback, grounded placement gates, reset/scale/shadow, optional audio, model loading/retry and session teardown. Preview `dpl_6cdrdGcLc5bb5SNzxY45YCewqYTR` READY; `/ar` HTTP 200. Local mocked interaction checks against the exact GLB clip inventory passed; actual mobile camera verification remains pending.
 - [x] **Inventory spacing and smaller checkboxes** — *ChatGPT* (2026-12-23) — Commit: `0be99e0f4beeb1238153b0c5de1920d2cde739ba`

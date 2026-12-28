@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Add shared live-site navbar to `/ar`
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-navbar.jsx`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Pending push to `main` (auto-deploy via Vercel)
+- **Summary:** Reused the live website's shared `<Navigation>` component (`rebuild/app/navigation.js`) on `/ar` via `rebuild/app/ar/ar-navbar.jsx`, wiring `useAccount()`, `ProfileCodeBadge`, `usePopupTheme()`, and `<AccountSheet>` with `data-vayn-cursor-solid` for the desktop studio cursor. Offset `.hud` and `.hudToggle` top spacing below `--nav-height` in `ar.module.css` so the navbar never overlaps the status panel, badge, or eye toggle. Verified with `color-picker.test.mjs` and `next build` (11/11 pages compiled).
+
 ## 2026-12-27 — Rebase CG pinch walking onto AG's updated AR baseline (local package)
 - **Responsible AI:** ChatGPT (CG, runtime and rebase); Antigravity (installation only, pending)
 - **Affected Files:** `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar-personality-controller.mjs`, `rebuild/app/ar/ar-walk-controller.mjs`, `TASKS.md`, `CHANGELOG.md`
