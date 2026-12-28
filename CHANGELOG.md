@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Remove overlay shadows, spin asterisk behind Vayn, turn Play blue on overlap, sync fart audio
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar.module.css`, `rebuild/app/ar/ar-fart-effect.mjs`, `rebuild/app/ar/tests/studio-hero.test.mjs`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `970573a` on `main` (auto-deploy via Vercel)
+- **Summary:** Removed drop shadows from both the asterisk and Play/Stop button. Returned the hero asterisk to `.studioHero` (`z-index: 0`, behind Vayn) with a continuous 60-second `360°` spin animation (disabled under `prefers-reduced-motion`). Switched `.studioMusicButton` to `var(--brand-blue)` when Vayn overlaps it (`data-overlap="true"`). Preloaded `fart.mp3` and `fart.gif` on initialization and started audio on GIF `onload` so sound fires in sync with frame 1.
+
 ## 2026-12-28 — Use real single-loop animated fart GIF
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-fart-effect.mjs`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar.module.css`, `rebuild/app/ar/tests/fart-effect.test.mjs`, `rebuild/public/vayn/fart.gif`, removed `rebuild/public/vayn/fart.png`, `CHANGELOG.md`

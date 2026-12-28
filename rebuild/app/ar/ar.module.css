@@ -92,20 +92,17 @@
   vertical-align: baseline;
   object-fit: contain;
   filter: brightness(0) invert(.980392);
+  transform-origin: center;
+  animation: studioAsteriskSpin 60s linear infinite;
 }
 
-.studioSignature[data-replaced="true"] {
-  opacity: 0;
+@keyframes studioAsteriskSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
-.studioSignatureOverlay {
-  position: fixed;
-  z-index: 2;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  user-select: none;
-  --shadow-opacity: 0;
-  filter: brightness(0) invert(.980392) drop-shadow(8px 12px 16px color-mix(in srgb, var(--neutral-black) calc(var(--shadow-opacity, 0) * 100%), transparent));
+@media (prefers-reduced-motion: reduce) {
+  .studioSignature { animation: none; }
 }
 
 .studioFartOverlay {
@@ -125,9 +122,6 @@
 @media (prefers-color-scheme: light) {
   .studioSignature {
     filter: brightness(0);
-  }
-  .studioSignatureOverlay {
-    filter: brightness(0) drop-shadow(8px 12px 16px color-mix(in srgb, var(--neutral-black) calc(var(--shadow-opacity, 0) * 100%), transparent));
   }
 }
 
@@ -598,14 +592,14 @@
   pointer-events: auto;
   touch-action: manipulation;
   cursor: pointer;
+  transition: color 160ms ease;
   -webkit-tap-highlight-color: transparent;
 }
-.studioMusicButton svg {
-  display: block;
-  width: var(--music-size);
-  height: var(--music-size);
-  filter: drop-shadow(8px 12px 16px color-mix(in srgb, var(--neutral-black) calc(var(--shadow-opacity, 0) * 100%), transparent));
+.studioMusicButton[data-overlap="true"] { color: var(--brand-blue); }
+@media (prefers-reduced-motion: reduce) {
+  .studioMusicButton { transition: none; }
 }
+.studioMusicButton svg { display: block; width: var(--music-size); height: var(--music-size); }
 .studioMusicButton:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 .studioMusicButton:disabled { pointer-events: none; }
 .studioMusicAnnouncement {

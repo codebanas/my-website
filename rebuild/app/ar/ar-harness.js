@@ -77,16 +77,15 @@ function waitForXr8(timeoutMs = 20000) {
   });
 }
 
-function StudioHello({asteriskRef,replaced}){
-  return <span className={styles.studioHello}>HELL<img ref={asteriskRef} className={styles.studioSignature} data-replaced={replaced||undefined} src="/vayn/signature-asterisk.svg" alt="" width={64} height={64} />,</span>;
+function StudioHello(){
+  return <span className={styles.studioHello}>HELL<img className={styles.studioSignature} src="/vayn/signature-asterisk.svg" alt="" width={64} height={64} />,</span>;
 }
 
-function StudioHero({musicState,onMusicToggle,musicDisabled,asteriskOverlayRef,musicButtonRef,overlayBoundsRef}){
+function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overlayBoundsRef}){
   const titleRef=useRef(null),topMeasureRef=useRef(null),bottomMeasureRef=useRef(null);
   const firstMeasureRef=useRef(null),secondMeasureRef=useRef(null);
-  const musicGlyphRef=useRef(null),musicCapRef=useRef(null),asteriskRef=useRef(null);
+  const musicGlyphRef=useRef(null),musicCapRef=useRef(null);
   const [musicBounds,setMusicBounds]=useState(null);
-  const [asteriskBounds,setAsteriskBounds]=useState(null);
   const musicActive=musicState==="loading"||musicState==="playing";
   useEffect(()=>{
     const title=titleRef.current;
@@ -113,12 +112,6 @@ function StudioHero({musicState,onMusicToggle,musicDisabled,asteriskOverlayRef,m
           if(overlayBoundsRef?.current)overlayBoundsRef.current.music={x:next.x,y:next.y,r:next.size/2};
           setMusicBounds(old=>old&&Math.abs(old.x-next.x)<.1&&Math.abs(old.y-next.y)<.1&&Math.abs(old.size-next.size)<.1?old:next);
         }
-        const star=asteriskRef.current?.getBoundingClientRect();
-        if(star&&star.width>0&&star.height>0){
-          const next={x:star.left+star.width/2,y:star.top+star.height/2,width:star.width,height:star.height};
-          if(overlayBoundsRef?.current)overlayBoundsRef.current.asterisk={x:next.x,y:next.y,r:Math.max(next.width,next.height)/2};
-          setAsteriskBounds(old=>old&&Math.abs(old.x-next.x)<.1&&Math.abs(old.y-next.y)<.1&&Math.abs(old.width-next.width)<.1&&Math.abs(old.height-next.height)<.1?old:next);
-        }
       }
     };
     fit();
@@ -138,7 +131,7 @@ function StudioHero({musicState,onMusicToggle,musicDisabled,asteriskOverlayRef,m
     <>
     <div className={styles.studioHero}>
       <h1 ref={titleRef} className={styles.studioHeroTitle} aria-label="HELLO, I'M VAYN NICE TO MEET YOU">
-        <span className={styles.studioHeroTop}><StudioHello asteriskRef={asteriskRef} replaced={!!asteriskBounds} /><span>I&apos;M</span></span>
+        <span className={styles.studioHeroTop}><StudioHello /><span>I&apos;M</span></span>
         <span className={styles.studioHeroBottom}>
           <span className={styles.studioHeroBottomLine}><span>VAYN</span>{" "}<span>NICE</span></span>{" "}
           <span className={styles.studioHeroBottomLine}><span>TO</span>{" "}<span>MEET</span>{" "}<span>Y<span className={styles.studioMusicGlyph} data-replaced={!!musicBounds}><span ref={musicGlyphRef}>O</span><span ref={musicCapRef} className={styles.studioMusicCap} aria-hidden="true" /></span>U</span></span>
@@ -151,9 +144,6 @@ function StudioHero({musicState,onMusicToggle,musicDisabled,asteriskOverlayRef,m
         </span>
       </h1>
     </div>
-    {asteriskBounds&&<img ref={asteriskOverlayRef} className={`${styles.studioSignature} ${styles.studioSignatureOverlay}`}
-      src="/vayn/signature-asterisk.svg" alt="" width={64} height={64} aria-hidden="true"
-      style={{left:asteriskBounds.x,top:asteriskBounds.y,width:asteriskBounds.width,height:asteriskBounds.height}} />}
     {musicBounds&&<button ref={musicButtonRef} type="button" className={styles.studioMusicButton}
       data-vayn-cursor-solid="" data-playing={musicActive}
       style={{left:musicBounds.x,top:musicBounds.y,"--music-size":musicBounds.size+"px"}}
@@ -193,10 +183,9 @@ export default function ArHarness() {
   const mobileLookRef = useRef(null);
   const fartEffectRef = useRef(null);
   const fartImgRef = useRef(null);
-  const asteriskOverlayRef = useRef(null);
   const musicButtonRef = useRef(null);
-  const overlayBoundsRef = useRef({ asterisk: null, music: null });
-  const overlayShadowRef = useRef({ asterisk: -1, music: -1 });
+  const overlayBoundsRef = useRef({ music: null });
+  const musicOverlapRef = useRef(false);
   const shadowProjRef = useRef({ mid: new THREE.Vector3(), top: new THREE.Vector3(), bot: new THREE.Vector3() });
   useEffect(() => watchSystemAppearance(appearance => {
     desktopSessionRef.current?.setTheme(appearance);
@@ -1012,9 +1001,8 @@ export default function ArHarness() {
             musicActive: musicActiveRef.current,
             knockedOut: !!knockedOutRef.current,
           });
-          // Activate overlay dark shadows only when Vayn passes behind them:
-          // 0 at/outside the edge, smoothly fading to 1 (100%) at center.
-          if (desktop && placedRef.current && botRootRef.current && (asteriskOverlayRef.current || musicButtonRef.current)) {
+          // Switch the Play button to brand blue whenever Vayn overlaps it.
+          if (desktop && placedRef.current && botRootRef.current && musicButtonRef.current && overlayBoundsRef.current.music) {
             const cam = studio?.camera ?? camera;
             const w = window.innerWidth, h = window.innerHeight;
             const sp = shadowProjRef.current;
@@ -1026,18 +1014,12 @@ export default function ArHarness() {
             const vy = (-sp.mid.y * 0.5 + 0.5) * h;
             const halfH = Math.max(12, Math.abs((-sp.bot.y + sp.top.y) * 0.25 * h));
             const halfW = halfH * 0.62;
-            const updateShadow = (key, el, bounds) => {
-              if (!el || !bounds) return;
-              const norm = Math.hypot(Math.abs(vx - bounds.x) / (halfW + bounds.r), Math.abs(vy - bounds.y) / (halfH + bounds.r));
-              const raw = Math.max(0, Math.min(1, 1 - norm));
-              const opacity = raw * raw * (3 - 2 * raw);
-              if (Math.abs(overlayShadowRef.current[key] - opacity) > 0.002) {
-                overlayShadowRef.current[key] = opacity;
-                el.style.setProperty("--shadow-opacity", opacity.toFixed(3));
-              }
-            };
-            updateShadow("asterisk", asteriskOverlayRef.current, overlayBoundsRef.current.asterisk);
-            updateShadow("music", musicButtonRef.current, overlayBoundsRef.current.music);
+            const bounds = overlayBoundsRef.current.music;
+            const overlap = Math.hypot(Math.abs(vx - bounds.x) / (halfW + bounds.r), Math.abs(vy - bounds.y) / (halfH + bounds.r)) < 1;
+            if (overlap !== musicOverlapRef.current) {
+              musicOverlapRef.current = overlap;
+              musicButtonRef.current.dataset.overlap = overlap ? "true" : "false";
+            }
           }
 
           // Lightweight 1 Hz low-light check on the camera <video> (does not alter RoomEnvironment/lighting)
@@ -1433,7 +1415,7 @@ export default function ArHarness() {
           else randomizeColors();
         }}
       />
-      {desktopPreview && <StudioHero musicState={musicState} onMusicToggle={toggleStudioMusic} musicDisabled={mode==="error"||appearanceOpen} asteriskOverlayRef={asteriskOverlayRef} musicButtonRef={musicButtonRef} overlayBoundsRef={overlayBoundsRef} />}
+      {desktopPreview && <StudioHero musicState={musicState} onMusicToggle={toggleStudioMusic} musicDisabled={mode==="error"||appearanceOpen} musicButtonRef={musicButtonRef} overlayBoundsRef={overlayBoundsRef} />}
       <img ref={fartImgRef} className={styles.studioFartOverlay} hidden alt="" aria-hidden="true" />
       <canvas
         ref={canvasRef}

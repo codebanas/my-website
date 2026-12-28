@@ -40,6 +40,22 @@ export function createFartEffect({ getElement = () => null } = {}) {
   let active = false;
   let elapsed = 0;
   let playNonce = 0;
+  let awaitingLoad = false;
+
+  // Preload audio and GIF right away so sound plays on frame 1 with zero delay.
+  if (typeof Audio === "function") {
+    try {
+      audio = new Audio(FART_SOUND_SRC);
+      audio.preload = "auto";
+      audio.load();
+    } catch {
+      audio = null;
+    }
+  }
+  if (typeof Image === "function") {
+    const warm = new Image();
+    warm.src = FART_ASSET_SRC;
+  }
 
   const backLocal = new THREE.Vector3(0, 0, -1);
   const backWorld = new THREE.Vector3();
@@ -51,8 +67,11 @@ export function createFartEffect({ getElement = () => null } = {}) {
   const botWorld = new THREE.Vector3();
 
   function hideElement() {
+    awaitingLoad = false;
     const el = getElement();
     if (!el) return;
+    el.onload = null;
+    el.onerror = null;
     el.hidden = true;
     el.removeAttribute("src");
   }
@@ -77,11 +96,23 @@ export function createFartEffect({ getElement = () => null } = {}) {
     const el = getElement();
     active = true;
     elapsed = 0;
-    playSound();
+    const nonce = ++playNonce;
     if (el) {
+      awaitingLoad = true;
+      const startNow = () => {
+        if (disposed || !active || nonce !== playNonce || !awaitingLoad) return;
+        awaitingLoad = false;
+        elapsed = 0;
+        el.hidden = false;
+        playSound();
+      };
+      el.onload = startNow;
+      el.onerror = startNow;
       // Bust URL query so the browser always restarts the GIF from frame 1.
-      el.src = `${FART_ASSET_SRC}?t=${++playNonce}`;
-      el.hidden = false;
+      el.src = `${FART_ASSET_SRC}?t=${nonce}`;
+      if (el.complete && el.naturalWidth > 0) startNow();
+    } else {
+      playSound();
     }
     return true;
   }
@@ -112,11 +143,13 @@ export function createFartEffect({ getElement = () => null } = {}) {
 
     if (!active) return;
 
-    elapsed += Math.max(0, dt);
-    if (elapsed >= FART_DURATION_SECONDS) {
-      active = false;
-      hideElement();
-      return;
+    if (!awaitingLoad) {
+      elapsed += Math.max(0, dt);
+      if (elapsed >= FART_DURATION_SECONDS) {
+        active = false;
+        hideElement();
+        return;
+      }
     }
 
     const el = getElement();
