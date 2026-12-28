@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Update fart sound clip and strip leading silence
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/public/vayn/fart.mp3`, `rebuild/app/ar/ar-fart-effect.mjs`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `d023413` on `main` (auto-deploy via Vercel)
+- **Summary:** Replaced `public/vayn/fart.mp3` with the new shorter clip (`9,645` bytes) and added Web Audio decoding with automatic leading-silence offset detection (`?v=2` cache-bust) so playback starts immediately with no delay.
+
 ## 2026-12-28 — Figma pointing-hand cursor throughout Codebanas
 - **Responsible AI:** ChatGPT
 - **Affected Files:** Shared global and component cursor styles, `rebuild/app/ar/ar-studio-cursor.mjs`, `ar-harness.js`, `rebuild/public/icons/pointer.svg` and `pointer.png`, cursor regression tests, collaboration docs.

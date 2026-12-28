@@ -5,7 +5,7 @@ export const FART_INTERVAL_SECONDS = 30;
 // Exact single-loop duration of public/vayn/fart.gif (12 frames × 80ms = 0.96s).
 export const FART_DURATION_SECONDS = 0.96;
 export const FART_ASSET_SRC = "/vayn/fart.gif";
-export const FART_SOUND_SRC = "/vayn/fart.mp3";
+export const FART_SOUND_SRC = "/vayn/fart.mp3?v=2";
 
 export function isDancing({ controller, musicActive = false } = {}) {
   if (musicActive) return true;
@@ -42,13 +42,17 @@ export function computeFartOrientation(backWorldDir, camRightDir) {
 export function createFartEffect({ getElement = () => null } = {}) {
   let disposed = false;
   let audio = null;
+  let audioCtx = null;
+  let audioBuffer = null;
+  let soundStartOffset = 0;
   let cooldown = 0;
   let active = false;
   let elapsed = 0;
   let playNonce = 0;
   let awaitingLoad = false;
 
-  // Preload audio and GIF right away so sound plays on frame 1 with zero delay.
+  // Preload audio (decoded via Web Audio with leading-silence offset stripped
+  // for zero start delay) and warm the GIF cache.
   if (typeof Audio === "function") {
     try {
       audio = new Audio(FART_SOUND_SRC);
@@ -56,6 +60,32 @@ export function createFartEffect({ getElement = () => null } = {}) {
       audio.load();
     } catch {
       audio = null;
+    }
+  }
+  const AudioCtx = globalThis.AudioContext || globalThis.webkitAudioContext;
+  if (typeof AudioCtx === "function" && typeof fetch === "function") {
+    try {
+      audioCtx = new AudioCtx();
+      fetch(FART_SOUND_SRC)
+        .then(res => res.arrayBuffer())
+        .then(buf => audioCtx && !disposed ? audioCtx.decodeAudioData(buf) : null)
+        .then(decoded => {
+          if (!decoded || disposed) return;
+          audioBuffer = decoded;
+          // Trim any encoder/leading silence so playback begins right on the sound.
+          const threshold = 0.008;
+          let first = decoded.length;
+          for (let ch = 0; ch < decoded.numberOfChannels; ch++) {
+            const data = decoded.getChannelData(ch);
+            for (let i = 0; i < Math.min(first, data.length); i++) {
+              if (Math.abs(data[i]) >= threshold) { first = i; break; }
+            }
+          }
+          soundStartOffset = first < decoded.length ? first / decoded.sampleRate : 0;
+        })
+        .catch(() => {});
+    } catch {
+      audioCtx = null;
     }
   }
   if (typeof Image === "function") {
@@ -83,13 +113,26 @@ export function createFartEffect({ getElement = () => null } = {}) {
   }
 
   function playSound() {
-    if (disposed || typeof Audio !== "function") return;
+    if (disposed) return;
+    if (audioCtx && audioBuffer) {
+      try {
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        const src = audioCtx.createBufferSource();
+        src.buffer = audioBuffer;
+        src.connect(audioCtx.destination);
+        src.start(0, soundStartOffset);
+        return;
+      } catch {
+        // Fall through to HTMLAudioElement fallback.
+      }
+    }
+    if (typeof Audio !== "function") return;
     try {
       if (!audio) {
         audio = new Audio(FART_SOUND_SRC);
         audio.preload = "auto";
       }
-      audio.currentTime = 0;
+      audio.currentTime = soundStartOffset || 0;
       const result = audio.play();
       if (result && typeof result.catch === "function") result.catch(() => {});
     } catch {
@@ -234,6 +277,11 @@ export function createFartEffect({ getElement = () => null } = {}) {
       audio.removeAttribute("src");
       audio.load();
       audio = null;
+    }
+    if (audioCtx) {
+      audioCtx.close?.().catch?.(() => {});
+      audioCtx = null;
+      audioBuffer = null;
     }
   }
 
