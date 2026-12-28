@@ -28,18 +28,19 @@ export function canTriggerFart({
 }
 
 // Compute world-space placement, horizontal flip, and whether the cloud should
-// peek slightly to screen-right when Vayn faces directly front/back.
+// peek slightly to screen-right or screen-left when Vayn faces directly front/back.
 // Source GIF puffs from LEFT -> RIGHT:
 // - backDirDotRight >= 0 (butt points right on screen, e.g. walking left): unflipped (+1)
 // - backDirDotRight < 0  (butt points left on screen, e.g. walking right): flipped (-1)
-export function computeFartOrientation(backWorldDir, camRightDir) {
+// - front/back view (!side): use frontSide (+1 = right/unflipped, -1 = left/flipped)
+export function computeFartOrientation(backWorldDir, camRightDir, frontSide = 1) {
   const dot = backWorldDir.x * camRightDir.x + backWorldDir.y * camRightDir.y + backWorldDir.z * camRightDir.z;
   const side = Math.abs(dot) >= 0.25;
-  const flipX = dot < -0.05;
+  const flipX = side ? dot < -0.05 : frontSide < 0;
   return { dot, side, flipX };
 }
 
-export function createFartEffect({ getElement = () => null } = {}) {
+export function createFartEffect({ getElement = () => null, random = Math.random } = {}) {
   let disposed = false;
   let audio = null;
   let audioCtx = null;
@@ -50,6 +51,7 @@ export function createFartEffect({ getElement = () => null } = {}) {
   let elapsed = 0;
   let playNonce = 0;
   let awaitingLoad = false;
+  let frontSide = 1;
 
   // Preload audio (decoded via Web Audio with leading-silence offset stripped
   // for zero start delay) and warm the GIF cache.
@@ -145,6 +147,8 @@ export function createFartEffect({ getElement = () => null } = {}) {
     const el = getElement();
     active = true;
     elapsed = 0;
+    // Randomly peek from left (-1) or right (+1) when facing front/back.
+    frontSide = random() < 0.5 ? -1 : 1;
     const nonce = ++playNonce;
     if (el) {
       awaitingLoad = true;
@@ -226,14 +230,14 @@ export function createFartEffect({ getElement = () => null } = {}) {
     if (camRight.lengthSq() > 1e-6) camRight.normalize();
     else camRight.set(1, 0, 0);
 
-    const { side, flipX } = computeFartOrientation(backWorld, camRight);
+    const { side, flipX } = computeFartOrientation(backWorld, camRight, frontSide);
 
     headingObject.getWorldPosition(modelWorldPos);
     const offsetDist = side ? 0.08 : 0.055;
     buttWorld.set(
-      modelWorldPos.x + backWorld.x * offsetDist + (side ? 0 : camRight.x * 0.045),
+      modelWorldPos.x + backWorld.x * offsetDist + (side ? 0 : camRight.x * 0.045 * frontSide),
       modelWorldPos.y + 0.088,
-      modelWorldPos.z + backWorld.z * offsetDist + (side ? 0 : camRight.z * 0.045),
+      modelWorldPos.z + backWorld.z * offsetDist + (side ? 0 : camRight.z * 0.045 * frontSide),
     );
     topWorld.set(buttWorld.x, buttWorld.y + 0.06, buttWorld.z);
     botWorld.set(buttWorld.x, buttWorld.y - 0.06, buttWorld.z);

@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Randomize left/right side for front-facing fart GIF
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-fart-effect.mjs`, `rebuild/app/ar/tests/fart-effect.test.mjs`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `f85c112` on `main` (auto-deploy via Vercel)
+- **Summary:** Pick a random `frontSide` (`-1` left / `+1` right) on each fart trigger when facing front or back, offsetting and horizontally flipping the GIF so it alternates cleanly between left and right instead of always peeking from the right.
+
 ## 2026-12-28 — Vayn Objects: golden crown
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/ar/ar-objects.mjs`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/tests/objects.test.mjs`, `TASKS.md`, `CHANGELOG.md`

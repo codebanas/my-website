@@ -37,10 +37,13 @@ test("horizontal flip aligns left->right cloud away from Vayn's butt", () => {
   const walkingLeft = computeFartOrientation({ x: 1, y: 0, z: 0 }, camRight);
   assert.equal(walkingLeft.side, true);
   assert.equal(walkingLeft.flipX, false);
-  // Facing front: butt points away (-Z) -> behind him, unflipped peek
-  const facingFront = computeFartOrientation({ x: 0, y: 0, z: -1 }, camRight);
-  assert.equal(facingFront.side, false);
-  assert.equal(facingFront.flipX, false);
+  // Facing front: butt points away (-Z) -> randomly peeks right (+1, unflipped) or left (-1, flipped)
+  const facingFrontRight = computeFartOrientation({ x: 0, y: 0, z: -1 }, camRight, 1);
+  assert.equal(facingFrontRight.side, false);
+  assert.equal(facingFrontRight.flipX, false);
+  const facingFrontLeft = computeFartOrientation({ x: 0, y: 0, z: -1 }, camRight, -1);
+  assert.equal(facingFrontLeft.side, false);
+  assert.equal(facingFrontLeft.flipX, true);
 });
 
 test("dancing resets the fart cooldown so he never farts right after a dance", () => {
