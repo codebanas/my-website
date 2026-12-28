@@ -473,9 +473,8 @@
 .danceRow { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .danceRow > .animRow { flex: 1; min-width: 0; }
 
-/* The studio stays full screen; controls respect the shared navbar, notch and browser chrome. */
-.hudToggle { top: calc(var(--nav-height, 64px) + 60px); right: max(16px, env(safe-area-inset-right, 0px)); }
-.hudToggle[data-hidden="true"] { top: calc(var(--nav-height, 64px) + 12px); }
+/* Hide the top-right eye toggle so the shared navbar owns the top-right corner cleanly. */
+.hudToggle { display: none !important; }
 @media (max-width: 767px), (any-pointer: coarse) {
   .shell { height: 100dvh; min-height: 0; }
   .hud { padding: calc(var(--nav-height, 64px) + 12px) max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); gap: 12px; }

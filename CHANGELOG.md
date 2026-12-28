@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Hide top-right eye toggle on `/ar` for navbar clearance
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar.module.css`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `fb25d2e` on `main` (auto-deploy via Vercel)
+- **Summary:** Hid `.hudToggle` (top-right eye icon button) in `rebuild/app/ar/ar.module.css` so the shared live-site navbar has unobstructed space in the top-right corner with zero overlap. Verified with `next build`.
+
 ## 2026-12-28 — Add shared live-site navbar to `/ar`
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-navbar.jsx`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar.module.css`, `TASKS.md`, `CHANGELOG.md`
