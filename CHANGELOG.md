@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Lay out studio CTA horizontally with 16px gap
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar.module.css`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `4d3c99f` on `main` (auto-deploy via Vercel)
+- **Summary:** Changed `.studioCta` to `flex-direction: row` with `flex-wrap: wrap`, `justify-content: center`, and a `16px` 4px-grid gap so the text and `64px` `"Get now"` pill sit side-by-side horizontally. Verified with `next build`.
+
 ## 2026-12-28 — Update studio CTA button height to 64px
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar.module.css`, `CHANGELOG.md`
