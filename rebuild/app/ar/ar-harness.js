@@ -14,7 +14,8 @@ import { createDesktopKeyboard, createDesktopWheel } from "./ar-desktop-input.mj
 import { createTouchInput, createStudioGestures, createStudioMotion } from "./ar-touch-input.mjs";
 import { spreadSeatedArm } from "./ar-idle-gestures.mjs";
 import { createTapBurst } from "./ar-limb-poke.mjs";
-import { pickRobotRegion, desktopCursorState } from "./ar-pointer-target.mjs";
+import { pickRobotRegion } from "./ar-pointer-target.mjs";
+import { createStudioCursor } from "./ar-studio-cursor.mjs";
 import { createWalkPinch } from "./ar-walk-controller.mjs";
 import { createArAppearance, DEFAULT_APPEARANCE, robotAppearanceDefaults, normalizeRobotGradient, randomGradientColors } from "./ar-appearance.mjs";
 import { ArAppearancePanel } from "./ar-appearance-controls.jsx";
@@ -175,6 +176,8 @@ export default function ArHarness() {
   const desktopPressRef = useRef(null);
   const desktopHoverRef = useRef(null);
   const desktopHotRef = useRef(false);
+  const studioCursorDotRef = useRef(null);
+  const studioCursorRef = useRef(null);
   const settingsOpenRef=useRef(false);
   const desktopHoverSampleRef = useRef(-Infinity);
   const desktopPointerAimRef = useRef(null);
@@ -319,6 +322,30 @@ export default function ArHarness() {
     return ()=>{clear();wheel.clear();canvas?.removeEventListener("wheel",onWheel);window.removeEventListener("keydown",down,true);window.removeEventListener("keyup",up,true);window.removeEventListener("blur",clear);document.removeEventListener("visibilitychange",visibility);};
   },[]);
 
+  useEffect(()=>{
+    const canvas=canvasRef.current,dot=studioCursorDotRef.current,surface=canvas?.parentElement;
+    if(!surface||!dot)return;
+    const cursor=createStudioCursor({surface,dot,canvas,
+      isReady:()=>!!desktopSessionRef.current&&placedRef.current,
+      isHot:()=>desktopHotRef.current});
+    studioCursorRef.current=cursor;
+    const events=["pointermove","pointerover","pointerdown"];
+    for(const name of events)surface.addEventListener(name,cursor.move,true);
+    surface.addEventListener("pointerleave",cursor.hide);
+    surface.addEventListener("pointercancel",cursor.hide);
+    window.addEventListener("blur",cursor.hide);
+    const visibility=()=>{if(document.hidden)cursor.hide();};
+    document.addEventListener("visibilitychange",visibility);
+    return ()=>{
+      for(const name of events)surface.removeEventListener(name,cursor.move,true);
+      surface.removeEventListener("pointerleave",cursor.hide);
+      surface.removeEventListener("pointercancel",cursor.hide);
+      window.removeEventListener("blur",cursor.hide);
+      document.removeEventListener("visibilitychange",visibility);
+      cursor.hide();studioCursorRef.current=null;
+    };
+  },[]);
+
   function playAnimation(name) {
     tapBurstRef.current?.cancel();
     pinchRef.current.cancel();
@@ -449,7 +476,7 @@ export default function ArHarness() {
     gestureRef.current.clear();keyboardRef.current.clear();wheelRef.current.clear();desktopPointerAimRef.current=null;touchAimRef.current=null;motionAimRef.current=null;
     desktopPressRef.current=null;
     desktopHoverRef.current=null;
-    if(canvasRef.current)delete canvasRef.current.dataset.desktopCursor;
+    studioCursorRef.current?.hide();
     desktopHotRef.current=false;
     desktopSessionIdRef.current++;
     tapBurstRef.current?.cancel();tapBurstRef.current=null;pinchRef.current.cancel();
@@ -470,7 +497,7 @@ export default function ArHarness() {
     desktopPressRef.current=null;
     desktopHoverRef.current=null;
     desktopHoverSampleRef.current=-Infinity;
-    if(canvasRef.current)delete canvasRef.current.dataset.desktopCursor;
+    studioCursorRef.current?.hide();
     desktopHotRef.current=false;
     setMode("starting");
     const desktop = !CAMERA_AR_ENABLED || isDesktopPreviewViewport();
@@ -987,8 +1014,8 @@ export default function ArHarness() {
     const hover=desktopHoverRef.current;
     const overCanvas=!!(ready&&hover&&document.elementFromPoint(hover.x,hover.y)===canvas);
     if(overCanvas){
-      // Native cursor position is never driven by JS. Only sample the exact
-      // posed mesh for size/head tracking on the existing render loop.
+      // Only sample the exact posed mesh for size/head tracking on the
+      // existing render loop. Pointer position updates independently.
       if(force||now-desktopHoverSampleRef.current>=65){
         desktopHoverSampleRef.current=now;
         desktopHotRef.current=!!getRobotRegionAt(canvas,hover.x,hover.y);
@@ -997,18 +1024,13 @@ export default function ArHarness() {
     }else{
       desktopPointerAimRef.current=null;desktopHotRef.current=false;desktopHoverSampleRef.current=-Infinity;
     }
-    const state=desktopCursorState({ready,overCanvas,region:desktopHotRef.current});
-    const previous=canvas.dataset.desktopCursor;
-    if(!ready){if(previous)delete canvas.dataset.desktopCursor;return;}
-    const next=state.hot?"hot":state.visible&&["hot","cold"].includes(previous)?"cold":"idle";
-    if(previous!==next)canvas.dataset.desktopCursor=next;
+    studioCursorRef.current?.refresh();
   }
 
   function handleDesktopPointerEnter(event) {
     if(!desktopSessionRef.current||event.pointerType==="touch")return;
     desktopHoverRef.current={x:event.clientX,y:event.clientY};
     desktopHoverSampleRef.current=-Infinity;
-    if(placedRef.current)event.currentTarget.dataset.desktopCursor="idle";
   }
   function handleDesktopPointerLeave() {
     desktopHoverRef.current=null;
@@ -1263,7 +1285,6 @@ export default function ArHarness() {
       <canvas
         ref={canvasRef}
         tabIndex={desktopPreview?0:undefined}
-        data-desktop-cursor={desktopPreview&&placed?"idle":undefined}
         className={styles.arCanvas}
         onContextMenu={event=>{if(desktopSessionRef.current&&touchDeviceRef.current)event.preventDefault();}}
         onClick={event=>{if(!desktopSessionRef.current||(event.nativeEvent.pointerType!=="touch"&&!event.nativeEvent.sourceCapabilities?.firesTouchEvents))handleCanvasClick(event);}}
@@ -1366,7 +1387,7 @@ export default function ArHarness() {
 
       <div className={styles.hud} style={hudHidden && mode!=="error" ? { display: "none" } : undefined}>
         <header className={styles.topBar}>
-          <div className={styles.statusPanel}>
+          <div className={styles.statusPanel} data-vayn-cursor-solid>
             <p className={styles.eyebrow}>Vayn · 3D Studio</p>
             <p className={styles.statusText}>{status}</p>
             <p className={styles.metaText}>
@@ -1375,14 +1396,14 @@ export default function ArHarness() {
               {desktopPreview ? " · "+previewZoom+"% preview" : " · "+scaleMeters.toFixed(2)+"m"}
             </p>
           </div>
-          <div className={styles.badge}>
+          <div className={styles.badge} data-vayn-cursor-solid>
             <span className={styles.dot} aria-hidden="true" />
             <span>{mode === "slam" ? (desktopPreview ? "3D Preview" : "6DoF SLAM") : "Ready"}</span>
           </div>
         </header>
 
         {mode === "error" && (
-          <section className={styles.centerCard} data-auto-launch={mode!=="error"} aria-label="Retry preview">
+          <section className={styles.centerCard} data-vayn-cursor-solid data-auto-launch={mode!=="error"} aria-label="Retry preview">
             <h1 className={styles.title}>AR Robot</h1>
             <p className={styles.body}>
               Explore Vayn in the interactive 3D studio.
@@ -1395,7 +1416,7 @@ export default function ArHarness() {
         )}
 
         {mode === "slam" && !appearanceOpen && (
-          <footer className={styles.bottomBar}>
+          <footer className={styles.bottomBar} data-vayn-cursor-solid>
             {errorMsg && <div className={styles.errorBox} role="alert">{errorMsg}</div>}
             {clipNames.length > 0 && (
               <div className={styles.animRow} role="group" aria-label="Animations">
@@ -1479,6 +1500,7 @@ export default function ArHarness() {
       </div>
       {desktopPreview ? (mode === "slam" && appearanceOpen && <ArColorPicker value={appearanceSettings} onChange={changeAppearance} onPreview={value=>changeAppearance(value,{preview:true})} onClose={closeAppearance}/>) :
         <ArAppearancePanel open={mode === "slam" && appearanceOpen} value={appearanceSettings} onChange={changeAppearance} onClose={closeAppearance} />}
+      <div ref={studioCursorDotRef} className={styles.studioCursor} aria-hidden="true" hidden><span className={styles.studioCursorDot}/></div>
     </main>
   );
 }

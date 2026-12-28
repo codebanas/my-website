@@ -521,3 +521,9 @@ Each entry records:
 - **Affected Files:** `rebuild/app/ar/ar-desktop-input.mjs`, `ar-harness.js`, `ar-appearance.mjs`, `ar-touch-input.mjs`, keyboard/gradient/touch tests, collaboration docs.
 - **Commit Reference:** Base f50ee16.
 - **Summary:** Route Shift and debounced two-pulse device shakes to the same existing random gradient generator, with current appearance settings and active studio quality retained. Smoothly interpolate both shared color uniforms over 360ms, retargeting from the visible colors on rapid presses; manual picker remains immediate. Remove phone motion dance initiation and its obsolete automatic-dance state, leaving manual dance choices and motion permission/tilt intact. No Spotify integration yet. Physical device acceptance pending.
+
+## 2026-12-27 — Difference-blended studio cursor
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-studio-cursor.mjs`, `ar-harness.js`, `ar.module.css`, `tests/desktop-pointer-target.test.mjs`, collaboration docs.
+- **Commit Reference:** Base 5dc4153.
+- **Summary:** Replace native cursor sprites with one pointer-transparent DOM circle, tracking raw pointer coordinates directly instead of the WebGL loop. Use Difference with the neutral white token on the open studio, solid foreground with no blending on Vayn and controls, including the future typebox selector. Scale 12px/24px/16px for environment/avatar/UI with a 160ms size-only transition. Preserve the existing posed hit sampling, all character actions, touch, and accessibility focus. All 18 regression files passed; browser/device visual acceptance pending.

@@ -2,6 +2,7 @@ import * as T from "three";
 import assert from "node:assert/strict";
 import {GLTFLoader} from "three/examples/jsm/loaders/GLTFLoader.js";
 import fs from "node:fs";
+import {cursorMode,createStudioCursor} from "../ar-studio-cursor.mjs";
 import {pickRobotRegion,desktopCursorState} from "../ar-pointer-target.mjs";
 import {createDesktopInteractionCamera,fitDesktopPreviewCamera} from "../ar-desktop-preview.mjs";
 assert.deepEqual(desktopCursorState({ready:false,overCanvas:true,region:"head"}),{visible:false,hot:false});
@@ -9,16 +10,41 @@ assert.deepEqual(desktopCursorState({ready:true,overCanvas:true,region:"head"}),
 assert.deepEqual(desktopCursorState({ready:true,overCanvas:true,region:null}),{visible:true,hot:false});
 assert.deepEqual(desktopCursorState({ready:true,overCanvas:false,region:"head"}),{visible:false,hot:false});
 const css=fs.readFileSync(new URL("../ar.module.css",import.meta.url),"utf8");
-for(let size=8;size<=16;size++){assert.match(css,new RegExp("--dot-"+size+": url"));for(const token of ["FAFAFA","000000"])assert.ok(css.includes("r=%27"+size/2+"%27 fill=%27%23"+token+"%27"));}
 assert.match(css,/\.arCanvas:focus, \.arCanvas:focus-visible \{ outline: none; \}/);
-assert.match(css,/dotGrow 160ms/);assert.match(css,/dotShrink 160ms/);
-assert.doesNotMatch(css,/mix-blend-mode|--brand-blue/);
+assert.match(css,/studioCursor\[data-mode="environment"\] \{ mix-blend-mode: difference; \}/);
+assert.match(css,/studioCursor \{[^}]*mix-blend-mode: normal;/s);
+assert.match(css,/studioCursorDot \{[^}]*width: 24px;[^}]*height: 24px;[^}]*scale\(\.5\);[^}]*transition: transform 160ms/s);
+assert.match(css,/data-mode="vayn"[^}]*scale\(1\)/);
+assert.match(css,/data-mode="ui"[^}]*scale\(\.6666667\)/);
+assert.doesNotMatch(css,/studioCursor \{[^}]*transition:/s);
 const harness=fs.readFileSync(new URL("../ar-harness.js",import.meta.url),"utf8");
-assert.doesNotMatch(harness,/desktopCursorRef|style\.cursor|dot\.style/);
 const move=harness.slice(harness.indexOf("function handleDesktopPointerMove"),harness.indexOf("function handleDesktopPointerEnd"));
 assert.doesNotMatch(move,/refreshDesktopCursor|getRobotRegionAt/);
 assert.match(harness,/if\(desktop\)refreshDesktopCursor\(now\)/);
-console.log("PASS native white 8–16px cursor with centered hotspot, no JS position or canvas outline");
+const cursorCanvas={closest:()=>null}, other={closest:()=>null};
+const ui=selector=>({closest:selectors=>selectors.includes(selector)?{}:null});
+for(const selector of ["[role=\"dialog\"]","button","[data-typebox]","[data-type-box]","[data-cta]","[data-vayn-cursor-solid]"]){
+  assert.equal(cursorMode(ui(selector),cursorCanvas,true),"ui");
+}
+assert.equal(cursorMode(cursorCanvas,cursorCanvas,false),"environment");
+assert.equal(cursorMode(cursorCanvas,cursorCanvas,true),"vayn");
+assert.equal(cursorMode(other,cursorCanvas,true),"environment");
+let ready=true,hot=false;
+const surface={dataset:{},contains:target=>target!==null},dot={dataset:{},style:{},hidden:true};
+const cursor=createStudioCursor({surface,dot,canvas:cursorCanvas,isReady:()=>ready,isHot:()=>hot});
+const mouse=(target,x,y)=>cursor.move({target,clientX:x,clientY:y,pointerType:"mouse"});
+mouse(cursorCanvas,12,34);
+assert.equal(dot.style.transform,"translate3d(12px, 34px, 0)");
+assert.equal(dot.dataset.mode,"environment");assert.equal(dot.hidden,false);assert.equal(surface.dataset.studioCursor,"active");
+hot=true;cursor.refresh();
+assert.equal(dot.dataset.mode,"vayn");assert.equal(dot.style.transform,"translate3d(12px, 34px, 0)");
+mouse(ui("button"),99,88);assert.equal(dot.dataset.mode,"ui");assert.equal(dot.style.transform,"translate3d(99px, 88px, 0)");
+mouse(other,3,4);assert.equal(dot.dataset.mode,"environment");
+cursor.move({pointerType:"touch",target:cursorCanvas,clientX:50,clientY:50});
+assert.equal(dot.hidden,true);assert.equal(surface.dataset.studioCursor,undefined);
+mouse(cursorCanvas,55,66);ready=false;cursor.refresh();assert.equal(dot.hidden,true);
+ready=true;mouse(cursorCanvas,77,88);cursor.hide();assert.equal(dot.hidden,true);
+console.log("PASS Difference environment cursor; solid UI and Vayn; immediate coordinates and 12/24/16px sizing");
 
 const rect={left:24,top:16,width:960,height:600},camera=createDesktopInteractionCamera(),raycaster=new T.Raycaster();
 fitDesktopPreviewCamera(camera,rect.width,rect.height,100);

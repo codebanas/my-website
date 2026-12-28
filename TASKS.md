@@ -333,3 +333,8 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] Remove phone-motion dance triggers (including dormant camera branch) while preserving manual dance choices, motion permission and tilt/head controls. Spotify playback remains future work.
 - [x] Gradient blending, keyboard and shake routing tests and all 18 AR/system-appearance regression test files passed.
 - [ ] Physical mobile shake and motion permission acceptance.
+
+### Difference-blended studio cursor (2026-12-27)
+- [x] ChatGPT — main (base 5dc4153): use Difference over open studio only; solid cursor over Vayn, settings, CTA and future typebox. Smooth 12/24/16px sizes, raw pointer position, preserve hit tests and touch.
+- [x] Cursor routing, direct position updates, hit tests on the actual posed mesh, CSS/JSX parsing and all 18 AR/system appearance regression tests passed.
+- [ ] Browser/device visual acceptance.
