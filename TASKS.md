@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] **Vayn music headset (2026-12-28)** — *ChatGPT*, branch `chatgpt/vayn-headset`, base `43c9d2e`: low-profile rounded gray headband and cushioned ear cups attached to the existing Head bone; crown stays independently selected and lifts slightly to fit. Confirmed playback shows headset, inter-track loading retains it, stop/error hides it; no audio changes. **Validated:** actual decoded-equivalent GLB fit, every baked clip, stage bounds, independent crown state, music lifecycle and disposal; desktop/mobile visual acceptance pending.
+
 - [x] **Vayn Objects — golden crown (2026-12-28)** — *ChatGPT*, isolated branch `chatgpt/vayn-crown`, base `543d8dd`: rounded five-point metallic gold crown attached to the existing Head bone; Off/Crown selector in the controls drawer, Crown initially selected, browser-local preference and smooth toggle. **Validated:** actual decoded-equivalent GLB fit, every baked animation, stage bounds, reversible transition, click routing/disposal, JSX and all AR suites. Physical browser visual/device acceptance pending.
 
 - [x] **Site-wide Figma pointer (2026-12-28)** — *ChatGPT*, isolated branch `chatgpt/figma-pointer-local`, base `abf5c9e1`: exact Figma pointing hand (6316:245) on enabled click targets, native hotspot, preserve text/disabled/drag cursors and empty-stage Difference circle. Cursor routing, PNG dimensions/hotspot, actual posed mesh, typography, navigation, music and JSX tests verified; browser/device visual acceptance pending. Updated the stale keyboard test assertion to verify AG’s existing independent music movement and color gates; no runtime keyboard change.

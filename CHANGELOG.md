@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Automatic Vayn music headset
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-objects.mjs`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/tests/objects.test.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `43c9d2e` on `main` (auto-deploy via Vercel)
+- **Summary:** Add a low-profile rounded gray headband with soft side cups, fitted to the existing Head bone. Show on confirmed music playback, keep through song changes, smoothly remove on stop or playback error. The crown remains independent and rises slightly when the band is worn; both accessories follow animations and compact stage bounds. No changes to music files, animation clips, fur, nav, or other settings. Actual rig, playback lifecycle, toggle/disposal and AR regression tests passed; physical device visual acceptance pending.
+
 ## 2026-12-28 — Randomize left/right side for front-facing fart GIF
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-fart-effect.mjs`, `rebuild/app/ar/tests/fart-effect.test.mjs`, `CHANGELOG.md`

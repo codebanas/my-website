@@ -28,7 +28,7 @@ import { fitStudioHeroTypography } from "./ar-studio-hero.mjs";
 import { createStudioMusicPlayer } from "./ar-music-player.mjs";
 import { MUSIC_TRACKS } from "./ar-music-tracks.mjs";
 import { createFartEffect } from "./ar-fart-effect.mjs";
-import { createVaynObjects, OBJECT_OPTIONS, DEFAULT_OBJECT, OBJECT_STORAGE_KEY, normalizeObject } from "./ar-objects.mjs";
+import { createVaynObjects, OBJECT_OPTIONS, DEFAULT_OBJECT, OBJECT_STORAGE_KEY, normalizeObject, musicHeadsetVisible } from "./ar-objects.mjs";
 
 // Camera placement remains implemented, but is not a launch mode until explicitly enabled.
 const CAMERA_AR_ENABLED = false;
@@ -194,6 +194,7 @@ export default function ArHarness() {
   }), []);
   const appearanceRef = useRef(null);
   const objectsRef = useRef(null);
+  const musicHeadsetRef = useRef(false);
   const objectSelectionRef = useRef(DEFAULT_OBJECT);
   const [objectSelection,setObjectSelection] = useState(DEFAULT_OBJECT);
   const [objectsReady,setObjectsReady] = useState(false);
@@ -329,7 +330,13 @@ export default function ArHarness() {
     if(!musicPlayerRef.current){
       musicPlayerRef.current=createStudioMusicPlayer({
         tracks:MUSIC_TRACKS,dances:DANCE_OPTIONS.map(({name})=>name),
-        onState:setMusicState,
+        onState:state=>{
+          setMusicState(state);
+          // Keep the headphones on through inter-track loading, but only put
+          // them on after the first successful play confirmation.
+          musicHeadsetRef.current=musicHeadsetVisible(musicHeadsetRef.current,state);
+          objectsRef.current?.setMusicPlaying(musicHeadsetRef.current);
+        },
         onDance:name=>{
           if(settingsOpenRef.current){pendingMusicDanceRef.current=null;return;}
           if(placedRef.current&&personalityRef.current){
@@ -822,6 +829,7 @@ export default function ArHarness() {
               objectsRef.current?.dispose();
               objectsRef.current = createVaynObjects(hBone,hMesh);
               objectsRef.current.select(objectSelectionRef.current,{immediate:true});
+              objectsRef.current.setMusicPlaying(musicHeadsetRef.current,{immediate:true});
               setObjectsReady(objectsRef.current.ready);
               setLoadMs(Math.round(performance.now() - t0));
               if (desktop) {
