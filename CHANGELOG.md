@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Layer asterisk over Vayn and lock non-color controls during music dance
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar.module.css`, `rebuild/app/ar/ar-desktop-input.mjs`, `rebuild/app/ar/tests/studio-hero.test.mjs`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `52041e9` on `main` (auto-deploy via Vercel)
+- **Summary:** Rendered the hero `signature-asterisk.svg` in a fixed `z-index: 2` overlay matching the Play button pattern so Vayn walks behind it while preserving layout and light/dark inversion. While music is active (`loading`/`playing`), closed the controls drawer, cleared active non-color inputs, and locked movement/step/pointer/click/drawer controls; kept the Play/Stop button and color randomization (`Shake` button, device shake, and `Shift` key via `canUseColors`) active.
+
 ## 2026-12-28 — Vayn music player in the hero typography
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/ar/ar-harness.js`, `ar.module.css`, `ar-personality-controller.mjs`, `ar-music-player.mjs`, `ar-music-tracks.mjs`, `MUSIC_SOURCES.md`, AR tests, `rebuild/public/vayn-music/`

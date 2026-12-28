@@ -9,8 +9,9 @@ const jsx = source("ar-harness.js"), css = source("ar.module.css"), preview = so
 const hero = jsx.match(/function StudioHero\([\s\S]*?export default function ArHarness/)?.[0];
 assert.ok(hero);
 assert.match(jsx,/\{desktopPreview && <StudioHero musicState=\{musicState\} onMusicToggle=\{toggleStudioMusic\}/);
-assert.match(jsx,/<span className=\{styles.studioHello\}>HELL<img className=\{styles.studioSignature\} src="\/vayn\/signature-asterisk.svg" alt="" width=\{64\} height=\{64\} \/>,<\/span>/);
-assert.match(hero,/<span className=\{styles.studioHeroTop\}><StudioHello \/><span>I&apos;M<\/span><\/span>/);
+assert.match(jsx,/<span className=\{styles.studioHello\}>HELL<img ref=\{asteriskRef\} className=\{styles.studioSignature\} data-replaced=\{replaced\|\|undefined\} src="\/vayn\/signature-asterisk.svg" alt="" width=\{64\} height=\{64\} \/>,<\/span>/);
+assert.match(hero,/<span className=\{styles.studioHeroTop\}><StudioHello asteriskRef=\{asteriskRef\} replaced=\{!!asteriskBounds\} \/><span>I&apos;M<\/span><\/span>/);
+assert.match(hero,/styles\.studioSignatureOverlay/);
 assert.match(hero,/<span className=\{styles.studioHeroBottomLine\}><span>VAYN<\/span>\{" "\}<span>NICE<\/span>/);
 assert.match(hero,/<span className=\{styles.studioHeroBottomLine\}><span>TO<\/span>\{" "\}<span>MEET<\/span>\{" "\}<span>Y<span className=\{styles.studioMusicGlyph\}/);
 assert.match(hero,/ref=\{musicGlyphRef\}>O<\/span>/);

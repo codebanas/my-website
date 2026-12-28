@@ -23,7 +23,7 @@ test("studio tools are centered without changing the top navigation or right men
 test("drawer toggles one icon, transitions the existing panel, and reserves nav clearance", () => {
   assert.match(studioNav, /drawerOpen \? "M8 5L12 9L16 5" : "M8 9L12 5L16 9"/);
   assert.match(studioNav, /aria-expanded=\{drawerOpen\}/);
-  assert.match(harness, /onDrawerToggle=\{\(\) => setHudHidden\(hidden => !hidden\)\}/);
+  assert.match(harness, /onDrawerToggle=\{\(\) => \{ if \(!musicActiveRef\.current\) setHudHidden\(hidden => !hidden\); \}\}/);
   assert.match(harness, /id="vayn-controls-drawer"/);
   assert.match(harness, /inert=\{hudHidden && mode !== "error"/);
   assert.match(studioCss, /data-drawer-hidden="true"\] \.bottomBar\s*\{[^}]*transform: translateY/);

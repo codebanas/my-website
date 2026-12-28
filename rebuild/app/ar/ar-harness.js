@@ -76,15 +76,16 @@ function waitForXr8(timeoutMs = 20000) {
   });
 }
 
-function StudioHello(){
-  return <span className={styles.studioHello}>HELL<img className={styles.studioSignature} src="/vayn/signature-asterisk.svg" alt="" width={64} height={64} />,</span>;
+function StudioHello({asteriskRef,replaced}){
+  return <span className={styles.studioHello}>HELL<img ref={asteriskRef} className={styles.studioSignature} data-replaced={replaced||undefined} src="/vayn/signature-asterisk.svg" alt="" width={64} height={64} />,</span>;
 }
 
 function StudioHero({musicState,onMusicToggle,musicDisabled}){
   const titleRef=useRef(null),topMeasureRef=useRef(null),bottomMeasureRef=useRef(null);
   const firstMeasureRef=useRef(null),secondMeasureRef=useRef(null);
-  const musicGlyphRef=useRef(null),musicCapRef=useRef(null);
+  const musicGlyphRef=useRef(null),musicCapRef=useRef(null),asteriskRef=useRef(null);
   const [musicBounds,setMusicBounds]=useState(null);
+  const [asteriskBounds,setAsteriskBounds]=useState(null);
   const musicActive=musicState==="loading"||musicState==="playing";
   useEffect(()=>{
     const title=titleRef.current;
@@ -110,6 +111,11 @@ function StudioHero({musicState,onMusicToggle,musicDisabled}){
           const next={x:glyph.left+glyph.width/2,y:cap.top+cap.height/2,size:cap.height};
           setMusicBounds(old=>old&&Math.abs(old.x-next.x)<.1&&Math.abs(old.y-next.y)<.1&&Math.abs(old.size-next.size)<.1?old:next);
         }
+        const star=asteriskRef.current?.getBoundingClientRect();
+        if(star&&star.width>0&&star.height>0){
+          const next={x:star.left+star.width/2,y:star.top+star.height/2,width:star.width,height:star.height};
+          setAsteriskBounds(old=>old&&Math.abs(old.x-next.x)<.1&&Math.abs(old.y-next.y)<.1&&Math.abs(old.width-next.width)<.1&&Math.abs(old.height-next.height)<.1?old:next);
+        }
       }
     };
     fit();
@@ -129,7 +135,7 @@ function StudioHero({musicState,onMusicToggle,musicDisabled}){
     <>
     <div className={styles.studioHero}>
       <h1 ref={titleRef} className={styles.studioHeroTitle} aria-label="HELLO, I'M VAYN NICE TO MEET YOU">
-        <span className={styles.studioHeroTop}><StudioHello /><span>I&apos;M</span></span>
+        <span className={styles.studioHeroTop}><StudioHello asteriskRef={asteriskRef} replaced={!!asteriskBounds} /><span>I&apos;M</span></span>
         <span className={styles.studioHeroBottom}>
           <span className={styles.studioHeroBottomLine}><span>VAYN</span>{" "}<span>NICE</span></span>{" "}
           <span className={styles.studioHeroBottomLine}><span>TO</span>{" "}<span>MEET</span>{" "}<span>Y<span className={styles.studioMusicGlyph} data-replaced={!!musicBounds}><span ref={musicGlyphRef}>O</span><span ref={musicCapRef} className={styles.studioMusicCap} aria-hidden="true" /></span>U</span></span>
@@ -142,6 +148,9 @@ function StudioHero({musicState,onMusicToggle,musicDisabled}){
         </span>
       </h1>
     </div>
+    {asteriskBounds&&<img className={`${styles.studioSignature} ${styles.studioSignatureOverlay}`}
+      src="/vayn/signature-asterisk.svg" alt="" width={64} height={64} aria-hidden="true"
+      style={{left:asteriskBounds.x,top:asteriskBounds.y,width:asteriskBounds.width,height:asteriskBounds.height}} />}
     {musicBounds&&<button type="button" className={styles.studioMusicButton}
       data-vayn-cursor-solid="" data-playing={musicActive}
       style={{left:musicBounds.x,top:musicBounds.y,"--music-size":musicBounds.size+"px"}}
@@ -174,6 +183,9 @@ export default function ArHarness() {
   const personalityRef = useRef(null);
   const musicPlayerRef=useRef(null),pendingMusicDanceRef=useRef(null);
   const [musicState,setMusicState]=useState("idle");
+  const musicActive=musicState==="loading"||musicState==="playing";
+  const musicActiveRef=useRef(false);
+  musicActiveRef.current=musicActive;
   useEffect(()=>()=>{musicPlayerRef.current?.dispose();musicPlayerRef.current=null;},[]);
   const mobileLookRef = useRef(null);
   useEffect(() => watchSystemAppearance(appearance => {
@@ -226,11 +238,11 @@ export default function ArHarness() {
   const desktopHeadProjectionRef = useRef(new THREE.Vector3());
   // All studio settings editors share this input gate and the same step path.
   const requestDesktopStep=direction=>{
-    if(settingsOpenRef.current||desktopPressRef.current||gestureRef.current?.active||!desktopSessionRef.current||!placedRef.current)return false;
+    if(settingsOpenRef.current||musicActiveRef.current||desktopPressRef.current||gestureRef.current?.active||!desktopSessionRef.current||!placedRef.current)return false;
     return personalityRef.current?.requestScrollStep(direction,xrContextRef.current?.trackingCamera)??false;
   };
   const keyboardRef = useRef(null);
-  if (!keyboardRef.current) keyboardRef.current=createDesktopKeyboard(()=>desktopSessionRef.current&&placedRef.current?personalityRef.current:null,()=>!settingsOpenRef.current,requestDesktopStep,randomizeColors);
+  if (!keyboardRef.current) keyboardRef.current=createDesktopKeyboard(()=>desktopSessionRef.current&&placedRef.current?personalityRef.current:null,()=>!settingsOpenRef.current&&!musicActiveRef.current,requestDesktopStep,randomizeColors,()=>!settingsOpenRef.current);
   const touchInputRef = useRef(null);
   if (!touchInputRef.current) touchInputRef.current=createTouchInput(keyboardRef.current,direction=>personalityRef.current?.requestScrollStep(direction,xrContextRef.current?.trackingCamera)??false);
   if(!gestureRef.current)gestureRef.current=createStudioGestures({
@@ -238,12 +250,12 @@ export default function ArHarness() {
     tap:(x,y)=>gestureTapRef.current?.(x,y),
     aim:point=>{
       const c=canvasRef.current;
-      if(!point||!c){touchAimRef.current=null;touchSampleRef.current.at=-Infinity;return;}
+      if(!point||!c||musicActiveRef.current){touchAimRef.current=null;touchSampleRef.current.at=-Infinity;return;}
       const now=performance.now();
       if(now-touchSampleRef.current.at>=65){touchSampleRef.current.at=now;touchSampleRef.current.hot=!!getRobotRegionAt(c,point.x,point.y);}
       touchAimRef.current=touchSampleRef.current.hot?null:point;
     },
-    settings:()=>{if(!settingsOpenRef.current)setHudHidden(h=>!h);},
+    settings:()=>{if(!settingsOpenRef.current&&!musicActiveRef.current)setHudHidden(h=>!h);},
     activity:()=>personalityRef.current?.pointerActivity(),
     interrupt:()=>tapBurstRef.current?.cancel(),
   });
@@ -326,6 +338,19 @@ export default function ArHarness() {
     }
   },[placed,modelReady,appearanceOpen]);
   useEffect(()=>{if(mode==="error")musicPlayerRef.current?.stop();},[mode]);
+  useEffect(()=>{
+    if(!musicActive)return;
+    setHudHidden(true);
+    keyboardRef.current?.clear();
+    wheelRef.current?.clear();
+    gestureRef.current?.clear();
+    tapBurstRef.current?.cancel();
+    pinchRef.current?.cancel();
+    desktopPressRef.current=null;
+    desktopPointerAimRef.current=null;
+    touchAimRef.current=null;
+    motionAimRef.current=null;
+  },[musicActive]);
   function randomizeColors(){
     if(!placedRef.current||!appearanceRef.current?.ready||settingsOpenRef.current||gestureRef.current?.active)return false;
     changeAppearance({...appearanceSettingsRef.current,...randomGradientColors()},{transition:true});
@@ -1101,7 +1126,7 @@ export default function ArHarness() {
     refreshDesktopCursor(performance.now(),true);
   }
   function handleDesktopPointerDown(event) {
-    if(!desktopSessionRef.current||!placedRef.current||settingsOpenRef.current||event.button!==0)return;
+    if(!desktopSessionRef.current||!placedRef.current||settingsOpenRef.current||musicActiveRef.current||event.button!==0)return;
     if(event.pointerType==="touch"){
       if(settingsOpenRef.current)return;
       suppressClickUntilRef.current=performance.now()+600;
@@ -1121,8 +1146,9 @@ export default function ArHarness() {
   }
   function handleDesktopPointerMove(event) {
     if(!desktopSessionRef.current)return;
-    if(event.pointerType==="touch"){handleStudioTouchMove(event);return;}
+    if(event.pointerType==="touch"){if(!musicActiveRef.current)handleStudioTouchMove(event);return;}
     desktopHoverRef.current={x:event.clientX,y:event.clientY};
+    if(musicActiveRef.current){desktopPointerAimRef.current=null;return;}
     const press=desktopPressRef.current;
     if(press&&press.id===event.pointerId){
       if(Math.hypot(event.clientX-press.x,event.clientY-press.y)>=5){press.moved=true;tapBurstRef.current?.cancel();}
@@ -1146,7 +1172,7 @@ export default function ArHarness() {
   }
 
   function handleCanvasClick(event,fromGesture=false) {
-    if (mode !== "slam" || settingsOpenRef.current || pinchRef.current.engaged || personalityRef.current?.isWalking || (!fromGesture&&performance.now() < suppressClickUntilRef.current)) return;
+    if (mode !== "slam" || settingsOpenRef.current || musicActiveRef.current || pinchRef.current.engaged || personalityRef.current?.isWalking || (!fromGesture&&performance.now() < suppressClickUntilRef.current)) return;
     const ctx = xrContextRef.current;
     const bot = botRootRef.current;
     const reticle = reticleRef.current;
@@ -1346,8 +1372,8 @@ export default function ArHarness() {
     <main className={styles.shell} onPointerDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}} onKeyDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}}>
       <ArNavbar
         drawerOpen={!hudHidden && !appearanceOpen && mode === "slam"}
-        drawerReady={mode === "slam" && !appearanceOpen}
-        onDrawerToggle={() => setHudHidden(hidden => !hidden)}
+        drawerReady={mode === "slam" && !appearanceOpen && !musicActive}
+        onDrawerToggle={() => { if (!musicActiveRef.current) setHudHidden(hidden => !hidden); }}
         shakeReady={placed && appearanceReady && !appearanceOpen}
         motionPrompt={touchControls && motionPermission === "prompt"}
         onShake={() => {

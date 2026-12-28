@@ -94,6 +94,18 @@
   filter: brightness(0) invert(.980392);
 }
 
+.studioSignature[data-replaced="true"] {
+  opacity: 0;
+}
+
+.studioSignatureOverlay {
+  position: fixed;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  user-select: none;
+}
+
 @media (prefers-color-scheme: light) {
   .studioSignature {
     filter: brightness(0);
