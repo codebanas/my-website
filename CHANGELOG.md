@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Align rotated Shake icon top/bottom with Scan
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-navbar.jsx`, `rebuild/public/nav/shake-4910-25.svg`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `ab5c984` on `main` (auto-deploy via Vercel)
+- **Summary:** Scaled the `-18°` rotated Shake icon to `0.88` (with compensated `stroke-width="2.25"` so rendered thickness stays `~2px`, cache-busted `?v=2`) so its rotated top and bottom corners align flush with the Scan icon (`20px` outer height).
+
 ## 2026-12-28 — Increase /ar bottom nav logo size to 20px
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/navigation.module.css`, `CHANGELOG.md`

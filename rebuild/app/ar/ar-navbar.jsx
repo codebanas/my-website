@@ -9,9 +9,9 @@ function ToolIcon({ name, drawerOpen }) {
       <span className={styles.controlIcon} aria-hidden="true" style={{ display: "grid", placeItems: "center" }}>
         <span style={{
           display: "block", width: 24, height: 24,
-          transform: "rotate(-18deg)", backgroundColor: "currentColor",
-          mask: 'url("/nav/shake-4910-25.svg") center / contain no-repeat',
-          WebkitMask: 'url("/nav/shake-4910-25.svg") center / contain no-repeat'
+          transform: "rotate(-18deg) scale(0.88)", backgroundColor: "currentColor",
+          mask: 'url("/nav/shake-4910-25.svg?v=2") center / contain no-repeat',
+          WebkitMask: 'url("/nav/shake-4910-25.svg?v=2") center / contain no-repeat'
         }} />
       </span>
     );
