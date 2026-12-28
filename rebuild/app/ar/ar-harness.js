@@ -28,7 +28,7 @@ import { fitStudioHeroTypography } from "./ar-studio-hero.mjs";
 import { createStudioMusicPlayer } from "./ar-music-player.mjs";
 import { MUSIC_TRACKS } from "./ar-music-tracks.mjs";
 import { createFartEffect } from "./ar-fart-effect.mjs";
-import { createVaynObjects, OBJECT_OPTIONS, DEFAULT_OBJECT, OBJECT_STORAGE_KEY, normalizeObject, musicHeadsetVisible } from "./ar-objects.mjs";
+import { createVaynObjects, OBJECT_OPTIONS, DEFAULT_OBJECT, OBJECT_STORAGE_KEY, normalizeObject, musicHeadsetVisible, objectOptionActive, toggleObjectSelection } from "./ar-objects.mjs";
 
 // Camera placement remains implemented, but is not a launch mode until explicitly enabled.
 const CAMERA_AR_ENABLED = false;
@@ -191,12 +191,13 @@ export default function ArHarness() {
   useEffect(() => watchSystemAppearance(appearance => {
     desktopSessionRef.current?.setTheme(appearance);
     mobileLookRef.current?.setTheme(appearance);
+    objectsRef.current?.setTheme(appearance);
   }), []);
   const appearanceRef = useRef(null);
   const objectsRef = useRef(null);
   const musicHeadsetRef = useRef(false);
-  const objectSelectionRef = useRef(DEFAULT_OBJECT);
-  const [objectSelection,setObjectSelection] = useState(DEFAULT_OBJECT);
+  const objectSelectionRef = useRef([DEFAULT_OBJECT]);
+  const [objectSelection,setObjectSelection] = useState([DEFAULT_OBJECT]);
   const [objectsReady,setObjectsReady] = useState(false);
   useEffect(()=>{
     try {
@@ -207,10 +208,11 @@ export default function ArHarness() {
     } catch { /* Storage may be unavailable; keep the default. */ }
   },[]);
   function selectObject(id) {
-    objectSelectionRef.current=id;
-    setObjectSelection(id);
-    objectsRef.current?.select(id);
-    try { localStorage.setItem(OBJECT_STORAGE_KEY,id); } catch { /* Session selection still works. */ }
+    const next=toggleObjectSelection(objectSelectionRef.current,id);
+    objectSelectionRef.current=next;
+    setObjectSelection(next);
+    objectsRef.current?.select(next);
+    try { localStorage.setItem(OBJECT_STORAGE_KEY,JSON.stringify(next)); } catch { /* Session selection still works. */ }
   }
   const appearanceSettingsRef = useRef({...DEFAULT_APPEARANCE});
   const appearanceButtonRef = useRef(null);
@@ -827,7 +829,8 @@ export default function ArHarness() {
               }
               // Add after appearance binding so accessories never receive fur or gradients.
               objectsRef.current?.dispose();
-              objectsRef.current = createVaynObjects(hBone,hMesh);
+              objectsRef.current = createVaynObjects(hBone,hMesh,model.getObjectByName("Chest"));
+              objectsRef.current.setTheme(readSystemAppearance());
               objectsRef.current.select(objectSelectionRef.current,{immediate:true});
               objectsRef.current.setMusicPlaying(musicHeadsetRef.current,{immediate:true});
               setObjectsReady(objectsRef.current.ready);
@@ -1632,8 +1635,8 @@ export default function ArHarness() {
               <span className={styles.sliderLabel}>Objects</span>
               <div className={styles.animRow}>
                 {OBJECT_OPTIONS.map(({id,label})=>(
-                  <button key={id} type="button" className={styles.animChip} data-active={objectSelection===id}
-                    aria-pressed={objectSelection===id} disabled={!placed||!modelReady||!objectsReady}
+                  <button key={id} type="button" className={styles.animChip} data-active={objectOptionActive(objectSelection,id)}
+                    aria-pressed={objectOptionActive(objectSelection,id)} disabled={!placed||!modelReady||!objectsReady}
                     onClick={()=>selectObject(id)}>{label}</button>
                 ))}
               </div>

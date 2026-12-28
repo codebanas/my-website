@@ -2,15 +2,20 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import * as T from "three";
 import {GLTFLoader} from "three/examples/jsm/loaders/GLTFLoader.js";
-import {createVaynObjects,DEFAULT_OBJECT,normalizeObject,OBJECT_OPTIONS,musicHeadsetVisible} from "../ar-objects.mjs";
+import {createVaynObjects,DEFAULT_OBJECT,normalizeObject,OBJECT_OPTIONS,musicHeadsetVisible,objectOptionActive,toggleObjectSelection} from "../ar-objects.mjs";
 import {createRobotHorizontalBounds,stageCorrection} from "../ar-stage-boundary.mjs";
 import {createStudioMusicPlayer} from "../ar-music-player.mjs";
 import {classifyRobotHit} from "../ar-limb-poke.mjs";
 
-assert.deepEqual(OBJECT_OPTIONS.map(x=>x.id),["off","crown"]);
-assert.equal(normalizeObject(null),DEFAULT_OBJECT);
-assert.equal(normalizeObject("invalid"),DEFAULT_OBJECT);
-assert.equal(normalizeObject("off"),"off");
+assert.deepEqual(OBJECT_OPTIONS.map(x=>x.id),["off","crown","backpack"]);
+assert.deepEqual(normalizeObject(null),[DEFAULT_OBJECT]);
+assert.deepEqual(normalizeObject("invalid"),[DEFAULT_OBJECT]);
+assert.deepEqual(normalizeObject("off"),[]);
+assert.deepEqual(normalizeObject('["crown","backpack"]'),["crown","backpack"]);
+assert.deepEqual(toggleObjectSelection(["crown"],"backpack"),["crown","backpack"]);
+assert.deepEqual(toggleObjectSelection(["crown","backpack"],"crown"),["backpack"]);
+assert.deepEqual(toggleObjectSelection(["crown","backpack"],"off"),[]);
+assert.ok(objectOptionActive([],"off")&&!objectOptionActive(["crown"],"off"));
 assert.equal(createVaynObjects(null,null).ready,false);
 globalThis.self=globalThis;globalThis.createImageBitmap=async()=>({width:128,height:128,close(){}});
 const bytes=fs.readFileSync(process.argv[2]);
@@ -22,7 +27,7 @@ anchor.updateMatrixWorld(true);
 let head,headMesh;model.traverse(o=>{if(o.isBone&&o.name==="Head"&&o.parent.name==="Neck")head=o;if(o.isMesh&&o.name==="Head_1")headMesh=o;});
 const material=headMesh.material,pose=head.quaternion.clone(),body=model.getObjectByName("Body_Suit"),bodyMaterial=body.material;
 const bounds=new T.Box3().setFromObject(headMesh,true);
-const objects=createVaynObjects(head,headMesh);
+const objects=createVaynObjects(head,headMesh,model.getObjectByName("Chest"));
 assert.ok(objects.ready);
 const crown=head.getObjectByName("VaynObject_Crown");
 assert.ok(crown&&crown.parent===head);
@@ -69,9 +74,19 @@ anchor.updateMatrixWorld(true);
 const headsetBox=new T.Box3().setFromObject(headset,true);
 const headBox=new T.Box3().setFromObject(headMesh,true);
 assert.ok(headsetBox.min.x<headBox.min.x&&headsetBox.max.x>headBox.max.x,"ear cups on outer sides");
-assert.ok(headsetBox.max.y>headBox.max.y&&headsetBox.max.y<headBox.max.y+.009,"slim flat band");
-assert.ok(headsetBox.max.x-headsetBox.min.x<(headBox.max.x-headBox.min.x)*1.23,"compact headset");
+assert.ok(headsetBox.max.y>headBox.max.y&&headsetBox.max.y<headBox.max.y+.017,"slim flat band");
+assert.ok(headsetBox.max.x-headsetBox.min.x<(headBox.max.x-headBox.min.x)*1.55,"compact headset");
 assert.ok(crown.position.y>crownRest,"crown lifts just enough for the band");
+const widthWorld=headBox.max.x-headBox.min.x;
+// Full shaggy fur can be about 15% of the un-furred head width; the
+// headset outer surface must clear the fur rather than hide inside it.
+assert.ok(headsetBox.max.x>headBox.max.x+widthWorld*.20);
+assert.ok(headsetBox.max.y>headBox.max.y+widthWorld*.15);
+const bandBox=new T.Box3().setFromObject(headset.getObjectByName("Headset_Band"),true);
+assert.ok(bandBox.max.x>headBox.max.x+widthWorld*.15);
+assert.ok(bandBox.max.y>headBox.max.y+widthWorld*.15);
+const cupBox=new T.Box3().setFromObject(headset.getObjectByName("Headset_Cup_R"),true);
+assert.ok(cupBox.min.x>headBox.max.x+widthWorld*.15,"cup shell outside full fur envelope");
 assert.ok(classifyRobotHit({object:headset.children[0]})==="head");
 const headsetMount=headset.position.clone();
 for(const clip of animations){
@@ -109,16 +124,44 @@ settle();assert.ok(!headset.visible&&crown.visible);assert.equal(crown.position.
 player.start();player.stop();audio.plays[2].resolve();await Promise.resolve();settle();assert.ok(!headset.visible,"late play cannot revive headset");
 player.start();audio.plays[3].reject(new Error("blocked"));await Promise.resolve();settle();assert.ok(!headset.visible);
 player.dispose();
+// Backpack toggles independently and follows the chest without changing
+// the head rig. Both fabric and straps are batched in one tokenized material.
+const bag=model.getObjectByName("VaynObject_Backpack"),chest=model.getObjectByName("Chest");
+assert.equal(bag.parent,chest);assert.equal(bag.children.length,2);assert.ok(!bag.visible);
+const fabric=bag.getObjectByName("Backpack_FabricAndStraps"),hardware=bag.getObjectByName("Backpack_ZippersAndHardware");
+objects.setTheme({foreground:"#000000",background:"#FAFAFA"});
+assert.equal(fabric.material.color.getHexString(),"000000");assert.equal(hardware.material.color.getHexString(),"fafafa");
+objects.select(["crown","backpack"],{immediate:true});assert.ok(bag.visible&&crown.visible);
+objects.setTheme({foreground:"#FAFAFA",background:"#000000"});
+assert.equal(fabric.material.color.getHexString(),"fafafa");assert.equal(hardware.material.color.getHexString(),"000000");
+anchor.updateMatrixWorld(true);
+const bagBounds=new T.Box3().setFromObject(bag,true);
+assert.ok(bagBounds.min.z<-.03&&bagBounds.max.z>.025,"pack behind body and straps across front");
+const bagLocal=bag.position.clone();
+for(const clip of animations){
+  const action=mixer.clipAction(clip);action.reset().play();
+  for(let i=0;i<=8;i++){
+    action.time=clip.duration*i/9;mixer.update(0);anchor.updateMatrixWorld(true);
+    assert.ok(bag.position.distanceTo(bagLocal)<1e-9);
+    const b=new T.Box3().setFromObject(bag,true),s=stage.sample();
+    assert.ok(s.min<=b.min.x&&s.max>=b.max.x,clip.name+" backpack rails");
+  }
+  action.stop();
+}
+objects.select(["backpack"]);settle();assert.ok(bag.visible&&!crown.visible);
+objects.select("off");settle();assert.ok(!bag.visible&&!crown.visible);
+objects.select("crown",{immediate:true});
+let bagDisposed=0;for(const child of bag.children){child.geometry.addEventListener("dispose",()=>bagDisposed++);child.material.addEventListener("dispose",()=>bagDisposed++);}
 let headsetDisposed=0;for(const child of headset.children){child.geometry.addEventListener("dispose",()=>headsetDisposed++);child.material.addEventListener("dispose",()=>headsetDisposed++);}
 let disposed=0;for(const child of crown.children){child.geometry.addEventListener("dispose",()=>disposed++);child.material.addEventListener("dispose",()=>disposed++);}
-objects.dispose();objects.dispose();assert.equal(disposed,4);assert.equal(crown.parent,null);assert.equal(headset.parent,null);assert.equal(headsetDisposed,10);
+objects.dispose();objects.dispose();assert.equal(disposed,4);assert.equal(crown.parent,null);assert.equal(headset.parent,null);assert.equal(headsetDisposed,10);assert.equal(bagDisposed,4);assert.equal(bag.parent,null);
 assert.equal(headMesh.material,material);assert.equal(body.material,bodyMaterial);
 const harness=fs.readFileSync(new URL("../ar-harness.js",import.meta.url),"utf8");
 assert.match(harness,/aria-label="Objects"/);
 assert.match(harness,/OBJECT_OPTIONS\.map/);
-assert.match(harness,/aria-pressed=\{objectSelection===id\}/);
-assert.match(harness,/createArAppearance\(model,[\s\S]*?createVaynObjects\(hBone,hMesh\)/);
+assert.match(harness,/aria-pressed=\{objectOptionActive\(objectSelection,id\)\}/);
+assert.match(harness,/createArAppearance\(model,[\s\S]*?createVaynObjects\(hBone,hMesh,model.getObjectByName\("Chest"\)\)/);
 assert.ok(harness.indexOf("objectsRef.current?.update(dt)")<harness.indexOf("stageBounds=stageBoundary.sample()"));
 assert.match(harness,/musicHeadsetVisible\(musicHeadsetRef.current,state\)/);
 assert.match(harness,/setMusicPlaying\(musicHeadsetRef.current,\{immediate:true\}\)/);
-console.log("Crown and headset: neutral fit, all actual rig clips, compact stage bounds, toggle reversal, hit routing and disposal passed");
+console.log("Crown, backpack and headset: neutral fit, all actual rig clips, compact stage bounds, toggle reversal, hit routing and disposal passed");

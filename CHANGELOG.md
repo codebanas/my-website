@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Vayn themed backpack and headset clearance
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-backpack.mjs`, `rebuild/app/ar/ar-objects.mjs`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/tests/objects.test.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `4ecd892` on `main` (auto-deploy via Vercel)
+- **Summary:** Added a rounded chest-joint-mounted backpack, outer pocket, matching shoulder straps and opposite-color zipper/buckles in two batched meshes. Fabric follows the hero foreground token and hardware follows the background token on live system theme changes. Crown/Backpack toggle independently; Off clears both and prior single-choice storage migrates without changing choices. Widened and raised headset band/ear cups beyond the full shaggy fur shell envelope and adjusted crown lift. Music lifecycle, fur, model and motion remain intact. Actual rig fit, theme mapping, all baked clips, compact bounds and accessory lifecycle tests passed; physical visual acceptance pending.
+
 ## 2026-12-28 — Automatic Vayn music headset
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/ar/ar-objects.mjs`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/tests/objects.test.mjs`, `TASKS.md`, `CHANGELOG.md`

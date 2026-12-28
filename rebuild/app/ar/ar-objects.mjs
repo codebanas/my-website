@@ -3,18 +3,35 @@
 import { Box3, BufferGeometry, Float32BufferAttribute, Group, Mesh,
   MeshStandardMaterial, TorusGeometry, Vector3, MathUtils, Shape, ExtrudeGeometry } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { makeBackpack } from "./ar-backpack.mjs";
 
 export const OBJECT_OPTIONS = Object.freeze([
   Object.freeze({id:"off", label:"Off"}),
   Object.freeze({id:"crown", label:"Crown"}),
+  Object.freeze({id:"backpack", label:"Backpack"}),
 ]);
 export const DEFAULT_OBJECT = "crown";
 export const OBJECT_STORAGE_KEY = "vayn-studio-object";
 export function musicHeadsetVisible(previous,state){
   return state==="loading"?previous:state==="playing";
 }
-export function normalizeObject(value) {
-  return OBJECT_OPTIONS.some(option=>option.id===value) ? value : DEFAULT_OBJECT;
+const wearableIds=OBJECT_OPTIONS.filter(o=>o.id!=="off").map(o=>o.id);
+// Migrate the original single-string browser setting without losing Off.
+export function normalizeObject(value){
+  if(typeof value==="string"&&value.startsWith("[")){
+    try {value=JSON.parse(value);} catch {value=null;}
+  }
+  if(Array.isArray(value))return wearableIds.filter(id=>value.includes(id));
+  if(value==="off")return [];
+  return wearableIds.includes(value)?[value]:[DEFAULT_OBJECT];
+}
+export function objectOptionActive(selection,id){
+  return id==="off"?selection.length===0:selection.includes(id);
+}
+export function toggleObjectSelection(selection,id){
+  if(id==="off")return [];
+  if(!wearableIds.includes(id))return selection;
+  return selection.includes(id)?selection.filter(item=>item!==id):normalizeObject([...selection,id]);
 }
 
 // Rounded five-point open crown, with a closed, beveled wall rather than a cone
@@ -84,8 +101,10 @@ function makeHeadset(head,bounds) {
   const size=bounds.getSize(new Vector3()), center=bounds.getCenter(new Vector3());
   const w=size.x,h=size.y,d=size.z;
   const mount=new Group();mount.name="VaynObject_Headset";mount.position.copy(center);
-  const outerX=w*.526, outerY=h*.542, corner=w*.166;
-  const thickness=w*.037, endY=h*.005;
+  // Full shaggy fur extends ~0.15 head widths beyond the base mesh.
+  // Keep the outer face beyond that envelope, not merely beyond rubber.
+  const outerX=w*.678, outerY=h*.677, corner=w*.224;
+  const thickness=w*.044, endY=h*.005;
   const innerX=outerX-thickness,innerY=outerY-thickness,innerCorner=corner-thickness;
   const shape=new Shape();
   shape.moveTo(-outerX,endY);
@@ -100,7 +119,7 @@ function makeHeadset(head,bounds) {
   shape.lineTo(-innerX+innerCorner,innerY);
   shape.quadraticCurveTo(-innerX,innerY,-innerX,innerY-innerCorner);
   shape.lineTo(-innerX,endY);shape.closePath();
-  const bevel=w*.006, bandDepth=d*.205;
+  const bevel=w*.006, bandDepth=d*.235;
   const bandGeometry=new ExtrudeGeometry(shape,{depth:bandDepth,bevelEnabled:true,
     bevelSize:bevel,bevelThickness:bevel,bevelSegments:2,steps:1,curveSegments:12});
   bandGeometry.translate(0,0,-bandDepth*.5);
@@ -110,15 +129,15 @@ function makeHeadset(head,bounds) {
   for(const side of [-1,1]){
     const name=side<0?"L":"R";
     // Slim cushioned inner pad plus a rounded gray outer shell.
-    const cushion=new Mesh(new RoundedBoxGeometry(w*.057,h*.265,d*.335,3,w*.022),cushionMaterial());
-    cushion.position.set(side*w*.509,-h*.007,0);cushion.name="Headset_Cushion_"+name;mount.add(cushion);
-    const cup=new Mesh(new RoundedBoxGeometry(w*.068,h*.242,d*.31,3,w*.026),shellMaterial());
-    cup.position.set(side*w*.554,-h*.007,0);cup.name="Headset_Cup_"+name;mount.add(cup);
+    const cushion=new Mesh(new RoundedBoxGeometry(w*.065,h*.30,d*.37,3,w*.024),cushionMaterial());
+    cushion.position.set(side*w*.655,-h*.007,0);cushion.name="Headset_Cushion_"+name;mount.add(cushion);
+    const cup=new Mesh(new RoundedBoxGeometry(w*.079,h*.278,d*.35,3,w*.03),shellMaterial());
+    cup.position.set(side*w*.716,-h*.007,0);cup.name="Headset_Cup_"+name;mount.add(cup);
   }
   head.add(mount);
-  return {mount,crownLift:h*.085};
+  return {mount,crownLift:h*.21};
 }
-export function createVaynObjects(head,headMesh) {
+export function createVaynObjects(head,headMesh,chest=null) {
   const objects=new Map();
   let crownRestY=0,crownLift=0;
   if(head&&headMesh?.geometry?.attributes?.position){
@@ -130,6 +149,10 @@ export function createVaynObjects(head,headMesh) {
       const headset=makeHeadset(head,bounds);
       objects.set("headset",{mount:headset.mount,scale:0,target:0});
       crownLift=headset.crownLift;
+      if(chest){
+        const bag=makeBackpack(chest,bounds.getSize(new Vector3()).x);
+        objects.set("backpack",{mount:bag.mount,scale:0,target:0,setTheme:bag.setTheme});
+      }
     }
   }
   function apply(entry) {
@@ -145,14 +168,15 @@ export function createVaynObjects(head,headMesh) {
     if(crown&&headset)crown.mount.position.y=crownRestY+crownLift*MathUtils.smoothstep(headset.scale,.8,1);
   }
   for(const entry of objects.values())apply(entry);
-  let selected="off",disposed=false;
+  let selected=[],disposed=false;
   function select(value,{immediate=false}={}) {
     if(disposed)return;
     selected=normalizeObject(value);
-    const crown=objects.get("crown");
-    if(crown){
-      crown.target=Number(selected==="crown");
-      if(immediate){crown.scale=crown.target;apply(crown);}
+    for(const id of wearableIds){
+      const entry=objects.get(id);
+      if(!entry)continue;
+      entry.target=Number(selected.includes(id));
+      if(immediate){entry.scale=entry.target;apply(entry);}
     }
   }
   // The music accessory is independent of the user's persistent crown choice.
@@ -163,6 +187,7 @@ export function createVaynObjects(head,headMesh) {
     headset.target=Number(!!playing);
     if(immediate){headset.scale=headset.target;apply(headset);stackCrown();}
   }
+  function setTheme(appearance){objects.get("backpack")?.setTheme(appearance);}
   function update(dt) {
     if(disposed)return;
     for(const entry of objects.values()){
@@ -183,5 +208,5 @@ export function createVaynObjects(head,headMesh) {
     }
     objects.clear();
   }
-  return {ready:objects.size>0,select,setMusicPlaying,update,dispose,get selected(){return selected;}};
+  return {ready:objects.size>0,select,setTheme,setMusicPlaying,update,dispose,get selected(){return selected;}};
 }
