@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Anchor Vayn studio CTA below his floor distance across all screens
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar.module.css`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `be4cf79` on `main` (auto-deploy via Vercel)
+- **Summary:** Moved `.studioCta` from `top: calc(var(--studio-hero-shadow-y, 76dvh) + 24px)` (which overlapped Vayn's feet) to `bottom: max(24px, env(safe-area-inset-bottom, 24px))` so it sits cleanly below Vayn's feet and max floor distance across desktop, tablet, and mobile viewports. Verified with `next build`.
+
 ## 2026-12-28 — Add Vayn studio CTA below floor boundary on `/ar`
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar.module.css`, `CHANGELOG.md`
