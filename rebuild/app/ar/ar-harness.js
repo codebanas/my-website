@@ -1231,6 +1231,15 @@ export default function ArHarness() {
 
   return (
     <main className={styles.shell} onPointerDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}} onKeyDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}}>
+      {desktopPreview && (
+        <div className={styles.studioHero}>
+          <h1 className={styles.studioHeroTitle}>
+            <span>HELLO, I&apos;M VAYN</span>
+            <span>NICE TO</span>
+            <span>MEET YOU</span>
+          </h1>
+        </div>
+      )}
       <canvas
         ref={canvasRef}
         tabIndex={desktopPreview?0:undefined}

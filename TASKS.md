@@ -301,3 +301,8 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] Dedicated appearance and future settings share a two-second opening timer, preserve five-second repeat and 15-second normal delay, smoothly stop dance and complete finite recovery; settings editing doesn't restart idle. General action HUD unaffected.
 - [x] Actual rig and input regression tests.
 - [ ] Physical-device acceptance.
+
+### Full-height studio hero typography (2026-12-27)
+- [x] ChatGPT — main (base 9ac5442): three centered uppercase lines behind Vayn, 16px line gap, shared theme and responsive screen gutters; preserve model, controls, lights and shadows.
+- [x] Hero regression, CSS/JSX parse and all 18 AR/system-appearance test files passed.
+- [ ] Rendered desktop/mobile visual acceptance.

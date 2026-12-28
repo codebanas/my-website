@@ -54,21 +54,23 @@ export function fitDesktopPreviewCamera(camera,width,height,zoom,compact=isCompa
 export function desktopDarkColor(canvas,readStyle=node=>window.getComputedStyle(node)){
   return readStyle(canvas).getPropertyValue("--dark").trim() || "#000000";
 }
-export function createDesktopEnvironment(scene,darkColor){
-  scene.background=new THREE.Color(darkColor);
+export function createDesktopEnvironment(scene,darkColor,{transparent=false}={}){
+  scene.background=transparent?null:new THREE.Color(darkColor);
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshBasicMaterial({color:darkColor,toneMapped:false}));
-  floor.rotation.x=-Math.PI/2;floor.position.y=-.004;scene.add(floor);
+  floor.rotation.x=-Math.PI/2;floor.position.y=-.004;floor.visible=!transparent;scene.add(floor);
   return floor;
 }
 export function createDesktopPreview(canvas){
   const lowEnd=lowEndDesktop();
   const quality=createDesktopQuality({lowEnd});
-  const renderer=new THREE.WebGLRenderer({canvas,antialias:!lowEnd,alpha:false});
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:!lowEnd,alpha:true});
+  // The themed DOM backdrop and hero sit behind the transparent studio canvas.
+  renderer.setClearColor(0x000000,0);
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
   const scene=new THREE.Scene();
-  const floor=createDesktopEnvironment(scene,desktopDarkColor(canvas));
-  function setTheme({background}) { if(!disposed){scene.background.set(background);floor.material.color.set(background);} }
+  const floor=createDesktopEnvironment(scene,desktopDarkColor(canvas),{transparent:true});
+  function setTheme({background}) { if(!disposed){scene.background?.set(background);floor.material.color.set(background);} }
   const trackingCamera=createDesktopInteractionCamera();
   const camera=trackingCamera.clone();
   let disposed=false,frame=0,zoom=DEFAULT_PREVIEW_ZOOM,width=0,height=0,pixelRatio=0,compact=false;

@@ -8,6 +8,37 @@
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
 }
 
+.studioHero {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  padding-inline: max(var(--page-gutter), env(safe-area-inset-left, 0px)) max(var(--page-gutter), env(safe-area-inset-right, 0px));
+  container-type: inline-size;
+  pointer-events: none;
+  user-select: none;
+}
+
+.studioHeroTitle {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-weight: var(--weight-bold);
+  font-size: min(10vw, calc((100vh - 64px) / 3));
+  font-size: min(11.5cqw, calc((100dvh - 64px) / 3));
+  letter-spacing: -0.045em;
+  line-height: 1;
+  text-align: center;
+}
+
+.studioHeroTitle > span {
+  white-space: nowrap;
+}
+
 .cameraFeed {
   position: fixed;
   inset: 0;
