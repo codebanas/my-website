@@ -498,3 +498,9 @@ Each entry records:
 - **Affected Files:** `rebuild/app/ar/ar-harness.js`, `ar.module.css`, `tests/studio-hero.test.mjs`, collaboration docs.
 - **Commit Reference:** Base 2eef368.
 - **Summary:** Replace the first-row I’M with a single responsive center word spanning all three rows, aligned at the bottom and sized against the available center column width and height. Keep HELLO, NICE, MEET and VAYN, TO, YOU in their existing edge rows. Reuse 16px gaps between columns/rows and the independent 24px viewport insets, launch-shadow clearance, typography theme and non-interactive backdrop. Browser/physical-device visual acceptance pending.
+
+## 2026-12-27 — Two-line Vayn hero
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `ar.module.css`, `ar-studio-hero.mjs`, `tests/studio-hero.test.mjs`, collaboration docs.
+- **Commit Reference:** Base 4fa9ee4.
+- **Summary:** Remove the oversized center word and three-row grid. Keep HELLO, I’M left-only; prioritize a continuous full-width VAYN NICE TO MEET YOU bottom line. Measure actual font widths on mount, font load and resize to fit the bottom with natural word spacing on ordinary viewports and justify on height-limited ones. Top line stays within 85% of content width, with a minimum 16px vertical gap. Keep launch-shadow reference, previous top, independent 24px padding and system theme; no changes to Vayn rendering or controls. Physical-device visual review pending.

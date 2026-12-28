@@ -316,3 +316,8 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] ChatGPT — main (base 2eef368): keep the six edge words in the same three rows; let I’M span the center column and align to the bottom, sizing to available width/height with a 16px gap on both sides. Preserve 24px independent viewport insets, theme, shadow clearance and all Vayn actions.
 - [x] CSS/JSX parsing and all 18 AR/system-appearance regression test files passed.
 - [ ] Physical-device visual acceptance, especially cap alignment and center size.
+
+### Two-line studio hero (2026-12-27)
+- [x] ChatGPT — main (base 4fa9ee4): remove oversized I’M concept; left-only HELLO, I’M above a full-width VAYN NICE TO MEET YOU line. Fit the bottom line from its actual font metrics and prioritize that width, with at least 16px vertical clearance, existing 24px viewport insets, top/shadow alignment and theme. Preserve all character behavior.
+- [x] CSS/JSX parsing and all 18 AR/system-appearance regression test files passed.
+- [ ] Physical-device visual acceptance.

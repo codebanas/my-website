@@ -22,6 +22,7 @@ import { ArColorPicker } from "./ar-color-picker.jsx";
 import { createMobileRobotLook } from "./ar-mobile-realism.mjs";
 import {createRobotHorizontalBounds,stageCorrection,limitStageStride} from "./ar-stage-boundary.mjs";
 import { createDesktopPreview, isDesktopPreviewViewport, DEFAULT_PREVIEW_ZOOM } from "./ar-desktop-preview.mjs";
+import { fitStudioHeroTypography } from "./ar-studio-hero.mjs";
 
 // Camera placement remains implemented, but is not a launch mode until explicitly enabled.
 const CAMERA_AR_ENABLED = false;
@@ -69,6 +70,50 @@ function waitForXr8(timeoutMs = 20000) {
     }, timeoutMs);
     window.addEventListener("xrloaded", finish, { once: true });
   });
+}
+
+function StudioHero(){
+  const titleRef=useRef(null),topMeasureRef=useRef(null),bottomMeasureRef=useRef(null);
+  useEffect(()=>{
+    const title=titleRef.current;
+    if(!title)return;
+    let disposed=false;
+    const fit=()=>{
+      if(disposed)return;
+      const {width,height}=title.getBoundingClientRect();
+      const topAt100=topMeasureRef.current?.getBoundingClientRect().width;
+      const bottomAt100=bottomMeasureRef.current?.getBoundingClientRect().width;
+      const sizes=fitStudioHeroTypography(width,height,topAt100,bottomAt100);
+      if(sizes){
+        title.style.setProperty("--studio-hero-top-font",sizes.top+"px");
+        title.style.setProperty("--studio-hero-bottom-font",sizes.bottom+"px");
+      }
+    };
+    fit();
+    const observer=typeof ResizeObserver==="function"?new ResizeObserver(fit):null;
+    observer?.observe(title);
+    window.addEventListener("resize",fit);
+    document.fonts?.ready?.then(fit);
+    document.fonts?.addEventListener?.("loadingdone",fit);
+    return ()=>{
+      disposed=true;
+      observer?.disconnect();
+      window.removeEventListener("resize",fit);
+      document.fonts?.removeEventListener?.("loadingdone",fit);
+    };
+  },[]);
+  return (
+    <div className={styles.studioHero}>
+      <h1 ref={titleRef} className={styles.studioHeroTitle} aria-label="HELLO, I'M VAYN NICE TO MEET YOU">
+        <span className={styles.studioHeroTop}>HELLO, I&apos;M</span>
+        <span className={styles.studioHeroBottom}><span>VAYN</span>{" "}<span>NICE</span>{" "}<span>TO</span>{" "}<span>MEET</span>{" "}<span>YOU</span></span>
+        <span className={styles.studioHeroMeasure} aria-hidden="true">
+          <span ref={topMeasureRef}>HELLO, I&apos;M</span>
+          <span ref={bottomMeasureRef}>VAYN NICE TO MEET YOU</span>
+        </span>
+      </h1>
+    </div>
+  );
 }
 
 export default function ArHarness() {
@@ -1231,19 +1276,7 @@ export default function ArHarness() {
 
   return (
     <main className={styles.shell} onPointerDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}} onKeyDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}}>
-      {desktopPreview && (
-        <div className={styles.studioHero}>
-          <h1 className={styles.studioHeroTitle} aria-label="HELLO, I'M VAYN NICE TO MEET YOU">
-            <span className={styles.studioHeroLeft}>HELLO,</span>
-            <span className={styles.studioHeroCenter}><span>I&apos;M</span></span>
-            <span className={styles.studioHeroRight}>VAYN</span>
-            <span className={styles.studioHeroLeft}>NICE</span>
-            <span className={styles.studioHeroRight}>TO</span>
-            <span className={styles.studioHeroLeft}>MEET</span>
-            <span className={styles.studioHeroRight}>YOU</span>
-          </h1>
-        </div>
-      )}
+      {desktopPreview && <StudioHero />}
       <canvas
         ref={canvasRef}
         tabIndex={desktopPreview?0:undefined}
