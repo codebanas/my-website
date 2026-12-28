@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Vayn music player in the hero typography
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `ar.module.css`, `ar-personality-controller.mjs`, `ar-music-player.mjs`, `ar-music-tracks.mjs`, `MUSIC_SOURCES.md`, AR tests, `rebuild/public/vayn-music/`
+- **Commit Reference:** Follow-up to `be2b548` on `main` (Vercel auto-deploy)
+- **Summary:** Replace the O in YOU with a typography-matched theme-foreground circular play/stop button; keep original text width, cap baseline, viewport center, and touch target. Use Robert’s 28 supplied tracks only; full-length 128 kbps copies load one at a time on user activation. Independent shuffle bags avoid repeated tracks/dances until each cycle is exhausted and across reshuffles. Start dances after playback actually begins, reuse pose blending, cancel music-specific queued dances on stop, keep manual actions and settings idle behavior intact.
+
 ## 2026-12-28 — Center the Vayn bottom navigation tools
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/navigation.js`, `rebuild/app/navigation.module.css`, `rebuild/app/ar/ar-navbar.jsx`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar.module.css`, `rebuild/app/ar/ar-color-picker.module.css`, `rebuild/app/ar/tests/studio-nav.test.mjs`

@@ -137,7 +137,24 @@ for(const [i,{name}] of DANCE_OPTIONS.entries()){
 ctl.request(DANCE_OPTIONS.at(-1).name);update(35);assert.equal(ctl.state,"idle","repeat selected dance stops");
 assert.ok(Math.abs(new T.Euler().setFromQuaternion(model.getObjectByName("Root").quaternion,"YXZ").y)<.01,"dance exit restores original facing");
 ctl.request("Dance_SideStep");update(30);ctl.keyboardMove("right");update(30);assert.equal(ctl.state,"walking");ctl.keyboardMove(null);update(180);assert.equal(ctl.state,"idle");
-ctl.request("Dance_HeelTap");update(30);ctl.keyboardSit();update(180);assert.equal(ctl.state,"seated");ctl.keyboardSpace();update(180);assert.equal(ctl.state,"idle");ctl.dispose();
+ctl.request("Dance_HeelTap");update(30);ctl.keyboardSit();update(180);assert.equal(ctl.state,"seated");ctl.keyboardSpace();update(180);assert.equal(ctl.state,"idle");
+// Music start, switch, and stop all travel through the same outgoing-pose blend.
+const assertMusicBlend=previous=>{update(1);for(const [i,b] of bones.entries()){
+  assert.ok(b.position.distanceTo(previous[i].p)<.002,"music position continuity");
+  assert.ok(b.quaternion.angleTo(previous[i].q)<.025,"music rotation continuity");
+}};
+let previous=snapshots();assert.ok(ctl.requestMusicDance("Dance_HeadBounce"));assertMusicBlend(previous);update(35);
+assert.equal(ctl.activeName,"Dance_HeadBounce");
+previous=snapshots();assert.ok(ctl.requestMusicDance("Dance_Shuffle"));assertMusicBlend(previous);update(35);
+assert.equal(ctl.activeName,"Dance_Shuffle");
+previous=snapshots();assert.ok(ctl.stopMusicDance());assertMusicBlend(previous);update(35);assert.equal(ctl.state,"idle");
+// Stopping a pending music dance must not revive it after standing up.
+ctl.keyboardSit();update(180);assert.equal(ctl.state,"seated");
+assert.ok(ctl.requestMusicDance("Dance_Bounce"));assert.equal(ctl.state,"standingUp");
+ctl.stopMusicDance();update(180);assert.equal(ctl.state,"idle");
+assert.ok(ctl.requestMusicDance("Dance_BodyRoll"));update(30);ctl.keyboardSit();
+ctl.stopMusicDance();update(180);assert.equal(ctl.state,"seated","music stop preserves another manual action");
+ctl.keyboardSpace();update(180);assert.equal(ctl.state,"idle");ctl.dispose();
 const harness=fs.readFileSync(new URL("../ar-harness.js",import.meta.url),"utf8");
 assert.match(harness,/aria-label="Dances"/);assert.match(harness,/DANCE_OPTIONS.map/);
 assert.match(harness,/isDanceClip\(personalityRef.current\?\.activeName\)/);

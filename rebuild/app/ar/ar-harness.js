@@ -25,6 +25,8 @@ import { createMobileRobotLook } from "./ar-mobile-realism.mjs";
 import {createRobotHorizontalBounds,stageCorrection,limitStageStride} from "./ar-stage-boundary.mjs";
 import { createDesktopPreview, isDesktopPreviewViewport, DEFAULT_PREVIEW_ZOOM } from "./ar-desktop-preview.mjs";
 import { fitStudioHeroTypography } from "./ar-studio-hero.mjs";
+import { createStudioMusicPlayer } from "./ar-music-player.mjs";
+import { MUSIC_TRACKS } from "./ar-music-tracks.mjs";
 
 // Camera placement remains implemented, but is not a launch mode until explicitly enabled.
 const CAMERA_AR_ENABLED = false;
@@ -78,9 +80,12 @@ function StudioHello(){
   return <span className={styles.studioHello}>HELL<img className={styles.studioSignature} src="/vayn/signature-asterisk.svg" alt="" width={64} height={64} />,</span>;
 }
 
-function StudioHero(){
+function StudioHero({musicState,onMusicToggle,musicDisabled}){
   const titleRef=useRef(null),topMeasureRef=useRef(null),bottomMeasureRef=useRef(null);
   const firstMeasureRef=useRef(null),secondMeasureRef=useRef(null);
+  const musicGlyphRef=useRef(null),musicCapRef=useRef(null);
+  const [musicBounds,setMusicBounds]=useState(null);
+  const musicActive=musicState==="loading"||musicState==="playing";
   useEffect(()=>{
     const title=titleRef.current;
     if(!title)return;
@@ -97,6 +102,14 @@ function StudioHero(){
       if(sizes){
         title.style.setProperty("--studio-hero-top-font",sizes.top+"px");
         title.style.setProperty("--studio-hero-bottom-font",sizes.bottom+"px");
+        // Keep the same advance width as the real O and align the actual
+        // button to the capital-letter baseline, outside the canvas layer.
+        const glyph=musicGlyphRef.current?.getBoundingClientRect();
+        const cap=musicCapRef.current?.getBoundingClientRect();
+        if(glyph&&cap&&cap.height>0){
+          const next={x:glyph.left+glyph.width/2,y:cap.top+cap.height/2,size:cap.height};
+          setMusicBounds(old=>old&&Math.abs(old.x-next.x)<.1&&Math.abs(old.y-next.y)<.1&&Math.abs(old.size-next.size)<.1?old:next);
+        }
       }
     };
     fit();
@@ -113,21 +126,36 @@ function StudioHero(){
     };
   },[]);
   return (
+    <>
     <div className={styles.studioHero}>
       <h1 ref={titleRef} className={styles.studioHeroTitle} aria-label="HELLO, I'M VAYN NICE TO MEET YOU">
         <span className={styles.studioHeroTop}><StudioHello /><span>I&apos;M</span></span>
         <span className={styles.studioHeroBottom}>
           <span className={styles.studioHeroBottomLine}><span>VAYN</span>{" "}<span>NICE</span></span>{" "}
-          <span className={styles.studioHeroBottomLine}><span>TO</span>{" "}<span>MEET</span>{" "}<span>YOU</span></span>
+          <span className={styles.studioHeroBottomLine}><span>TO</span>{" "}<span>MEET</span>{" "}<span>Y<span className={styles.studioMusicGlyph} data-replaced={!!musicBounds}><span ref={musicGlyphRef}>O</span><span ref={musicCapRef} className={styles.studioMusicCap} aria-hidden="true" /></span>U</span></span>
         </span>
         <span className={styles.studioHeroMeasure} aria-hidden="true">
           <span ref={topMeasureRef}><StudioHello />{" "}I&apos;M</span>
-          <span ref={bottomMeasureRef}>VAYN NICE TO MEET YOU</span>
+          <span ref={bottomMeasureRef}>VAYN NICE TO MEET Y<span className={styles.studioMusicGlyph}>O<span className={styles.studioMusicCap} /></span>U</span>
           <span ref={firstMeasureRef}>VAYN NICE</span>
-          <span ref={secondMeasureRef}>TO MEET YOU</span>
+          <span ref={secondMeasureRef}>TO MEET Y<span className={styles.studioMusicGlyph}>O<span className={styles.studioMusicCap} /></span>U</span>
         </span>
       </h1>
     </div>
+    {musicBounds&&<button type="button" className={styles.studioMusicButton}
+      data-vayn-cursor-solid="" data-playing={musicActive}
+      style={{left:musicBounds.x,top:musicBounds.y,"--music-size":musicBounds.size+"px"}}
+      aria-label={musicActive?"Stop Vayn music":"Play Vayn music"} aria-pressed={musicActive}
+      title={musicState==="error"?"Music could not play — try again":musicActive?"Stop music":"Play music"}
+      disabled={musicDisabled&&!musicActive} onClick={onMusicToggle}>
+      <svg viewBox="0 0 100 100" aria-hidden="true" fill="currentColor">
+        <path fillRule="evenodd" d={musicActive
+          ?"M50 0a50 50 0 1 0 0 100 50 50 0 1 0 0-100ZM34 34h32v32H34Z"
+          :"M50 0a50 50 0 1 0 0 100 50 50 0 1 0 0-100ZM38 28l36 22-36 22Z"}/>
+      </svg>
+    </button>}
+    <span className={styles.studioMusicAnnouncement} role="status">{musicState==="error"?"Music could not play. Try again.":""}</span>
+    </>
   );
 }
 
@@ -144,6 +172,9 @@ export default function ArHarness() {
   const placedRef = useRef(false);
   const mixerRef = useRef(null);
   const personalityRef = useRef(null);
+  const musicPlayerRef=useRef(null),pendingMusicDanceRef=useRef(null);
+  const [musicState,setMusicState]=useState("idle");
+  useEffect(()=>()=>{musicPlayerRef.current?.dispose();musicPlayerRef.current=null;},[]);
   const mobileLookRef = useRef(null);
   useEffect(() => watchSystemAppearance(appearance => {
     desktopSessionRef.current?.setTheme(appearance);
@@ -264,6 +295,37 @@ export default function ArHarness() {
   const [appearanceOpen, setAppearanceOpen] = useState(false);
   const [appearanceReady, setAppearanceReady] = useState(false);
   const [appearanceSettings, setAppearanceSettings] = useState({...DEFAULT_APPEARANCE});
+  function toggleStudioMusic(event){
+    if(!musicPlayerRef.current){
+      musicPlayerRef.current=createStudioMusicPlayer({
+        tracks:MUSIC_TRACKS,dances:DANCE_OPTIONS.map(({name})=>name),
+        onState:setMusicState,
+        onDance:name=>{
+          if(settingsOpenRef.current){pendingMusicDanceRef.current=null;return;}
+          if(placedRef.current&&personalityRef.current){
+            pendingMusicDanceRef.current=null;
+            personalityRef.current.requestMusicDance(name);
+          }else pendingMusicDanceRef.current=name;
+        },
+        onDanceStop:()=>{
+          pendingMusicDanceRef.current=null;
+          personalityRef.current?.stopMusicDance();
+        }
+      });
+    }
+    musicPlayerRef.current.toggle();
+    // Pointer clicks leave game keyboard focus on the stage; a keyboard
+    // user can deliberately keep the button focused and activate it again.
+    if(event.detail>0)canvasRef.current?.focus({preventScroll:true});
+  }
+  useEffect(()=>{
+    if(!placed||!modelReady||!musicPlayerRef.current?.running||settingsOpenRef.current)return;
+    if(pendingMusicDanceRef.current&&personalityRef.current){
+      personalityRef.current.requestMusicDance(pendingMusicDanceRef.current);
+      pendingMusicDanceRef.current=null;
+    }
+  },[placed,modelReady,appearanceOpen]);
+  useEffect(()=>{if(mode==="error")musicPlayerRef.current?.stop();},[mode]);
   function randomizeColors(){
     if(!placedRef.current||!appearanceRef.current?.ready||settingsOpenRef.current||gestureRef.current?.active)return false;
     changeAppearance({...appearanceSettingsRef.current,...randomGradientColors()},{transition:true});
@@ -1293,7 +1355,7 @@ export default function ArHarness() {
           else randomizeColors();
         }}
       />
-      {desktopPreview && <StudioHero />}
+      {desktopPreview && <StudioHero musicState={musicState} onMusicToggle={toggleStudioMusic} musicDisabled={mode==="error"||appearanceOpen} />}
       <canvas
         ref={canvasRef}
         tabIndex={desktopPreview?0:undefined}

@@ -6,13 +6,15 @@ import {createDesktopEnvironment,createDesktopInteractionCamera,fitDesktopPrevie
 
 const source = name => readFileSync(new URL("../"+name, import.meta.url),"utf8");
 const jsx = source("ar-harness.js"), css = source("ar.module.css"), preview = source("ar-desktop-preview.mjs");
-const hero = jsx.match(/function StudioHero\(\)\{[\s\S]*?export default function ArHarness/)?.[0];
+const hero = jsx.match(/function StudioHero\([\s\S]*?export default function ArHarness/)?.[0];
 assert.ok(hero);
-assert.match(jsx,/\{desktopPreview && <StudioHero \/>\}/);
+assert.match(jsx,/\{desktopPreview && <StudioHero musicState=\{musicState\} onMusicToggle=\{toggleStudioMusic\}/);
 assert.match(jsx,/<span className=\{styles.studioHello\}>HELL<img className=\{styles.studioSignature\} src="\/vayn\/signature-asterisk.svg" alt="" width=\{64\} height=\{64\} \/>,<\/span>/);
 assert.match(hero,/<span className=\{styles.studioHeroTop\}><StudioHello \/><span>I&apos;M<\/span><\/span>/);
-const bottomGroups=[...hero.matchAll(/<span className=\{styles.studioHeroBottomLine\}>(.*?)<\/span><\/span>/g)];
-assert.deepEqual(bottomGroups.map(group=>[...(group[1]+"</span>").matchAll(/<span>(.*?)<\/span>/g)].map(m=>m[1])),[["VAYN","NICE"],["TO","MEET","YOU"]]);
+assert.match(hero,/<span className=\{styles.studioHeroBottomLine\}><span>VAYN<\/span>\{" "\}<span>NICE<\/span>/);
+assert.match(hero,/<span className=\{styles.studioHeroBottomLine\}><span>TO<\/span>\{" "\}<span>MEET<\/span>\{" "\}<span>Y<span className=\{styles.studioMusicGlyph\}/);
+assert.match(hero,/ref=\{musicGlyphRef\}>O<\/span>/);
+assert.match(hero,/<button type="button" className=\{styles.studioMusicButton\}/);
 assert.match(hero,/aria-label="HELLO, I'M VAYN NICE TO MEET YOU"/);
 assert.match(hero,/fitStudioHeroTypography\(width,height,topAt100,bottomAt100,compact\?2:1\)/);
 assert.match(hero,/matchMedia\("\(max-width: 767px\)"\)/);

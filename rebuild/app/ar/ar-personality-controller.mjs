@@ -47,6 +47,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
   const initialRay=new Vector3(),ray=new Vector3();
   let initialDistance=0,placed=false,state="unplaced",active=null,activeName=null,completed=false;
   let initialHeading=0,targetHeading=0,turnDelta=0,manualUntil=0,pending=null,standAfterSit=false;
+  let musicDanceName=null;
   let clock=0,overheadDwell=0,turnDwell=0,recoverDwell=0,turnSign=0;
   let desktopOverheadArmed=true,desktopOverheadFall=false;
   let idleQuiet=0,idleCycle=false,idleRoutine=null,lastIdle=null;
@@ -235,6 +236,25 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     if(isDanceClip(name)&&activeName===name){startIdle();return true;}
     return start(name,"performing");
   }
+  // Music uses the same existing dance transition path. Stop only the
+  // dance requested by music, not a separate walking, falling or seated action.
+  function requestMusicDance(name){
+    if(!placed||settingsOpen||!isDanceClip(name))return false;
+    if(musicDanceName&&pending===musicDanceName)pending=null;
+    if(musicDanceName&&walkPending===musicDanceName)walkPending=null;
+    musicDanceName=name;
+    if(state==="performing"&&activeName===name)return true;
+    if(request(name))return true;
+    musicDanceName=null;return false;
+  }
+  function stopMusicDance(){
+    const name=musicDanceName;musicDanceName=null;
+    if(!name)return false;
+    if(pending===name)pending=null;
+    if(walkPending===name)walkPending=null;
+    if(state==="performing"&&activeName===name){noteActivity();startIdle();return true;}
+    return false;
+  }
   function setWalkIntent(value){
     if(!placed)return false;
     if(Math.abs(value)>=.08)noteActivity();
@@ -269,7 +289,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
   }
   function reset(){
     transition.reset();walk.reset();walkPending=null;walkBlocked=false;danceWalkBlend=false;keyboardFacing=false;keyboardWalkTarget=null;keyboardMoveHeld=false;keyboardWalking=false;keyboardFallHeld=false;keyboardFallActive=false;pointerAim=null;scrollWalking=false;pointerSuspended=false;homeWalking=false;stopAction();resetEyes();heading.rotation.y=0;
-    placed=false;pending=null;standAfterSit=false;clock=0;manualUntil=0;overheadDwell=turnDwell=recoverDwell=0;
+    placed=false;pending=null;musicDanceName=null;standAfterSit=false;clock=0;manualUntil=0;overheadDwell=turnDwell=recoverDwell=0;
     desktopOverheadArmed=true;desktopOverheadFall=false;
     idleQuiet=0;idleCycle=false;idleRoutine=null;lastIdle=null;settingsOpen=false;settingsElapsed=0;
     yaw=pitch=eyeX=eyeY=idleX=idleY=0;nextBlink=2+random()*2;blinkStart=-100;lookAt=0;
@@ -440,5 +460,5 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     transition.apply(dt);
   }
   function dispose(){reset();mixer.removeEventListener("finished",onFinished);}
-  return {request,requestPoke,setWalkIntent,setSettingsOpen,translateWalkX:dx=>walk.translateX?.(dx),noteActivity,keyboardTurn,keyboardMove,keyboardSit,keyboardSpace,keyboardFall,pointerActivity,setPointerAim,canScrollStep,requestScrollStep,placedAt,update,reset,dispose,get isWalking(){return state==="walking";},get isPoking(){return poke.active;},get state(){return state;},get activeName(){return activeName;},get idleAction(){return idleRoutine?.name??null;}};
+  return {request,requestMusicDance,stopMusicDance,requestPoke,setWalkIntent,setSettingsOpen,translateWalkX:dx=>walk.translateX?.(dx),noteActivity,keyboardTurn,keyboardMove,keyboardSit,keyboardSpace,keyboardFall,pointerActivity,setPointerAim,canScrollStep,requestScrollStep,placedAt,update,reset,dispose,get isWalking(){return state==="walking";},get isPoking(){return poke.active;},get state(){return state;},get activeName(){return activeName;},get idleAction(){return idleRoutine?.name??null;}};
 }

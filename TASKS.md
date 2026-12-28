@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] **Vayn music typography control (2026-12-28)** — *ChatGPT*, isolated branch `chatgpt/vayn-music-player`: added 28 supplied Pixabay tracks (full-length 128 kbps copies), theme-aware circular O play/stop, independent non-repeating shuffle bags, lazy playback, existing 400ms dance transitions and safe interruption. **Validated:** music controller, typography/nav, decoded-equivalent rig dance, keyboard, idle and return-home tests; all track lengths verified. Physical phone audio/visual acceptance and individual license certificates remain unverified.
+
 - [x] **Vayn bottom nav tools (2026-12-28)** — *ChatGPT*: Center Shake/Scan/Drawer icons, remove Sign in from `/ar`, preserve right menu, match icon sizes and strokes, connect shake and drawer. Scan is reserved for planned camera AR; physical device verification pending.
 
 - [~] **AR two-finger camera-directed walking (CG rebase, 2026-12-27)** — *ChatGPT (CG); Antigravity local installation only*
