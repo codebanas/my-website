@@ -82,3 +82,14 @@ for(const name of ["swap","done","close"]){
  assert.ok(src.includes(`icon("${name}")`));
 }
 console.log("PASS Figma shared neutral slider, 251 grayscale round trips with identical position and track in both modes, Difference thumb, HSL lightness -15/0/+15, draft/commit/swap, desktop-only presentation, icon assets, dimensions and token styles");
+
+// Selection follows the visible square, never the enlarged touch button. The
+// neutral swatch must not add a second selected outline or inset shadow.
+assert.match(css,/\.swatch > span\s*\{[^}]*width: min\(100%, 20px\); aspect-ratio: 1; height: auto/);
+assert.match(css,/\.swatch\[aria-pressed="true"\] > span\s*\{[^}]*outline: 2px solid var\(--color-text\); outline-offset: 0/);
+assert.doesNotMatch(css,/\.swatch\[aria-pressed="true"\]\s*\{/);
+assert.doesNotMatch(css,/\.swatch\[data-neutral="true"\]\[aria-pressed="true"\] > span\s*\{[^}]*box-shadow/);
+assert.match(css,/\.picker \.swatch:focus-visible\s*\{ outline: none; \}/);
+assert.match(css,/\.swatch\[aria-pressed="false"\]:focus-visible > span\s*\{[^}]*outline: 2px dashed/);
+assert.match(css,/\.activeColor, \.swatch \{ min-height: 36px; \}/);
+console.log("PASS square selection ring, neutral single outline, touch hit height and keyboard focus");

@@ -290,3 +290,8 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] ChatGPT — main (base 3669355): enable the same front-facing head-only aim while settled in a manual seated pose on all screen sizes. Existing mouse, hold-drag and tilt input paths are retained.
 - [x] Actual rig regression: seated horizontal/vertical gaze, smooth neutral return, unchanged torso/anchor, side-facing and manual head restrictions; existing keyboard action and idle tests.
 - [ ] Physical-device visual review.
+
+### Compact picker selection outline (2026-12-27)
+- [x] ChatGPT — main (base ae306a2): move selected and keyboard focus outlines to square swatch visuals, remove duplicate neutral inset border, retain 36px mobile hit height and existing palette/neutral slider.
+- [x] CSS parsing and color picker regression checks.
+- [ ] Physical iPhone visual review; local Chromium binary unavailable for rendered browser check.

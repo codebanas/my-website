@@ -468,3 +468,9 @@ Each entry records:
 - **Affected Files:** `rebuild/app/ar/ar-personality-controller.mjs`, `rebuild/app/ar/tests/desktop-keyboard.test.mjs`, collaboration docs.
 - **Commit Reference:** Base 3669355.
 - **Summary:** Extend the shared 20° front-only studio head aim to a settled manual seat for desktop mouse and mobile hold-drag/tilt. Preserve baked sitting/standing, manual head controls, automatic idle routines, body position, camera mode and side-boundary protection. Actual rig regression passed; device visual testing pending.
+
+## 2026-12-27 — Square swatch selection on mobile
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-color-picker.module.css`, `rebuild/app/ar/tests/color-picker.test.mjs`, collaboration docs.
+- **Commit Reference:** Base ae306a2.
+- **Summary:** Attach selected and accessible focus rings to the square visual, independent of the taller touch hit area. White uses the same single square ring as every chromatic swatch; no additional inset outline. Preserve sliders, color logic, and picker layout. CSS regression passed; physical browser visual review pending.
