@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Add fart sound effect and remove fade-out
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-fart-effect.mjs`, `rebuild/public/vayn/fart.mp3`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `8aa386a` on `main` (auto-deploy via Vercel)
+- **Summary:** Added the supplied `fart.mp3` audio (`public/vayn/fart.mp3`) played on each fart trigger with safe autoplay error handling and proper cleanup on dispose. Removed opacity fade-in/out so the fart stays at `opacity: 1` for the clip duration then hides cleanly (note: the earlier image upload arrived as a static PNG, so a single-loop `.gif` is still needed for true multi-frame playback).
+
 ## 2026-12-28 — Change fart interval from 2 minutes to 30 seconds
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-fart-effect.mjs`, `rebuild/app/ar/tests/fart-effect.test.mjs`, `CHANGELOG.md`

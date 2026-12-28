@@ -3,6 +3,7 @@ import * as THREE from "three";
 export const FART_INTERVAL_SECONDS = 30;
 export const FART_DURATION_SECONDS = 1.4;
 export const FART_ASSET_SRC = "/vayn/fart.png";
+export const FART_SOUND_SRC = "/vayn/fart.mp3";
 
 // Allowed states for triggering a fart: normal standing ("idle") or walking.
 // Excludes sitting, standing up, jumping, flips, dancing, turning, lying/fall,
@@ -49,6 +50,7 @@ export function createFartEffect({ scene, textureLoader = new THREE.TextureLoade
 
   let disposed = false;
   let texture = null;
+  let audio = null;
   let cooldown = 0;
   let active = false;
   let elapsed = 0;
@@ -87,9 +89,25 @@ export function createFartEffect({ scene, textureLoader = new THREE.TextureLoade
     return computeFartOrientation(backWorld, camRight);
   }
 
+  function playSound() {
+    if (disposed || typeof Audio !== "function") return;
+    try {
+      if (!audio) {
+        audio = new Audio(FART_SOUND_SRC);
+        audio.preload = "auto";
+      }
+      audio.currentTime = 0;
+      const result = audio.play();
+      if (result && typeof result.catch === "function") result.catch(() => {});
+    } catch {
+      // Ignore autoplay blocks until the user has interacted with the page.
+    }
+  }
+
   function trigger(headingObject, camera) {
     if (disposed || !headingObject || !camera) return false;
     ensureTexture();
+    playSound();
     const { flipX, side } = sampleDirections(headingObject, camera);
     active = true;
     elapsed = 0;
@@ -144,10 +162,8 @@ export function createFartEffect({ scene, textureLoader = new THREE.TextureLoade
     headingObject.getWorldPosition(modelWorldPos);
     const t = elapsed / FART_DURATION_SECONDS;
 
-    // Quick pop-in, brief hold, smooth fade-out.
-    let opacity = 1;
-    if (t < 0.12) opacity = t / 0.12;
-    else if (t > 0.62) opacity = Math.max(0, 1 - (t - 0.62) / 0.38);
+    // No fade-out: stay fully opaque for the single play, then hide cleanly.
+    const opacity = 1;
 
     // Subtle puff expansion with soft overshoot.
     const pop = t < 0.2 ? 0.45 + 0.65 * Math.sin((t / 0.2) * (Math.PI / 2)) : 1.1 - 0.1 * Math.min(1, (t - 0.2) / 0.25) + 0.12 * Math.max(0, (t - 0.45) / 0.55);
@@ -181,6 +197,12 @@ export function createFartEffect({ scene, textureLoader = new THREE.TextureLoade
     if (disposed) return;
     disposed = true;
     active = false;
+    if (audio) {
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+      audio = null;
+    }
     scene.remove(mesh);
     geometry.dispose();
     material.dispose();
