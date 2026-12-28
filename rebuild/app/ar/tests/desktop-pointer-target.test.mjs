@@ -13,10 +13,10 @@ const css=fs.readFileSync(new URL("../ar.module.css",import.meta.url),"utf8");
 assert.match(css,/\.arCanvas:focus, \.arCanvas:focus-visible \{ outline: none; \}/);
 assert.match(css,/studioCursor\[data-mode="environment"\] \{ mix-blend-mode: difference; \}/);
 assert.match(css,/studioCursor \{[^}]*mix-blend-mode: normal;/s);
-assert.match(css,/studioCursor\[data-mode="nav"\] \{ mix-blend-mode: difference; \}/);
-assert.match(css,/data-mode="nav"\] \.studioCursorDot \{[^}]*background: var\(--neutral-white\);[^}]*scale\(\.6666667\)/);
+assert.doesNotMatch(css,/studioCursor\[data-mode="nav"\]/);
+assert.match(css,/data-studio-cursor="vayn"[^}]*cursor: var\(--cursor-clickable\)/);
 assert.match(css,/studioCursorDot \{[^}]*width: 24px;[^}]*height: 24px;[^}]*scale\(\.5\);[^}]*transition: transform 160ms/s);
-assert.match(css,/data-mode="vayn"[^}]*scale\(1\)/);
+
 assert.match(css,/data-mode="ui"[^}]*scale\(\.6666667\)/);
 assert.doesNotMatch(css,/studioCursor \{[^}]*transition:/s);
 const harness=fs.readFileSync(new URL("../ar-harness.js",import.meta.url),"utf8");
@@ -25,19 +25,12 @@ assert.doesNotMatch(move,/refreshDesktopCursor|getRobotRegionAt/);
 assert.match(harness,/if\(desktop\)refreshDesktopCursor\(now\)/);
 const cursorCanvas={closest:()=>null}, other={closest:()=>null};
 const ui=selector=>({closest:selectors=>selectors.includes(selector)?{}:null});
-for(const selector of ["[role=\"dialog\"]","button","[data-typebox]","[data-type-box]","[data-cta]","[data-vayn-cursor-solid]"]){
+for(const selector of ['[role="dialog"]',"[data-typebox]","[data-type-box]","[data-cta]","[data-vayn-cursor-solid]"]){
   assert.equal(cursorMode(ui(selector),cursorCanvas,true),"ui");
 }
-const navControl=(type,disabled=false,inNav=true)=>{
-  const control={matches:selector=>disabled&&selector.includes(":disabled"),closest:selector=>inNav&&selector.includes('nav[aria-label="Main navigation"]')?{}:null};
-  return {closest:selector=>selector.includes(type)?control:selector.includes("[data-vayn-cursor-solid]")?{}:null};
-};
-for(const type of ["button","a[href]",'[role="button"]','[role="link"]']){
-  assert.equal(cursorMode(navControl(type),cursorCanvas,false),"nav");
-  assert.equal(cursorMode(navControl(type,true),cursorCanvas,false),"ui");
-  assert.equal(cursorMode(navControl(type,false,false),cursorCanvas,false),"ui");
+for(const type of ["button","a[href]",'[role="button"]','[role="link"]',"summary","input","textarea","select","[contenteditable]","[data-clickable]",'[aria-disabled="true"]']){
+  assert.equal(cursorMode(ui(type),cursorCanvas,false),"native");
 }
-assert.equal(cursorMode(ui("[data-vayn-cursor-solid]"),cursorCanvas,true),"ui"); // blank navbar
 assert.equal(cursorMode(cursorCanvas,cursorCanvas,false),"environment");
 assert.equal(cursorMode(cursorCanvas,cursorCanvas,true),"vayn");
 assert.equal(cursorMode(other,cursorCanvas,true),"environment");
@@ -49,16 +42,18 @@ mouse(cursorCanvas,12,34);
 assert.equal(dot.style.transform,"translate3d(12px, 34px, 0)");
 assert.equal(dot.dataset.mode,"environment");assert.equal(dot.hidden,false);assert.equal(surface.dataset.studioCursor,"active");
 hot=true;cursor.refresh();
-assert.equal(dot.dataset.mode,"vayn");assert.equal(dot.style.transform,"translate3d(12px, 34px, 0)");
-mouse(ui("button"),99,88);assert.equal(dot.dataset.mode,"ui");assert.equal(dot.style.transform,"translate3d(99px, 88px, 0)");
-mouse(navControl("button"),100,85);assert.equal(dot.dataset.mode,"nav");assert.equal(dot.style.transform,"translate3d(100px, 85px, 0)");
-mouse(ui("[data-cta]"),101,86);assert.equal(dot.dataset.mode,"ui");
-mouse(other,3,4);assert.equal(dot.dataset.mode,"environment");
+assert.equal(dot.dataset.mode,"vayn");assert.equal(dot.hidden,true);assert.equal(surface.dataset.studioCursor,"vayn");
+assert.equal(dot.style.transform,"translate3d(12px, 34px, 0)");
+mouse(ui("button"),99,88);assert.equal(dot.dataset.mode,"native");assert.equal(dot.hidden,true);assert.equal(surface.dataset.studioCursor,"native");
+assert.equal(dot.style.transform,"translate3d(99px, 88px, 0)");
+mouse(ui("textarea"),100,85);assert.equal(dot.dataset.mode,"native");assert.equal(dot.hidden,true);
+mouse(ui("[data-cta]"),101,86);assert.equal(dot.dataset.mode,"ui");assert.equal(dot.hidden,false);
+mouse(other,3,4);assert.equal(dot.dataset.mode,"environment");assert.equal(dot.hidden,false);
 cursor.move({pointerType:"touch",target:cursorCanvas,clientX:50,clientY:50});
 assert.equal(dot.hidden,true);assert.equal(surface.dataset.studioCursor,undefined);
 mouse(cursorCanvas,55,66);ready=false;cursor.refresh();assert.equal(dot.hidden,true);
 ready=true;mouse(cursorCanvas,77,88);cursor.hide();assert.equal(dot.hidden,true);
-console.log("PASS Difference environment and clickable navbar cursor; solid other UI and Vayn; immediate coordinates and 12/24/16px sizing");
+console.log("PASS native pointer on controls and posed Vayn, native text/disabled states, Difference stage and immediate coordinates");
 
 const rect={left:24,top:16,width:960,height:600},camera=createDesktopInteractionCamera(),raycaster=new T.Raycaster();
 fitDesktopPreviewCamera(camera,rect.width,rect.height,100);

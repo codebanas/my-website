@@ -271,7 +271,7 @@
   color: var(--color-muted-text);
   font: var(--weight-regular) var(--font-size-14) / 20px var(--font-geist-sans);
   text-align: start;
-  cursor: pointer;
+  cursor: var(--cursor-clickable);
 }
 .appListDisclosure svg {
   flex: none;
@@ -346,7 +346,7 @@
   border-radius: var(--radius-pill);
   color: var(--color-muted-text);
   background: transparent;
-  cursor: pointer;
+  cursor: var(--cursor-clickable);
 }
 
 .appMoreButton:is(:hover, :focus-visible, [aria-expanded="true"]) {
@@ -377,7 +377,7 @@
   text-align: left;
   font: var(--weight-regular) var(--font-size-14) / 20px var(--font-geist-sans);
   white-space: nowrap;
-  cursor: pointer;
+  cursor: var(--cursor-clickable);
 }
 
 .appOptions button:is(:hover, :focus-visible) {
@@ -464,7 +464,7 @@
   border-radius: var(--radius-pill);
   background: transparent;
   color: var(--color-text);
-  cursor: pointer;
+  cursor: var(--cursor-clickable);
   transition: background-color 140ms ease, color 140ms ease;
 }
 .inventoryCircleButton:is(:hover, :focus-visible, [aria-expanded="true"]) {
@@ -492,7 +492,7 @@
   background: transparent;
   color: var(--color-text);
   opacity: 1;
-  cursor: pointer;
+  cursor: var(--cursor-clickable);
 }
 .appsButton:is(:hover, :focus-visible) {
   background: var(--typebox-tint);
@@ -529,7 +529,7 @@
   background: transparent;
   color: var(--color-text);
   font-weight: 500;
-  cursor: pointer;
+  cursor: var(--cursor-clickable);
   transition: background-color 160ms ease, opacity 160ms ease;
 }
 
@@ -572,7 +572,7 @@
   min-height: 32px;
   font: inherit;
   color: var(--color-text);
-  cursor: pointer;
+  cursor: var(--cursor-clickable);
 }
 
 .aiButton {
@@ -653,7 +653,7 @@
   background: transparent;
   color: var(--color-muted-text);
   font: var(--weight-regular) var(--font-size-14) / 20px var(--font-geist-sans);
-  cursor: pointer;
+  cursor: var(--cursor-clickable);
 }
 .clearAppSearch:hover, .clearAppSearch:focus-visible { color: var(--color-text); }
 
@@ -718,7 +718,7 @@
 }
 
 .submit:enabled {
-  cursor: pointer;
+  cursor: var(--cursor-clickable);
 }
 
 .closeApps, .searchAppsToggle {
@@ -732,7 +732,7 @@
   border-radius: var(--radius-pill);
   background: transparent;
   color: var(--color-muted-text);
-  cursor: pointer;
+  cursor: var(--cursor-clickable);
 }
 .closeApps:is(:hover, :active, :focus-visible), .searchAppsToggle:is(:hover, :active, :focus-visible) {
   color: var(--color-text);
@@ -872,7 +872,7 @@
   .menu li:hover {
     color: var(--color-interactive-hover);
     background-color: var(--background-interactive-hover);
-    cursor: pointer;
+    cursor: var(--cursor-clickable);
   }
 }
 
@@ -1213,7 +1213,7 @@
   border-radius: 0;
   background: transparent;
   color: var(--color-text);
-  cursor: pointer;
+  cursor: var(--cursor-clickable);
 }
 .fieldEditButton img {
   display: block;
@@ -1274,7 +1274,7 @@
   border-radius: var(--radius-pill);
   background: transparent;
   color: var(--inline-action-ink);
-  cursor: pointer;
+  cursor: var(--cursor-clickable);
 }
 .continueIconButton img {
   display: block;
@@ -1310,7 +1310,7 @@
   border: 0;
   font-family: inherit;
   line-height: 1.25;
-  cursor: pointer;
+  cursor: var(--cursor-clickable);
 }
 .continueCommand:disabled { cursor: default; }
 
@@ -1362,7 +1362,7 @@
   font-weight: var(--weight-regular);
   line-height: 1.15;
   text-align: start;
-  cursor: pointer;
+  cursor: var(--cursor-clickable);
 }
 
 .planTabs button[aria-selected="true"] {
@@ -1459,7 +1459,7 @@
   font: inherit;
   letter-spacing: inherit;
   text-align: start;
-  cursor: pointer;
+  cursor: var(--cursor-clickable);
 }
 
 .logOutButton:focus-visible {
@@ -1514,7 +1514,7 @@
 }
 
 .commandActions button:not(:disabled) {
-  cursor: pointer;
+  cursor: var(--cursor-clickable);
 }
 @media (hover: hover) and (pointer: fine) {
   .commandActions button:enabled:hover img { opacity: 1; }
@@ -1844,7 +1844,7 @@
   border: 1.5px solid var(--color-secondary-text);
   border-radius: 4px;
   background-color: transparent;
-  cursor: pointer;
+  cursor: var(--cursor-clickable);
 }
 .inventoryCheckbox:checked {
   border-color: var(--brand-blue);
@@ -1881,7 +1881,7 @@
   padding: 0;
   color: var(--color-secondary-text);
   background: transparent;
-  cursor: pointer;
+  cursor: var(--cursor-clickable);
 }
 .inventoryBack { display: block; }
 .inventoryContent, .inventoryDetail {
@@ -2047,7 +2047,7 @@
   color: var(--color-text);
   font: inherit;
   text-align: start;
-  cursor: pointer;
+  cursor: var(--cursor-clickable);
 }
 .inventoryRowLabel { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .inventoryDetailTextGroup {
@@ -2085,7 +2085,7 @@
   border-radius: var(--radius-pill);
   background: var(--highlight-neutral);
   color: var(--color-text);
-  cursor: pointer;
+  cursor: var(--cursor-clickable);
 }
 .inventoryReadMore span {
   width: 3px;
@@ -2105,7 +2105,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  cursor: pointer;
+  cursor: var(--cursor-clickable);
   color: var(--color-secondary-text);
   transition: color 120ms ease;
 }
@@ -2181,7 +2181,7 @@
   padding: 4px 12px;
   background: var(--highlight-neutral);
   color: var(--color-text);
-  cursor: pointer;
+  cursor: var(--cursor-clickable);
 }
 .inventoryAddButton:disabled { opacity: .5; cursor: default; }
 .inventoryCriteria { display: grid; gap: 4px; margin-block-start: 8px; }

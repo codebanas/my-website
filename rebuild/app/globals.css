@@ -1,4 +1,6 @@
 :root {
+  /* Native Figma pointer, at 32px tall with the hotspot on the fingertip. */
+  --cursor-clickable: url("/icons/pointer.png") 8 1, pointer;
   --body-line-height: 1.75;
   /* The type scale: 12, 14, then increments of 4 from 16. */
   --font-size-12: 12px;
@@ -221,3 +223,11 @@ body {
     font-size: var(--font-size-16) !important;
   }
 }
+
+/* The exact same hand is shared by all enabled links and action controls.
+   Keep editable text, disabled controls and dragging cursors native. */
+:where(a[href], button, summary, label[for], select, input:is([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="image"]), [role="button"], [role="link"], [role="checkbox"], [role="radio"], [role="switch"], [role="tab"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"], [data-clickable]):not(:disabled, [aria-disabled="true"], [inert]) {
+  cursor: var(--cursor-clickable);
+}
+:where(button, input, select, textarea):disabled { cursor: default; }
+[aria-disabled="true"], [inert] { cursor: default; }

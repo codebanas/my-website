@@ -28,7 +28,7 @@
   font: inherit;
   font-size: 12px;
   line-height: 16px;
-  cursor: pointer;
+  cursor: var(--cursor-clickable);
   touch-action: manipulation;
   white-space: nowrap;
 }

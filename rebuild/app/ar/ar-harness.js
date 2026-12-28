@@ -1478,7 +1478,7 @@ export default function ArHarness() {
             alignItems: "center",
             justifyContent: "center",
             padding: 0,
-            cursor: "pointer",
+            cursor: "var(--cursor-clickable)",
           }}
         >
           {hudHidden ? (

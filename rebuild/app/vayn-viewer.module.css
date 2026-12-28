@@ -26,7 +26,7 @@
 
 .avatar[data-shown="true"]:enabled {
   pointer-events: auto;
-  cursor: pointer;
+  cursor: var(--cursor-clickable);
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
 }

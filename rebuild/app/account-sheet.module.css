@@ -123,7 +123,7 @@
 .form input { border-color: var(--control-border); }
 .form input:hover { background: var(--control-hover); }
 .form input:focus { border-color: var(--control-focus-border); }
-.sheet button { cursor: pointer; font-weight: var(--popup-button-weight); }
+.sheet button { cursor: var(--cursor-clickable); font-weight: var(--popup-button-weight); }
 .sheet button:disabled { cursor: wait; color: var(--color-subtle-text); }
 .sheet :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 

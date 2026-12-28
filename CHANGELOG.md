@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Figma pointing-hand cursor throughout Codebanas
+- **Responsible AI:** ChatGPT
+- **Affected Files:** Shared global and component cursor styles, `rebuild/app/ar/ar-studio-cursor.mjs`, `ar-harness.js`, `rebuild/public/icons/pointer.svg` and `pointer.png`, cursor regression tests, collaboration docs.
+- **Commit Reference:** Base abf5c9e1 (latest Antigravity changes preserved).
+- **Summary:** Use the exact Figma pointer (6316:245), preserved as SVG and rasterized to 27×32 for a compatible native cursor with fingertip hotspot. Apply the shared cursor to enabled links, buttons, form actions, navigation and Vayn body targets. Keep native text/disabled/drag states, empty studio Difference circle and all existing interactions. No animation, music or layout change. Refreshed the outdated keyboard source assertion to cover AG’s existing split gates and added a regression for color shortcuts during music. Browser/device visual acceptance pending.
+
 ## 2026-12-28 — Block and hide fart during idle cycle state
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-personality-controller.mjs`, `rebuild/app/ar/ar-fart-effect.mjs`, `rebuild/app/ar/tests/fart-effect.test.mjs`, `CHANGELOG.md`

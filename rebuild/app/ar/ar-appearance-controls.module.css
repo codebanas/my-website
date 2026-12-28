@@ -27,7 +27,7 @@
 .header h2 { font:inherit;font-size:16px;font-weight:500;line-height:24px;margin:0; }
 .close {
   border:1px solid var(--neutral-border-strong);background:var(--theme-background);color:inherit;border-radius:999px;
-  width:36px;height:36px;font-size:24px;line-height:24px;cursor:pointer;
+  width:36px;height:36px;font-size:24px;line-height:24px;cursor: var(--cursor-clickable);
 }
 .scroll {
   display:flex;flex-direction:column;gap:16px;padding:16px;min-height:0;overflow-y:auto;
@@ -39,28 +39,28 @@
 .chips { display:flex;flex-wrap:wrap;gap:8px; }
 .chip {
   flex:1 1 auto;min-width:0;min-height:40px;padding:8px 12px;border:1px solid var(--neutral-border-strong);
-  color:inherit;background:var(--theme-background);border-radius:999px;font:inherit;font-size:12px;line-height:16px;cursor:pointer;
+  color:inherit;background:var(--theme-background);border-radius:999px;font:inherit;font-size:12px;line-height:16px;cursor: var(--cursor-clickable);
 }
 .chip[aria-pressed=true] { background:var(--brand-blue,#2848c4);border-color:var(--brand-blue,#2848c4);color:var(--color-on-brand); }
 .line { display:flex;justify-content:space-between;align-items:center;gap:12px; }
 .line output { font-size:12px;font-variant-numeric:tabular-nums;color:var(--color-subtle-text); }
-.range { width:100%;margin:0;height:28px;accent-color:var(--brand-blue,#2848c4);cursor:pointer;touch-action:pan-x; }
+.range { width:100%;margin:0;height:28px;accent-color:var(--brand-blue,#2848c4);cursor: var(--cursor-clickable);touch-action:pan-x; }
 .toggle { display:flex;justify-content:space-between;align-items:center;font-size:14px;min-height:28px; }
 .toggle input { width:20px;height:20px;accent-color:var(--brand-blue,#2848c4); }
 .swatch { height:36px;border-radius:8px;border:1px solid var(--neutral-border-strong); }
 .colorRow { display:flex;gap:12px; }
 .colorField { flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--neutral-border-strong);border-radius:12px;background:var(--theme-background); }
-.colorField input { width:36px;height:36px;flex:none;padding:0;border:0;background:transparent;cursor:pointer; }
+.colorField input { width:36px;height:36px;flex:none;padding:0;border:0;background:transparent;cursor: var(--cursor-clickable); }
 .colorField input::-webkit-color-swatch-wrapper { padding:0; }
 .colorField input::-webkit-color-swatch { border:1px solid var(--neutral-border-strong);border-radius:8px; }
 .colorField span { display:flex;flex-direction:column;min-width:0; }
 .hex { color:var(--color-subtle-text);font-size:12px;line-height:16px; }
 .palette { display:flex;gap:8px;flex-wrap:wrap; }
-.preset { width:28px;height:28px;border:1px solid var(--neutral-border-strong);border-radius:50%;cursor:pointer; }
+.preset { width:28px;height:28px;border:1px solid var(--neutral-border-strong);border-radius:50%;cursor: var(--cursor-clickable); }
 .preset[aria-pressed=true] { outline:2px solid var(--color-text);outline-offset:2px; }
-.textButton { align-self:flex-start;border:0;background:none;color:inherit;font:inherit;font-size:14px;text-decoration:underline;cursor:pointer; }
+.textButton { align-self:flex-start;border:0;background:none;color:inherit;font:inherit;font-size:14px;text-decoration:underline;cursor: var(--cursor-clickable); }
 .footer { border-top:1px solid var(--neutral-border-strong); }
-.reset,.done { min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--neutral-border-strong);background:var(--theme-background);color:var(--color-text);font:inherit;font-size:14px;cursor:pointer; }
+.reset,.done { min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--neutral-border-strong);background:var(--theme-background);color:var(--color-text);font:inherit;font-size:14px;cursor: var(--cursor-clickable); }
 .done { color:var(--color-on-brand);flex:1;background:var(--brand-blue,#2848c4);border-color:var(--brand-blue,#2848c4); }
 .panel button:focus-visible,.panel input:focus-visible { outline:2px solid var(--color-text);outline-offset:2px; }
 @media(max-width:360px){.colorRow{flex-wrap:wrap}.colorField{min-width:116px}.panel{width:calc(100% - 24px)}}

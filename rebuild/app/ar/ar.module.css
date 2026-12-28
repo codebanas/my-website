@@ -337,7 +337,7 @@
   color: color-mix(in srgb, var(--color-text) 80%, transparent);
   font-size: 12px;
   line-height: 16px;
-  cursor: pointer;
+  cursor: var(--cursor-clickable);
 }
 
 .modelChip[data-active="true"] {
@@ -358,7 +358,7 @@
   font-size: 16px;
   line-height: 24px;
   font-weight: 600;
-  cursor: pointer;
+  cursor: var(--cursor-clickable);
 }
 
 .primaryButton:disabled {
@@ -407,7 +407,7 @@
   color: color-mix(in srgb, var(--color-text) 88%, transparent);
   font-size: 12px;
   line-height: 16px;
-  cursor: pointer;
+  cursor: var(--cursor-clickable);
   white-space: nowrap;
 }
 
@@ -447,7 +447,7 @@
   color: var(--color-text);
   font-size: 12px;
   line-height: 16px;
-  cursor: pointer;
+  cursor: var(--cursor-clickable);
   white-space: nowrap;
 }
 
@@ -495,7 +495,6 @@
 }
 .studioCursor[hidden] { display: none; }
 .studioCursor[data-mode="environment"] { mix-blend-mode: difference; }
-.studioCursor[data-mode="nav"] { mix-blend-mode: difference; }
 .studioCursorDot {
   display: block;
   width: 24px;
@@ -506,10 +505,10 @@
   transition: transform 160ms ease-out;
 }
 .studioCursor[data-mode="environment"] .studioCursorDot { background: var(--neutral-white); }
-.studioCursor[data-mode="nav"] .studioCursorDot { background: var(--neutral-white); transform: translate(-50%, -50%) scale(.6666667); }
-.studioCursor[data-mode="vayn"] .studioCursorDot { transform: translate(-50%, -50%) scale(1); }
 .studioCursor[data-mode="ui"] .studioCursorDot { transform: translate(-50%, -50%) scale(.6666667); }
 .shell[data-studio-cursor="active"], .shell[data-studio-cursor="active"] * { cursor: none !important; }
+/* The native hand replaces the overlay only over the posed robot. */
+.shell[data-studio-cursor="vayn"] .arCanvas { cursor: var(--cursor-clickable); }
 @media (prefers-reduced-motion: reduce) {
   .studioCursorDot { transition: none; }
 }
@@ -615,7 +614,7 @@
   background: transparent;
   pointer-events: auto;
   touch-action: manipulation;
-  cursor: pointer;
+  cursor: var(--cursor-clickable);
   transition: color 160ms ease;
   -webkit-tap-highlight-color: transparent;
 }

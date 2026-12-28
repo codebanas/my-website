@@ -99,7 +99,7 @@
   background: transparent;
   color: var(--color-text);
   justify-content: center;
-  cursor: pointer;
+  cursor: var(--cursor-clickable);
 }
 
 .menuIcon {
@@ -261,7 +261,7 @@
   border-radius: var(--radius-pill);
   background: transparent;
   color: var(--color-text);
-  cursor: pointer;
+  cursor: var(--cursor-clickable);
   -webkit-tap-highlight-color: transparent;
 }
 .controlToggle:not(:disabled):is(:hover, :focus-visible) { background: var(--typebox-tint); }
