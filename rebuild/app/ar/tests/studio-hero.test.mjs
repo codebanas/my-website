@@ -97,8 +97,8 @@ assert.match(css,/--studio-hero-bottom-font: min\(14.4cqw, calc\(\(var\(--studio
 const ctaStyle=css.match(/\.studioCta\s*\{([^}]+)\}/)[1];
 assert.match(ctaStyle,/position: fixed;\s*bottom: 0;\s*left: 0;\s*width: 100%;\s*height: 64px;/);
 assert.match(ctaStyle,/justify-content: space-between;/);
-assert.match(ctaStyle,/background: var\(--brand-blue\);/);
-assert.match(ctaStyle,/color: var\(--color-on-brand\);/);
+assert.match(ctaStyle,/background: var\(--theme-foreground\);/);
+assert.match(ctaStyle,/color: var\(--theme-background\);/);
 assert.match(ctaStyle,/text-align: left;/);
 assert.match(jsx,/desktopPreview && mode === "slam" && hudHidden && !appearanceOpen && \(\s*<a className=\{styles.studioCta\} data-vayn-cursor-solid="" href="\/"[^>]*>/);
 assert.match(jsx,/>Want a fluffy friendly buddy to interact with\?<\/span>/);

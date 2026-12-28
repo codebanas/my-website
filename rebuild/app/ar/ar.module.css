@@ -148,8 +148,8 @@
   justify-content: space-between;
   gap: 16px;
   padding-inline: max(24px, env(safe-area-inset-left, 0px)) max(24px, env(safe-area-inset-right, 0px));
-  background: var(--brand-blue);
-  color: var(--color-on-brand);
+  background: var(--theme-foreground);
+  color: var(--theme-background);
   text-align: left;
   text-decoration: none;
   cursor: pointer;
@@ -172,12 +172,12 @@
 }
 
 .studioCta:hover {
-  background: var(--command-blue-hover);
+  background: color-mix(in srgb, var(--theme-foreground) 88%, var(--theme-background));
   padding-inline: calc(max(24px, env(safe-area-inset-left, 0px)) + 16px) calc(max(24px, env(safe-area-inset-right, 0px)) + 16px);
 }
 
 .studioCta:focus-visible {
-  outline: 2px solid var(--color-on-brand);
+  outline: 2px solid var(--theme-background);
   outline-offset: -4px;
 }
 

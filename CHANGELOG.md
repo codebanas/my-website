@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Use theme black/white colors for studio CTA
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar.module.css`, `rebuild/app/ar/tests/studio-hero.test.mjs`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `547ec10` on `main` (auto-deploy via Vercel)
+- **Summary:** Switched `.studioCta` from `--brand-blue`/`--color-on-brand` to `--theme-foreground`/`--theme-background` (white bar with black text/arrow in dark mode, black bar with white text/arrow in light mode), with a matching `88%` hover tone and `--theme-background` focus outline.
+
 ## 2026-12-28 — Shrink studio CTA content inward on hover
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar.module.css`, `CHANGELOG.md`
