@@ -190,7 +190,7 @@ export default function ArHarness() {
   if(!motionRef.current)motionRef.current=createStudioMotion();
   const motionAimRef=useRef(null);
   const motionEnabledRef=useRef(false);
-  const hudHiddenRef=useRef(false);
+  const hudHiddenRef=useRef(true);
   const touchDeviceRef=useRef(false);
   const desktopHeadProjectionRef = useRef(new THREE.Vector3());
   // All studio settings editors share this input gate and the same step path.
@@ -252,7 +252,7 @@ export default function ArHarness() {
   const [clipNames, setClipNames] = useState([]);
   const [activeClip, setActiveClip] = useState("");
   const [walking, setWalking] = useState(false);
-  const [hudHidden, setHudHidden] = useState(false);
+  const [hudHidden, setHudHidden] = useState(true);
   hudHiddenRef.current=hudHidden;
   const [motionPermission,setMotionPermission]=useState("unavailable");
   gestureTapRef.current=(x,y)=>handleCanvasClick({currentTarget:canvasRef.current,clientX:x,clientY:y},true);

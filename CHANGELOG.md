@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Start `/ar` with Vayn HUD settings/option panels hidden
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `e480edb` on `main` (auto-deploy via Vercel)
+- **Summary:** Initialized `hudHidden` and `hudHiddenRef` to `true` in `rebuild/app/ar/ar-harness.js` so `/ar` opens directly to the clean studio stage (shared navbar, hero typography, and Vayn) with the Vayn settings/option panels hidden alongside the hidden top-right eye toggle. Error retry card remains visible on error. Verified with `next build`.
+
 ## 2026-12-28 — Match small navbar button height to 36px icon pill & tactile hover border
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/command.module.css`, `CHANGELOG.md`
