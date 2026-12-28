@@ -137,6 +137,28 @@ assert.equal(fabric.material.color.getHexString(),"fafafa");assert.equal(hardwar
 anchor.updateMatrixWorld(true);
 const bagBounds=new T.Box3().setFromObject(bag,true);
 assert.ok(bagBounds.min.z<-.03&&bagBounds.max.z>.025,"pack behind body and straps across front");
+// The front strap run should follow the actual torso, not float out in
+// front of it. Fit against the neutral skinned body at the ribbon center.
+const k=-bag.position.z/.25,strapVertices=fabric.geometry.attributes.position;
+const ray=new T.Raycaster(),v=new T.Vector3();
+let frontMax=-Infinity;
+for(let i=0;i<strapVertices.count;i++)frontMax=Math.max(frontMax,strapVertices.getZ(i)/k);
+assert.ok(frontMax>.445&&frontMax<.485,"snug front strap envelope");
+for(const y of [.035,-.15]){
+  let outer=-Infinity,point=null;
+  for(let i=0;i<strapVertices.count;i++){
+    v.fromBufferAttribute(strapVertices,i).divideScalar(k);
+    if(Math.abs(v.y-y)<.022&&Math.abs(v.x-.15)<.035&&v.z>outer){outer=v.z;point=v.clone();}
+  }
+  assert.ok(point,"front strap exists at both torso heights");
+  const origin=bag.localToWorld(new T.Vector3(point.x*k,point.y*k,k));
+  const direction=bag.localToWorld(new T.Vector3(point.x*k,point.y*k,0)).sub(origin).normalize();
+  ray.set(origin,direction);
+  const hit=ray.intersectObject(body,false)[0];
+  assert.ok(hit,"strap sits above actual body");
+  const bare=bag.worldToLocal(hit.point.clone()).z/k;
+  assert.ok(outer-bare>.065&&outer-bare<.15,"small visible clearance over fur");
+}
 const bagLocal=bag.position.clone();
 for(const clip of animations){
   const action=mixer.clipAction(clip);action.reset().play();

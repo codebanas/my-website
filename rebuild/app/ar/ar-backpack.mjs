@@ -49,11 +49,13 @@ export function makeBackpack(chest,headWidth){
   }
   // Flat fabric ribbon across the shoulder and down the front of the torso.
   // The end returns under the arm into the pack. Path accounts for shaggy
-  // fur, while leaving the neck, visor and swinging arms clear.
+  // fur, while leaving the neck, visor and swinging arms clear. The front
+  // run follows the torso at roughly one full shaggy-fur length from the
+  // bare surface rather than bowing away from the body.
   for(const side of [-1,1]){
     const path=new CatmullRomCurve3([
       [side*.109,.115,-.071],[side*.152,.29,.055],[side*.172,.342,.25],
-      [side*.146,.225,.457],[side*.145,.035,.536],[side*.156,-.15,.515],
+      [side*.146,.225,.457],[side*.145,.035,.460],[side*.156,-.15,.447],
       [side*.171,-.215,.294],[side*.153,-.17,.076]
     ].map(p=>new Vector3(...p)));
     const pos=[],uv=[],idx=[],segments=24;

@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Vayn snug backpack straps
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-backpack.mjs`, `rebuild/app/ar/tests/objects.test.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `7cfead5` on `main` (production Vercel)
+- **Summary:** Pulled the front fabric straps inward to follow the torso at approximately one shaggy-fur length above its base surface. Bag shape, shoulder path, theme tokens and accessory behavior unchanged. Verified front clearance against neutral skinned body geometry, all baked poses and stage bounds; physical visual acceptance pending.
+
 ## 2026-12-28 — Vayn fur patterns and lower headset crown stack
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/ar/ar-color-patterns.mjs`, `rebuild/app/ar/ar-appearance.mjs`, `rebuild/app/ar/ar-color-picker.jsx`, `rebuild/app/ar/ar-color-picker.module.css`, `rebuild/app/ar/ar-appearance-controls.jsx`, `rebuild/app/ar/ar-objects.mjs`, `rebuild/app/ar/tests/color-patterns.test.mjs`, `rebuild/app/ar/tests/objects.test.mjs`, `TASKS.md`, `CHANGELOG.md`
