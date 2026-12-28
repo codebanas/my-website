@@ -23,7 +23,7 @@ export function canTriggerFart({
   knockedOut = false,
 } = {}) {
   if (!controller || !placed || settingsOpen || musicActive || knockedOut) return false;
-  if (controller.isPoking || controller.idleAction) return false;
+  if (controller.isPoking || controller.idleAction || controller.inIdleCycle) return false;
   return controller.state === "idle" || controller.state === "walking";
 }
 
@@ -137,13 +137,20 @@ export function createFartEffect({ getElement = () => null } = {}) {
       return;
     }
 
+    const inBlockedIdle = !!(controller?.inIdleCycle || controller?.idleAction || controller?.state === "idleGesture");
+    const dancing = isDancing({ controller, musicActive });
+    if (inBlockedIdle || dancing) {
+      cooldown = 0;
+      if (active) {
+        active = false;
+        hideElement();
+      }
+      return;
+    }
+
     const allowed = canTriggerFart({ controller, placed, settingsOpen, musicActive, knockedOut });
 
     if (!active) {
-      if (isDancing({ controller, musicActive })) {
-        cooldown = 0;
-        return;
-      }
       cooldown = Math.min(FART_INTERVAL_SECONDS, cooldown + Math.max(0, dt));
       if (cooldown >= FART_INTERVAL_SECONDS && allowed) {
         cooldown = 0;

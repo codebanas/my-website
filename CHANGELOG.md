@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Block and hide fart during idle cycle state
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-personality-controller.mjs`, `rebuild/app/ar/ar-fart-effect.mjs`, `rebuild/app/ar/tests/fart-effect.test.mjs`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `faf15b1` on `main` (auto-deploy via Vercel)
+- **Summary:** Exposed `inIdleCycle` on `createPersonalityController` so the fart effect blocks, resets cooldown, and hides any active fart throughout Vayn's entire idle cycle (including the 5-second pauses between idle actions). Standing front or walking outside the idle cycle continues to trigger both the GIF and synced audio every 30s.
+
 ## 2026-12-28 — Reset fart cooldown while Vayn is dancing
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-fart-effect.mjs`, `rebuild/app/ar/tests/fart-effect.test.mjs`, `CHANGELOG.md`

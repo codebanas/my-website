@@ -20,6 +20,7 @@ test("canTriggerFart blocks sitting, jumping, flips, dancing, idle motions, poke
   }
   assert.equal(canTriggerFart({ ...base, controller: { state: "idle", isPoking: true, idleAction: null } }), false);
   assert.equal(canTriggerFart({ ...base, controller: { state: "idle", isPoking: false, idleAction: "waveOne" } }), false);
+  assert.equal(canTriggerFart({ ...base, controller: { state: "idle", isPoking: false, idleAction: null, inIdleCycle: true } }), false);
   assert.equal(canTriggerFart({ ...base, musicActive: true, controller: { state: "idle", isPoking: false, idleAction: null } }), false);
   assert.equal(canTriggerFart({ ...base, knockedOut: true, controller: { state: "idle", isPoking: false, idleAction: null } }), false);
   assert.equal(canTriggerFart({ ...base, settingsOpen: true, controller: { state: "idle", isPoking: false, idleAction: null } }), false);
