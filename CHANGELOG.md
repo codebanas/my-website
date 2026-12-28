@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Vayn fur patterns and lower headset crown stack
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-color-patterns.mjs`, `rebuild/app/ar/ar-appearance.mjs`, `rebuild/app/ar/ar-color-picker.jsx`, `rebuild/app/ar/ar-color-picker.module.css`, `rebuild/app/ar/ar-appearance-controls.jsx`, `rebuild/app/ar/ar-objects.mjs`, `rebuild/app/ar/tests/color-patterns.test.mjs`, `rebuild/app/ar/tests/objects.test.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `d65afb8` on `main` (auto-deploy via Vercel)
+- **Summary:** Added Gradient/Stripes/Plaid choices using the existing two-color palette and randomizer, with diagonal rest-pose stripes and tiled triplanar plaid attached to the animated fur. Preserved the visor, eyes, accessories and prior gradient styles. Lowered the headset top arc and reduced crown lift without changing ear-cup placement. Actual rig pattern, accessory fit and regression checks passed; physical visual acceptance pending.
+
 ## 2026-12-28 — Vayn themed backpack and headset clearance
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/ar/ar-backpack.mjs`, `rebuild/app/ar/ar-objects.mjs`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/tests/objects.test.mjs`, `TASKS.md`, `CHANGELOG.md`

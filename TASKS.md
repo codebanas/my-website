@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] **Vayn diagonal stripes, plaid and snug headband (2026-12-28)** — *ChatGPT*, branch `chatgpt/vayn-patterns`, base `d65afb8`: added two existing-palette color patterns to the studio picker and shared fur shader, preserving randomization and original gradient; lowered the top of the headset and reduced crown lift while preserving ear-cup clearance. **Validated:** actual rig pattern uniform, color, fit, animation and regression tests. Physical visual acceptance pending.
+
 - [x] **Vayn themed backpack and headset fit (2026-12-28)** — *ChatGPT*, branch `chatgpt/vayn-backpack`, base `4ecd892`: body-mounted backpack with theme foreground fabric/straps and inverse hardware; persistent independent crown/backpack toggles; corrected headset clearance above full shaggy fur. **Validated:** actual rig fit and poses, full fur envelope clearance, token inversion, migration/toggle, music lifecycle, stage bounds and disposal. Physical visual acceptance pending.
 
 - [x] **Vayn music headset (2026-12-28)** — *ChatGPT*, branch `chatgpt/vayn-headset`, base `43c9d2e`: low-profile rounded gray headband and cushioned ear cups attached to the existing Head bone; crown stays independently selected and lifts slightly to fit. Confirmed playback shows headset, inter-track loading retains it, stop/error hides it; no audio changes. **Validated:** actual decoded-equivalent GLB fit, every baked clip, stage bounds, independent crown state, music lifecycle and disposal; desktop/mobile visual acceptance pending.

@@ -3,7 +3,8 @@ import { useEffect, useRef } from "react";
 import { DEFAULT_APPEARANCE, randomGradientColors } from "./ar-appearance.mjs";
 import styles from "./ar-appearance-controls.module.css";
 
-const gradientStyles=[["linear","Linear"],["radial","Radial"],["diamond","Diamond"]];
+import { COLOR_STYLE_OPTIONS, colorPatternPreview } from "./ar-color-patterns.mjs";
+const gradientStyles=COLOR_STYLE_OPTIONS;
 const presets=["#a84032","#f2bf9b","#f2eae1","#6f94e0","#91c6ac","#c5a3ed","#252a32"];
 function Choice({label,options,value,change}){
   return <div className={styles.field}>
@@ -38,9 +39,9 @@ export function ArAppearancePanel({open,value,onChange,onClose}){
   const set=(key,next)=>onChange({...value,[key]:next});
   const midColor=`color-mix(in srgb, ${value.colorA}, ${value.colorB})`;
   const stops=`${value.colorA} 0%,${midColor} ${value.midpoint}%,${value.colorB} 100%`;
-  const swatch=value.gradientStyle==="linear"
+  const swatch=colorPatternPreview(value)??(value.gradientStyle==="linear"
     ? `linear-gradient(${value.angle}deg,${stops})`
-    : `radial-gradient(circle,${stops})`;
+    : `radial-gradient(circle,${stops})`);
   const reset=()=>onChange({...value,colorA:DEFAULT_APPEARANCE.colorA,colorB:DEFAULT_APPEARANCE.colorB,gradientStyle:DEFAULT_APPEARANCE.gradientStyle,angle:DEFAULT_APPEARANCE.angle,midpoint:DEFAULT_APPEARANCE.midpoint});
   return <section className={styles.panel} role="dialog" aria-label="Robot appearance settings">
     <header className={styles.header}>

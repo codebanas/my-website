@@ -147,3 +147,22 @@
 
 /* Reserve the bottom nav rather than covering it with the picker. */
 .picker { bottom: max(48px, var(--studio-nav-clearance, 48px)); }
+
+/* Style choices appear only in the normal picker. Editing an individual
+   color keeps the original palette, contrast slider and save layout. */
+.styleRow { display:flex; gap:8px; width:100%; max-width:284px; }
+.styleChip {
+  flex:1 1 0; min-width:0; min-height:32px; padding:4px 8px;
+  border:1px solid var(--neutral-border-strong); border-radius:var(--radius-pill,999px);
+  background:var(--theme-background); color:var(--color-text);
+  font:inherit; font-size:12px; line-height:16px; cursor:var(--cursor-clickable);
+  transition:background-color 160ms ease,color 160ms ease,border-color 160ms ease;
+}
+.styleChip:hover { background:var(--highlight-neutral); }
+.styleChip[aria-pressed="true"] {
+  background:var(--brand-blue); border-color:var(--brand-blue); color:var(--color-on-brand);
+}
+@media (max-width:767px), (any-pointer:coarse) {
+  .styleChip { min-height:36px; }
+}
+@media (prefers-reduced-motion:reduce) { .styleChip { transition:none; } }

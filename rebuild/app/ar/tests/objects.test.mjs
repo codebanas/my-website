@@ -81,10 +81,10 @@ const widthWorld=headBox.max.x-headBox.min.x;
 // Full shaggy fur can be about 15% of the un-furred head width; the
 // headset outer surface must clear the fur rather than hide inside it.
 assert.ok(headsetBox.max.x>headBox.max.x+widthWorld*.20);
-assert.ok(headsetBox.max.y>headBox.max.y+widthWorld*.15);
+assert.ok(headsetBox.max.y>headBox.max.y+widthWorld*.12 && headsetBox.max.y<headBox.max.y+widthWorld*.15,"low snug top band");
 const bandBox=new T.Box3().setFromObject(headset.getObjectByName("Headset_Band"),true);
 assert.ok(bandBox.max.x>headBox.max.x+widthWorld*.15);
-assert.ok(bandBox.max.y>headBox.max.y+widthWorld*.15);
+assert.ok(bandBox.max.y>headBox.max.y+widthWorld*.12);
 const cupBox=new T.Box3().setFromObject(headset.getObjectByName("Headset_Cup_R"),true);
 assert.ok(cupBox.min.x>headBox.max.x+widthWorld*.15,"cup shell outside full fur envelope");
 assert.ok(classifyRobotHit({object:headset.children[0]})==="head");

@@ -2,6 +2,7 @@
 // RoomEnvironment, skeleton, animations/morphs, eyes and interaction meshes.
 import * as THREE from "three";
 import {createFurStyleTexture} from "./ar-fur-textures.mjs";
+import {COLOR_STYLE_IDS,COLOR_PATTERN_GLSL} from "./ar-color-patterns.mjs";
 
 const clamp=THREE.MathUtils.clamp;
 export const DEFAULT_APPEARANCE=Object.freeze({
@@ -56,7 +57,7 @@ export const FUR_PRESETS=Object.freeze({
   mohair:{id:6,label:"Brushed Mohair",height:.046,density:93,scale:3.4,cap:8,bump:.0025,shine:70,sway:65},
 });
 export const SURFACE_OPTIONS=[["rubber","Rubber"],["velvet","Velvet"],["fluffy","Fluffy"],...Object.entries(FUR_PRESETS).map(([id,p])=>[id,p.label])];
-const enums={mode:SURFACE_OPTIONS.map(([id])=>id),colorMode:["original","solid","gradient"],gradientStyle:["linear","radial","diamond"],quality:["auto","low","balanced","high"]};
+const enums={mode:SURFACE_OPTIONS.map(([id])=>id),colorMode:["original","solid","gradient"],gradientStyle:Object.keys(COLOR_STYLE_IDS),quality:["auto","low","balanced","high"]};
 const hex=v=>typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v);
 export function normalizeAppearance(value={}){
   const out={...DEFAULT_APPEARANCE};
@@ -126,12 +127,14 @@ float cgSurfaceMask(vec3 p){
 const fragmentDecl=`
 uniform sampler2D cgTuft;
 uniform vec3 cgColorA,cgColorB;
+uniform vec3 cgBoundsSize;
 uniform vec2 cgDirection;
 uniform float cgMidpoint,cgColorMode,cgGradientStyle,cgMode,cgShell,cgDensity;
 uniform float cgStyle,cgPatternScale,cgBlendFur,cgBumpWorld;
 uniform vec2 cgGroom;
 varying vec3 cgRest,cgRestNormal;
 varying float cgFurMask;
+${COLOR_PATTERN_GLSL}
 vec4 cgFurSample(){
   vec3 n=abs(normalize(cgRestNormal));
   vec2 uv=cgRest.xy;
@@ -170,7 +173,10 @@ const fragmentColor=`
   vec3 cgDx=dFdx(-vViewPosition),cgDy=dFdy(-vViewPosition);
   if(cgColorMode>0.5){
     float grad=0.0;
-    if(cgGradientStyle<0.5){
+    if(cgGradientStyle>2.5){
+      vec3 p=(cgRest-vec3(0.5))*cgBoundsSize/max(cgBoundsSize.y,0.0001);
+      grad=cgPatternColor(p,cgRestNormal,cgGradientStyle,cgMidpoint);
+    } else if(cgGradientStyle<0.5){
       grad=dot(cgRest.xy-vec2(0.5),cgDirection)/(abs(cgDirection.x)+abs(cgDirection.y))+0.5;
     } else if(cgGradientStyle<1.5){
       grad=length(cgRest.xy-vec2(0.5))*1.75;
@@ -179,7 +185,7 @@ const fragmentColor=`
       grad=(ad.x+ad.y)*1.55;
     }
     grad=clamp(grad,0.0,1.0);
-    grad=grad<cgMidpoint?0.5*grad/cgMidpoint:0.5+0.5*(grad-cgMidpoint)/(1.0-cgMidpoint);
+    if(cgGradientStyle<2.5) grad=grad<cgMidpoint?0.5*grad/cgMidpoint:0.5+0.5*(grad-cgMidpoint)/(1.0-cgMidpoint);
     diffuseColor.rgb=cgColorMode>1.5?mix(cgColorA,cgColorB,grad):cgColorA;
   }
   if(cgMode>0.5){
@@ -234,7 +240,7 @@ function decorate(material,uniforms){
   };
   // One shader per source material feature set. Values, mode and shell index
   // are uniforms; slider changes do not force shader recompilation.
-  material.customProgramCacheKey=()=>"cg-appearance-v2";
+  material.customProgramCacheKey=()=>"cg-appearance-v3";
   material.needsUpdate=true;
 }
 function localBounds(mesh,modelInverse){
@@ -364,7 +370,7 @@ export function createArAppearance(model,initial=DEFAULT_APPEARANCE,{layerLimit=
     const fur=settings.mode!=="rubber";
     const mode=fur&&!(p&&(settings.density===0||settings.length===0))?(settings.mode==="velvet"?1:2):0;
     common.cgMode.value=mode;common.cgColorMode.value={original:0,solid:1,gradient:2}[settings.colorMode];
-    common.cgGradientStyle.value={linear:0,radial:1,diamond:2}[settings.gradientStyle]??0;
+    common.cgGradientStyle.value=COLOR_STYLE_IDS[settings.gradientStyle]??0;
     colorBlend.set(settings.colorA,settings.colorB,transition);
     const angle=THREE.MathUtils.degToRad(settings.angle);
     common.cgDirection.value.set(Math.sin(angle),Math.cos(angle));common.cgMidpoint.value=settings.midpoint/100;

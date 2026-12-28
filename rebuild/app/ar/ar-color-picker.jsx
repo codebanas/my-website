@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { VAYN_PALETTE, shadeColor, shadeTrack, swapVaynColors, isNeutralColor, neutralSlider, neutralColorAt } from "./ar-color-picker.mjs";
 import styles from "./ar-color-picker.module.css";
+import { STUDIO_COLOR_STYLES } from "./ar-color-patterns.mjs";
 
 const assets="/ar/color-picker";
 const icon=(name)=><img src={`${assets}/${name}.svg`} alt="" width="20" height="20" draggable={false}/>;
@@ -55,6 +56,11 @@ export function ArColorPicker({value,onChange,onPreview,onClose}){
     }
   }
   return <section className={styles.picker} role="dialog" aria-label="Change Vayn colors" data-node-id="6292:117">
+    {!editing&&<div className={styles.styleRow} role="group" aria-label="Color style">
+      {STUDIO_COLOR_STYLES.map(([id,label])=><button key={id} type="button" className={styles.styleChip}
+        aria-pressed={id==="linear"?!["stripes","plaid"].includes(value.gradientStyle):value.gradientStyle===id}
+        onClick={()=>onChange({...value,gradientStyle:id})}>{label}</button>)}
+    </div>}
     <div className={styles.row} data-editing={!!editing}>
       <button type="button" className={`${styles.iconButton} ${styles.swap}`} onClick={swap} aria-label="Swap colors" title="Swap colors">{icon("swap")}</button>
       <div className={styles.colors}>

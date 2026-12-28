@@ -102,8 +102,9 @@ function makeHeadset(head,bounds) {
   const w=size.x,h=size.y,d=size.z;
   const mount=new Group();mount.name="VaynObject_Headset";mount.position.copy(center);
   // Full shaggy fur extends ~0.15 head widths beyond the base mesh.
-  // Keep the outer face beyond that envelope, not merely beyond rubber.
-  const outerX=w*.678, outerY=h*.677, corner=w*.224;
+  // Keep the ear cups and side faces beyond that envelope; nest the top
+  // slightly into the tips of the fur for a low, snug silhouette.
+  const outerX=w*.678, outerY=h*.634, corner=w*.224;
   const thickness=w*.044, endY=h*.005;
   const innerX=outerX-thickness,innerY=outerY-thickness,innerCorner=corner-thickness;
   const shape=new Shape();
@@ -135,7 +136,7 @@ function makeHeadset(head,bounds) {
     cup.position.set(side*w*.716,-h*.007,0);cup.name="Headset_Cup_"+name;mount.add(cup);
   }
   head.add(mount);
-  return {mount,crownLift:h*.21};
+  return {mount,crownLift:h*.135};
 }
 export function createVaynObjects(head,headMesh,chest=null) {
   const objects=new Map();
