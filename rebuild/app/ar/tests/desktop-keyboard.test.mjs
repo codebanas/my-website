@@ -26,7 +26,25 @@ const f=await fixture(),ctl=createPersonalityController({...f,desktopOrbitRecove
 ctl.keyboardTurn('front');step(120);const head=f.model.getObjectByName('Head');ctl.setPointerAim(null);step(30);const neutral=head.quaternion.clone();ctl.setPointerAim({x:1,y:0});step(45);assert.ok(head.quaternion.angleTo(neutral)>.15);ctl.setPointerAim(null);step(45);assert.ok(head.quaternion.angleTo(neutral)<.1);ctl.keyboardTurn('back');step(240);ctl.setPointerAim(null);step(60);const back=head.quaternion.clone();ctl.setPointerAim({x:1,y:0});step(60);assert.ok(head.quaternion.angleTo(back)<.1);ctl.keyboardTurn('front');step(240);key.down(evt('KeyC'));key.up(evt('KeyC'));step(10);assert.equal(ctl.activeName,'Sit');
 key.down(evt('KeyC'));key.up(evt('KeyC'));step(180);assert.equal(ctl.state,'seated');
 key.down(evt('KeyC'));step(60);key.up(evt('KeyC'));assert.equal(ctl.state,'seated');
+// The same normalized aim is supplied by mouse, touch hold-drag and device tilt.
+ctl.setPointerAim(null);step(60);const seatedNeutral=head.quaternion.clone();
+const seatedAnchor=f.anchor.position.clone(),seatedHeading=f.heading.quaternion.clone(),body=f.model.getObjectByName('Chest').quaternion.clone();
+ctl.setPointerAim({x:1,y:0});step(45);const seatedRight=head.quaternion.clone();assert.ok(seatedRight.angleTo(seatedNeutral)>.15,'seated Vayn must follow horizontal pointer');
+ctl.setPointerAim({x:-1,y:0});step(45);assert.ok(head.quaternion.angleTo(seatedRight)>.3,'seated head follows opposite direction');
+ctl.setPointerAim({x:0,y:1});step(45);assert.ok(head.quaternion.angleTo(seatedNeutral)>.12,'seated Vayn must follow vertical pointer');
+ctl.setPointerAim(null);step(45);assert.ok(head.quaternion.angleTo(seatedNeutral)<.02,'seated head smoothly settles');
+assert.equal(ctl.state,'seated');assert.ok(f.anchor.position.distanceTo(seatedAnchor)<1e-7);assert.ok(f.heading.quaternion.angleTo(seatedHeading)<1e-7);assert.ok(f.model.getObjectByName('Chest').quaternion.angleTo(body)<1e-6);
+console.log('PASS seated pointer/touch/tilt follows both axes, settles, and keeps body stationary');
 key.down(evt('Space'));assert.equal(ctl.state,'standingUp');step(1);key.up(evt('Space'));
 key.down(evt('Space'));key.up(evt('Space'));step(180);assert.equal(ctl.state,'idle');assert.notEqual(ctl.activeName,'Jump_360');
 key.down(evt('KeyC'));key.up(evt('KeyC'));step(5);key.down(evt('Space'));key.up(evt('Space'));step(360);assert.equal(ctl.state,'idle');assert.notEqual(ctl.activeName,'Jump_360');
 key.down(evt('Space'));key.up(evt('Space'));assert.equal(ctl.activeName,'Jump_360');step(240);ctl.keyboardFall(true);step(240);assert.equal(ctl.state,'lying');ctl.keyboardFall(false);step(300);assert.equal(ctl.state,'idle');ctl.dispose();console.log('PASS front-only pointer, sit-only C, stand-only first Space, jump on a new press, held fall and recovery');
+// Seated tracking must retain the same facing and manual-head restrictions.
+const seated=await fixture();let manualSelected=false;
+const seatedCtl=createPersonalityController({...seated,desktopOrbitRecovery:true,manualHead:{isSelected:()=>manualSelected,beforeMixer(){},afterMixer(){}},random:()=>.3});
+const tick=n=>{for(let i=0;i<n;i++)seatedCtl.update(1/60,camera);};
+seatedCtl.placedAt(camera);seatedCtl.keyboardTurn('right');tick(240);seatedCtl.keyboardSit();tick(240);assert.equal(seatedCtl.state,'seated');
+const seatedHead=seated.model.getObjectByName('Head'),side=seatedHead.quaternion.clone();seatedCtl.setPointerAim({x:1,y:1});tick(60);assert.ok(seatedHead.quaternion.angleTo(side)<.04,'side-facing seated head ignores aim');
+seatedCtl.keyboardSpace();tick(240);seatedCtl.keyboardTurn('front');tick(240);seatedCtl.setPointerAim(null);seatedCtl.keyboardSit();tick(240);assert.equal(seatedCtl.state,'seated');
+manualSelected=true;tick(60);const selectedHead=seatedHead.quaternion.clone();seatedCtl.setPointerAim({x:1,y:1});tick(60);assert.ok(seatedHead.quaternion.angleTo(selectedHead)<.04,'manual head controls win when seated');seatedCtl.dispose();
+console.log('PASS seated facing and manual-head restrictions');

@@ -462,3 +462,9 @@ Each entry records:
 - **Affected Files:** `ar-stage-boundary.mjs`, `ar-harness.js`, `ar-desktop-preview.mjs`, `ar-walk-controller.mjs`, `ar-personality-controller.mjs`, `tests/stage-boundary.test.mjs`, collaboration docs.
 - **Commit Reference:** Base 6a6d443.
 - **Summary:** Keep the complete posed Vayn silhouette at least 24 CSS pixels from the left/right edges on compact screens. Limit outward stride with a closing footfall, preserve reverse movement, and keep all action/animation poses inside the rails using prepacked skin/morph support plus a full fur displacement allowance. Retain fixed full-screen environment, physical camera mode, desktop framing, and idle home; compact zoom is capped only to fit the maximum tested pose envelope. Automated decoded rig tests passed; physical-device verification pending.
+
+## 2026-12-27 — Seated Vayn gaze
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-personality-controller.mjs`, `rebuild/app/ar/tests/desktop-keyboard.test.mjs`, collaboration docs.
+- **Commit Reference:** Base 3669355.
+- **Summary:** Extend the shared 20° front-only studio head aim to a settled manual seat for desktop mouse and mobile hold-drag/tilt. Preserve baked sitting/standing, manual head controls, automatic idle routines, body position, camera mode and side-boundary protection. Actual rig regression passed; device visual testing pending.

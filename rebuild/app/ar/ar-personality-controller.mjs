@@ -307,7 +307,9 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     // lying use CAMERA head motion only if manual head control isn't selected.
     const limbLook=poke.look;
     const manual=!!manualHead?.isSelected?.()&&!limbLook&&state!=="walking";
-    const desktopQuietHead=desktopOrbitRecovery&&state==="idle"&&!idleRoutine&&!idleCycle&&!poke.active&&!manual;
+    // A settled manual seat uses the same responsive head-only aim as a
+    // standing rest. Baked sit/stand transitions and automatic idles still win.
+    const desktopQuietHead=desktopOrbitRecovery&&(state==="idle"||state==="seated")&&!idleRoutine&&!idleCycle&&!poke.active&&!manual;
     const aimMouse=desktopQuietHead&&!pointerSuspended&&pointerAim&&Math.abs(wrap(heading.rotation.y-initialHeading))<rad(6);
     const trackHead=(state==="idle"||state==="lying"||state==="seated"||state==="walking")&&!manual&&(!desktopOrbitRecovery||state!=="idle"||limbLook)&&!scrollWalking;
     const allowManual=manual&&(state==="idle"||state==="seated");

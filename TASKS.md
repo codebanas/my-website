@@ -285,3 +285,8 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] ChatGPT — main (base 6a6d443): constrain outward walking and all final rendered poses including skin/morph/limb and fur extent, without body/canvas padding or cropping. Preserve inward walking, idle home, dance anchor lock and desktop behavior.
 - [x] Decoded-rig tests: both held walk directions settle/reverse at rails, all actions/dances at four facings and boundary positions; compact portrait/landscape zoom fit and actual vertex containment.
 - [ ] Physical-device visual and performance acceptance.
+
+### Seated studio head tracking (2026-12-27)
+- [x] ChatGPT — main (base 3669355): enable the same front-facing head-only aim while settled in a manual seated pose on all screen sizes. Existing mouse, hold-drag and tilt input paths are retained.
+- [x] Actual rig regression: seated horizontal/vertical gaze, smooth neutral return, unchanged torso/anchor, side-facing and manual head restrictions; existing keyboard action and idle tests.
+- [ ] Physical-device visual review.
