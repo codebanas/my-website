@@ -1,7 +1,14 @@
 // Keep the visual pointer independent of the character render loop.
 const SOLID_TARGETS = '[data-vayn-cursor-solid], [data-typebox], [data-type-box], [data-cta], button, a[href], input, textarea, select, [role="button"], [role="dialog"], [contenteditable]';
 
+// Navigation is the exception to the solid UI mode. Resolve nested SVG/text
+// hits to their interactive ancestor, not the navbar wrapper or blank space.
+const NAV_CLICKABLE = 'a[href], button, [role="button"], [role="link"]';
+const MAIN_NAV = 'nav[aria-label="Main navigation"]';
+
 export function cursorMode(target, canvas, hot) {
+  const control = target?.closest?.(NAV_CLICKABLE);
+  if (control?.closest?.(MAIN_NAV) && !control.matches?.(':disabled, [aria-disabled="true"]')) return "nav";
   if (target?.closest?.(SOLID_TARGETS)) return "ui";
   return target === canvas && hot ? "vayn" : "environment";
 }

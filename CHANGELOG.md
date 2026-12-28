@@ -593,3 +593,9 @@ Each entry records:
 - **Affected Files:** `rebuild/app/ar/ar-studio-hero.mjs`, `ar.module.css`, `tests/studio-hero.test.mjs`, collaboration docs.
 - **Commit Reference:** Base 1c9e018.
 - **Summary:** Keep the measured HELL*, I'M line at least 25% larger than the lower text within the same width and height budgets. Constrain the lower type before the top to retain the hierarchy even on narrow and short screens, including the initial CSS fallback. Preserve minimum 16px row gaps, the 24px independent insets, responsive lower rows, signature and all character and cursor behavior. Physical-device review pending.
+
+## 2026-12-28 — Navigation cursor Difference
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-studio-cursor.mjs`, `ar.module.css`, `tests/desktop-pointer-target.test.mjs`, collaboration docs.
+- **Commit Reference:** Base 4d3c99f (rebased from be4cf79).
+- **Summary:** Classify enabled clickable descendants of the shared main navigation on /ar before the solid UI exception. Use the neutral-white Difference-blended 16px circular cursor on logo, account, inventory and future navigation links/buttons, including nested icons and text; empty navigation space, outside CTA/settings, avatar, environment, keyboard/touch and pointer tracking remain unchanged.
