@@ -62,11 +62,12 @@ for(const [w,h] of [[1920,910],[1440,900],[1024,768],[768,1024],[390,844],[320,5
   const shadow=studioLaunchShadowY(camera,h);
   const gutter=w<=640?16:w<=1024?24:32;
   const previousFont=Math.min((w-2*gutter)*.115,(h-64)/3);
-  const top=h/2-1.5*previousFont-16;
+  const shift=w<=767?96:0;
+  const top=h/2-1.5*previousFont-16-shift;
   const bottom=shadow-24;
   const blockHeight=bottom-top;
   assert.ok(blockHeight>36, `positive hero block at ${w}x${h}`);
-  assert.ok(shadow<h&&shadow>h/2);
+  assert.ok(shadow<h&&shadow>(w<=767?0:h/2));
   assert.ok(Math.abs(bottom+24-shadow)<1e-9);
   const width=w-48, rows=w<=767?2:1, bottomAt100=rows===2?590:1120;
   const sizes=fitStudioHeroTypography(width,blockHeight,475,bottomAt100,rows);

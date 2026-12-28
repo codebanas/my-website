@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Shift Vayn, hero typography, and studio CTA up 96px on smaller screens
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-desktop-preview.mjs`, `rebuild/app/ar/ar.module.css`, `rebuild/app/ar/tests/studio-hero.test.mjs`, `rebuild/app/ar/tests/touch-studio.test.mjs`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `64e6e19` on `main` (auto-deploy via Vercel)
+- **Summary:** Added `SMALL_SCREEN_SHIFT_PX = 96` (4px grid) for viewports `<= 767px`: shifted the orthographic camera frustum downward in world space so Vayn (and his projected launch shadow reference) renders 96px higher, subtracted `96px` from `--studio-hero-top`, and added `96px` to `.studioCta` `bottom` inside `@media (max-width: 767px)`. Preserved hero proportions, 25% hierarchy, desktop framing, and all animations/interactions.
+
 ## 2026-12-28 — Lay out studio CTA horizontally with 16px gap
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar.module.css`, `CHANGELOG.md`

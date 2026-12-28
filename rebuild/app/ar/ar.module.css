@@ -55,6 +55,10 @@
 }
 
 @media (max-width: 767px) {
+  .studioHero {
+    --studio-hero-top: calc(50dvh - var(--studio-original-font) * 1.5 - 16px - 96px);
+  }
+
   .studioHeroTitle {
     --studio-hero-bottom-font: min(14.4cqw, calc((var(--studio-hero-height) - 32px) / 3.25));
     --studio-hero-top-font: min(18cqw, calc(var(--studio-hero-height) - 32px - 2 * var(--studio-hero-bottom-font)));
@@ -69,6 +73,10 @@
     display: flex;
     justify-content: space-between;
     width: 100%;
+  }
+
+  .studioCta {
+    bottom: calc(max(24px, env(safe-area-inset-bottom, 24px)) + 96px);
   }
 }
 

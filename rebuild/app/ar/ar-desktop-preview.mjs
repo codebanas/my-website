@@ -5,6 +5,8 @@ export const DESKTOP_PREVIEW_QUERY="(min-width: 1024px) and (hover: hover) and (
 export const DEFAULT_PREVIEW_ZOOM=100;
 // The previous aerial camera settled at 68% of the original framing.
 export const FIXED_PREVIEW_SCALE=.68;
+// On smaller screens (<=767px), shift Vayn, hero typography, and CTA up by 96px.
+export const SMALL_SCREEN_SHIFT_PX=96;
 export const DEFAULT_ORBIT_ELEVATION=Math.atan2(.08,.82);
 // Just above the controller's 65° head-relative overhead reaction threshold.
 export const MAX_ORBIT_ELEVATION=THREE.MathUtils.degToRad(70);
@@ -27,7 +29,8 @@ export function desktopPreviewFrame(width,height,zoom=DEFAULT_PREVIEW_ZOOM,compa
   const requested=base*THREE.MathUtils.clamp(zoom,75,120)/100;
   const target=compact?Math.min(requested,.25*Math.max(1,w-2*(VAYN_SIDE_PADDING+1))/COMPACT_POSE_WIDTH):requested;
   const viewHeight=.25*h/Math.max(1,target),viewWidth=viewHeight*w/h;
-  return {left:-viewWidth/2,right:viewWidth/2,top:viewHeight/2,bottom:-viewHeight/2,targetPixels:target};
+  const shiftWorld=w<=767?(SMALL_SCREEN_SHIFT_PX/h)*viewHeight:0;
+  return {left:-viewWidth/2,right:viewWidth/2,top:viewHeight/2-shiftWorld,bottom:-viewHeight/2-shiftWorld,targetPixels:target};
 }
 export function createDesktopInteractionCamera(){
   const camera=new THREE.OrthographicCamera(-.5,.5,.5,-.5,.01,30);
@@ -43,10 +46,11 @@ export function fitDesktopPreviewCamera(camera,width,height,zoom,compact=isCompa
   // A separate interaction camera retains the old virtual viewing distance.
   positionDesktopInteractionCamera(camera);
   const direction=camera.getWorldDirection(new THREE.Vector3());
-  const retreat=Math.max(2.5,(top+.08-camera.position.y)/Math.abs(direction.y));
+  const halfSpan=Math.max(Math.abs(top),Math.abs(bottom));
+  const retreat=Math.max(2.5,(halfSpan+.08-camera.position.y)/Math.abs(direction.y));
   camera.position.addScaledVector(direction,-retreat);
   camera.lookAt(0,.125,0);
-  camera.far=Math.max(30,retreat+top/Math.abs(direction.y)+10);
+  camera.far=Math.max(30,retreat+halfSpan/Math.abs(direction.y)+10);
   camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
 }
 // Resolve the same inherited token that paints the site's body. The floor is
