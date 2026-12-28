@@ -73,7 +73,7 @@ function waitForXr8(timeoutMs = 20000) {
 }
 
 function StudioHello(){
-  return <span className={styles.studioHello}>HELL<span className={styles.studioSignature} aria-hidden="true" />,</span>;
+  return <span className={styles.studioHello}>HELL<img className={styles.studioSignature} src="/vayn/signature-asterisk.svg" alt="" width={64} height={64} />,</span>;
 }
 
 function StudioHero(){

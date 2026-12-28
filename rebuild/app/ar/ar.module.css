@@ -93,9 +93,14 @@
   width: 1cap;
   height: 1cap;
   vertical-align: baseline;
-  background-color: currentColor;
-  -webkit-mask: url("/vayn/signature-asterisk.svg") center / contain no-repeat;
-  mask: url("/vayn/signature-asterisk.svg") center / contain no-repeat;
+  object-fit: contain;
+  filter: brightness(0) invert(.980392);
+}
+
+@media (prefers-color-scheme: light) {
+  .studioSignature {
+    filter: brightness(0);
+  }
 }
 
 .studioHeroBottom {

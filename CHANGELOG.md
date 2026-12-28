@@ -510,3 +510,8 @@ Each entry records:
 - **Affected Files:** `rebuild/app/ar/ar-harness.js`, `ar.module.css`, `ar-studio-hero.mjs`, `tests/studio-hero.test.mjs`, `rebuild/public/vayn/signature-asterisk.svg`, collaboration docs.
 - **Commit Reference:** Base 8dcf5c5.
 - **Summary:** Download the original Figma 64×64 signature (6302:202), using it unmodified as a cap-height mask tinted by the theme foreground in HELLO. Justify the top row's HELL-symbol-comma and I'M to opposite edges; keep the top unwrapped and switch the bottom from a single justified row to two rows on viewports ≤767px. Fit sizes using actual font widths, maintaining 16px minimum gaps, the independent 24px gutters and launch-shadow clearance. Camera, character and input code unchanged. Physical-device visual review pending.
+
+## 2026-12-27 — Signature rendering follow-up
+- **Responsible AI:** ChatGPT
+- **Commit Reference:** Base 4a2dedd.
+- **Summary:** Live desktop review found the signature mask blank while the original SVG was served correctly (HTTP 200, byte-for-byte match). Use that exact unmodified SVG as a cap-height image with theme-specific filter matching the #000000/#FAFAFA text tokens; retain layout and sizing.

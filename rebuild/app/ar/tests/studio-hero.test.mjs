@@ -9,7 +9,7 @@ const jsx = source("ar-harness.js"), css = source("ar.module.css"), preview = so
 const hero = jsx.match(/function StudioHero\(\)\{[\s\S]*?export default function ArHarness/)?.[0];
 assert.ok(hero);
 assert.match(jsx,/\{desktopPreview && <StudioHero \/>\}/);
-assert.match(jsx,/<span className=\{styles.studioHello\}>HELL<span className=\{styles.studioSignature\} aria-hidden="true" \/>,<\/span>/);
+assert.match(jsx,/<span className=\{styles.studioHello\}>HELL<img className=\{styles.studioSignature\} src="\/vayn\/signature-asterisk.svg" alt="" width=\{64\} height=\{64\} \/>,<\/span>/);
 assert.match(hero,/<span className=\{styles.studioHeroTop\}><StudioHello \/><span>I&apos;M<\/span><\/span>/);
 const bottomGroups=[...hero.matchAll(/<span className=\{styles.studioHeroBottomLine\}>(.*?)<\/span><\/span>/g)];
 assert.deepEqual(bottomGroups.map(group=>[...(group[1]+"</span>").matchAll(/<span>(.*?)<\/span>/g)].map(m=>m[1])),[["VAYN","NICE"],["TO","MEET","YOU"]]);
@@ -27,7 +27,8 @@ assert.match(heroStyle,/--studio-hero-shadow-y, 76dvh\) - 24px - var\(--studio-h
 assert.match(titleStyle,/flex-direction: column;/);
 assert.match(titleStyle,/justify-content: space-between;/);
 assert.match(css,/\.studioHeroTop\s*\{[^}]*width: 100%;[^}]*justify-content: space-between;/);
-assert.match(css,/\.studioSignature\s*\{[^}]*width: 1cap;[^}]*height: 1cap;[^}]*background-color: currentColor;[^}]*mask: url\("\/vayn\/signature-asterisk.svg"\)/);
+assert.match(css,/\.studioSignature\s*\{[^}]*width: 1cap;[^}]*height: 1cap;[^}]*object-fit: contain;[^}]*filter: brightness\(0\) invert\(.980392\)/);
+assert.match(css,/@media \(prefers-color-scheme: light\)\s*\{\s*\.studioSignature\s*\{\s*filter: brightness\(0\);/);
 const signature=readFileSync(new URL("../../../public/vayn/signature-asterisk.svg",import.meta.url),"utf8");
 assert.match(signature,/<svg[^>]*width="64"[^>]*height="64"/);
 assert.match(signature,/<path /);
