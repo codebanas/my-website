@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Add 2-minute directional fart cloud behind Vayn
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-fart-effect.mjs`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/tests/fart-effect.test.mjs`, `rebuild/public/vayn/fart.png`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `ee7a879` on `main` (auto-deploy via Vercel)
+- **Summary:** Added a lightweight 3D billboard fart cloud (`ar-fart-effect.mjs`) using the supplied asset (`public/vayn/fart.png`, animated with pop-in/drift/fade since the upload arrived as a static PNG). Triggers every 2 minutes only when Vayn is standing (`idle`) or walking—blocked during sitting, standing up, jumping, flips, dancing/music, turning, falling, limb/body pokes, and idle motions. Uses `depthTest: true` for natural rear occlusion when facing front, flips horizontally to blow away from his butt when viewed from the side, and cleans up on reset/dispose.
+
 ## 2026-12-28 — Add theme-independent dark shadow to hero asterisk and play button
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar.module.css`, `CHANGELOG.md`

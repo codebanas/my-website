@@ -27,6 +27,7 @@ import { createDesktopPreview, isDesktopPreviewViewport, DEFAULT_PREVIEW_ZOOM } 
 import { fitStudioHeroTypography } from "./ar-studio-hero.mjs";
 import { createStudioMusicPlayer } from "./ar-music-player.mjs";
 import { MUSIC_TRACKS } from "./ar-music-tracks.mjs";
+import { createFartEffect } from "./ar-fart-effect.mjs";
 
 // Camera placement remains implemented, but is not a launch mode until explicitly enabled.
 const CAMERA_AR_ENABLED = false;
@@ -188,6 +189,7 @@ export default function ArHarness() {
   musicActiveRef.current=musicActive;
   useEffect(()=>()=>{musicPlayerRef.current?.dispose();musicPlayerRef.current=null;},[]);
   const mobileLookRef = useRef(null);
+  const fartEffectRef = useRef(null);
   useEffect(() => watchSystemAppearance(appearance => {
     desktopSessionRef.current?.setTheme(appearance);
     mobileLookRef.current?.setTheme(appearance);
@@ -524,6 +526,8 @@ export default function ArHarness() {
       appearanceRef.current = null;
       mobileLookRef.current?.dispose?.();
       mobileLookRef.current = null;
+      fartEffectRef.current?.dispose?.();
+      fartEffectRef.current = null;
       personalityRef.current?.dispose?.();
       personalityRef.current = null;
       headControls.detach();
@@ -570,6 +574,7 @@ export default function ArHarness() {
     tapBurstRef.current?.cancel();tapBurstRef.current=null;pinchRef.current.cancel();
     appearanceRef.current?.dispose();appearanceRef.current=null;
     mobileLookRef.current?.dispose?.();mobileLookRef.current=null;
+    fartEffectRef.current?.dispose?.();fartEffectRef.current=null;
     personalityRef.current?.dispose?.();personalityRef.current=null;
     headControls.detach();
     desktopSessionRef.current?.dispose();desktopSessionRef.current=null;
@@ -648,6 +653,8 @@ export default function ArHarness() {
           mobileLookRef.current?.dispose?.();
           mobileLookRef.current = createMobileRobotLook({ scene, renderer, reflection: false, contactShadows: !desktop });
           mobileLookRef.current.setTheme(readSystemAppearance());
+          fartEffectRef.current?.dispose?.();
+          fartEffectRef.current = createFartEffect({ scene });
 
           const reticleGeo = new THREE.RingGeometry(0.055, 0.072, 40);
           reticleGeo.rotateX(-Math.PI / 2);
@@ -988,6 +995,15 @@ export default function ArHarness() {
             }
           }else stageBounds=null;
           mobileLookRef.current?.update(dt, { placed: placedRef.current });
+          fartEffectRef.current?.update(dt, {
+            controller: personalityRef.current,
+            headingObject: robotModelRef.current?.parent,
+            camera: studio?.camera ?? camera,
+            placed: placedRef.current,
+            settingsOpen: settingsOpenRef.current,
+            musicActive: musicActiveRef.current,
+            knockedOut: !!knockedOutRef.current,
+          });
 
           // Lightweight 1 Hz low-light check on the camera <video> (does not alter RoomEnvironment/lighting)
           lightClockRef.current += dt;
@@ -1346,6 +1362,7 @@ export default function ArHarness() {
     if (eR) eR.rotation.z = 0;
     personalityRef.current?.reset?.();
     mobileLookRef.current?.update(0, { placed: false });
+    fartEffectRef.current?.reset?.();
     headControls.reset();
     placedRef.current = false;
     setPlaced(false);
