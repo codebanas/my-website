@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Vayn Objects: golden crown
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-objects.mjs`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/tests/objects.test.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `543d8dd` on `main` (auto-deploy via Vercel)
+- **Summary:** Added reusable 3D accessory registry and a low-poly, rounded metallic gold crown, fitted once to the neutral head and attached to its existing bone. Objects > Off/Crown uses existing drawer chips and remembers selection locally; Crown is the initial default. Smooth visibility transitions, stage bounds, existing head hit routing, and disposal integrated without changing the robot GLB, animation rig, fur, colors, or navbar. All AR suites and JSX checks passed; physical browser visual acceptance pending.
+
 ## 2026-12-28 — Align rotated Shake icon top/bottom with Scan
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-navbar.jsx`, `rebuild/public/nav/shake-4910-25.svg`, `CHANGELOG.md`

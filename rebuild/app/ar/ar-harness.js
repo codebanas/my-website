@@ -28,6 +28,7 @@ import { fitStudioHeroTypography } from "./ar-studio-hero.mjs";
 import { createStudioMusicPlayer } from "./ar-music-player.mjs";
 import { MUSIC_TRACKS } from "./ar-music-tracks.mjs";
 import { createFartEffect } from "./ar-fart-effect.mjs";
+import { createVaynObjects, OBJECT_OPTIONS, DEFAULT_OBJECT, OBJECT_STORAGE_KEY, normalizeObject } from "./ar-objects.mjs";
 
 // Camera placement remains implemented, but is not a launch mode until explicitly enabled.
 const CAMERA_AR_ENABLED = false;
@@ -192,6 +193,24 @@ export default function ArHarness() {
     mobileLookRef.current?.setTheme(appearance);
   }), []);
   const appearanceRef = useRef(null);
+  const objectsRef = useRef(null);
+  const objectSelectionRef = useRef(DEFAULT_OBJECT);
+  const [objectSelection,setObjectSelection] = useState(DEFAULT_OBJECT);
+  const [objectsReady,setObjectsReady] = useState(false);
+  useEffect(()=>{
+    try {
+      const saved=normalizeObject(localStorage.getItem(OBJECT_STORAGE_KEY));
+      objectSelectionRef.current=saved;
+      setObjectSelection(saved);
+      objectsRef.current?.select(saved,{immediate:true});
+    } catch { /* Storage may be unavailable; keep the default. */ }
+  },[]);
+  function selectObject(id) {
+    objectSelectionRef.current=id;
+    setObjectSelection(id);
+    objectsRef.current?.select(id);
+    try { localStorage.setItem(OBJECT_STORAGE_KEY,id); } catch { /* Session selection still works. */ }
+  }
   const appearanceSettingsRef = useRef({...DEFAULT_APPEARANCE});
   const appearanceButtonRef = useRef(null);
   const headSelectedRef = useRef("neutral");
@@ -521,6 +540,8 @@ export default function ArHarness() {
       pinchRef.current.cancel();
       appearanceRef.current?.dispose();
       appearanceRef.current = null;
+      objectsRef.current?.dispose();
+      objectsRef.current = null;
       mobileLookRef.current?.dispose?.();
       mobileLookRef.current = null;
       fartEffectRef.current?.dispose?.();
@@ -570,6 +591,7 @@ export default function ArHarness() {
     desktopSessionIdRef.current++;
     tapBurstRef.current?.cancel();tapBurstRef.current=null;pinchRef.current.cancel();
     appearanceRef.current?.dispose();appearanceRef.current=null;
+    objectsRef.current?.dispose();objectsRef.current=null;setObjectsReady(false);
     mobileLookRef.current?.dispose?.();mobileLookRef.current=null;
     fartEffectRef.current?.dispose?.();fartEffectRef.current=null;
     personalityRef.current?.dispose?.();personalityRef.current=null;
@@ -646,6 +668,7 @@ export default function ArHarness() {
           appearanceRef.current?.dispose();
           appearanceRef.current = null;
           setAppearanceReady(false);
+          objectsRef.current?.dispose();objectsRef.current=null;setObjectsReady(false);
           // CG mobile-realism 3 soft contact blobs & material bindings
           mobileLookRef.current?.dispose?.();
           mobileLookRef.current = createMobileRobotLook({ scene, renderer, reflection: false, contactShadows: !desktop });
@@ -795,6 +818,11 @@ export default function ArHarness() {
                 appearanceRef.current = null;
                 setAppearanceReady(false);
               }
+              // Add after appearance binding so accessories never receive fur or gradients.
+              objectsRef.current?.dispose();
+              objectsRef.current = createVaynObjects(hBone,hMesh);
+              objectsRef.current.select(objectSelectionRef.current,{immediate:true});
+              setObjectsReady(objectsRef.current.ready);
               setLoadMs(Math.round(performance.now() - t0));
               if (desktop) {
                 botAnchor.position.set(0, 0, 0);
@@ -975,6 +1003,7 @@ export default function ArHarness() {
               }
             }
           }
+          objectsRef.current?.update(dt);
           // Constrain the complete, final posed robot after all animation layers,
           // before the contact shadows and actual WebGL render. This is not a
           // CSS crop: the model/foot targets move together inside the screen.
@@ -1591,6 +1620,16 @@ export default function ArHarness() {
                 </div>
               </div>
             )}
+            <div className={styles.danceRow} role="group" aria-label="Objects">
+              <span className={styles.sliderLabel}>Objects</span>
+              <div className={styles.animRow}>
+                {OBJECT_OPTIONS.map(({id,label})=>(
+                  <button key={id} type="button" className={styles.animChip} data-active={objectSelection===id}
+                    aria-pressed={objectSelection===id} disabled={!placed||!modelReady||!objectsReady}
+                    onClick={()=>selectObject(id)}>{label}</button>
+                ))}
+              </div>
+            </div>
             <div className={styles.controlRow} role="group" aria-label="Turn body">
               {["left", "right", "back", "front"].map(dir => (
                 <button
