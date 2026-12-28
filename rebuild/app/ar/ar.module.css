@@ -153,7 +153,7 @@
   text-align: left;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 160ms ease;
+  transition: background-color 160ms ease, padding-inline 160ms ease;
 }
 
 .studioCtaText {
@@ -173,6 +173,7 @@
 
 .studioCta:hover {
   background: var(--command-blue-hover);
+  padding-inline: calc(max(24px, env(safe-area-inset-left, 0px)) + 16px) calc(max(24px, env(safe-area-inset-right, 0px)) + 16px);
 }
 
 .studioCta:focus-visible {

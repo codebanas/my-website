@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Shrink studio CTA content inward on hover
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar.module.css`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `11c7422` on `main` (auto-deploy via Vercel)
+- **Summary:** Added `16px` (4px grid) to both horizontal sides of `.studioCta` padding on `:hover` (`24px` → `40px`, safe-area-aware) with a `160ms ease` transition (respecting `prefers-reduced-motion`), smoothly bringing the copy and arrow inward together.
+
 ## 2026-12-28 — Set studio CTA text font weight to regular
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar.module.css`, `CHANGELOG.md`
