@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-export const FART_INTERVAL_SECONDS = 120;
+export const FART_INTERVAL_SECONDS = 30;
 export const FART_DURATION_SECONDS = 1.4;
 export const FART_ASSET_SRC = "/vayn/fart.png";
 

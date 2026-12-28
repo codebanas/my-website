@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Change fart interval from 2 minutes to 30 seconds
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-fart-effect.mjs`, `rebuild/app/ar/tests/fart-effect.test.mjs`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `786cba8` on `main` (auto-deploy via Vercel)
+- **Summary:** Updated `FART_INTERVAL_SECONDS` from `120` to `30` and updated its unit test.
+
 ## 2026-12-28 — Fade asterisk and play button shadows based on Vayn overlap
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar.module.css`, `CHANGELOG.md`

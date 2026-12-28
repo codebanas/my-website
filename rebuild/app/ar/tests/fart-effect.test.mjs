@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { canTriggerFart, computeFartOrientation, FART_INTERVAL_SECONDS } from "../ar-fart-effect.mjs";
 
-test("fart interval is 2 minutes (120s)", () => {
-  assert.equal(FART_INTERVAL_SECONDS, 120);
+test("fart interval is 30 seconds", () => {
+  assert.equal(FART_INTERVAL_SECONDS, 30);
 });
 
 test("canTriggerFart allows only standing (idle) and walking", () => {
