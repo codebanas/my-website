@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Add theme-independent dark shadow to hero asterisk and play button
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar.module.css`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `06c2309` on `main` (auto-deploy via Vercel)
+- **Summary:** Added `drop-shadow(8px 12px 16px color-mix(in srgb, var(--neutral-black) 45%, transparent))` to both `.studioSignatureOverlay` (after the color filters so it is never inverted) and `.studioMusicButton svg`. Because `--neutral-black` never flips between modes, both shadows stay dark in light and dark mode and cast onto Vayn as he walks behind them.
+
 ## 2026-12-28 — Layer asterisk over Vayn and lock non-color controls during music dance
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar.module.css`, `rebuild/app/ar/ar-desktop-input.mjs`, `rebuild/app/ar/tests/studio-hero.test.mjs`, `CHANGELOG.md`

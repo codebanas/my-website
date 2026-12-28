@@ -104,11 +104,15 @@
   transform: translate(-50%, -50%);
   pointer-events: none;
   user-select: none;
+  filter: brightness(0) invert(.980392) drop-shadow(8px 12px 16px color-mix(in srgb, var(--neutral-black) 45%, transparent));
 }
 
 @media (prefers-color-scheme: light) {
   .studioSignature {
     filter: brightness(0);
+  }
+  .studioSignatureOverlay {
+    filter: brightness(0) drop-shadow(8px 12px 16px color-mix(in srgb, var(--neutral-black) 45%, transparent));
   }
 }
 
@@ -581,7 +585,12 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.studioMusicButton svg { display: block; width: var(--music-size); height: var(--music-size); }
+.studioMusicButton svg {
+  display: block;
+  width: var(--music-size);
+  height: var(--music-size);
+  filter: drop-shadow(8px 12px 16px color-mix(in srgb, var(--neutral-black) 45%, transparent));
+}
 .studioMusicButton:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 .studioMusicButton:disabled { pointer-events: none; }
 .studioMusicAnnouncement {
