@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Position studio CTA 128px from bottom
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar.module.css`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `e57a208` on `main` (auto-deploy via Vercel)
+- **Summary:** Updated `.studioCta` `bottom` from `64px` to `128px` (4px grid) while keeping full `.studioHero` width and horizontal layout.
+
 ## 2026-12-28 — Position studio CTA 64px from bottom and match studioHero width
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar.module.css`, `CHANGELOG.md`

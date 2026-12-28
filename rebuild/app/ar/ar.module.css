@@ -144,7 +144,7 @@
 
 .studioCta {
   position: fixed;
-  bottom: max(64px, env(safe-area-inset-bottom, 0px));
+  bottom: max(128px, env(safe-area-inset-bottom, 0px));
   left: max(24px, env(safe-area-inset-left, 0px));
   right: max(24px, env(safe-area-inset-right, 0px));
   box-sizing: border-box;
