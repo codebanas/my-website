@@ -165,8 +165,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 36px;
-  padding: 0 20px;
+  height: 64px;
+  padding: 0 32px;
   border: 0;
   border-radius: var(--radius-pill, 9999px);
   background: var(--brand-blue, #2848c4);

@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Update studio CTA button height to 64px
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar.module.css`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `845722a` on `main` (auto-deploy via Vercel)
+- **Summary:** Updated `.studioCtaButton` height from `36px` to `64px` (`padding: 0 32px`) on the 4px grid as requested. Verified with `next build`.
+
 ## 2026-12-28 — Anchor Vayn studio CTA below his floor distance across all screens
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar.module.css`, `CHANGELOG.md`
