@@ -192,6 +192,7 @@ export default function ArHarness() {
   useEffect(()=>()=>{musicPlayerRef.current?.dispose();musicPlayerRef.current=null;},[]);
   const mobileLookRef = useRef(null);
   const fartEffectRef = useRef(null);
+  const fartImgRef = useRef(null);
   const asteriskOverlayRef = useRef(null);
   const musicButtonRef = useRef(null);
   const overlayBoundsRef = useRef({ asterisk: null, music: null });
@@ -661,7 +662,7 @@ export default function ArHarness() {
           mobileLookRef.current = createMobileRobotLook({ scene, renderer, reflection: false, contactShadows: !desktop });
           mobileLookRef.current.setTheme(readSystemAppearance());
           fartEffectRef.current?.dispose?.();
-          fartEffectRef.current = createFartEffect({ scene });
+          fartEffectRef.current = createFartEffect({ getElement: () => fartImgRef.current });
 
           const reticleGeo = new THREE.RingGeometry(0.055, 0.072, 40);
           reticleGeo.rotateX(-Math.PI / 2);
@@ -1433,6 +1434,7 @@ export default function ArHarness() {
         }}
       />
       {desktopPreview && <StudioHero musicState={musicState} onMusicToggle={toggleStudioMusic} musicDisabled={mode==="error"||appearanceOpen} asteriskOverlayRef={asteriskOverlayRef} musicButtonRef={musicButtonRef} overlayBoundsRef={overlayBoundsRef} />}
+      <img ref={fartImgRef} className={styles.studioFartOverlay} hidden alt="" aria-hidden="true" />
       <canvas
         ref={canvasRef}
         tabIndex={desktopPreview?0:undefined}

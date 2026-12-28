@@ -1,8 +1,9 @@
 import * as THREE from "three";
 
 export const FART_INTERVAL_SECONDS = 30;
-export const FART_DURATION_SECONDS = 1.4;
-export const FART_ASSET_SRC = "/vayn/fart.png";
+// Exact single-loop duration of public/vayn/fart.gif (12 frames × 80ms = 0.96s).
+export const FART_DURATION_SECONDS = 0.96;
+export const FART_ASSET_SRC = "/vayn/fart.gif";
 export const FART_SOUND_SRC = "/vayn/fart.mp3";
 
 // Allowed states for triggering a fart: normal standing ("idle") or walking.
@@ -22,7 +23,7 @@ export function canTriggerFart({
 
 // Compute world-space placement, horizontal flip, and whether the cloud should
 // peek slightly to screen-right when Vayn faces directly front/back.
-// Source asset puffs from LEFT -> RIGHT:
+// Source GIF puffs from LEFT -> RIGHT:
 // - backDirDotRight >= 0 (butt points right on screen, e.g. walking left): unflipped (+1)
 // - backDirDotRight < 0  (butt points left on screen, e.g. walking right): flipped (-1)
 export function computeFartOrientation(backWorldDir, camRightDir) {
@@ -32,61 +33,28 @@ export function computeFartOrientation(backWorldDir, camRightDir) {
   return { dot, side, flipX };
 }
 
-export function createFartEffect({ scene, textureLoader = new THREE.TextureLoader() }) {
-  const geometry = new THREE.PlaneGeometry(0.115, 0.115);
-  const material = new THREE.MeshBasicMaterial({
-    transparent: true,
-    opacity: 0,
-    depthTest: true,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-    toneMapped: false,
-  });
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.name = "VaynFartCloud";
-  mesh.visible = false;
-  mesh.renderOrder = 2;
-  scene.add(mesh);
-
+export function createFartEffect({ getElement = () => null } = {}) {
   let disposed = false;
-  let texture = null;
   let audio = null;
   let cooldown = 0;
   let active = false;
   let elapsed = 0;
-  let lockedFlipX = false;
-  let lockedBackDir = new THREE.Vector3(0, 0, -1);
-  let lockedSide = false;
+  let playNonce = 0;
 
   const backLocal = new THREE.Vector3(0, 0, -1);
   const backWorld = new THREE.Vector3();
   const camRight = new THREE.Vector3();
   const modelWorldPos = new THREE.Vector3();
   const modelWorldQuat = new THREE.Quaternion();
-  const buttOffset = new THREE.Vector3();
+  const buttWorld = new THREE.Vector3();
+  const topWorld = new THREE.Vector3();
+  const botWorld = new THREE.Vector3();
 
-  function ensureTexture() {
-    if (texture || disposed) return;
-    texture = textureLoader.load(FART_ASSET_SRC, loaded => {
-      if (disposed) { loaded.dispose(); return; }
-      loaded.colorSpace = THREE.SRGBColorSpace;
-      loaded.needsUpdate = true;
-      material.map = loaded;
-      material.needsUpdate = true;
-    });
-  }
-
-  function sampleDirections(headingObject, camera) {
-    headingObject.getWorldQuaternion(modelWorldQuat);
-    backWorld.copy(backLocal).applyQuaternion(modelWorldQuat);
-    backWorld.y = 0;
-    if (backWorld.lengthSq() > 1e-6) backWorld.normalize();
-    else backWorld.set(0, 0, -1);
-    camRight.set(1, 0, 0).applyQuaternion(camera.quaternion);
-    camRight.y = 0;
-    if (camRight.lengthSq() > 1e-6) camRight.normalize();
-    else camRight.set(1, 0, 0);
-    return computeFartOrientation(backWorld, camRight);
+  function hideElement() {
+    const el = getElement();
+    if (!el) return;
+    el.hidden = true;
+    el.removeAttribute("src");
   }
 
   function playSound() {
@@ -104,17 +72,17 @@ export function createFartEffect({ scene, textureLoader = new THREE.TextureLoade
     }
   }
 
-  function trigger(headingObject, camera) {
-    if (disposed || !headingObject || !camera) return false;
-    ensureTexture();
-    playSound();
-    const { flipX, side } = sampleDirections(headingObject, camera);
+  function trigger() {
+    if (disposed) return false;
+    const el = getElement();
     active = true;
     elapsed = 0;
-    lockedFlipX = flipX;
-    lockedSide = side;
-    lockedBackDir.copy(backWorld);
-    mesh.visible = true;
+    playSound();
+    if (el) {
+      // Bust URL query so the browser always restarts the GIF from frame 1.
+      el.src = `${FART_ASSET_SRC}?t=${++playNonce}`;
+      el.hidden = false;
+    }
     return true;
   }
 
@@ -128,7 +96,7 @@ export function createFartEffect({ scene, textureLoader = new THREE.TextureLoade
     knockedOut = false,
   } = {}) {
     if (disposed || !headingObject || !camera || !placed) {
-      if (active) { active = false; mesh.visible = false; }
+      if (active) { active = false; hideElement(); }
       return;
     }
 
@@ -138,7 +106,7 @@ export function createFartEffect({ scene, textureLoader = new THREE.TextureLoade
       cooldown = Math.min(FART_INTERVAL_SECONDS, cooldown + Math.max(0, dt));
       if (cooldown >= FART_INTERVAL_SECONDS && allowed) {
         cooldown = 0;
-        trigger(headingObject, camera);
+        trigger();
       }
     }
 
@@ -147,71 +115,79 @@ export function createFartEffect({ scene, textureLoader = new THREE.TextureLoade
     elapsed += Math.max(0, dt);
     if (elapsed >= FART_DURATION_SECONDS) {
       active = false;
-      mesh.visible = false;
-      material.opacity = 0;
+      hideElement();
       return;
     }
 
-    // Re-orient live while active so if Vayn turns or walks, the cloud stays
-    // aligned cleanly behind his butt.
-    const { flipX, side } = sampleDirections(headingObject, camera);
-    lockedFlipX = flipX;
-    lockedSide = side;
-    lockedBackDir.copy(backWorld);
+    const el = getElement();
+    if (!el) return;
+
+    headingObject.getWorldQuaternion(modelWorldQuat);
+    backWorld.copy(backLocal).applyQuaternion(modelWorldQuat);
+    backWorld.y = 0;
+    if (backWorld.lengthSq() > 1e-6) backWorld.normalize();
+    else backWorld.set(0, 0, -1);
+
+    camRight.set(1, 0, 0).applyQuaternion(camera.quaternion);
+    camRight.y = 0;
+    if (camRight.lengthSq() > 1e-6) camRight.normalize();
+    else camRight.set(1, 0, 0);
+
+    const { side, flipX } = computeFartOrientation(backWorld, camRight);
 
     headingObject.getWorldPosition(modelWorldPos);
-    const t = elapsed / FART_DURATION_SECONDS;
-
-    // No fade-out: stay fully opaque for the single play, then hide cleanly.
-    const opacity = 1;
-
-    // Subtle puff expansion with soft overshoot.
-    const pop = t < 0.2 ? 0.45 + 0.65 * Math.sin((t / 0.2) * (Math.PI / 2)) : 1.1 - 0.1 * Math.min(1, (t - 0.2) / 0.25) + 0.12 * Math.max(0, (t - 0.45) / 0.55);
-
-    const drift = t * 0.04;
-    const rise = t * 0.015;
-
-    // Place close to his butt (y ≈ 0.09m). When viewed from the front/back,
-    // keep the plane slightly behind him and offset slightly right so part of
-    // the puff peeks out behind his hip/arm (matching the reference framing).
-    buttOffset.copy(lockedBackDir).multiplyScalar((lockedSide ? 0.068 : 0.055) + drift);
-    mesh.position.set(
-      modelWorldPos.x + buttOffset.x + (lockedSide ? 0 : camRight.x * 0.03),
-      modelWorldPos.y + 0.088 + rise,
-      modelWorldPos.z + buttOffset.z + (lockedSide ? 0 : camRight.z * 0.03),
+    const offsetDist = side ? 0.08 : 0.055;
+    buttWorld.set(
+      modelWorldPos.x + backWorld.x * offsetDist + (side ? 0 : camRight.x * 0.045),
+      modelWorldPos.y + 0.088,
+      modelWorldPos.z + backWorld.z * offsetDist + (side ? 0 : camRight.z * 0.045),
     );
-    mesh.quaternion.copy(camera.quaternion);
-    mesh.scale.set((lockedFlipX ? -1 : 1) * pop, pop, 1);
-    material.opacity = opacity;
+    topWorld.set(buttWorld.x, buttWorld.y + 0.06, buttWorld.z);
+    botWorld.set(buttWorld.x, buttWorld.y - 0.06, buttWorld.z);
+
+    buttWorld.project(camera);
+    topWorld.project(camera);
+    botWorld.project(camera);
+
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const sx = (buttWorld.x * 0.5 + 0.5) * w;
+    const sy = (-buttWorld.y * 0.5 + 0.5) * h;
+    const pxSize = Math.max(36, Math.abs((-botWorld.y + topWorld.y) * 0.5 * h));
+
+    // When facing front (butt points away from camera), place the GIF behind
+    // the transparent WebGL canvas (z-index: 0) so Vayn naturally occludes it.
+    // When viewed from the side or back, layer it cleanly over hero text (z-index: 2).
+    const facingFront = !side && backWorld.z < 0;
+    el.style.left = `${sx.toFixed(1)}px`;
+    el.style.top = `${sy.toFixed(1)}px`;
+    el.style.width = `${pxSize.toFixed(1)}px`;
+    el.style.height = `${pxSize.toFixed(1)}px`;
+    el.style.zIndex = facingFront ? "0" : "2";
+    el.style.transform = `translate(-50%, -50%) scaleX(${flipX ? -1 : 1})`;
   }
 
   function reset() {
     cooldown = 0;
     active = false;
     elapsed = 0;
-    mesh.visible = false;
-    material.opacity = 0;
+    hideElement();
   }
 
   function dispose() {
     if (disposed) return;
     disposed = true;
     active = false;
+    hideElement();
     if (audio) {
       audio.pause();
       audio.removeAttribute("src");
       audio.load();
       audio = null;
     }
-    scene.remove(mesh);
-    geometry.dispose();
-    material.dispose();
-    texture?.dispose();
-    texture = null;
   }
 
   return {
-    mesh,
     update,
     trigger,
     reset,

@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Use real single-loop animated fart GIF
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-fart-effect.mjs`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar.module.css`, `rebuild/app/ar/tests/fart-effect.test.mjs`, `rebuild/public/vayn/fart.gif`, removed `rebuild/public/vayn/fart.png`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `03aae79` on `main` (auto-deploy via Vercel)
+- **Summary:** Replaced the static PNG WebGL billboard with the real 12-frame `fart.gif` (`480×480`, `13,447` bytes, exact 1-loop duration `0.96s`) rendered via a DOM `<img>` overlay projected from Vayn's 3D butt position. Restarts from frame 1 via query nonce on each trigger, hides cleanly after exactly 1 loop with no fade, flips horizontally for side walks, layers behind the transparent WebGL canvas (`z-index: 0`) when facing front for exact occlusion, and plays `fart.mp3` in sync.
+
 ## 2026-12-28 — Add fart sound effect and remove fade-out
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-fart-effect.mjs`, `rebuild/public/vayn/fart.mp3`, `CHANGELOG.md`
