@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Position studio CTA 64px from bottom and match studioHero width
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar.module.css`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `4483471` on `main` (auto-deploy via Vercel)
+- **Summary:** Set `.studioCta` to `bottom: max(64px, env(safe-area-inset-bottom, 0px))` (4px grid) across all screens and aligned `left`/`right` with `.studioHero`'s `padding-inline` (`max(24px, env(safe-area-inset-*, 0px))`) so it fills the exact width of `.studioHero`. Removed the mobile `bottom + 96px` override.
+
 ## 2026-12-28 — Shift Vayn, hero typography, and studio CTA up 96px on smaller screens
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-desktop-preview.mjs`, `rebuild/app/ar/ar.module.css`, `rebuild/app/ar/tests/studio-hero.test.mjs`, `rebuild/app/ar/tests/touch-studio.test.mjs`, `CHANGELOG.md`
