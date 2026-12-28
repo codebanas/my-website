@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Unify bottom nav icon stroke weight and optical size
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-navbar.jsx`, `rebuild/public/nav/shake-4910-25.svg`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `c1fd8ea` on `main` (auto-deploy via Vercel)
+- **Summary:** Unified Shake (`shake-4910-25.svg`, keeping CG's revised vector), Scan, and Drawer icons directly on a `24×24` viewBox (`3..21` optical box) with a uniform `stroke-width="2"` and round caps/joins so all four bottom-nav icons match `apps.svg`.
+
 ## 2026-12-28 — Update fart sound clip and strip leading silence
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/public/vayn/fart.mp3`, `rebuild/app/ar/ar-fart-effect.mjs`, `CHANGELOG.md`

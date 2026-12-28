@@ -8,7 +8,7 @@ function ToolIcon({ name, drawerOpen }) {
     return (
       <span className={styles.controlIcon} aria-hidden="true" style={{ display: "grid", placeItems: "center" }}>
         <span style={{
-          display: "block", width: 18.0021, height: 19.5,
+          display: "block", width: 24, height: 24,
           transform: "rotate(-18deg)", backgroundColor: "currentColor",
           mask: 'url("/nav/shake-4910-25.svg") center / contain no-repeat',
           WebkitMask: 'url("/nav/shake-4910-25.svg") center / contain no-repeat'
@@ -20,16 +20,17 @@ function ToolIcon({ name, drawerOpen }) {
     <svg className={styles.controlIcon} viewBox="0 0 24 24" fill="none"
       stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {name === "scan" && (
-        <g transform="translate(12 12) scale(1.08) translate(-12 -12)" strokeWidth="1.85">
-          <path d="M3.75 7.5V6a2.25 2.25 0 0 1 2.25-2.25h1.5M16.5 3.75H18A2.25 2.25 0 0 1 20.25 6v1.5M20.25 16.5V18A2.25 2.25 0 0 1 18 20.25h-1.5M7.5 20.25H6A2.25 2.25 0 0 1 3.75 18v-1.5" />
-          <path d="M7.5 12V6.75h9v2.25M16.5 12v5.25h-9V15M3.75 12h16.5" />
-        </g>
+        <>
+          <path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3" />
+          <rect x="8" y="7" width="8" height="10" rx="1.5" />
+          <path d="M5 12h14" />
+        </>
       )}
       {name === "drawer" && (
-        <g transform="translate(12 12) scale(1.1) translate(-12 -12)" strokeWidth="1.82">
+        <>
           <rect x="4" y="13" width="16" height="7" rx="2" />
           <path d={drawerOpen ? "M8 5L12 9L16 5" : "M8 9L12 5L16 9"} />
-        </g>
+        </>
       )}
     </svg>
   );
