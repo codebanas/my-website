@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Increase /ar bottom nav logo size to 20px
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/navigation.module.css`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `d526ec7` on `main` (auto-deploy via Vercel)
+- **Summary:** Scaled `.header[data-placement="bottom"] .logo` and its `img` from `16px` to `20px` (4px grid) so it optically matches the `apps.svg` menu icon (`18–20px` painted area inside its `24px` box) without changing the main site top navbar.
+
 ## 2026-12-28 — Unify bottom nav icon stroke weight and optical size
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-navbar.jsx`, `rebuild/public/nav/shake-4910-25.svg`, `CHANGELOG.md`
