@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Fade asterisk and play button shadows based on Vayn overlap
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar.module.css`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `75daf38` on `main` (auto-deploy via Vercel)
+- **Summary:** Bound the `--neutral-black` drop shadows on `.studioSignatureOverlay` and `.studioMusicButton svg` to `--shadow-opacity` (default `0`). Projected Vayn's screen-space bounds each frame against the cached overlay bounds so each shadow is `0%` outside the edge and smoothly eases to `100%` opacity at center as he walks behind them.
+
 ## 2026-12-28 — Add 2-minute directional fart cloud behind Vayn
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-fart-effect.mjs`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/tests/fart-effect.test.mjs`, `rebuild/public/vayn/fart.png`, `CHANGELOG.md`

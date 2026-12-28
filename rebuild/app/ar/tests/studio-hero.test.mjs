@@ -15,7 +15,7 @@ assert.match(hero,/styles\.studioSignatureOverlay/);
 assert.match(hero,/<span className=\{styles.studioHeroBottomLine\}><span>VAYN<\/span>\{" "\}<span>NICE<\/span>/);
 assert.match(hero,/<span className=\{styles.studioHeroBottomLine\}><span>TO<\/span>\{" "\}<span>MEET<\/span>\{" "\}<span>Y<span className=\{styles.studioMusicGlyph\}/);
 assert.match(hero,/ref=\{musicGlyphRef\}>O<\/span>/);
-assert.match(hero,/<button type="button" className=\{styles.studioMusicButton\}/);
+assert.match(hero,/<button ref=\{musicButtonRef\} type="button" className=\{styles.studioMusicButton\}/);
 assert.match(hero,/aria-label="HELLO, I'M VAYN NICE TO MEET YOU"/);
 assert.match(hero,/fitStudioHeroTypography\(width,height,topAt100,bottomAt100,compact\?2:1\)/);
 assert.match(hero,/matchMedia\("\(max-width: 767px\)"\)/);

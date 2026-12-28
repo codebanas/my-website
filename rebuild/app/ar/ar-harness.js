@@ -81,7 +81,7 @@ function StudioHello({asteriskRef,replaced}){
   return <span className={styles.studioHello}>HELL<img ref={asteriskRef} className={styles.studioSignature} data-replaced={replaced||undefined} src="/vayn/signature-asterisk.svg" alt="" width={64} height={64} />,</span>;
 }
 
-function StudioHero({musicState,onMusicToggle,musicDisabled}){
+function StudioHero({musicState,onMusicToggle,musicDisabled,asteriskOverlayRef,musicButtonRef,overlayBoundsRef}){
   const titleRef=useRef(null),topMeasureRef=useRef(null),bottomMeasureRef=useRef(null);
   const firstMeasureRef=useRef(null),secondMeasureRef=useRef(null);
   const musicGlyphRef=useRef(null),musicCapRef=useRef(null),asteriskRef=useRef(null);
@@ -110,11 +110,13 @@ function StudioHero({musicState,onMusicToggle,musicDisabled}){
         const cap=musicCapRef.current?.getBoundingClientRect();
         if(glyph&&cap&&cap.height>0){
           const next={x:glyph.left+glyph.width/2,y:cap.top+cap.height/2,size:cap.height};
+          if(overlayBoundsRef?.current)overlayBoundsRef.current.music={x:next.x,y:next.y,r:next.size/2};
           setMusicBounds(old=>old&&Math.abs(old.x-next.x)<.1&&Math.abs(old.y-next.y)<.1&&Math.abs(old.size-next.size)<.1?old:next);
         }
         const star=asteriskRef.current?.getBoundingClientRect();
         if(star&&star.width>0&&star.height>0){
           const next={x:star.left+star.width/2,y:star.top+star.height/2,width:star.width,height:star.height};
+          if(overlayBoundsRef?.current)overlayBoundsRef.current.asterisk={x:next.x,y:next.y,r:Math.max(next.width,next.height)/2};
           setAsteriskBounds(old=>old&&Math.abs(old.x-next.x)<.1&&Math.abs(old.y-next.y)<.1&&Math.abs(old.width-next.width)<.1&&Math.abs(old.height-next.height)<.1?old:next);
         }
       }
@@ -149,10 +151,10 @@ function StudioHero({musicState,onMusicToggle,musicDisabled}){
         </span>
       </h1>
     </div>
-    {asteriskBounds&&<img className={`${styles.studioSignature} ${styles.studioSignatureOverlay}`}
+    {asteriskBounds&&<img ref={asteriskOverlayRef} className={`${styles.studioSignature} ${styles.studioSignatureOverlay}`}
       src="/vayn/signature-asterisk.svg" alt="" width={64} height={64} aria-hidden="true"
       style={{left:asteriskBounds.x,top:asteriskBounds.y,width:asteriskBounds.width,height:asteriskBounds.height}} />}
-    {musicBounds&&<button type="button" className={styles.studioMusicButton}
+    {musicBounds&&<button ref={musicButtonRef} type="button" className={styles.studioMusicButton}
       data-vayn-cursor-solid="" data-playing={musicActive}
       style={{left:musicBounds.x,top:musicBounds.y,"--music-size":musicBounds.size+"px"}}
       aria-label={musicActive?"Stop Vayn music":"Play Vayn music"} aria-pressed={musicActive}
@@ -190,6 +192,11 @@ export default function ArHarness() {
   useEffect(()=>()=>{musicPlayerRef.current?.dispose();musicPlayerRef.current=null;},[]);
   const mobileLookRef = useRef(null);
   const fartEffectRef = useRef(null);
+  const asteriskOverlayRef = useRef(null);
+  const musicButtonRef = useRef(null);
+  const overlayBoundsRef = useRef({ asterisk: null, music: null });
+  const overlayShadowRef = useRef({ asterisk: -1, music: -1 });
+  const shadowProjRef = useRef({ mid: new THREE.Vector3(), top: new THREE.Vector3(), bot: new THREE.Vector3() });
   useEffect(() => watchSystemAppearance(appearance => {
     desktopSessionRef.current?.setTheme(appearance);
     mobileLookRef.current?.setTheme(appearance);
@@ -1004,6 +1011,33 @@ export default function ArHarness() {
             musicActive: musicActiveRef.current,
             knockedOut: !!knockedOutRef.current,
           });
+          // Activate overlay dark shadows only when Vayn passes behind them:
+          // 0 at/outside the edge, smoothly fading to 1 (100%) at center.
+          if (desktop && placedRef.current && botRootRef.current && (asteriskOverlayRef.current || musicButtonRef.current)) {
+            const cam = studio?.camera ?? camera;
+            const w = window.innerWidth, h = window.innerHeight;
+            const sp = shadowProjRef.current;
+            const bp = botRootRef.current.position;
+            sp.mid.set(bp.x, bp.y + 0.125, bp.z).project(cam);
+            sp.top.set(bp.x, bp.y + 0.25, bp.z).project(cam);
+            sp.bot.set(bp.x, bp.y, bp.z).project(cam);
+            const vx = (sp.mid.x * 0.5 + 0.5) * w;
+            const vy = (-sp.mid.y * 0.5 + 0.5) * h;
+            const halfH = Math.max(12, Math.abs((-sp.bot.y + sp.top.y) * 0.25 * h));
+            const halfW = halfH * 0.62;
+            const updateShadow = (key, el, bounds) => {
+              if (!el || !bounds) return;
+              const norm = Math.hypot(Math.abs(vx - bounds.x) / (halfW + bounds.r), Math.abs(vy - bounds.y) / (halfH + bounds.r));
+              const raw = Math.max(0, Math.min(1, 1 - norm));
+              const opacity = raw * raw * (3 - 2 * raw);
+              if (Math.abs(overlayShadowRef.current[key] - opacity) > 0.002) {
+                overlayShadowRef.current[key] = opacity;
+                el.style.setProperty("--shadow-opacity", opacity.toFixed(3));
+              }
+            };
+            updateShadow("asterisk", asteriskOverlayRef.current, overlayBoundsRef.current.asterisk);
+            updateShadow("music", musicButtonRef.current, overlayBoundsRef.current.music);
+          }
 
           // Lightweight 1 Hz low-light check on the camera <video> (does not alter RoomEnvironment/lighting)
           lightClockRef.current += dt;
@@ -1398,7 +1432,7 @@ export default function ArHarness() {
           else randomizeColors();
         }}
       />
-      {desktopPreview && <StudioHero musicState={musicState} onMusicToggle={toggleStudioMusic} musicDisabled={mode==="error"||appearanceOpen} />}
+      {desktopPreview && <StudioHero musicState={musicState} onMusicToggle={toggleStudioMusic} musicDisabled={mode==="error"||appearanceOpen} asteriskOverlayRef={asteriskOverlayRef} musicButtonRef={musicButtonRef} overlayBoundsRef={overlayBoundsRef} />}
       <canvas
         ref={canvasRef}
         tabIndex={desktopPreview?0:undefined}
