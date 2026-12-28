@@ -3,7 +3,7 @@ import fs from "node:fs";
 import * as T from "three";
 import {createDesktopKeyboard} from "../ar-desktop-input.mjs";
 import {createTouchInput,createStudioGestures,createStudioMotion} from "../ar-touch-input.mjs";
-import {desktopPreviewFrame,fitDesktopPreviewCamera,createDesktopInteractionCamera,SMALL_SCREEN_SHIFT_PX} from "../ar-desktop-preview.mjs";
+import {desktopPreviewFrame,fitDesktopPreviewCamera,createDesktopInteractionCamera} from "../ar-desktop-preview.mjs";
 const calls=[];
 const ctl={
  noteActivity(){},keyboardMove(dir){calls.push(["walk",dir]);},keyboardSpace(){calls.push(["space"]);},
@@ -23,8 +23,8 @@ for(const [w,h] of [[320,480],[320,568],[360,640],[390,844],[430,932],[768,1024]
  for(const zoom of [75,100,120]){
   const cam=createDesktopInteractionCamera();fitDesktopPreviewCamera(cam,w,h,zoom);
   const top=new T.Vector3(0,.25,0).project(cam),bottom=new T.Vector3(0,0,0).project(cam);
-  const expectedMidNdc=w<=767?(2*SMALL_SCREEN_SHIFT_PX)/h:0;
-  assert.ok(top.y<1&&bottom.y>-1);assert.ok(Math.abs((top.y+bottom.y)/2-expectedMidNdc)<1e-6);
+  assert.ok(top.y<1&&bottom.y>-1);assert.ok(Math.abs((top.y+bottom.y)/2)<1e-6);
+  assert.ok(Math.abs((top.x+bottom.x)/2)<1e-6);
   assert.ok(desktopPreviewFrame(w,h,zoom).targetPixels<h);
   const ray=new T.Raycaster();for(const x of [-1,1])for(const y of [-1,1]){
    ray.setFromCamera(new T.Vector2(x,y),cam);

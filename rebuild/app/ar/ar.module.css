@@ -13,16 +13,13 @@
   inset: 0;
   z-index: 0;
   display: grid;
-  place-items: start stretch;
+  place-items: center stretch;
   padding-inline: max(24px, env(safe-area-inset-left, 0px)) max(24px, env(safe-area-inset-right, 0px));
   container-type: inline-size;
   pointer-events: none;
   user-select: none;
-  /* Preserve the previous centered hero's top, including its original gutters. */
-  --studio-original-width: calc(100vw - max(var(--page-gutter), env(safe-area-inset-left, 0px)) - max(var(--page-gutter), env(safe-area-inset-right, 0px)));
-  --studio-original-font: min(calc(var(--studio-original-width) * .115), calc((100dvh - 64px) / 3));
-  --studio-hero-top: calc(50dvh - var(--studio-original-font) * 1.5 - 16px);
-  --studio-hero-height: max(36px, calc(var(--studio-hero-shadow-y, 76dvh) - 24px - var(--studio-hero-top)));
+  /* The same launch-shadow clearance, mirrored about the full viewport center. */
+  --studio-hero-height: max(36px, calc((var(--studio-hero-shadow-y, 76dvh) - 50dvh - 24px) * 2));
 }
 
 .studioHeroTitle {
@@ -32,7 +29,7 @@
   justify-content: space-between;
   align-items: stretch;
   gap: 16px;
-  margin: var(--studio-hero-top) 0 0;
+  margin: 0;
   width: 100%;
   height: var(--studio-hero-height);
   color: var(--color-text);
@@ -55,10 +52,6 @@
 }
 
 @media (max-width: 767px) {
-  .studioHero {
-    --studio-hero-top: calc(50dvh - var(--studio-original-font) * 1.5 - 16px - 96px);
-  }
-
   .studioHeroTitle {
     --studio-hero-bottom-font: min(14.4cqw, calc((var(--studio-hero-height) - 32px) / 3.25));
     --studio-hero-top-font: min(18cqw, calc(var(--studio-hero-height) - 32px - 2 * var(--studio-hero-bottom-font)));
@@ -144,59 +137,51 @@
 
 .studioCta {
   position: fixed;
-  bottom: max(128px, env(safe-area-inset-bottom, 0px));
-  left: max(24px, env(safe-area-inset-left, 0px));
-  right: max(24px, env(safe-area-inset-right, 0px));
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 64px;
   box-sizing: border-box;
   z-index: 4;
   display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: 16px;
-  text-align: center;
-  pointer-events: auto;
+  padding-inline: max(24px, env(safe-area-inset-left, 0px)) max(24px, env(safe-area-inset-right, 0px));
+  background: var(--brand-blue);
+  color: var(--color-on-brand);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 160ms ease;
 }
 
 .studioCtaText {
+  min-width: 0;
   margin: 0;
   font-size: 16px;
   font-weight: 500;
-  line-height: 24px;
-  color: var(--color-text);
-}
-
-.studioCtaButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 64px;
-  padding: 0 32px;
-  border: 0;
-  border-radius: var(--radius-pill, 9999px);
-  background: var(--brand-blue, #2848c4);
-  color: #FAFAFA;
-  font-size: 16px;
-  font-weight: 500;
   line-height: 20px;
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 160ms ease, opacity 160ms ease;
 }
 
-.studioCtaButton:hover {
-  background: var(--command-blue-hover, #3456d1);
+.studioCtaArrow {
+  display: block;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
 }
 
-.studioCtaButton:focus-visible {
-  outline: 2px solid var(--color-text);
-  outline-offset: 2px;
+.studioCta:hover {
+  background: var(--command-blue-hover);
+}
+
+.studioCta:focus-visible {
+  outline: 2px solid var(--color-on-brand);
+  outline-offset: -4px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .studioCtaButton { transition: none; }
+  .studioCta { transition: none; }
 }
 
 .arCanvas {

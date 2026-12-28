@@ -1284,11 +1284,13 @@ export default function ArHarness() {
     <main className={styles.shell} onPointerDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}} onKeyDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}}>
       <ArNavbar />
       {desktopPreview && <StudioHero />}
-      {desktopPreview && mode === "slam" && !appearanceOpen && (
-        <div className={styles.studioCta} data-vayn-cursor-solid="">
-          <p className={styles.studioCtaText}>Want a fluffy friendly AI buddy to interact with?</p>
-          <a className={styles.studioCtaButton} href="/">Get now</a>
-        </div>
+      {desktopPreview && mode === "slam" && hudHidden && !appearanceOpen && (
+        <a className={styles.studioCta} data-vayn-cursor-solid="" href="/" aria-label="Want a fluffy friendly buddy to interact with? Get now">
+          <span className={styles.studioCtaText}>Want a fluffy friendly buddy to interact with?</span>
+          <svg className={styles.studioCtaArrow} width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3 8h10M8 3l5 5-5 5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </a>
       )}
       <canvas
         ref={canvasRef}

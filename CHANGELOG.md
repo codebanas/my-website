@@ -623,3 +623,9 @@ Each entry records:
 - **Affected Files:** `rebuild/app/ar/ar-studio-cursor.mjs`, `ar.module.css`, `tests/desktop-pointer-target.test.mjs`, collaboration docs.
 - **Commit Reference:** Base 4d3c99f (rebased from be4cf79).
 - **Summary:** Classify enabled clickable descendants of the shared main navigation on /ar before the solid UI exception. Use the neutral-white Difference-blended 16px circular cursor on logo, account, inventory and future navigation links/buttons, including nested icons and text; empty navigation space, outside CTA/settings, avatar, environment, keyboard/touch and pointer tracking remain unchanged.
+
+## 2026-12-28 — Full-viewport center and bottom CTA
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-desktop-preview.mjs`, `ar-harness.js`, `ar.module.css`, `tests/studio-hero.test.mjs`, `tests/touch-studio.test.mjs`, collaboration docs.
+- **Commit Reference:** Base 0f9940f.
+- **Summary:** Remove the 96px mobile offset and center the unchanged camera framing and hero text block at the full viewport midpoint on all screens, preserving hierarchy, responsive wrapping, 16px gaps and 24px launch-shadow clearance where geometry permits. Replace the floating promo with a fixed full-width 64px brand-blue bottom link, left-aligned 16px copy without “AI”, exact typebox 16px arrow on the right, on-brand white ink and existing safe-area-aware 24px horizontal inset. Keep existing / destination, normal CTA cursor, hide when HUD/appearance panels are open to avoid blocking controls.

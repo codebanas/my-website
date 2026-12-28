@@ -349,3 +349,8 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] ChatGPT — main (rebased on 4d3c99f): apply Difference to all clickable shared navbar controls in the Vayn studio, retain 16px cursor and solid non-navbar settings/CTA.
 - [x] Cursor mode/interactive-target regression, actual rig hits, CSS parse and all 18 AR/system-appearance test files passed.
 - [ ] Live visual device acceptance.
+
+### Centered viewport studio and bottom CTA (2026-12-28)
+- [x] ChatGPT — main (base 0f9940f): center avatar and hero in the full viewport on every screen; replace floating promotion with a fixed full-width 64px brand-blue bottom link, left copy without AI, right existing typebox arrow.
+- [x] Center projection on portrait/landscape at each zoom, typography fit, exact CTA arrow and bar geometry, CSS/JSX parse and all 18 AR/system-appearance test files passed.
+- [ ] Physical-device visual acceptance.
