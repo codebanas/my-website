@@ -126,7 +126,7 @@
     --surface-popup: var(--neutral-white);
     --surface-popup-control: color-mix(in srgb, var(--neutral-black) 3%, var(--neutral-white));
     --surface-popup-control-hover: color-mix(in srgb, var(--neutral-black) 6%, var(--neutral-white));
-    --typebox-tint: color-mix(in srgb, var(--neutral-black) 4%, var(--neutral-white));
+    --typebox-tint: color-mix(in srgb, var(--neutral-black) 8%, var(--neutral-white));
     --neutral-border-soft: color-mix(in srgb, var(--theme-foreground) 13%, transparent);
     --neutral-border-strong: color-mix(in srgb, var(--theme-foreground) 24%, transparent);
     --neutral-focus: color-mix(in srgb, var(--theme-foreground) 48%, transparent);

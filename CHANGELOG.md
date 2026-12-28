@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Ghost Sign in button (weight 500) & crisper light-mode hover highlight
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/command.module.css`, `rebuild/app/globals.css`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `e6438ef` on `main` (auto-deploy via Vercel)
+- **Summary:** Changed `.accountButton` to borderless/fill-free (`background: transparent; border: 0; color: var(--color-text); font-weight: 500; height: 36px`) with `var(--typebox-tint)` hover highlight. Increased light-mode `--typebox-tint` from `4%` to `8%` black mixed into `--neutral-white` (`~#E6E6E6` on `#FAFAFA`) so light-mode hover highlights are clearly visible while keeping high contrast for `#000000` text/icons (`>16:1`). Verified with `next build`.
+
 ## 2026-12-28 — Theme-filled solid Sign in button (no border)
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/command.module.css`, `CHANGELOG.md`
