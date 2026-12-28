@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Set studio CTA text font weight to regular
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar.module.css`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `0f9940f` on `main` (auto-deploy via Vercel)
+- **Summary:** Changed `.studioCtaText` `font-weight` from `500` to `400` (regular).
+
 ## 2026-12-28 — Position studio CTA 128px from bottom
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar.module.css`, `CHANGELOG.md`
