@@ -338,3 +338,8 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] ChatGPT — main (base 5dc4153): use Difference over open studio only; solid cursor over Vayn, settings, CTA and future typebox. Smooth 12/24/16px sizes, raw pointer position, preserve hit tests and touch.
 - [x] Cursor routing, direct position updates, hit tests on the actual posed mesh, CSS/JSX parsing and all 18 AR/system appearance regression tests passed.
 - [ ] Browser/device visual acceptance.
+
+### Responsive hero hierarchy (2026-12-28)
+- [x] ChatGPT — main (base 1c9e018): keep HELL*, I'M at least 25% larger than the lower text, minimum 16px row gaps, existing responsive rows and typography bounds.
+- [x] More than 1,400 responsive layout combinations, CSS parsing and all 18 AR/system-appearance regression test files passed.
+- [ ] Physical device visual acceptance.

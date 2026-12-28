@@ -527,3 +527,9 @@ Each entry records:
 - **Affected Files:** `rebuild/app/ar/ar-studio-cursor.mjs`, `ar-harness.js`, `ar.module.css`, `tests/desktop-pointer-target.test.mjs`, collaboration docs.
 - **Commit Reference:** Base 5dc4153.
 - **Summary:** Replace native cursor sprites with one pointer-transparent DOM circle, tracking raw pointer coordinates directly instead of the WebGL loop. Use Difference with the neutral white token on the open studio, solid foreground with no blending on Vayn and controls, including the future typebox selector. Scale 12px/24px/16px for environment/avatar/UI with a 160ms size-only transition. Preserve the existing posed hit sampling, all character actions, touch, and accessibility focus. All 18 regression files passed; browser/device visual acceptance pending.
+
+## 2026-12-28 — Responsive Vayn hero hierarchy
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-studio-hero.mjs`, `ar.module.css`, `tests/studio-hero.test.mjs`, collaboration docs.
+- **Commit Reference:** Base 1c9e018.
+- **Summary:** Keep the measured HELL*, I'M line at least 25% larger than the lower text within the same width and height budgets. Constrain the lower type before the top to retain the hierarchy even on narrow and short screens, including the initial CSS fallback. Preserve minimum 16px row gaps, the 24px independent insets, responsive lower rows, signature and all character and cursor behavior. Physical-device review pending.

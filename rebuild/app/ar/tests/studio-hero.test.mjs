@@ -71,10 +71,27 @@ for(const [w,h] of [[1920,910],[1440,900],[1024,768],[768,1024],[390,844],[320,5
   const width=w-48, rows=w<=767?2:1, bottomAt100=rows===2?590:1120;
   const sizes=fitStudioHeroTypography(width,blockHeight,475,bottomAt100,rows);
   assert.ok(sizes.top>0&&sizes.bottom>0);
+  assert.ok(sizes.top>=1.25*sizes.bottom-1e-8, `top hierarchy at ${w}x${h}`);
   assert.ok(sizes.top+sizes.bottom*rows+16*rows<=blockHeight+1e-8);
   assert.ok(sizes.top*4.75<=width-16+1e-8);
   assert.ok(sizes.bottom*bottomAt100/100<=width+1e-8);
-  if(rows===1) assert.ok(Math.abs(sizes.bottom*11.2-width)<1e-8, `bottom fits full width at ${w}x${h}`);
+  if(rows===1&&blockHeight-16>=(width/11.2)*2.25) assert.ok(Math.abs(sizes.bottom*11.2-width)<1e-8, `bottom fits full width at ${w}x${h}`);
 }
+// Cover width-limited phones, height-limited landscape, and broad font metrics.
+for(let w=240;w<=2560;w+=40){
+  for(const availableHeight of [36,48,72,100,150,250,450,750]){
+    for(const topWidth of [425,475,560]){
+      const rows=w+48<=767?2:1;
+      const bottomWidth=rows===2?590:1120;
+      const {top,bottom}=fitStudioHeroTypography(w,availableHeight,topWidth,bottomWidth,rows);
+      assert.ok(top>=1.25*bottom-1e-8, `hierarchy at ${w}x${availableHeight}, rows=${rows}`);
+      assert.ok(top+bottom*rows+16*rows<=availableHeight+1e-8);
+      assert.ok(top*topWidth/100<=w-16+1e-8);
+      assert.ok(bottom*bottomWidth/100<=w+1e-8);
+    }
+  }
+}
+assert.match(css,/--studio-hero-bottom-font: min\(8cqw, calc\(\(var\(--studio-hero-height\) - 16px\) \/ 2.25\)\)/);
+assert.match(css,/--studio-hero-bottom-font: min\(14.4cqw, calc\(\(var\(--studio-hero-height\) - 32px\) \/ 3.25\)\)/);
 assert.match(preview,/setProperty\("--studio-hero-shadow-y",studioLaunchShadowY\(camera,h\)/);
-console.log("PASS Figma signature asset, opposite-edge top, responsive one/two bottom rows, min 16px gaps and shadow clearance");
+console.log("PASS Figma signature asset, opposite-edge top, responsive one/two bottom rows, min 16px gaps, 25% top hierarchy and shadow clearance");
