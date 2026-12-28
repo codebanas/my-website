@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Match small navbar button height to 36px icon pill & tactile hover border
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/command.module.css`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `9f76de1` on `main` (auto-deploy via Vercel)
+- **Summary:** Updated `.accountButton` height to `36px` to match the `36px × 36px` navbar icon hover pills, keeping `var(--typebox-tint)` hover fill and adding a subtle, non-shifting thicker bottom edge (`box-shadow: inset 0 -1.5px 0 0 currentColor`) on hover with reduced-motion support. Verified with `next build`.
+
 ## 2026-12-28 — Outline-only Sign in button matching navbar icon stroke
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/command.module.css`, `CHANGELOG.md`
