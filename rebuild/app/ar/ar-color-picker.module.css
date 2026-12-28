@@ -144,3 +144,6 @@
   .row[data-editing="true"] .palette { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
   .row[data-editing="true"] .swatch { min-height: 36px; }
 }
+
+/* Reserve the bottom nav rather than covering it with the picker. */
+.picker { bottom: max(48px, var(--studio-nav-clearance, 48px)); }

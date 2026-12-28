@@ -504,3 +504,37 @@
 @media (pointer: coarse), (max-width: 767px) and (hover: none) {
   .hudToggle[data-touch-studio="true"][data-hidden="true"]:not(:focus-visible) { opacity: 0; pointer-events: none; }
 }
+
+/* Keep the studio drawer above the fixed bottom navigation on every device. */
+.shell { --studio-nav-clearance: calc(var(--nav-padding-bottom, 32px) + 36px + 16px + env(safe-area-inset-bottom, 0px) + 12px); }
+.hud {
+  padding-top: max(16px, env(safe-area-inset-top, 0px));
+  padding-bottom: var(--studio-nav-clearance);
+}
+.hud .topBar { transition: opacity 180ms ease, visibility 0s; }
+.hud .bottomBar {
+  margin-top: auto;
+  min-height: 0;
+  max-height: min(58dvh, calc(100dvh - var(--studio-nav-clearance) - 100px));
+  overflow-y: auto;
+  transform: translateY(0);
+  opacity: 1;
+  visibility: visible;
+  transition: transform 280ms cubic-bezier(.22,.75,.24,1), opacity 200ms ease, visibility 0s;
+}
+.hud[data-drawer-hidden="true"] .topBar {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 180ms ease, visibility 0s 180ms;
+}
+.hud[data-drawer-hidden="true"] .bottomBar {
+  transform: translateY(calc(100% + var(--studio-nav-clearance)));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 280ms cubic-bezier(.22,.75,.24,1), opacity 200ms ease, visibility 0s 280ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud .topBar, .hud .bottomBar, .hud[data-drawer-hidden="true"] .topBar, .hud[data-drawer-hidden="true"] .bottomBar { transition: none; }
+}

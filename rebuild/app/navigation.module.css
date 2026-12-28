@@ -236,3 +236,43 @@
 @media (prefers-color-scheme: light) {
   .logo img, .menuIcon img, .menuToggle:is(:hover, :focus-visible) img { filter: brightness(0); }
 }
+
+/* Studio-only center group: balanced independently of the left and right slots. */
+.header[data-placement="bottom"] .nav[data-centered="true"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 8px;
+}
+.nav[data-centered="true"] .brand { justify-self: start; }
+.nav[data-centered="true"] .actions { justify-self: end; }
+.centerControls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.controlToggle {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.controlToggle:not(:disabled):is(:hover, :focus-visible) { background: var(--typebox-tint); }
+.controlToggle:focus-visible { outline: 2px solid currentColor; outline-offset: 0; }
+.controlToggle:disabled { cursor: default; opacity: 1; }
+.controlIcon, .header[data-placement="bottom"] .menuIcon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+@media (max-width: 320px) {
+  .centerControls { gap: 4px; }
+}

@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] **Vayn bottom nav tools (2026-12-28)** — *ChatGPT*: Center Shake/Scan/Drawer icons, remove Sign in from `/ar`, preserve right menu, match icon sizes and strokes, connect shake and drawer. Scan is reserved for planned camera AR; physical device verification pending.
+
 - [~] **AR two-finger camera-directed walking (CG rebase, 2026-12-27)** — *ChatGPT (CG); Antigravity local installation only*
   - Prepared against AG's exact updated local handoff (not yet installed on Robert's PC). Original guarded installer correctly stopped at four changed-file hashes; the rebased package preserves Fluffy defaults, Linear/Radial/Diamond gradient controls, HUD eye toggle, seated arm spread, low-light warning, visor reflections and lighting.
   - Runtime changes limited to `ar-harness.js`, `ar-personality-controller.mjs`, and new `ar-walk-controller.mjs`. Existing GLB, 11 clips, 23 morphs, limb poke functions, head controls and 3 contact shadows retained; standing-idle only, exclusive two-finger input, procedural planted-foot gait, step closure and queued actions.

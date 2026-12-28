@@ -1282,7 +1282,17 @@ export default function ArHarness() {
 
   return (
     <main className={styles.shell} onPointerDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}} onKeyDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}}>
-      <ArNavbar />
+      <ArNavbar
+        drawerOpen={!hudHidden && !appearanceOpen && mode === "slam"}
+        drawerReady={mode === "slam" && !appearanceOpen}
+        onDrawerToggle={() => setHudHidden(hidden => !hidden)}
+        shakeReady={placed && appearanceReady && !appearanceOpen}
+        motionPrompt={touchControls && motionPermission === "prompt"}
+        onShake={() => {
+          if (touchControls && motionPermission === "prompt") void enableStudioMotion();
+          else randomizeColors();
+        }}
+      />
       {desktopPreview && <StudioHero />}
       <canvas
         ref={canvasRef}
@@ -1387,7 +1397,7 @@ export default function ArHarness() {
         </div>
       )}
 
-      <div className={styles.hud} style={hudHidden && mode!=="error" ? { display: "none" } : undefined}>
+      <div className={styles.hud} data-drawer-hidden={hudHidden && mode !== "error"} inert={hudHidden && mode !== "error" ? true : undefined}>
         <header className={styles.topBar}>
           <div className={styles.statusPanel} data-vayn-cursor-solid>
             <p className={styles.eyebrow}>Vayn · 3D Studio</p>
@@ -1418,7 +1428,7 @@ export default function ArHarness() {
         )}
 
         {mode === "slam" && !appearanceOpen && (
-          <footer className={styles.bottomBar} data-vayn-cursor-solid>
+          <footer id="vayn-controls-drawer" className={styles.bottomBar} data-vayn-cursor-solid>
             {errorMsg && <div className={styles.errorBox} role="alert">{errorMsg}</div>}
             {clipNames.length > 0 && (
               <div className={styles.animRow} role="group" aria-label="Animations">

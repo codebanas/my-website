@@ -1,63 +1,56 @@
 "use client";
 
-import { useState } from "react";
 import Navigation from "../navigation";
-import AccountSheet, { ProfileCodeBadge, useAccount } from "../account-sheet";
-import { usePopupTheme } from "../popup-theme";
-import commandStyles from "../command.module.css";
+import styles from "../navigation.module.css";
 
-export function ArNavbar() {
-  const { signedIn, profileCode, profileCodeError, profileCodeLoading, retryProfileCode, completeSignup } = useAccount();
-  const popupTheme = usePopupTheme();
-  const [accountOpen, setAccountOpen] = useState(false);
-  const [accountMode, setAccountMode] = useState("login");
-
-  function openAccountMode(mode) {
-    setAccountMode(mode);
-    setAccountOpen(true);
-  }
-
+function ToolIcon({ name, drawerOpen }) {
   return (
-    <>
-      <div data-vayn-cursor-solid="">
-        <Navigation
-          placement="bottom"
-          menuOpen={false}
-          onMenuToggle={() => {
-            window.location.href = "/";
-          }}
-          leftSlot={
-            <button
-              type="button"
-              className={commandStyles.accountButton}
-              data-signed-in={signedIn}
-              aria-label={signedIn && profileCode ? `Profile, code ${profileCode}` : undefined}
-              onClick={() => {
-                if (signedIn) {
-                  window.location.href = "/";
-                } else {
-                  openAccountMode("login");
-                }
-              }}
-            >
-              {signedIn && profileCode ? <ProfileCodeBadge code={profileCode} compact /> : signedIn ? "Profile" : "Sign in"}
-            </button>
-          }
-        />
-      </div>
-      {popupTheme.loaded && !signedIn && accountOpen && (
-        <AccountSheet
-          popupTheme={popupTheme}
-          initialSignIn={accountMode === "login"}
-          onModeChange={openAccountMode}
-          profileCode={profileCode}
-          profileCodeError={profileCodeError}
-          profileCodeLoading={profileCodeLoading}
-          onRetryProfileCode={retryProfileCode}
-          onSignupComplete={completeSignup}
-          onClose={() => setAccountOpen(false)}
-        />
+    <svg className={styles.controlIcon} viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {name === "shake" && (
+        <g transform="translate(12 12) rotate(-18) scale(.86) translate(-10.55 -9.75)" strokeWidth="2.32">
+          <rect x="6.05" y=".75" width="9" height="18" rx="1.8" />
+          <path d="M6.05 14.95H15.05 M3.25 5.75V13.75 M.75 7.55V11.95 M17.85 5.75V13.75 M20.35 7.55V11.95" />
+          <circle cx="10.55" cy="16.85" r=".85" fill="currentColor" stroke="none" />
+        </g>
       )}
-    </>
+      {name === "scan" && (
+        <g transform="translate(12 12) scale(1.08) translate(-12 -12)" strokeWidth="1.85">
+          <path d="M3.75 7.5V6a2.25 2.25 0 0 1 2.25-2.25h1.5M16.5 3.75H18A2.25 2.25 0 0 1 20.25 6v1.5M20.25 16.5V18A2.25 2.25 0 0 1 18 20.25h-1.5M7.5 20.25H6A2.25 2.25 0 0 1 3.75 18v-1.5" />
+          <path d="M7.5 12V6.75h9v2.25M16.5 12v5.25h-9V15M3.75 12h16.5" />
+        </g>
+      )}
+      {name === "drawer" && (
+        <g transform="translate(12 12) scale(1.1) translate(-12 -12)" strokeWidth="1.82">
+          <rect x="4" y="13" width="16" height="7" rx="2" />
+          <path d={drawerOpen ? "M8 5L12 9L16 5" : "M8 9L12 5L16 9"} />
+        </g>
+      )}
+    </svg>
+  );
+}
+
+export function ArNavbar({ drawerOpen, drawerReady, onDrawerToggle, onShake, shakeReady, motionPrompt }) {
+  return (
+    <Navigation placement="bottom" menuOpen={false} onMenuToggle={() => { window.location.href = "/"; }}
+      centerSlot={
+        <>
+          <button type="button" className={styles.controlToggle} onClick={onShake} disabled={!shakeReady}
+            aria-label={motionPrompt ? "Enable shake for random colors" : "Randomize Vayn colors"}
+            title={motionPrompt ? "Enable shake for random colors" : "Randomize colors"}>
+            <ToolIcon name="shake" />
+          </button>
+          <button type="button" className={styles.controlToggle} disabled aria-label="Scan — camera AR coming later" title="Camera AR coming later">
+            <ToolIcon name="scan" />
+          </button>
+          <button type="button" className={styles.controlToggle} onClick={onDrawerToggle} disabled={!drawerReady}
+            aria-label={drawerOpen ? "Close Vayn controls" : "Open Vayn controls"}
+            aria-expanded={drawerOpen} aria-controls={drawerReady ? "vayn-controls-drawer" : undefined}
+            title={drawerOpen ? "Close controls" : "Open controls"}>
+            <ToolIcon name="drawer" drawerOpen={drawerOpen} />
+          </button>
+        </>
+      }
+    />
   );
 }

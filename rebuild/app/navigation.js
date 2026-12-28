@@ -1,15 +1,16 @@
 import BrandMark from "./brand-mark";
 import styles from "./navigation.module.css";
 
-export default function Navigation({ menuOpen, onMenuToggle, menuButtonRef, leftSlot, placement = "top" }) {
+export default function Navigation({ menuOpen, onMenuToggle, menuButtonRef, leftSlot, centerSlot, placement = "top" }) {
   return (
     <header className={styles.header} data-placement={placement === "bottom" ? "bottom" : undefined}>
-      <nav className={styles.nav} aria-label="Main navigation">
+      <nav className={styles.nav} data-centered={centerSlot ? "true" : undefined} aria-label="Main navigation">
         <a className={styles.brand} href="/" aria-label="Codebanas home">
           <span className={styles.logo}>
             <BrandMark />
           </span>
         </a>
+        {centerSlot && <div className={styles.centerControls} role="group" aria-label="Vayn tools">{centerSlot}</div>}
         <div className={styles.actions} aria-label="CLI controls">
           {leftSlot}
           <button

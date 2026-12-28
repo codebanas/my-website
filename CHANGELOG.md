@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Center the Vayn bottom navigation tools
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/navigation.js`, `rebuild/app/navigation.module.css`, `rebuild/app/ar/ar-navbar.jsx`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar.module.css`, `rebuild/app/ar/ar-color-picker.module.css`, `rebuild/app/ar/tests/studio-nav.test.mjs`
+- **Commit Reference:** Follow-up to `dd1506b` on `main` (Vercel auto-deploy)
+- **Summary:** Removed the studio account slot, centered Figma Shake/Scan/Drawer icons with matching 24px icon boxes and 2px effective strokes, retained the right menu action, wired shake to permission/random colors, reserved scan for later camera AR, and connected the drawer toggle to the existing controls with a slide transition. Kept the color picker above navigation.
+
 ## 2026-12-28 — Remove studio CTA and move /ar navigation to bottom
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/navigation.js`, `rebuild/app/navigation.module.css`, `rebuild/app/ar/ar-navbar.jsx`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar.module.css`, `rebuild/app/ar/tests/studio-hero.test.mjs`, `CHANGELOG.md`
