@@ -95,7 +95,7 @@ export function createStudioGestures({input,tap,aim,settings,activity=()=>{},int
 }
 
 // Relative tilt (calibrated on first reading) and a deliberate two-pulse shake.
-// No gravity estimate is used as linear acceleration, avoiding false dances
+// No gravity estimate is used as linear acceleration, avoiding false color changes
 // while simply rotating or holding the phone.
 export function createStudioMotion(){
   let base=null,firstPulse=-Infinity,lastPulse=-Infinity,locked=false;

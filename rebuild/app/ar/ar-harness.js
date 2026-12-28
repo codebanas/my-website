@@ -16,7 +16,7 @@ import { spreadSeatedArm } from "./ar-idle-gestures.mjs";
 import { createTapBurst } from "./ar-limb-poke.mjs";
 import { pickRobotRegion, desktopCursorState } from "./ar-pointer-target.mjs";
 import { createWalkPinch } from "./ar-walk-controller.mjs";
-import { createArAppearance, DEFAULT_APPEARANCE, robotAppearanceDefaults, normalizeRobotGradient } from "./ar-appearance.mjs";
+import { createArAppearance, DEFAULT_APPEARANCE, robotAppearanceDefaults, normalizeRobotGradient, randomGradientColors } from "./ar-appearance.mjs";
 import { ArAppearancePanel } from "./ar-appearance-controls.jsx";
 import { ArColorPicker } from "./ar-color-picker.jsx";
 import { createMobileRobotLook } from "./ar-mobile-realism.mjs";
@@ -165,10 +165,6 @@ export default function ArHarness() {
   const camInitRef = useRef(false);
   const camDanceDwellRef = useRef(0);
   const camStillDwellRef = useRef(0);
-  const autoDancingRef = useRef(false);
-  const vertDanceActiveAtRef = useRef(0);
-  const vertDanceHoldRef = useRef(0);
-  const lastMotionAtRef = useRef(0);
   const danceSquintRef = useRef(0); // 0 = normal eyes, 1 = happy 25% height dancing squint
   const lockedDancePosRef = useRef(null);
   const headMeshRef = useRef(null);
@@ -199,7 +195,7 @@ export default function ArHarness() {
     return personalityRef.current?.requestScrollStep(direction,xrContextRef.current?.trackingCamera)??false;
   };
   const keyboardRef = useRef(null);
-  if (!keyboardRef.current) keyboardRef.current=createDesktopKeyboard(()=>desktopSessionRef.current&&placedRef.current?personalityRef.current:null,()=>!settingsOpenRef.current,requestDesktopStep);
+  if (!keyboardRef.current) keyboardRef.current=createDesktopKeyboard(()=>desktopSessionRef.current&&placedRef.current?personalityRef.current:null,()=>!settingsOpenRef.current,requestDesktopStep,randomizeColors);
   const touchInputRef = useRef(null);
   if (!touchInputRef.current) touchInputRef.current=createTouchInput(keyboardRef.current,direction=>personalityRef.current?.requestScrollStep(direction,xrContextRef.current?.trackingCamera)??false);
   if(!gestureRef.current)gestureRef.current=createStudioGestures({
@@ -264,10 +260,18 @@ export default function ArHarness() {
   const [appearanceOpen, setAppearanceOpen] = useState(false);
   const [appearanceReady, setAppearanceReady] = useState(false);
   const [appearanceSettings, setAppearanceSettings] = useState({...DEFAULT_APPEARANCE});
-  function changeAppearance(value, { preview=false } = {}) {
-    const next = normalizeRobotGradient(value, desktopPreview);
+  function randomizeColors(){
+    if(!placedRef.current||!appearanceRef.current?.ready||settingsOpenRef.current||gestureRef.current?.active)return false;
+    changeAppearance({...appearanceSettingsRef.current,...randomGradientColors()},{transition:true});
+    return true;
+  }
+  function changeAppearance(value, { preview=false, transition=false } = {}) {
+    // Event listeners are long-lived; read the active studio rather than
+    // capturing the initial pre-launch viewport state.
+    const desktop=!!desktopSessionRef.current;
+    const next = normalizeRobotGradient(value, desktop);
     try {
-      appearanceRef.current?.set(next);
+      appearanceRef.current?.set(next,{transition});
       if(!preview){
         appearanceSettingsRef.current = next;
         setAppearanceSettings(next);
@@ -275,12 +279,12 @@ export default function ArHarness() {
     } catch (err) {
       // Fall back to original rubber if the fixed fur setup fails.
       console.warn("AR appearance unavailable", err);
-      try { appearanceRef.current?.set({...robotAppearanceDefaults(desktopPreview),mode:"rubber",colorMode:"original"}); } catch {
+      try { appearanceRef.current?.set({...robotAppearanceDefaults(desktop),mode:"rubber",colorMode:"original"}); } catch {
         appearanceRef.current?.dispose();
         appearanceRef.current = null;
         setAppearanceReady(false);
       }
-      appearanceSettingsRef.current = robotAppearanceDefaults(desktopPreview);
+      appearanceSettingsRef.current = robotAppearanceDefaults(desktop);
       setAppearanceSettings(appearanceSettingsRef.current);
     }
   }
@@ -319,8 +323,6 @@ export default function ArHarness() {
     tapBurstRef.current?.cancel();
     pinchRef.current.cancel();
     if (!personalityRef.current) return;
-    autoDancingRef.current=false;
-    vertDanceHoldRef.current=0;
     if (!name) {
       personalityRef.current.request("front");
       setActiveClip("");
@@ -393,32 +395,7 @@ export default function ArHarness() {
       }
     };
     const onMotion = e => {
-      if(desktopSessionRef.current){
-        const c=personalityRef.current;
-        if(studioMotionReady()&&c&&!c.isPoking&&!c.idleAction&&motionRef.current.shake(e.acceleration,performance.now())){
-          if(c.state==="idle"||c.activeName==="Dance")c.request("Dance");
-        }
-        return;
-      }
-      if ( !placedRef.current || !personalityRef.current || knockedOutRef.current || personalityRef.current.isPoking || personalityRef.current.isWalking || pinchRef.current.engaged) return;
-      const lin = e.acceleration;
-      const ay = (lin && typeof lin.y === "number")
-        ? lin.y
-        : (e.accelerationIncludingGravity?.y ?? 0) - 9.8;
-      const now = performance.now();
-      const dtM = lastMotionAtRef.current ? Math.min((now - lastMotionAtRef.current) / 1000, 0.1) : 0.016;
-      lastMotionAtRef.current = now;
-      // Gentle vertical up/down phone movement (> 0.75 m/s^2) starts/sustains Dance loop
-      if (Math.abs(ay) > 0.75) {
-        vertDanceActiveAtRef.current = now;
-        vertDanceHoldRef.current += dtM;
-        if (vertDanceHoldRef.current > 0.25 && !autoDancingRef.current && !isDanceClip(personalityRef.current.activeName)) {
-          autoDancingRef.current = true;
-          personalityRef.current.request("Dance");
-        }
-      } else {
-        vertDanceHoldRef.current = Math.max(0, vertDanceHoldRef.current - dtM * 0.8);
-      }
+      if(studioMotionReady()&&motionRef.current.shake(e.acceleration,performance.now()))randomizeColors();
     };
     window.addEventListener("deviceorientation", onOrientation, { passive: true });
     window.addEventListener("devicemotion", onMotion, { passive: true });
@@ -785,12 +762,7 @@ export default function ArHarness() {
               }
             }
 
-            // Keep dancing while gentle vertical up/down phone motion continues; stop after 0.9s quiet
-            if (autoDancingRef.current && performance.now() - vertDanceActiveAtRef.current > 900) {
-              autoDancingRef.current = false;
-              vertDanceHoldRef.current = 0;
-              if(personalityRef.current.activeName==="Dance")personalityRef.current.request("Dance"); // stop phone-triggered original only
-            }
+
           }
 
           // Close-up face reaction: asymmetric smaller eyes (preserving blink) + smooth non-accumulating phone tilt -> head lean (clamped to ±20°)
@@ -803,7 +775,7 @@ export default function ArHarness() {
             const cf = closeFactorRef.current;
             const { left: eL, right: eR } = eyeMeshesRef.current;
             // Smoothly squint eyes down to 25% height while dancing (joyful vibe!), back to normal after
-            const isDancingNow = !personalityRef.current?.isWalking && (autoDancingRef.current || isDanceClip(personalityRef.current?.activeName));
+            const isDancingNow = !personalityRef.current?.isWalking && isDanceClip(personalityRef.current?.activeName);
             // Lock anchor position while dancing so camera shake / brief SLAM jitter won't slide him
             const bot = botRootRef.current;
             if (bot) {
@@ -879,7 +851,6 @@ export default function ArHarness() {
     camInitRef.current = false;
     camDanceDwellRef.current = 0;
     camStillDwellRef.current = 0;
-    autoDancingRef.current = false;
     lockedDancePosRef.current = null;
     knockedOutRef.current = null;
               }
@@ -1257,7 +1228,6 @@ export default function ArHarness() {
     camInitRef.current = false;
     camDanceDwellRef.current = 0;
     camStillDwellRef.current = 0;
-    autoDancingRef.current = false;
     lockedDancePosRef.current = null;
     knockedOutRef.current = null;
     const { left: eL, right: eR } = eyeMeshesRef.current;

@@ -515,3 +515,9 @@ Each entry records:
 - **Responsible AI:** ChatGPT
 - **Commit Reference:** Base 4a2dedd.
 - **Summary:** Live desktop review found the signature mask blank while the original SVG was served correctly (HTTP 200, byte-for-byte match). Use that exact unmodified SVG as a cap-height image with theme-specific filter matching the #000000/#FAFAFA text tokens; retain layout and sizing.
+
+## 2026-12-27 — Shift and device-shake gradient generation
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-desktop-input.mjs`, `ar-harness.js`, `ar-appearance.mjs`, `ar-touch-input.mjs`, keyboard/gradient/touch tests, collaboration docs.
+- **Commit Reference:** Base f50ee16.
+- **Summary:** Route Shift and debounced two-pulse device shakes to the same existing random gradient generator, with current appearance settings and active studio quality retained. Smoothly interpolate both shared color uniforms over 360ms, retargeting from the visible colors on rapid presses; manual picker remains immediate. Remove phone motion dance initiation and its obsolete automatic-dance state, leaving manual dance choices and motion permission/tilt intact. No Spotify integration yet. Physical device acceptance pending.

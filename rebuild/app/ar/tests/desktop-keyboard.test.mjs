@@ -61,5 +61,23 @@ for(const [arrow,key,dir] of [['ArrowUp','KeyW','back'],['ArrowLeft','KeyA','lef
 aliasKey.down(evt('ArrowLeft'));aliasKey.down(evt('KeyD'));aliasKey.up(evt('KeyD'));aliasKey.up(evt('ArrowLeft'));assert.deepEqual(aliasCalls.splice(0),['left','right','left',null]);
 aliasKey.down(evt('PageUp'));aliasKey.down(evt('PageUp',{repeat:true}));aliasKey.update(.8);aliasKey.up(evt('PageUp'));aliasKey.down(evt('PageDown'));aliasKey.up(evt('PageDown'));assert.deepEqual(pageCalls,[1,-1]);
 assert.equal(aliasKey.down(evt('PageUp',{target:{closest:()=>({})}})),false);assert.equal(aliasKey.down(evt('PageDown',{shiftKey:true})),false);
-assert.match(harness,/createDesktopWheel\(requestDesktopStep\)/);assert.match(harness,/\(\)=>!settingsOpenRef.current,requestDesktopStep\)/);
+assert.match(harness,/createDesktopWheel\(requestDesktopStep\)/);assert.match(harness,/\(\)=>!settingsOpenRef.current,requestDesktopStep,randomizeColors\)/);
 console.log('PASS arrow/WASD aliases, mixed held direction, one Page Up/Down pulse per key press, same wheel callback, editable/shortcut protection');
+
+// Both Shift keys share the same one-shot color shortcut; no repeat, motion
+// request, or interception of editor/modified shortcuts.
+let colorCount=0,allowed=true;
+const colorCalls=[];
+const colorKeyboard=createDesktopKeyboard(()=>({...mock,noteActivity:()=>colorCalls.push("activity"),keyboardMove:d=>colorCalls.push(d)}),()=>allowed,()=>false,()=>{colorCount++;return true;});
+assert.ok(colorKeyboard.down(evt("ShiftLeft",{shiftKey:true})));
+colorKeyboard.down(evt("ShiftLeft",{repeat:true,shiftKey:true}));colorKeyboard.update(.8);
+colorKeyboard.down(evt("ShiftRight",{shiftKey:true}));colorKeyboard.up(evt("ShiftLeft"));colorKeyboard.up(evt("ShiftRight"));
+assert.equal(colorCount,1);assert.deepEqual(colorCalls,[]);
+colorKeyboard.down(evt("ShiftRight",{shiftKey:true}));colorKeyboard.up(evt("ShiftRight"));assert.equal(colorCount,2);
+assert.equal(colorKeyboard.down(evt("ShiftLeft",{target:{closest:()=>({})}})),false);
+assert.equal(colorKeyboard.down(evt("ShiftLeft",{ctrlKey:true})),false);
+allowed=false;assert.equal(colorKeyboard.down(evt("ShiftLeft")),false);allowed=true;
+colorKeyboard.down(evt("ShiftLeft"));colorKeyboard.clear();assert.equal(colorCount,3);
+colorKeyboard.down(evt("KeyW"));colorKeyboard.down(evt("ShiftLeft"));colorKeyboard.up(evt("ShiftLeft"));colorKeyboard.up(evt("KeyW"));
+assert.equal(colorCount,4);assert.deepEqual(colorCalls.filter(x=>x!=="activity"),["back",null]);
+console.log("PASS one generated gradient per Shift gesture, input protection, and uninterrupted walking");

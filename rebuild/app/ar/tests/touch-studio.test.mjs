@@ -67,3 +67,10 @@ assert.equal(motion.shake({x:0,y:0,z:9},0),false);assert.equal(motion.shake({x:0
 assert.equal(motion.shake({x:0,y:0,z:0},1200),false);
 assert.equal(motion.shake({x:9,y:0,z:0},1400),false);assert.equal(motion.shake({x:-9,y:0,z:0},1540),true);
 console.log("PASS taps, swipes/holds, body jump/sit, held fall, hold-look, pinch steps, two-finger settings, cancellation, calibrated motion and shake debounce");
+
+const onMotion=harness.match(/const onMotion = e => \{([\s\S]*?)\n    \};/)[1];
+assert.match(onMotion,/studioMotionReady\(\)&&motionRef.current.shake\(e.acceleration,performance.now\(\)\)\)randomizeColors\(\)/);
+assert.doesNotMatch(onMotion,/Dance|request\(/);
+assert.doesNotMatch(harness,/autoDancingRef|vertDanceHoldRef/);
+assert.match(harness,/changeAppearance\(\{\.\.\.appearanceSettingsRef.current,\.\.\.randomGradientColors\(\)\},\{transition:true\}\)/);
+console.log("PASS shake generates appearance colors only; manual dance actions remain available");

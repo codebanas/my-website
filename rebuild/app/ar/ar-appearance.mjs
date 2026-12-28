@@ -26,6 +26,25 @@ export function randomGradientColors(random=Math.random){
   const b=new THREE.Color().setHSL((hue+separation)%1,.48+random()*.30,.62+random()*.19,THREE.SRGBColorSpace);
   return {colorA:"#"+a.getHexString(THREE.SRGBColorSpace),colorB:"#"+b.getHexString(THREE.SRGBColorSpace)};
 }
+// Blend only the two shared body/fur uniforms. Retarget from the displayed
+// color rather than the last target, so repeated shortcuts never snap or
+// rebuild shaders/textures. Manual picker previews remain immediate.
+export function createGradientColorBlend(a,b,duration=.36){
+  const startA=new THREE.Color(),startB=new THREE.Color(),targetA=new THREE.Color(),targetB=new THREE.Color();
+  let elapsed=duration;
+  function set(colorA,colorB,transition=false){
+    targetA.set(colorA);targetB.set(colorB);
+    if(transition){startA.copy(a);startB.copy(b);elapsed=0;}
+    else {a.copy(targetA);b.copy(targetB);elapsed=duration;}
+  }
+  function update(dt){
+    if(elapsed>=duration)return;
+    elapsed=Math.min(duration,elapsed+Math.max(0,dt));
+    const t=elapsed/duration,e=t*t*(3-2*t);
+    a.lerpColors(startA,targetA,e);b.lerpColors(startB,targetB,e);
+  }
+  return {set,update};
+}
 // Length is relative to model height; the two longest styles max out at ~13mm
 // on the 25cm robot. Legacy modes retain their exact original shader/settings.
 export const FUR_PRESETS=Object.freeze({
@@ -261,6 +280,7 @@ export function createArAppearance(model,initial=DEFAULT_APPEARANCE,{layerLimit=
     cgDensity:U(.72),cgTime:U(0),cgMotion:U(0),cgFurLength:U(0),
     cgStyle:U(0),cgPatternScale:U(1),cgBlendFur:U(0),cgBumpWorld:U(0),cgGroom:U(new THREE.Vector2(1,0)),
   };
+  const colorBlend=createGradientColorBlend(common.cgColorA.value,common.cgColorB.value);
   let settings=normalizeAppearance(initial),disposed=false,autoLayers=4,layers=0,avg=.016,lowFor=0,goodFor=0;
   let renderLimit=clamp(Math.floor(Number.isFinite(layerLimit)?layerLimit:maxLayers),3,maxLayers);
   const lastPos=new THREE.Vector3(),pos=new THREE.Vector3(),worldScale=new THREE.Vector3();
@@ -322,7 +342,7 @@ export function createArAppearance(model,initial=DEFAULT_APPEARANCE,{layerLimit=
     if(next===renderLimit)return;
     renderLimit=next;setLayers(layerBudget());
   }
-  function set(next){
+  function set(next,{transition=false}={}){
     if(disposed)return;
     const previousMode=settings.mode;
     settings=normalizeAppearance(next);
@@ -345,7 +365,7 @@ export function createArAppearance(model,initial=DEFAULT_APPEARANCE,{layerLimit=
     const mode=fur&&!(p&&(settings.density===0||settings.length===0))?(settings.mode==="velvet"?1:2):0;
     common.cgMode.value=mode;common.cgColorMode.value={original:0,solid:1,gradient:2}[settings.colorMode];
     common.cgGradientStyle.value={linear:0,radial:1,diamond:2}[settings.gradientStyle]??0;
-    common.cgColorA.value.set(settings.colorA);common.cgColorB.value.set(settings.colorB);
+    colorBlend.set(settings.colorA,settings.colorB,transition);
     const angle=THREE.MathUtils.degToRad(settings.angle);
     common.cgDirection.value.set(Math.sin(angle),Math.cos(angle));common.cgMidpoint.value=settings.midpoint/100;
     common.cgDensity.value=settings.density/100;
@@ -365,8 +385,10 @@ export function createArAppearance(model,initial=DEFAULT_APPEARANCE,{layerLimit=
     for(const r of records)for(const shell of r.shells)shell.material.roughness=p?THREE.MathUtils.lerp(.99,.69,settings.furShine/100):.92;
   }
   function update(dt,{placed=true}={}){
-    if(disposed||settings.mode==="rubber"||!placed)return;
+    if(disposed||!placed)return;
     dt=clamp(Number.isFinite(dt)?dt:0,0,.1);if(!dt)return;
+    colorBlend.update(dt);
+    if(settings.mode==="rubber")return;
     common.cgTime.value=(common.cgTime.value+dt)%600;
     const p=FUR_PRESETS[settings.mode];
     model.getWorldScale(worldScale);

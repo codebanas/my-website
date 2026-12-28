@@ -327,3 +327,9 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] Verified local 64×64 SVG, responsive geometry, CSS/JSX parsing and all 18 AR/system-appearance regression test files.
 - [ ] Physical-device visual acceptance.
 - [x] Follow-up: live browser did not draw the mask despite verified production SVG; use the same file as a regular cap-height image with theme-specific black/white filter.
+
+### Shift and device-shake gradient generation (2026-12-27)
+- [x] ChatGPT — main (base f50ee16): generate a new pair of colors using the existing randomized-gradient generator on either Shift key or deliberate mobile shake, update the saved picker state, preserve the fur quality, and smoothly blend only the shared fur/body color uniforms over 360ms. Ignore repeats and duplicate held Shift keys; protect settings and keyboard shortcuts.
+- [x] Remove phone-motion dance triggers (including dormant camera branch) while preserving manual dance choices, motion permission and tilt/head controls. Spotify playback remains future work.
+- [x] Gradient blending, keyboard and shake routing tests and all 18 AR/system-appearance regression test files passed.
+- [ ] Physical mobile shake and motion permission acceptance.

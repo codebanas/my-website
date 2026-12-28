@@ -4,14 +4,21 @@ export const HOLD_SECONDS=.25;
 const DIR={KeyW:"back",ArrowUp:"back",KeyA:"left",ArrowLeft:"left",KeyS:"front",ArrowDown:"front",KeyD:"right",ArrowRight:"right"};
 const PAGE={PageUp:1,PageDown:-1};
 const CTRL=new Set(["ControlLeft","ControlRight"]);
+const SHIFT=new Set(["ShiftLeft","ShiftRight"]);
 const editable=target=>!!target?.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]');
-export function createDesktopKeyboard(getController,canUse=()=>true,requestStep=()=>false){
+export function createDesktopKeyboard(getController,canUse=()=>true,requestStep=()=>false,requestColors=()=>false){
  const held=new Map();let latest=null,fallHeld=false;
  function down(e){
   const c=getController();if(!c||!canUse()||editable(e.target)||(e.code==="Space"&&e.target?.closest?.("button"))||e.metaKey||e.altKey||(!CTRL.has(e.code)&&e.ctrlKey))return false;
-  if(!DIR[e.code]&&!PAGE[e.code]&&!CTRL.has(e.code)&&e.code!=="Space"&&e.code!=="KeyC")return false;
+  if(!DIR[e.code]&&!PAGE[e.code]&&!CTRL.has(e.code)&&!SHIFT.has(e.code)&&e.code!=="Space"&&e.code!=="KeyC")return false;
   if(PAGE[e.code]&&e.shiftKey)return false;
   e.preventDefault();if(e.repeat||held.has(e.code))return true;
+  if(SHIFT.has(e.code)){
+    const alreadyHeld=[...SHIFT].some(code=>held.has(code));
+    held.set(e.code,{elapsed:0,fired:true});
+    if(!alreadyHeld)requestColors();
+    return true;
+  }
   if(PAGE[e.code]){held.set(e.code,{elapsed:0,fired:true});requestStep(PAGE[e.code]);return true;}
   if(e.code!=="KeyC"&&e.code!=="Space")c.noteActivity();
   held.set(e.code,{elapsed:0,fired:false});
