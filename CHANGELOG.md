@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Theme-filled solid Sign in button (no border)
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/command.module.css`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `3f2e32b` on `main` (auto-deploy via Vercel)
+- **Summary:** Updated `.accountButton` in `rebuild/app/command.module.css` to a borderless solid pill using `background: var(--theme-foreground)` and `color: var(--theme-background)` (dark button + white text in light mode; light button + dark text in dark mode), `36px` height, with subtle opacity shift on hover (`0.86`) and active (`0.76`). Verified with `next build`.
+
 ## 2026-12-28 — Start `/ar` with Vayn HUD settings/option panels hidden
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-harness.js`, `CHANGELOG.md`

@@ -524,11 +524,12 @@
   min-height: 36px;
   min-width: 72px;
   padding: 0 12px;
-  border: 1.75px solid currentColor;
+  border: 0;
   border-radius: var(--radius-pill);
-  background: transparent;
+  background: var(--theme-foreground);
+  color: var(--theme-background);
   cursor: pointer;
-  transition: background-color 160ms ease, box-shadow 160ms ease, color 160ms ease;
+  transition: opacity 160ms ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -542,11 +543,15 @@
 }
 
 .accountButton:hover {
-  background: var(--typebox-tint);
-  color: var(--color-interactive-hover);
-  box-shadow: inset 0 -1.5px 0 0 currentColor;
+  background: var(--theme-foreground);
+  color: var(--theme-background);
+  opacity: 0.86;
 }
-.accountButton:active { background: var(--highlight-neutral-pressed); }
+.accountButton:active {
+  background: var(--theme-foreground);
+  color: var(--theme-background);
+  opacity: 0.76;
+}
 .accountButton[aria-expanded="true"] { background: var(--highlight-neutral-active); }
 @media (hover: hover) and (pointer: fine) {
   .aiButton:hover:not([aria-expanded="true"]) .aiModeIcon { background: var(--color-vayn-hover); }
