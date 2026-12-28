@@ -72,8 +72,13 @@ function waitForXr8(timeoutMs = 20000) {
   });
 }
 
+function StudioHello(){
+  return <span className={styles.studioHello}>HELL<span className={styles.studioSignature} aria-hidden="true" />,</span>;
+}
+
 function StudioHero(){
   const titleRef=useRef(null),topMeasureRef=useRef(null),bottomMeasureRef=useRef(null);
+  const firstMeasureRef=useRef(null),secondMeasureRef=useRef(null);
   useEffect(()=>{
     const title=titleRef.current;
     if(!title)return;
@@ -82,8 +87,11 @@ function StudioHero(){
       if(disposed)return;
       const {width,height}=title.getBoundingClientRect();
       const topAt100=topMeasureRef.current?.getBoundingClientRect().width;
-      const bottomAt100=bottomMeasureRef.current?.getBoundingClientRect().width;
-      const sizes=fitStudioHeroTypography(width,height,topAt100,bottomAt100);
+      const compact=window.matchMedia("(max-width: 767px)").matches;
+      const bottomAt100=compact
+        ? Math.max(firstMeasureRef.current?.getBoundingClientRect().width||0,secondMeasureRef.current?.getBoundingClientRect().width||0)
+        : bottomMeasureRef.current?.getBoundingClientRect().width;
+      const sizes=fitStudioHeroTypography(width,height,topAt100,bottomAt100,compact?2:1);
       if(sizes){
         title.style.setProperty("--studio-hero-top-font",sizes.top+"px");
         title.style.setProperty("--studio-hero-bottom-font",sizes.bottom+"px");
@@ -105,11 +113,16 @@ function StudioHero(){
   return (
     <div className={styles.studioHero}>
       <h1 ref={titleRef} className={styles.studioHeroTitle} aria-label="HELLO, I'M VAYN NICE TO MEET YOU">
-        <span className={styles.studioHeroTop}>HELLO, I&apos;M</span>
-        <span className={styles.studioHeroBottom}><span>VAYN</span>{" "}<span>NICE</span>{" "}<span>TO</span>{" "}<span>MEET</span>{" "}<span>YOU</span></span>
+        <span className={styles.studioHeroTop}><StudioHello /><span>I&apos;M</span></span>
+        <span className={styles.studioHeroBottom}>
+          <span className={styles.studioHeroBottomLine}><span>VAYN</span>{" "}<span>NICE</span></span>{" "}
+          <span className={styles.studioHeroBottomLine}><span>TO</span>{" "}<span>MEET</span>{" "}<span>YOU</span></span>
+        </span>
         <span className={styles.studioHeroMeasure} aria-hidden="true">
-          <span ref={topMeasureRef}>HELLO, I&apos;M</span>
+          <span ref={topMeasureRef}><StudioHello />{" "}I&apos;M</span>
           <span ref={bottomMeasureRef}>VAYN NICE TO MEET YOU</span>
+          <span ref={firstMeasureRef}>VAYN NICE</span>
+          <span ref={secondMeasureRef}>TO MEET YOU</span>
         </span>
       </h1>
     </div>

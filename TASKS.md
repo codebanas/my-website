@@ -321,3 +321,8 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] ChatGPT — main (base 4fa9ee4): remove oversized I’M concept; left-only HELLO, I’M above a full-width VAYN NICE TO MEET YOU line. Fit the bottom line from its actual font metrics and prioritize that width, with at least 16px vertical clearance, existing 24px viewport insets, top/shadow alignment and theme. Preserve all character behavior.
 - [x] CSS/JSX parsing and all 18 AR/system-appearance regression test files passed.
 - [ ] Physical-device visual acceptance.
+
+### Vayn signature and adaptive hero rows (2026-12-27)
+- [x] ChatGPT — main (base 8dcf5c5): use the exact Figma signature asterisk (node 6302:202), replacing only the O in HELLO; align I'M to the top right, keep top on one row, split bottom into VAYN NICE / TO MEET YOU at 767px and below. Preserve theme, 24px independent gutters, 16px minimum row gap, shadow reference and character controls.
+- [x] Verified local 64×64 SVG, responsive geometry, CSS/JSX parsing and all 18 AR/system-appearance regression test files.
+- [ ] Physical-device visual acceptance.

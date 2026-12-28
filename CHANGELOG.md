@@ -504,3 +504,9 @@ Each entry records:
 - **Affected Files:** `rebuild/app/ar/ar-harness.js`, `ar.module.css`, `ar-studio-hero.mjs`, `tests/studio-hero.test.mjs`, collaboration docs.
 - **Commit Reference:** Base 4fa9ee4.
 - **Summary:** Remove the oversized center word and three-row grid. Keep HELLO, I’M left-only; prioritize a continuous full-width VAYN NICE TO MEET YOU bottom line. Measure actual font widths on mount, font load and resize to fit the bottom with natural word spacing on ordinary viewports and justify on height-limited ones. Top line stays within 85% of content width, with a minimum 16px vertical gap. Keep launch-shadow reference, previous top, independent 24px padding and system theme; no changes to Vayn rendering or controls. Physical-device visual review pending.
+
+## 2026-12-27 — Vayn signature and adaptive hero rows
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `ar.module.css`, `ar-studio-hero.mjs`, `tests/studio-hero.test.mjs`, `rebuild/public/vayn/signature-asterisk.svg`, collaboration docs.
+- **Commit Reference:** Base 8dcf5c5.
+- **Summary:** Download the original Figma 64×64 signature (6302:202), using it unmodified as a cap-height mask tinted by the theme foreground in HELLO. Justify the top row's HELL-symbol-comma and I'M to opposite edges; keep the top unwrapped and switch the bottom from a single justified row to two rows on viewports ≤767px. Fit sizes using actual font widths, maintaining 16px minimum gaps, the independent 24px gutters and launch-shadow clearance. Camera, character and input code unchanged. Physical-device visual review pending.

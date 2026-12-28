@@ -41,7 +41,7 @@
   line-height: 1;
   text-align: left;
   --studio-hero-bottom-font: min(8cqw, calc((var(--studio-hero-height) - 16px) * .68));
-  --studio-hero-top-font: min(17cqw, calc(var(--studio-hero-height) - 16px - var(--studio-hero-bottom-font)));
+  --studio-hero-top-font: min(19cqw, calc(var(--studio-hero-height) - 16px - var(--studio-hero-bottom-font)));
 }
 
 .studioHeroTop,
@@ -50,10 +50,52 @@
   letter-spacing: -0.045em;
 }
 
+.studioHeroBottomLine {
+  display: contents;
+}
+
+@media (max-width: 767px) {
+  .studioHeroTitle {
+    --studio-hero-bottom-font: min(15cqw, calc((var(--studio-hero-height) - 32px) * .34));
+    --studio-hero-top-font: min(18cqw, calc(var(--studio-hero-height) - 32px - 2 * var(--studio-hero-bottom-font)));
+  }
+
+  .studioHeroBottom {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .studioHeroBottomLine {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+  }
+}
+
 .studioHeroTop {
-  align-self: flex-start;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
   font-size: var(--studio-hero-top-font);
   white-space: nowrap;
+}
+
+.studioHello {
+  white-space: nowrap;
+}
+
+.studioSignature {
+  display: inline-block;
+  width: .73em;
+  height: .73em;
+  width: 1cap;
+  height: 1cap;
+  vertical-align: baseline;
+  background-color: currentColor;
+  -webkit-mask: url("/vayn/signature-asterisk.svg") center / contain no-repeat;
+  mask: url("/vayn/signature-asterisk.svg") center / contain no-repeat;
 }
 
 .studioHeroBottom {
