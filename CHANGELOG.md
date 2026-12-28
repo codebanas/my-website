@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Add Vayn studio CTA below floor boundary on `/ar`
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar.module.css`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `2d7d46d` on `main` (auto-deploy via Vercel)
+- **Summary:** Added centered promo CTA positioned `24px` below `--studio-hero-shadow-y` (default `76dvh`) with a `12px` 4px-grid gap: `"Want a fluffy friendly AI buddy to interact with?"` (`16px`, weight `500`, `var(--color-text)`) and `"Get now"` pill button (`height: 36px` on the 4px grid matching the navbar controls, `padding: 0 20px`, `background: var(--brand-blue)`, locked `color: #FAFAFA` in both dark and light modes, `data-vayn-cursor-solid`). Hidden while the Appearance color picker is open. Verified with `next build`.
+
 ## 2026-12-28 — Ghost Sign in button (weight 500) & crisper light-mode hover highlight
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/command.module.css`, `rebuild/app/globals.css`, `CHANGELOG.md`

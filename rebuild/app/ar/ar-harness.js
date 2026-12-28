@@ -1284,6 +1284,12 @@ export default function ArHarness() {
     <main className={styles.shell} onPointerDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}} onKeyDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}}>
       <ArNavbar />
       {desktopPreview && <StudioHero />}
+      {desktopPreview && mode === "slam" && !appearanceOpen && (
+        <div className={styles.studioCta} data-vayn-cursor-solid="">
+          <p className={styles.studioCtaText}>Want a fluffy friendly AI buddy to interact with?</p>
+          <a className={styles.studioCtaButton} href="/">Get now</a>
+        </div>
+      )}
       <canvas
         ref={canvasRef}
         tabIndex={desktopPreview?0:undefined}
