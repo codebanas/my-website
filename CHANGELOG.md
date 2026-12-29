@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Selectable signature eyes and equal-size arrow typography
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-eyes.mjs`, `rebuild/app/ar/ar-personality-controller.mjs`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar-studio-hero.mjs`, `rebuild/app/ar/ar.module.css`, `rebuild/public/vayn/hero-arrow-head.svg`, `rebuild/app/ar/tests/eyes.test.mjs`, `rebuild/app/ar/tests/studio-hero.test.mjs`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `9f6c11b` on `main`
+- **Summary:** Add Original/Asterisk eyes in the action drawer, persist selection locally, extrude the existing signature outline within the original eye envelope, share the original eye materials and transforms, flip-blink the asterisks and retain their silhouette during dance. Rebuild the bounds sampler when eye geometry switches. Remove typography stars; keep HELLO, I'M together on the left, followed by a 16px gap and right arrow using the exact downloaded Figma 6325:11 head with proportional dimensions and measured bold-letter stem stroke. All hero rows use a unified fitted font and retain responsive wrapping, existing side padding, centered block, shadow clearance and interactive music O. All AR suites and JSX bundle parse passed; browser visual and physical device acceptance pending.
+
 ## 2026-12-28 — Enforce Vayn stage margins on every screen
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/ar/ar-stage-boundary.mjs`, `rebuild/app/ar/ar-desktop-preview.mjs`, `rebuild/app/ar/tests/stage-boundary.test.mjs`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`

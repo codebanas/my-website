@@ -24,11 +24,12 @@ import { ArNavbar } from "./ar-navbar.jsx";
 import { createMobileRobotLook } from "./ar-mobile-realism.mjs";
 import {createRobotHorizontalBounds,stageCorrection,limitStageStride,depthCorrection,limitDepthStride} from "./ar-stage-boundary.mjs";
 import { createDesktopPreview, isDesktopPreviewViewport, DEFAULT_PREVIEW_ZOOM } from "./ar-desktop-preview.mjs";
-import { fitStudioHeroTypography,fitHeroGapStars } from "./ar-studio-hero.mjs";
+import { fitStudioHeroTypography,measureHeroStem } from "./ar-studio-hero.mjs";
 import { createStudioMusicPlayer } from "./ar-music-player.mjs";
 import { MUSIC_TRACKS } from "./ar-music-tracks.mjs";
 import { createFartEffect } from "./ar-fart-effect.mjs";
 import {createVaynSpeaker,musicSpeakerVisible,randomSpeakerYaw,randomSpeakerSide} from "./ar-speaker.mjs";
+import {createVaynEyes,EYE_OPTIONS,EYE_STORAGE_KEY,normalizeEyeStyle} from "./ar-eyes.mjs";
 import { createVaynObjects, OBJECT_OPTIONS, DEFAULT_OBJECT, OBJECT_STORAGE_KEY, normalizeObject, objectOptionActive, toggleObjectSelection } from "./ar-objects.mjs";
 
 // Camera placement remains implemented, but is not a launch mode until explicitly enabled.
@@ -87,7 +88,6 @@ function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overl
   const titleRef=useRef(null),topMeasureRef=useRef(null),bottomMeasureRef=useRef(null);
   const firstMeasureRef=useRef(null),secondMeasureRef=useRef(null);
   const musicGlyphRef=useRef(null),musicCapRef=useRef(null),topCapRef=useRef(null);
-  const [gapStars,setGapStars]=useState([]);
   const [musicBounds,setMusicBounds]=useState(null);
   const musicActive=musicState==="loading"||musicState==="playing";
   useEffect(()=>{
@@ -102,10 +102,11 @@ function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overl
       const bottomAt100=compact
         ? Math.max(firstMeasureRef.current?.getBoundingClientRect().width||0,secondMeasureRef.current?.getBoundingClientRect().width||0)
         : bottomMeasureRef.current?.getBoundingClientRect().width;
-      const sizes=fitStudioHeroTypography(width,height,topAt100,bottomAt100,compact?2:1);
+      const stemRatio=measureHeroStem(title);
+      const sizes=fitStudioHeroTypography(width,height,topAt100,bottomAt100,compact?2:1,stemRatio);
       if(sizes){
-        title.style.setProperty("--studio-hero-top-font",sizes.top+"px");
-        title.style.setProperty("--studio-hero-bottom-font",sizes.bottom+"px");
+        title.style.setProperty("--studio-hero-font",sizes.font+"px");
+        title.style.setProperty("--studio-arrow-stroke",sizes.stroke+"px");
         // Keep the same advance width as the real O and align the actual
         // button to the capital-letter baseline, outside the canvas layer.
         const glyph=musicGlyphRef.current?.getBoundingClientRect();
@@ -113,22 +114,6 @@ function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overl
         if(glyph&&cap&&cap.height>0){
           const bounds=title.getBoundingClientRect();
           if(overlayBoundsRef?.current)overlayBoundsRef.current.heroBottom=bounds.bottom;
-          const topCap=topCapRef.current?.getBoundingClientRect();
-          const topWords=[...title.querySelectorAll("[data-hero-top] [data-hero-word]")].map(e=>e.getBoundingClientRect());
-          const bottomWords=[...title.querySelectorAll("[data-hero-bottom] [data-hero-word]")].map(e=>e.getBoundingClientRect());
-          const stars=[];
-          function addRow(words,referenceCap,referenceWord,key){
-            if(words.length<2||!referenceCap||!referenceWord)return;
-            const capY=words[0].top+referenceCap.top-referenceWord.top+referenceCap.height/2;
-            for(const star of fitHeroGapStars(words,referenceCap.height,capY))
-              stars.push({...star,x:star.x-bounds.left,y:star.y-bounds.top,key:key+"-"+star.key});
-          }
-          addRow(topWords,topCap,topWords[0],"top");
-          const bottomReference=bottomWords.at(-1);
-          if(compact){addRow(bottomWords.slice(0,2),cap,bottomReference,"first");addRow(bottomWords.slice(2),cap,bottomReference,"second");}
-          else addRow(bottomWords,cap,bottomReference,"bottom");
-          setGapStars(old=>JSON.stringify(old)===JSON.stringify(stars)?old:stars);
-
           const next={x:glyph.left+glyph.width/2,y:cap.top+cap.height/2,size:cap.height};
           if(overlayBoundsRef?.current)overlayBoundsRef.current.music={x:next.x,y:next.y,r:next.size/2};
           setMusicBounds(old=>old&&Math.abs(old.x-next.x)<.1&&Math.abs(old.y-next.y)<.1&&Math.abs(old.size-next.size)<.1?old:next);
@@ -152,12 +137,12 @@ function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overl
     <>
     <div className={styles.studioHero}>
       <h1 ref={titleRef} className={styles.studioHeroTitle} aria-label="HELLO, I'M VAYN NICE TO MEET YOU">
-        <span className={styles.studioHeroTop} data-hero-top><StudioHello capRef={topCapRef} /><span data-hero-word>I&apos;M</span></span>
+        <span className={styles.studioHeroTop} data-hero-top><span className={styles.studioHeroGreeting}><StudioHello capRef={topCapRef} />{" "}I&apos;M</span><span className={styles.studioHeroArrow} aria-hidden="true" data-node-id="6325:11" /></span>
         <span className={styles.studioHeroBottom} data-hero-bottom>
           <span className={styles.studioHeroBottomLine}><span data-hero-word>VAYN</span>{" "}<span data-hero-word>NICE</span></span>{" "}
           <span className={styles.studioHeroBottomLine}><span data-hero-word>TO</span>{" "}<span data-hero-word>MEET</span>{" "}<span data-hero-word>Y<span className={styles.studioMusicGlyph} data-replaced={!!musicBounds}><span ref={musicGlyphRef}>O</span><span ref={musicCapRef} className={styles.studioMusicCap} aria-hidden="true" /></span>U</span></span>
         </span>
-        {gapStars.map((star,index)=><span className={styles.studioSignatureSlot} key={star.key} aria-hidden="true" style={{left:star.x,top:star.y,width:star.size,height:star.size,"--signature-duration":(18+(index%5)*2)+"s","--signature-angle":(index*47%360)+"deg"}}><img className={styles.studioSignature} src="/vayn/signature-asterisk.svg" alt="" width={64} height={64} /></span>)}
+
         <span className={styles.studioHeroMeasure} aria-hidden="true">
           <span ref={topMeasureRef}><StudioHello />{" "}I&apos;M</span>
           <span ref={bottomMeasureRef}>VAYN NICE TO MEET Y<span className={styles.studioMusicGlyph}>O<span className={styles.studioMusicCap} /></span>U</span>
@@ -216,6 +201,16 @@ export default function ArHarness() {
   }), []);
   const appearanceRef = useRef(null);
   const objectsRef = useRef(null);
+  const eyesRef=useRef(null),eyeSelectionRef=useRef("square");
+  const [eyeSelection,setEyeSelection]=useState("square");
+  useEffect(()=>{
+    try{const saved=normalizeEyeStyle(localStorage.getItem(EYE_STORAGE_KEY));eyeSelectionRef.current=saved;setEyeSelection(saved);eyesRef.current?.select(saved);}catch{}
+  },[]);
+  function selectEyes(id){
+    const next=normalizeEyeStyle(id);eyeSelectionRef.current=next;setEyeSelection(next);
+    eyesRef.current?.select(next);
+    try{localStorage.setItem(EYE_STORAGE_KEY,next);}catch{}
+  }
   const speakerRef=useRef(null);
   const speakerPlaybackRef=useRef({active:false,yaw:0,side:1});
   const objectSelectionRef = useRef([DEFAULT_OBJECT]);
@@ -576,6 +571,7 @@ export default function ArHarness() {
       pinchRef.current.cancel();
       appearanceRef.current?.dispose();
       appearanceRef.current = null;
+      eyesRef.current?.dispose();eyesRef.current=null;
       objectsRef.current?.dispose();
       objectsRef.current = null;
       speakerRef.current?.dispose();speakerRef.current=null;
@@ -628,6 +624,7 @@ export default function ArHarness() {
     desktopSessionIdRef.current++;
     tapBurstRef.current?.cancel();tapBurstRef.current=null;pinchRef.current.cancel();
     appearanceRef.current?.dispose();appearanceRef.current=null;
+    eyesRef.current?.dispose();eyesRef.current=null;
     objectsRef.current?.dispose();objectsRef.current=null;setObjectsReady(false);
     speakerRef.current?.dispose();speakerRef.current=null;
     mobileLookRef.current?.dispose?.();mobileLookRef.current=null;
@@ -686,7 +683,7 @@ export default function ArHarness() {
         XR8.XrController.configure({disableWorldTracking: false});
       }
 
-      let stageBoundary=null,stageBounds=null;
+      let stageBoundary=null,stageBounds=null,stageEyeStyle=null;
       const raycaster = new THREE.Raycaster();
       const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
       const centerNdc = new THREE.Vector2(0, 0);
@@ -706,6 +703,7 @@ export default function ArHarness() {
           appearanceRef.current?.dispose();
           appearanceRef.current = null;
           setAppearanceReady(false);
+          eyesRef.current?.dispose();eyesRef.current=null;
           objectsRef.current?.dispose();objectsRef.current=null;setObjectsReady(false);
           // CG mobile-realism 3 soft contact blobs & material bindings
           mobileLookRef.current?.dispose?.();
@@ -860,7 +858,10 @@ export default function ArHarness() {
                 setAppearanceReady(false);
               }
               // Add after appearance binding so accessories never receive fur or gradients.
+              eyesRef.current?.dispose();eyesRef.current=null;
               objectsRef.current?.dispose();
+              eyesRef.current=createVaynEyes(eyeL,eyeR);
+              eyesRef.current.select(eyeSelectionRef.current);
               objectsRef.current = createVaynObjects(hBone,hMesh,model.getObjectByName("Chest"));
               objectsRef.current.setTheme(readSystemAppearance());
               objectsRef.current.select(objectSelectionRef.current,{immediate:true});
@@ -978,16 +979,16 @@ export default function ArHarness() {
                 lockedDancePosRef.current = null;
               }
             }
-            const targetSquint = isDancingNow ? 1 : 0;
+            const targetSquint = isDancingNow && eyeSelectionRef.current!=="asterisk" ? 1 : 0;
             danceSquintRef.current += (targetSquint - danceSquintRef.current) * Math.min(1, dt * 8);
             const squintY = 1 - 0.75 * danceSquintRef.current; // 1.0 -> 0.25 (25% height)
             if (eL && eR) {
               const sL = 1 - 0.44 * cf;
               const sR = 1 - 0.22 * cf;
               eL.scale.x *= sL;
-              eL.scale.y *= sL * squintY;
+              eL.scale.y *= sL * (eyeSelectionRef.current==="asterisk"?1:squintY);
               eR.scale.x *= sR;
-              eR.scale.y *= sR * squintY;
+              eR.scale.y *= sR * (eyeSelectionRef.current==="asterisk"?1:squintY);
             }
             // Combine close-up phone tilt + smooth 360° analog hold-and-drag stick (paused while dancing)
             const maxRad = (20 * Math.PI) / 180;
@@ -1051,7 +1052,7 @@ export default function ArHarness() {
           // CSS crop: the model/foot targets move together inside the screen.
           if(desktop&&placedRef.current&&studio.rails&&robotModelRef.current&&botRootRef.current){
             const bot=botRootRef.current;
-            if(!stageBoundary)stageBoundary=createRobotHorizontalBounds(robotModelRef.current);
+            if(!stageBoundary||stageEyeStyle!==eyeSelectionRef.current){stageBoundary=createRobotHorizontalBounds(robotModelRef.current);stageEyeStyle=eyeSelectionRef.current;}
             stageBounds=stageBoundary.sample();
             const dx=stageCorrection(stageBounds,studio.rails);
             if(Math.abs(dx)>1e-8){
@@ -1679,6 +1680,13 @@ export default function ArHarness() {
                 </div>
               </div>
             )}
+            <div className={styles.danceRow} role="group" aria-label="Eyes">
+              <span className={styles.sliderLabel}>Eyes</span>
+              <div className={styles.animRow}>
+                {EYE_OPTIONS.map(({id,label})=>(<button key={id} type="button" className={styles.animChip} data-active={eyeSelection===id}
+                  aria-pressed={eyeSelection===id} disabled={!placed||!modelReady} onClick={()=>selectEyes(id)}>{label}</button>))}
+              </div>
+            </div>
             <div className={styles.danceRow} role="group" aria-label="Objects">
               <span className={styles.sliderLabel}>Objects</span>
               <div className={styles.animRow}>

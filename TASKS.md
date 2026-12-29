@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] **Vayn signature eyes and arrow hero (2026-12-28)** — *ChatGPT*, branch `chatgpt/vayn-eyes-arrow`, base `9f6c11b`: local eye style option, real 3D signature geometry sharing current eye behavior, flip blink and preserved dance silhouette; exact Figma 6325:11 arrow with measured font-stem shaft and equal responsive typography. **Validated:** all 25 AR suites, real decoded rig eye envelope/material/flip/gaze/dance, equal-font/arrow fit across responsive widths and JSX bundle parse. Browser visual and physical device acceptance pending.
+
 - [x] **Vayn universal stage margins (2026-12-28)** — *ChatGPT*, branch `chatgpt/vayn-all-stage-margins`, base `e796860`: enable full-body 24px stage rails across all studio viewports, including visible wearables and animated poses. **Validated:** 24 AR suites; eight viewport sizes and three zooms; actual posed rig with crown and backpack, held/reversed walking, all tested action/dance poses and facing directions on phone and desktop. Physical visual acceptance pending.
 
 - [x] **Vayn side speaker placement (2026-12-28)** — *ChatGPT*, branch `chatgpt/vayn-speaker-side`, base `2b976f9`: random left/right placement beside Vayn; check full rotated silhouette against 24px-plus-antialias rails and switch inward when needed, with smooth retargeting. Preserve 8px rear clearance, shadow and music behavior. **Validated:** both sides and edge fallback at eight viewport sizes and three zooms, moving anchor, no clipped frames, track stability, shadow/lifecycle and regression checks. Physical visual acceptance pending.

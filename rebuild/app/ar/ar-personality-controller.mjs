@@ -1,3 +1,4 @@
+import {applyEyeBlink} from "./ar-eyes.mjs";
 import { AnimationMixer, LoopOnce, LoopRepeat, Quaternion, Vector3, Euler, MathUtils, Box3 } from "three";
 
 import {createPoseTransition} from "./ar-pose-transition.mjs";
@@ -60,7 +61,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     if(applied&&1-Math.abs(head.quaternion.dot(written))<1e-10)head.quaternion.copy(base);
     applied=false;
   }
-  function resetEyes(){for(const e of eyes){e.node.position.copy(e.position);e.node.scale.copy(e.scale);}}
+  function resetEyes(){for(const e of eyes){e.node.position.copy(e.position);e.node.scale.copy(e.scale);e.node.rotation.x=0;}}
   function stopAction(){transition.restore();poke.cancel();restoreHead();manualHead?.beforeMixer?.();mixer.stopAllAction();active=null;activeName=null;completed=false;}
   function start(name,next){
     if(name!=="Sit")standAfterSit=false;
@@ -407,7 +408,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     const blink=t>=0&&t<.18?1-.89*Math.sin(Math.PI*t/.18)**2:1;
     for(const e of eyes){
       e.node.position.copy(e.position);e.node.position.x+=eyeX;e.node.position.y+=eyeY;
-      e.node.scale.copy(e.scale);e.node.scale.y*=blink;
+      e.node.scale.copy(e.scale);applyEyeBlink(e.node,blink);
     }
   }
   function update(dt,camera){
