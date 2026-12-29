@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-29 — Suppress motion prompt when existing access is verified
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-motion-access.mjs`, `ar-harness.js`, `tests/motion-access.test.mjs`, collaboration docs.
+- **Commit Reference:** Base `49f2c73` on main.
+- **Summary:** Verify current mobile motion access at launch without showing a redundant prompt or using local storage as permission authority. Both supported sensor permission queries returning granted or a genuine finite tilt sample enable motion immediately. Unknown access waits up to 1.5 seconds before the existing banner; delayed real readings close it. New permission requests remain click-initiated, and disposal cancels pending probes. Preserve AG's inverted phone tilt, desktop behavior and current CTA. Automated checks passed; physical browser reload/permission-reset acceptance pending.
+
 ## 2026-12-29 — Invert Vayn head movement for phone tilt
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-touch-input.mjs`, `rebuild/app/ar/tests/touch-studio.test.mjs`, `TASKS.md`, `CHANGELOG.md`

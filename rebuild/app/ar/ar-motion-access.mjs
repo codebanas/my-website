@@ -17,6 +17,44 @@ export function studioMotionAvailability(win) {
 export function showStudioMotionAccess(permission) {
   return ["prompt","requesting","denied"].includes(permission);
 }
+// Verify retained access without triggering a new permission request. Safari
+// may not expose accelerometer/gyroscope through the Permissions API, so a
+// real, finite orientation sample is also sufficient proof of current access.
+export function watchStudioMotionAccess(win,onChange,{waitMs=1500}={}) {
+  const availability=studioMotionAvailability(win);
+  if(availability!=="prompt"){onChange(availability);return ()=>{};}
+  let active=true,timer=null;
+  const stop=()=>{
+    if(!active)return;
+    active=false;
+    if(timer!==null)win.clearTimeout(timer);
+    win.removeEventListener("deviceorientation",onOrientation);
+  };
+  const enabled=()=>{
+    if(!active)return;
+    stop();
+    onChange("enabled");
+  };
+  const onOrientation=event=>{
+    if(event.isTrusted!==false&&Number.isFinite(event.beta)&&Number.isFinite(event.gamma))enabled();
+  };
+  onChange("checking");
+  win.addEventListener("deviceorientation",onOrientation,{passive:true});
+  timer=win.setTimeout(()=>{
+    // Continue listening after the grace period in case the first hardware
+    // reading arrives late (for example after returning from a background tab).
+    if(active)onChange("prompt");
+  },waitMs);
+  const permissions=win.navigator?.permissions;
+  if(typeof permissions?.query==="function"){
+    Promise.resolve().then(()=>Promise.all(
+      ["accelerometer","gyroscope"].map(name=>permissions.query({name}))
+    )).then(states=>{
+      if(states.every(result=>result.state==="granted"))enabled();
+    }).catch(()=>{}); // Unsupported names are normal on some mobile browsers.
+  }
+  return stop;
+}
 export async function requestStudioMotionAccess(win) {
   const availability=studioMotionAvailability(win);
   if(availability!=="prompt")return availability;

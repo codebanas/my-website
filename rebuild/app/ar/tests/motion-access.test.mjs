@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import {readFileSync} from "node:fs";
-import {studioMotionAvailability,requestStudioMotionAccess,showStudioMotionAccess} from "../ar-motion-access.mjs";
+import {studioMotionAvailability,requestStudioMotionAccess,showStudioMotionAccess,watchStudioMotionAccess} from "../ar-motion-access.mjs";
 const phone=(options={})=>({navigator:{userAgent:"iPhone",maxTouchPoints:5},isSecureContext:true,DeviceOrientationEvent:class {static requestPermission(){return "granted";}},DeviceMotionEvent:class {static requestPermission(){return "granted";}},...options});
 test("motion CTA depends on mobile hardware/API and permission, never resized PC width",()=>{
   for(const width of [320,390,1920]){
@@ -40,4 +40,77 @@ test("inset animation moves both hero and camera and restores full stage on eith
   assert.match(css,/\.studioHero \{[^}]*inset: var\(--vayn-motion-inset\) 0 0/);
   assert.match(css,/\.arCanvas \{[^}]*height: calc\(100% - var\(--vayn-motion-inset\)\)/);
   assert.match(preview,/heroBottom-canvas.getBoundingClientRect\(\).top/);
+});
+
+function mockBrowser(overrides={}){
+  const listeners=new Set(),timers=new Map();
+  let id=0,requests=0;
+  const win=phone({
+    DeviceOrientationEvent:class {static requestPermission(){requests++;return "granted";}},
+    DeviceMotionEvent:class {static requestPermission(){requests++;return "granted";}},
+    addEventListener(type,fn){assert.equal(type,"deviceorientation");listeners.add(fn);},
+    removeEventListener(type,fn){listeners.delete(fn);},
+    setTimeout(fn){timers.set(++id,fn);return id;},
+    clearTimeout(id){timers.delete(id);},
+    ...overrides
+  });
+  return {win,listeners,timers,get requests(){return requests;},
+    orientation(event){for(const fn of [...listeners])fn(event);},
+    expire(){for(const [id,fn] of [...timers]){timers.delete(id);fn();}}
+  };
+}
+test("retained browser permission or valid tilt suppresses banner before first paint",async()=>{
+  const a=mockBrowser(),states=[];
+  watchStudioMotionAccess(a.win,state=>states.push(state));
+  assert.deepEqual(states,["checking"]);
+  assert.equal(showStudioMotionAccess("checking"),false);
+  a.orientation({beta:0,gamma:0,isTrusted:true});
+  a.expire();
+  assert.deepEqual(states,["checking","enabled"]);
+  assert.equal(a.requests,0);
+  assert.equal(a.listeners.size,0);
+  const b=mockBrowser(),queried=[];
+  b.win.navigator.permissions={query:async({name})=>{queried.push(name);return {state:"granted"};}};
+  const next=[];
+  watchStudioMotionAccess(b.win,state=>next.push(state));
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.deepEqual(queried,["accelerometer","gyroscope"]);
+  assert.deepEqual(next,["checking","enabled"]);
+  assert.equal(b.requests,0);
+});
+test("absent, null, denied or unsupported permission prompts only after grace period; late readings close it",async()=>{
+  const b=mockBrowser(),states=[];
+  b.win.navigator.permissions={query:async()=>{throw new TypeError("unsupported");}};
+  const stop=watchStudioMotionAccess(b.win,state=>states.push(state));
+  await new Promise(resolve=>setImmediate(resolve));
+  b.orientation({beta:null,gamma:null});
+  b.orientation({beta:2,gamma:2,isTrusted:false});
+  assert.deepEqual(states,["checking"]);
+  b.expire();
+  assert.deepEqual(states,["checking","prompt"]);
+  b.orientation({beta:0,gamma:15});
+  assert.deepEqual(states,["checking","prompt","enabled"]);
+  assert.equal(b.requests,0);
+  stop();
+  const c=mockBrowser(),denied=[];
+  c.win.navigator.permissions={query:async({name})=>({state:name==="accelerometer"?"granted":"denied"})};
+  watchStudioMotionAccess(c.win,state=>denied.push(state));
+  await new Promise(resolve=>setImmediate(resolve));
+  c.expire();
+  assert.deepEqual(denied,["checking","prompt"]);
+});
+test("cleanup or intentional permission request cancels pending probe; no stale state after teardown",async()=>{
+  const a=mockBrowser(),states=[];
+  let granted;
+  a.win.navigator.permissions={query:()=>new Promise(resolve=>{const old=granted;granted=()=>{old?.();resolve({state:"granted"});};})};
+  const stop=watchStudioMotionAccess(a.win,state=>states.push(state));
+  await new Promise(resolve=>setImmediate(resolve));
+  stop();
+  granted();
+  a.expire();
+  a.orientation({beta:1,gamma:1});
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.deepEqual(states,["checking"]);
+  assert.equal(a.listeners.size,0);
+  assert.equal(a.requests,0);
 });

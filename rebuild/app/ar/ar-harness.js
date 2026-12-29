@@ -12,7 +12,7 @@ import { DANCE_OPTIONS, isDanceClip } from "./ar-dances.mjs";
 import { createPersonalityController } from "./ar-personality-controller.mjs";
 import { createDesktopKeyboard, createDesktopWheel } from "./ar-desktop-input.mjs";
 import { createTouchInput, createStudioGestures, createStudioMotion } from "./ar-touch-input.mjs";
-import { studioMotionAvailability, requestStudioMotionAccess, showStudioMotionAccess } from "./ar-motion-access.mjs";
+import { watchStudioMotionAccess, requestStudioMotionAccess, showStudioMotionAccess } from "./ar-motion-access.mjs";
 import { spreadSeatedArm } from "./ar-idle-gestures.mjs";
 import { createTapBurst } from "./ar-limb-poke.mjs";
 import { pickRobotRegion } from "./ar-pointer-target.mjs";
@@ -316,6 +316,7 @@ export default function ArHarness() {
   const motionAimRef=useRef(null);
   const motionEnabledRef=useRef(false);
   const motionRequestPendingRef=useRef(false);
+  const motionProbeStopRef=useRef(null);
   const hudHiddenRef=useRef(true);
   const touchDeviceRef=useRef(false);
   const desktopHeadProjectionRef = useRef(new THREE.Vector3());
@@ -546,11 +547,17 @@ export default function ArHarness() {
     const sync = () => {touchDeviceRef.current=media.matches;setTouchControls(media.matches);};
     sync();
     if(media.matches)setHudHidden(true);
-    const permission=studioMotionAvailability(window);
-    motionEnabledRef.current=permission==="enabled";
-    setMotionPermission(permission);
+    const stopProbe=watchStudioMotionAccess(window,permission=>{
+      motionEnabledRef.current=permission==="enabled";
+      setMotionPermission(permission);
+    });
+    motionProbeStopRef.current=stopProbe;
     if(media.addEventListener)media.addEventListener("change",sync);else media.addListener(sync);
-    return () => {if(media.removeEventListener)media.removeEventListener("change",sync);else media.removeListener(sync);};
+    return () => {
+      stopProbe();
+      if(motionProbeStopRef.current===stopProbe)motionProbeStopRef.current=null;
+      if(media.removeEventListener)media.removeEventListener("change",sync);else media.removeListener(sync);
+    };
   }, []);
 
   // All screens launch the same camera-free studio, without user permission.
@@ -578,6 +585,7 @@ export default function ArHarness() {
   async function enableStudioMotion(){
     if(motionRequestPendingRef.current)return;
     motionRequestPendingRef.current=true;
+    motionProbeStopRef.current?.();
     setMotionPermission("requesting");
     const permission=await requestStudioMotionAccess(window);
     motionRequestPendingRef.current=false;

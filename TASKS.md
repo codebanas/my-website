@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] **Retain actual Vayn motion access on revisit/reload (2026-12-29)** — *ChatGPT*, isolated work branch `chatgpt/vayn-motion-reload`, base `49f2c73`: silently verify existing permission using both sensor permission descriptors or valid orientation readings. Keep banner hidden during initial 1.5s check; display only if access remains unconfirmed, and close automatically if a late reading confirms it. New permission only via user gesture; no stored grant flag. **Validated:** mocked retained/granted, absent, denied, unsupported, late, and cancelled probes; 17 relevant tests passed including AG's inverted tilt; JSX parse passed. Real handheld reload and permission revocation acceptance pending.
+
 - [x] **Vayn mobile motion access CTA (2026-12-29)** — *ChatGPT*, isolated work branch `chatgpt/vayn-motion-access`, base `54d7278`: motion-capable handhelds requiring permission get a 64px brand-blue top bar after model launch, original tick/X icons and no hover highlight. Dismiss or grant restores the full viewport; stage, typography, projected music overlap and effects use the same animated inset. **Validated:** capability/permission and layout contract tests, touch, hero, preview, nav and effect regressions; physical device and browser animation visual checks pending.
 
 - [x] **Vayn jump whoosh onset (2026-12-29)** — *ChatGPT*, isolated branch `chatgpt/vayn-jump-onset`, base `1dc74a8`: remove 500ms offset, cue exactly at first spin interval. **Validated:** 60/30/20fps, one-shot, interruption/reset before spin, other actions silent, existing footsteps and scroll regressions; device audio acceptance pending.
