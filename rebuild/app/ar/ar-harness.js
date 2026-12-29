@@ -1567,7 +1567,7 @@ export default function ArHarness() {
           <button type="button" className={`${styles.studioMotionAction} ${styles.studioMotionClose}`} aria-label="Dismiss motion access" onClick={()=>setMotionDismissed(true)} />
         </div>
       )}
-      {desktopPreview && (
+      {desktopPreview && !appearanceOpen && (
         <p className={styles.studioLegalNote}>
           By continuing, you agree to Codebanas’s <strong>Terms of Use</strong>.
           {" "}Our <strong>Privacy Policy</strong> explains how we handle your information.

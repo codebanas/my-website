@@ -9,10 +9,13 @@
   pointer-events: auto;
 }
 .picker .close {
-  position: absolute;
-  bottom: calc(100% + var(--content-group-gap, 16px));
-  left: 50%;
-  transform: translateX(-50%);
+  position: fixed;
+  z-index: 12;
+  top: calc(var(--screen-edge-y, 24px) + var(--nav-safe-top, 0px));
+  right: max(calc(var(--page-edge-gutter, 32px) - 6px), env(safe-area-inset-right, 0px));
+  left: auto;
+  bottom: auto;
+  transform: none;
 }
 .bar {
   display: grid;
@@ -130,8 +133,8 @@
 }
 .iconButton img { display: block; width: 24px; height: 24px; flex: none; }
 .swap:not(:disabled):is(:hover, :focus-visible) { background: var(--typebox-tint); }
-.close { background: var(--typebox-tint); }
-.close:not(:disabled):is(:hover, :focus-visible) { background: var(--highlight-neutral-hover); }
+.close { background: transparent; }
+.close:not(:disabled):is(:hover, :focus-visible) { background: var(--typebox-tint); }
 .save { background: var(--brand-blue); color: var(--color-on-brand); }
 .save:not(:disabled):is(:hover, :focus-visible) { background: var(--command-blue-hover); }
 .picker button:focus-visible {

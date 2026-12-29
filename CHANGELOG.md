@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-29 — Hide top legal note and move color picker X to top-right
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar-color-picker.module.css`, `rebuild/app/ar/tests/color-picker.test.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `f60cb6c` on `main` (auto-deploy via Vercel)
+- **Summary:** Hidden the top `.studioLegalNote` while changing Vayn colors. Moved the color picker close `X` button to the fixed top-right corner where the top nav menu sits (`var(--screen-edge-y)` / `var(--page-edge-gutter)` with safe-area insets) and switched its background to transparent at rest so it highlights only on hover/focus-visible using `var(--typebox-tint)`.
+
 ## 2026-12-29 — Keep logo/menu visible with 50vw centered color picker on larger screens
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-navbar.jsx`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar-color-picker.jsx`, `rebuild/app/ar/ar-color-picker.module.css`, `rebuild/app/navigation.module.css`, `rebuild/app/ar/tests/color-picker.test.mjs`, `rebuild/app/ar/tests/studio-nav.test.mjs`, `TASKS.md`, `CHANGELOG.md`
