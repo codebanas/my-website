@@ -79,3 +79,11 @@ test("GET VAYN remains centered above the icons and reveals the exact unwrapped 
   assert.match(arrow,/d="M9 6L15 12L9 18" stroke-width="2"/);
   assert.ok(Math.abs(3+(20-3-7.586)+(24-15-Math.SQRT2)-20)<.001);
 });
+
+test("mobile studio navigation and picker share the safe-area-aware typography gutter", () => {
+  assert.match(studioCss, /\.shell\s*\{[^}]*--studio-inline-gutter: 24px;/);
+  assert.match(studioCss, /\.studioHero\s*\{[^}]*padding-inline: max\(var\(--studio-inline-gutter\), env\(safe-area-inset-left, 0px\)\) max\(var\(--studio-inline-gutter\), env\(safe-area-inset-right, 0px\)\)/);
+  assert.match(navCss, /@media \(max-width: 767px\)\s*\{\s*\.header\[data-placement="bottom"\] \.nav\s*\{\s*padding-inline: max\(var\(--studio-inline-gutter, 24px\), env\(safe-area-inset-left, 0px\)\) max\(var\(--studio-inline-gutter, 24px\), env\(safe-area-inset-right, 0px\)\)/);
+  assert.match(navCss, /@media \(max-width: 640px\)\s*\{\s*\.header\[data-placement="bottom"\]:has\(\[data-color-picker-open="true"\]\) \.nav\[data-centered="true"\]\s*\{\s*grid-template-columns: minmax\(0, 1fr\)/);
+  assert.match(pickerCss, /@media \(max-width: 640px\)\s*\{\s*\.picker\s*\{\s*width: 100%;/);
+});

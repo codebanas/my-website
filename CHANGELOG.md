@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-29 — Align mobile Vayn navigation with typography
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/navigation.module.css`, `rebuild/app/ar/ar.module.css`, `tests/studio-nav.test.mjs`, `tests/studio-hero.test.mjs`, collaboration docs.
+- **Commit Reference:** Base `c54d404`; corresponding implementation commit.
+- **Summary:** Share the existing 24px hero gutter with the bottom studio nav at 767px and below; no optical-inset subtraction on mobile outer button bounds. Full-width color picker inherits it, safe-area insets remain respected, desktop and top navigation unchanged. Ten regression tests and component/CSS bundle passed; live and physical visual checks pending.
+
 ### 2026-12-29 — ChatGPT — Animated replacement GIFs
 - Files: AR color pattern descriptors, tests, five versioned grayscale atlases, AGENTS.md, TASKS.md.
 - Reference: base 7ccb571; corresponding implementation commit.

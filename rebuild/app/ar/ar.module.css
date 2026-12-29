@@ -13,6 +13,7 @@
   color: var(--color-text);
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
   --vayn-motion-inset: 0px;
+  --studio-inline-gutter: 24px;
   transition: --vayn-motion-inset 360ms cubic-bezier(.22, .75, .24, 1);
 }
 .shell[data-motion-access="true"] {
@@ -119,7 +120,7 @@
   z-index: 0;
   display: grid;
   place-items: center stretch;
-  padding-inline: max(24px, env(safe-area-inset-left, 0px)) max(24px, env(safe-area-inset-right, 0px));
+  padding-inline: max(var(--studio-inline-gutter), env(safe-area-inset-left, 0px)) max(var(--studio-inline-gutter), env(safe-area-inset-right, 0px));
   container-type: inline-size;
   pointer-events: none;
   user-select: none;

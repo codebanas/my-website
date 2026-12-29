@@ -26,7 +26,7 @@ const heroStyle = css.match(/\.studioHero\s*\{([^}]+)\}/)[1];
 const titleStyle = css.match(/\.studioHeroTitle\s*\{([^}]+)\}/)[1];
 assert.match(heroStyle,/position: fixed;\s*inset: var\(--vayn-motion-inset\) 0 0;\s*z-index: 0;/);
 assert.match(heroStyle,/place-items: center stretch;/);
-assert.match(heroStyle,/padding-inline: max\(24px, env\(safe-area-inset-left, 0px\)\) max\(24px, env\(safe-area-inset-right, 0px\)\)/);
+assert.match(heroStyle,/padding-inline: max\(var\(--studio-inline-gutter\), env\(safe-area-inset-left, 0px\)\) max\(var\(--studio-inline-gutter\), env\(safe-area-inset-right, 0px\)\)/);
 assert.match(heroStyle,/--studio-hero-height: max\(36px, calc\(\(var\(--studio-hero-shadow-y, 76dvh\) - \(100dvh - var\(--vayn-motion-inset\)\) \/ 2 - 24px\) \* 2\)\)/);
 assert.match(titleStyle,/margin: 0;/);
 assert.doesNotMatch(css,/--studio-original-font|--studio-hero-top:|96px\)/);
