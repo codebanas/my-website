@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-29 — Paintbrush icon for Vayn color control
+- **Responsible AI:** ChatGPT
+- **Affected Files:** Figma Custom component `4936:19`, `rebuild/app/ar/ar-navbar.jsx`, `tests/studio-nav.test.mjs`, collaboration docs.
+- **Commit Reference:** Base `578462c` on main.
+- **Summary:** Trace Robert's paintbrush reference into an editable 24px Custom icon and replace the former transformed Shake artwork with the same centered 24px SVG, matching Scan, Drawer and Apps outline weight (2px). Retain color randomization and physical shake/permission actions, theme tokens and layout. Record persistent clean UI/icon consistency preference. Figma screenshot and regression checks passed; live phone/desktop visual acceptance pending.
+
 ## 2026-12-29 — Make Vayn effects independent of music on iOS
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/ar/ar-footsteps.mjs`, `ar-harness.js`, `tests/footsteps.test.mjs`, collaboration docs.

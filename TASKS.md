@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] **Vayn paintbrush navbar icon (2026-12-29)** — *ChatGPT*, isolated branch `chatgpt/vayn-paintbrush`, base `578462c`: create editable Figma Custom `Paint_brush` (4936:19), use same reference-based geometry in all responsive Vayn toolbars at 24px with the common 2px stroke. Existing color/shake/motion behavior and other icons preserved. Record clean icon alignment as a standing preference. **Validated:** Figma section screenshot, nav/touch/motion/hero tests and JSX parse; live visual acceptance pending.
+
 - [x] **Independent iOS Vayn sound effects (2026-12-29)** — *ChatGPT*, isolated branch `chatgpt/vayn-ios-sfx`, base `0c9bb48`: select the native media playback audio-session category on actual Apple handheld interaction where supported, even if the Web Audio context is already running. Unlock on touch start/release, retain keyboard and click, restore prior category on teardown. No silent music workaround or timing changes. **Validated:** one-shot footsteps, actual rig jump cue, iOS mocked running/suspended/interrupted contexts, unsupported API, keyboard/scroll/touch and CTA regressions; real iPhone speaker/silent switch confirmation pending.
 
 - [x] **Align Vayn motion banner action icons (2026-12-29)** — *ChatGPT*, isolated branch `chatgpt/vayn-motion-icon-alignment`, base `7bdeed0`: remove extra action group and nested icon wrappers, use direct accessible icon buttons with the existing SVG masks and align visual X to shared 24px padding. No hover or press highlight; keyboard focus preserved. **Validated:** 18 relevant regression tests and JSX parse passed; physical phone visual acceptance pending.

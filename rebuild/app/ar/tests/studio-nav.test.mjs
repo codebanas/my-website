@@ -34,3 +34,13 @@ test("shake reuses color/motion functions and scan remains camera-free", () => {
   assert.match(studioNav, /disabled aria-label="Scan — camera AR coming later"/);
   assert.doesNotMatch(studioNav, /getUserMedia/);
 });
+
+test("paintbrush matches the editable Figma reference, common optical size and stroke; existing shake action stays intact",()=>{
+  assert.match(studioNav,/viewBox="0 0 24 24" fill="none"\s*stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/);
+  assert.match(studioNav,/<ToolIcon name="paintbrush" \/>/);
+  assert.match(studioNav,/M5 3H7\.5L9 5\.4L10\.5 3H19V10\.5/);
+  assert.match(studioNav,/M5 10\.5H19/);
+  assert.doesNotMatch(studioNav,/shake-4910-25|rotate\(-18deg\)|name="shake"/);
+  assert.match(studioNav,/onClick=\{onShake\} disabled=\{!shakeReady\}/);
+  assert.match(navCss,/\.centerControls \{[^}]*align-items: center;/);
+});
