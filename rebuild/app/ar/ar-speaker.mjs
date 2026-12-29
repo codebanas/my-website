@@ -6,11 +6,35 @@ import {HERO_WALK_DEPTH,HERO_WALK_CONTACT_BACK} from "./ar-stage-boundary.mjs";
 
 export const SPEAKER_GAP_PX=8;
 export const SPEAKER_TURN=MathUtils.degToRad(35);
+export const randomSpeakerSide=(random=Math.random)=>random()<.5?-1:1;
 export const randomSpeakerYaw=(random=Math.random)=>random()<.5?-SPEAKER_TURN:SPEAKER_TURN;
 export const musicSpeakerVisible=(previous,state)=>state==="loading"?previous:state==="playing";
 const W=.100,H=.101,D=.066;
+// Offset relative to the .25m robot, matching the partially overlapping
+// side silhouette in the reference; never shift the robot itself.
+export const SPEAKER_SIDE_OFFSET=.080;
 export function speakerGroundFront(rails){
   return rails.back-HERO_WALK_CONTACT_BACK-(rails.front-rails.back)*SPEAKER_GAP_PX/HERO_WALK_DEPTH;
+}
+
+// Prefer a full-size speaker on the selected side. If it will cross a
+// horizontal rail, use the opposite side before considering any downsizing.
+export function fitSpeakerSide(robotX,preferred,screen,support){
+  if(!screen||!(screen.right>screen.left))return null;
+  const leftSpace=robotX-screen.left,rightSpace=screen.right-robotX;
+  const span=screen.right-screen.left,spanScale=span/Math.max(.0001,support.maxX-support.minX);
+  function capacity(side){
+    const available=side<0?leftSpace:rightSpace;
+    const extent=side<0?-support.minX:support.maxX;
+    return MathUtils.clamp(Math.min(spanScale,available/(SPEAKER_SIDE_OFFSET+extent)),0,1);
+  }
+  const first=preferred<0?-1:1,other=-first;
+  const a=capacity(first),b=capacity(other);
+  const side=a>=1-1e-8?first:b>=1-1e-8?other:a>=b?first:other;
+  const scale=side===first?a:b;
+  if(scale<=0)return null;
+  const lo=screen.left-support.minX*scale,hi=screen.right-support.maxX*scale;
+  return {side,scale,x:MathUtils.clamp(robotX+side*SPEAKER_SIDE_OFFSET*scale,lo,hi)};
 }
 
 export function createVaynSpeaker(scene){
@@ -50,33 +74,47 @@ export function createVaynSpeaker(scene){
     const p=o.geometry.attributes.position;
     for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);points.push(v.x,v.z);}
   });
-  let supportYaw=NaN,maxZ=0,scale=0,target=0,yaw=0,targetYaw=0,disposed=false;
+  let supportYaw=NaN,scale=0,target=0,yaw=0,targetYaw=0,side=1,disposed=false;
+  const support={minX:0,maxX:0,maxZ:0};
   const shadow={x:0,z:0,width:0,depth:0,yaw:0,opacity:0};
-  function frontSupport(angle){
+  function rotatedSupport(angle){
     if(angle!==supportYaw){
       const sin=Math.sin(angle),cos=Math.cos(angle);
-      maxZ=-Infinity;for(let i=0;i<points.length;i+=2)maxZ=Math.max(maxZ,-points[i]*sin+points[i+1]*cos);
+      support.minX=Infinity;support.maxX=support.maxZ=-Infinity;
+      for(let i=0;i<points.length;i+=2){
+        const x=points[i]*cos+points[i+1]*sin,z=-points[i]*sin+points[i+1]*cos;
+        support.minX=Math.min(support.minX,x);support.maxX=Math.max(support.maxX,x);support.maxZ=Math.max(support.maxZ,z);
+      }
       supportYaw=angle;
     }
-    return maxZ;
+    return support;
   }
   scene.add(mount);
-  function setPlayback(active,angle=targetYaw){
+  function setPlayback(active,angle=targetYaw,preferredSide=side){
     if(disposed)return;
+    if(active&&!target)side=preferredSide<0?-1:1;
     target=Number(!!active);
     if(active){targetYaw=angle<0?-SPEAKER_TURN:SPEAKER_TURN;if(scale===0)yaw=targetYaw;}
   }
-  function update(dt,{placed=true,rails=null}={}){
+  function update(dt,{placed=true,rails=null,screen=null,robotX=0}={}){
     if(disposed)return null;
     const t=MathUtils.clamp(dt||0,0,.1);
     scale=Math.abs(target-scale)<.006?target:MathUtils.damp(scale,target,20,t);
     yaw=Math.abs(targetYaw-yaw)<.002?targetYaw:MathUtils.damp(yaw,targetYaw,15,t);
-    mount.visible=!!(placed&&rails&&scale>0);
-    if(!mount.visible)return null;
-    mount.rotation.y=yaw;mount.scale.setScalar(scale);
-    mount.position.set(0,0,speakerGroundFront(rails)-frontSupport(yaw)*scale);
+    const wasVisible=mount.visible;
+    if(!placed||!rails||!screen||scale<=0){mount.visible=false;return null;}
+    const bounds=rotatedSupport(yaw),fit=fitSpeakerSide(robotX,side,screen,bounds);
+    if(!fit){mount.visible=false;return null;}
+    // Once forced to the other side, retain it until a new playback or
+    // another boundary conflict. No random reroll on each frame/track.
+    side=fit.side;
+    const actualScale=scale*fit.scale;
+    const lo=screen.left-bounds.minX*actualScale,hi=screen.right-bounds.maxX*actualScale;
+    const x=MathUtils.clamp(wasVisible?MathUtils.damp(mount.position.x,fit.x,22,t):fit.x,lo,hi);
+    mount.visible=true;mount.rotation.y=yaw;mount.scale.setScalar(actualScale);
+    mount.position.set(x,0,speakerGroundFront(rails)-bounds.maxZ*actualScale);
     // Contact patch uses the same soft texture/opacity as Vayn's floor blobs.
-    Object.assign(shadow,{x:0,z:mount.position.z,width:W*1.5*scale,depth:D*1.55*scale,yaw,opacity:scale});
+    Object.assign(shadow,{x:mount.position.x,z:mount.position.z,width:W*1.5*actualScale,depth:D*1.55*actualScale,yaw,opacity:scale});
     return shadow;
   }
   function dispose(){

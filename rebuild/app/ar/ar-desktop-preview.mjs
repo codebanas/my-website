@@ -129,5 +129,5 @@ export function createDesktopPreview(canvas){
     for(const g of geometries)g.dispose();for(const m of materials)m.dispose();for(const t of textures)t.dispose();
     scene.environment?.dispose();renderer.dispose();
   }
-  return {scene,camera,trackingCamera,renderer,fit,resetView,start,dispose,setTheme,walkingDepth,get rails(){return stageRails(camera,width,compact);},get quality(){return quality.tier;},get disposed(){return disposed;}};
+  return {scene,camera,trackingCamera,renderer,fit,resetView,start,dispose,setTheme,walkingDepth,get rails(){return stageRails(camera,width,compact);},get speakerRails(){return stageRails(camera,width,true);},get quality(){return quality.tier;},get disposed(){return disposed;}};
 }

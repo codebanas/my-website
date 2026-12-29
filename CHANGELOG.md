@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Place music speaker on a safe random side of Vayn
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-speaker.mjs`, `rebuild/app/ar/ar-desktop-preview.mjs`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/tests/speaker.test.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `2b976f9` on `main`
+- **Summary:** Choose an independent random left/right side on Play, offset alongside Vayn's current ground anchor. Use actual yaw-dependent mesh support to fit its entire width within 24px-plus-antialias screen rails on every viewport; prefer the opposite side if the requested side cannot fit. Keep that safe side until another boundary conflict or new playback; damp lateral motion and clamp the rendered silhouette each frame. Shrink only the prop if an unusually narrow viewport cannot fit it on either side. Preserve the existing 8px rear lane clearance, ±35° yaw, shadow, music, Vayn walk limits and animation. Edge fallback, live movement, all tested sizes/zooms and AR regression checks passed; physical visual acceptance pending.
+
 ## 2026-12-28 — Replace music headset with grayscale floor speaker
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/ar/ar-speaker.mjs`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar-objects.mjs`, `rebuild/app/ar/ar-mobile-realism.mjs`, `rebuild/app/ar/ar-stage-boundary.mjs`, `rebuild/app/ar/tests/objects.test.mjs`, `rebuild/app/ar/tests/speaker.test.mjs`, `TASKS.md`, `CHANGELOG.md`

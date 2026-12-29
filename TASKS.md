@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] **Vayn side speaker placement (2026-12-28)** — *ChatGPT*, branch `chatgpt/vayn-speaker-side`, base `2b976f9`: random left/right placement beside Vayn; check full rotated silhouette against 24px-plus-antialias rails and switch inward when needed, with smooth retargeting. Preserve 8px rear clearance, shadow and music behavior. **Validated:** both sides and edge fallback at eight viewport sizes and three zooms, moving anchor, no clipped frames, track stability, shadow/lifecycle and regression checks. Physical visual acceptance pending.
+
 - [x] **Vayn music speaker (2026-12-28)** — *ChatGPT*, branch `chatgpt/vayn-speaker`, base `ccafcea`: removed headset; single unbranded grayscale speaker appears on music playback, centered 8px behind rear walking rail, random ±35° per Play, shared contact-shadow texture/opacity and theme gate. **Validated:** geometry, ground projection at eight viewport sizes and three zooms, playback lifecycle, shadow disposal, crown/backpack preservation and full AR tests. Physical visual acceptance pending.
 
 - [x] **Vayn typography walk lane and gap asterisks (2026-12-28)** — *ChatGPT*, branch `chatgpt/vayn-hero-walk`, base `083b576`: responsive 16px/32px walking ground lane and restored HELLO; rotating signature in measured gaps only. **Validated:** 23 AR suites, projection across eight viewport sizes and three zooms, real rig walking/settling/reversal, gap fit and JSX. Physical visual acceptance pending.

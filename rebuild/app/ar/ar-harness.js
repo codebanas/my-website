@@ -28,7 +28,7 @@ import { fitStudioHeroTypography,fitHeroGapStars } from "./ar-studio-hero.mjs";
 import { createStudioMusicPlayer } from "./ar-music-player.mjs";
 import { MUSIC_TRACKS } from "./ar-music-tracks.mjs";
 import { createFartEffect } from "./ar-fart-effect.mjs";
-import {createVaynSpeaker,musicSpeakerVisible,randomSpeakerYaw} from "./ar-speaker.mjs";
+import {createVaynSpeaker,musicSpeakerVisible,randomSpeakerYaw,randomSpeakerSide} from "./ar-speaker.mjs";
 import { createVaynObjects, OBJECT_OPTIONS, DEFAULT_OBJECT, OBJECT_STORAGE_KEY, normalizeObject, objectOptionActive, toggleObjectSelection } from "./ar-objects.mjs";
 
 // Camera placement remains implemented, but is not a launch mode until explicitly enabled.
@@ -217,7 +217,7 @@ export default function ArHarness() {
   const appearanceRef = useRef(null);
   const objectsRef = useRef(null);
   const speakerRef=useRef(null);
-  const speakerPlaybackRef=useRef({active:false,yaw:0});
+  const speakerPlaybackRef=useRef({active:false,yaw:0,side:1});
   const objectSelectionRef = useRef([DEFAULT_OBJECT]);
   const [objectSelection,setObjectSelection] = useState([DEFAULT_OBJECT]);
   const [objectsReady,setObjectsReady] = useState(false);
@@ -360,7 +360,7 @@ export default function ArHarness() {
           // track changes. Its direction is chosen once per Play click.
           const playback=speakerPlaybackRef.current;
           playback.active=musicSpeakerVisible(playback.active,state);
-          speakerRef.current?.setPlayback(playback.active,playback.yaw);
+          speakerRef.current?.setPlayback(playback.active,playback.yaw,playback.side);
         },
         onDance:name=>{
           if(settingsOpenRef.current){pendingMusicDanceRef.current=null;return;}
@@ -375,7 +375,10 @@ export default function ArHarness() {
         }
       });
     }
-    if(!musicPlayerRef.current.running)speakerPlaybackRef.current.yaw=randomSpeakerYaw();
+    if(!musicPlayerRef.current.running){
+      speakerPlaybackRef.current.yaw=randomSpeakerYaw();
+      speakerPlaybackRef.current.side=randomSpeakerSide();
+    }
     musicPlayerRef.current.toggle();
     // Pointer clicks leave game keyboard focus on the stage; a keyboard
     // user can deliberately keep the button focused and activate it again.
@@ -710,7 +713,7 @@ export default function ArHarness() {
           mobileLookRef.current.setTheme(readSystemAppearance());
           speakerRef.current?.dispose();
           speakerRef.current=desktop?createVaynSpeaker(scene):null;
-          speakerRef.current?.setPlayback(speakerPlaybackRef.current.active,speakerPlaybackRef.current.yaw);
+          speakerRef.current?.setPlayback(speakerPlaybackRef.current.active,speakerPlaybackRef.current.yaw,speakerPlaybackRef.current.side);
           fartEffectRef.current?.dispose?.();
           fartEffectRef.current = createFartEffect({ getElement: () => fartImgRef.current });
 
@@ -1073,7 +1076,8 @@ export default function ArHarness() {
             }
           }
           const propShadow=desktop?speakerRef.current?.update(dt,{
-            placed:placedRef.current,rails:studio.walkingDepth(overlayBoundsRef.current.heroBottom)
+            placed:placedRef.current,rails:studio.walkingDepth(overlayBoundsRef.current.heroBottom),
+            screen:studio.speakerRails,robotX:botRootRef.current?.position.x??0
           }):null;
           mobileLookRef.current?.update(dt, { placed: placedRef.current,propShadow });
           fartEffectRef.current?.update(dt, {
