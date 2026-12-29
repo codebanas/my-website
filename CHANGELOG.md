@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-29 — Restore responsive Vayn audio and stabilize motion banner rendering
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-footsteps.mjs`, `ar-harness.js`, removed `ar-native-effects.mjs`, `ar-desktop-preview.mjs`, footstep/framing tests, collaboration docs.
+- **Commit Reference:** Base `900c6d5` on main; audio restored from `0c9bb48`.
+- **Summary:** Roll back both unsuccessful iPhone audio fixes after reported stutter/delay, preserving the original two step samples and jump spin cue. Retain Safari banner dismissal/theme and Figma color-picker icon. Stabilize WebGL backing dimensions during the banner slide in/out and defer genuine drawing buffer reallocations until render; camera, typography, and hit geometry still follow actual stage size. Automated regressions passed; physical iPhone smoothness and old audio restriction need device testing.
+
 ## 2026-12-29 — Vayn native iOS SFX, Safari top tint and Figma color picker
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/ar/ar-native-effects.mjs`, `ar-footsteps.mjs`, `ar-harness.js`, `ar.module.css`, `ar-navbar.jsx`, `public/nav/color-picker-2165-7051.svg`, relevant tests and collaboration docs.

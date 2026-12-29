@@ -66,6 +66,29 @@ export function createDesktopEnvironment(scene,darkColor,{transparent=false}={})
 export function studioLaunchShadowY(camera,height){
   return (1-new THREE.Vector3(0,.002,-.046).project(camera).y)*height/2;
 }
+// The fixed canvas is inset from the top by the animated motion access CTA.
+// Keep its backing store sized to the full viewport (the canvas bottom stays
+// fixed). CSS scales the transparent buffer to the current stage while the
+// projection and hit coordinates continue to use the actual CSS dimensions.
+// In particular, never clear/reallocate the WebGL buffer in ResizeObserver,
+// which can run after RAF rendering but before Safari paints the frame.
+export function createStudioDrawingBuffer(renderer){
+  let pending=null,applied=null;
+  return {
+    fit(rect,tier,dpr){
+      const width=Math.max(1,Math.round(rect.width));
+      const height=Math.max(1,Math.round(rect.height),Math.round(Number.isFinite(rect.bottom)?rect.bottom:rect.height));
+      pending={width,height,ratio:desktopRenderRatio(tier,width,height,dpr)};
+    },
+    apply(){
+      if(!pending)return false;
+      if(applied&&pending.width===applied.width&&pending.height===applied.height&&pending.ratio===applied.ratio)return false;
+      renderer.setDrawingBufferSize(pending.width,pending.height,pending.ratio);
+      applied=pending;
+      return true;
+    }
+  };
+}
 export function createDesktopPreview(canvas){
   const lowEnd=lowEndDesktop();
   const quality=createDesktopQuality({lowEnd});
@@ -79,14 +102,14 @@ export function createDesktopPreview(canvas){
   function setTheme({background}) { if(!disposed){scene.background?.set(background);floor.material.color.set(background);} }
   const trackingCamera=createDesktopInteractionCamera();
   const camera=trackingCamera.clone();
-  let disposed=false,frame=0,zoom=DEFAULT_PREVIEW_ZOOM,width=0,height=0,pixelRatio=0;
+  const drawingBuffer=createStudioDrawingBuffer(renderer);
+  let disposed=false,frame=0,zoom=DEFAULT_PREVIEW_ZOOM,width=0,height=0;
   function fit({zoom:nextZoom=zoom}={}){
     if(disposed)return;
     const rect=canvas.getBoundingClientRect(),w=Math.max(1,rect.width||window.innerWidth),h=Math.max(1,rect.height||window.innerHeight);
-    zoom=nextZoom;
-    const ratio=desktopRenderRatio(quality.tier,w,h,window.devicePixelRatio);
-    if(ratio!==pixelRatio){renderer.setPixelRatio(ratio);pixelRatio=ratio;}
-    if(w!==width||h!==height){renderer.setSize(w,h,false);width=w;height=h;}
+    drawingBuffer.fit({width:w,height:h,bottom:rect.height?rect.bottom:h},quality.tier,window.devicePixelRatio);
+    if(w===width&&h===height&&nextZoom===zoom)return;
+    zoom=nextZoom;width=w;height=h;
     fitDesktopPreviewCamera(camera,w,h,zoom);
     canvas.parentElement?.style.setProperty("--studio-hero-shadow-y",studioLaunchShadowY(camera,h)+"px");
   }
@@ -114,6 +137,9 @@ export function createDesktopPreview(canvas){
           fit();onQuality(quality.tier);
         }
         update();
+        // A genuine resize/quality change is committed immediately before
+        // drawing, so no observer can clear an already-rendered frame.
+        drawingBuffer.apply();
         renderer.render(scene,camera);
       }catch(error){onError(error);return;}
       if(!disposed)frame=requestAnimationFrame(tick);

@@ -215,10 +215,9 @@ export default function ArHarness() {
     // Web Audio is unlocked by real user interaction, including keyboard
     // walking and mobile touch release. No extra permission UI.
     const unlock = event => {
-      if (event.isTrusted===false) return;
-      if (event.type !== "wheel" || navigator.userActivation?.hasBeenActive) player.unlock(event);
+      if (event.type !== "wheel" || navigator.userActivation?.hasBeenActive) player.unlock();
     };
-    const events = ["keydown", "pointerdown", "pointerup", "touchstart", "touchend", "click", "wheel"];
+    const events = ["keydown", "pointerdown", "pointerup", "touchend", "click", "wheel"];
     for (const event of events) window.addEventListener(event, unlock, {capture:true, passive:true});
     return () => {
       for (const event of events) window.removeEventListener(event, unlock, true);

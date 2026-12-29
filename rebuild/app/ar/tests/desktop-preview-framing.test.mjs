@@ -1,6 +1,6 @@
 import * as T from "three";
 import assert from "node:assert/strict";
-import {desktopPreviewFrame,fitDesktopPreviewCamera,createDesktopInteractionCamera,isDesktopPreviewViewport,DESKTOP_PREVIEW_QUERY,FIXED_PREVIEW_SCALE} from "../ar-desktop-preview.mjs";
+import {desktopPreviewFrame,fitDesktopPreviewCamera,createDesktopInteractionCamera,isDesktopPreviewViewport,DESKTOP_PREVIEW_QUERY,FIXED_PREVIEW_SCALE,createStudioDrawingBuffer} from "../ar-desktop-preview.mjs";
 assert.ok(isDesktopPreviewViewport({matchMedia:q=>({matches:q===DESKTOP_PREVIEW_QUERY})}));
 assert.equal(isDesktopPreviewViewport({matchMedia:()=>({matches:false})}),false);
 assert.equal(FIXED_PREVIEW_SCALE,.68);
@@ -32,3 +32,38 @@ for(const [w,h] of [[1920,936],[1964,921],[1440,900],[1280,720],[1024,600],[2560
  console.log(w,h,"centered standing height",span.toFixed(1),"all floor corners pass");
 }
 console.log("PASS full viewport coverage, centered projection, independent tracking, zoom, fixed aerial baseline and hit rays");
+
+// A 360ms CTA slide at 60/120Hz used to resize the GPU buffer on virtually
+// every frame. The full backing viewport now remains unchanged, while the
+// on-screen orthographic projection follows the actual inset stage.
+const allocations=[];
+const buffer=createStudioDrawingBuffer({setDrawingBufferSize:(...a)=>allocations.push(a)});
+const tier={maxDpr:1.5,pixels:2000000};
+const mobile=createDesktopInteractionCamera();
+const dimensions={width:430,height:932};
+let prior=null;
+for(const direction of [1,-1]){
+  for(let i=0;i<=44;i++){
+    const inset=(direction===1?i:44-i)*111/44;
+    const h=dimensions.height-inset;
+    buffer.fit({width:430,height:h,top:inset,bottom:inset+h},tier,3);
+    assert.equal(allocations.length,prior===null?0:1,"fit must never resize the GPU");
+    buffer.apply();
+    fitDesktopPreviewCamera(mobile,430,h,100);
+    const head=new T.Vector3(0,.25,0).project(mobile);
+    const foot=new T.Vector3(0,0,0).project(mobile);
+    const y=inset+(1-(head.y+foot.y)/2)*h/2;
+    assert.ok(Math.abs(y-(inset+h/2))<.01,"Vayn stays centered in the animated visible stage");
+    if(prior!==null)assert.ok(Math.abs(y-prior)<2,"no projection jump");
+    prior=y;
+  }
+}
+assert.equal(allocations.length,1,"opening and dismissing CTA must not reallocate");
+buffer.fit({width:932,height:430,bottom:430},tier,3);
+assert.equal(allocations.length,1,"real resize is deferred to render");
+assert.equal(buffer.apply(),true);
+assert.deepEqual(allocations.at(-1).slice(0,2),[932,430]);
+assert.equal(buffer.apply(),false);
+buffer.fit({width:932,height:430,bottom:430},{maxDpr:1,pixels:2000000},3);
+assert.equal(buffer.apply(),true,"quality changes still update backing resolution");
+console.log("PASS motion CTA round-trip: consistent backing store and continuous framing, deferred genuine resize/quality changes");
