@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-29 — Vayn jump whoosh at spin onset
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-personality-controller.mjs`, `tests/jump-whoosh.test.mjs`, collaboration docs.
+- **Commit Reference:** Base `1dc74a8` on main.
+- **Summary:** Remove the 500ms cue offset; start Tiny Whoosh at the first Root yaw interval (0.45s into Jump_360), retaining its natural short attack, one-shot playback, cancellation and original audio and animations. Timing at 60/30/20fps and walking/scroll regressions passed; physical playback acceptance pending.
+
 ## 2026-12-29 — Vayn jump whoosh
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/ar/ar-personality-controller.mjs`, `ar-footsteps.mjs`, `ar-harness.js`, `tests/jump-whoosh.test.mjs`, `rebuild/public/vayn-sfx/jump-tiny-whoosh.wav`, collaboration docs.

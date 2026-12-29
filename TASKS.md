@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] **Vayn jump whoosh onset (2026-12-29)** — *ChatGPT*, isolated branch `chatgpt/vayn-jump-onset`, base `1dc74a8`: remove 500ms offset, cue exactly at first spin interval. **Validated:** 60/30/20fps, one-shot, interruption/reset before spin, other actions silent, existing footsteps and scroll regressions; device audio acceptance pending.
+
 - [x] **Vayn jump whoosh (2026-12-29)** — *ChatGPT*, isolated work branch `chatgpt/vayn-jump-whoosh`, base `bb915df`: use selected Tiny Whoosh WAV once, 500ms after the baked jump spin begins. **Validated:** original asset hash, actual root track, 60/30/20fps cue timing, interruption/reset cancellation, shared audio and walking/keyboard/touch regression; physical device sound acceptance pending.
 
 - [x] **Vayn footstep SFX (2026-12-29)** — *ChatGPT*, isolated work branch `chatgpt/vayn-footsteps`, base `2d2bf34`: split first two Furry impacts and trigger one shot at each gait contact; preserve existing movement and audio behavior. **Validated:** isolated PCM sample lengths, one-shot playback/alternation, no queued playback, teardown, decoded-equivalent rig forward/back contacts and stop, WASD responsiveness, keyboard, idle return, touch, JSX parse. Actual device audio acceptance pending.

@@ -27,7 +27,7 @@ export function jumpWhooshCueTime(clip){
   for(let i=1;i<track.times.length;i++){
     sample.fromArray(track.values,i*4).normalize();
     if(initial.angleTo(sample)>.001){
-      const time=track.times[i-1]+.5;
+      const time=track.times[i-1];
       return time<clip.duration?time:null;
     }
   }
