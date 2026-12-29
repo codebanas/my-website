@@ -94,7 +94,7 @@ export function createDesktopPreview(canvas){
   function walkingDepth(heroBottom){
     // Fall back to the identical centered title-box calculation until its
     // first DOM measurement arrives (including resize/initial mount).
-    const bottom=Number.isFinite(heroBottom)?heroBottom:height/2+Math.max(36,2*(studioLaunchShadowY(camera,height)-height/2-24))/2;
+    const bottom=Number.isFinite(heroBottom)?heroBottom-canvas.getBoundingClientRect().top:height/2+Math.max(36,2*(studioLaunchShadowY(camera,height)-height/2-24))/2;
     if(bottom!==depthBottom||height!==depthHeight||camera.top!==depthTop){
       depthBottom=bottom;depthHeight=height;depthTop=camera.top;
       depthRails=heroWalkDepthRails(camera,height,bottom);

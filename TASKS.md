@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] **Vayn mobile motion access CTA (2026-12-29)** — *ChatGPT*, isolated work branch `chatgpt/vayn-motion-access`, base `54d7278`: motion-capable handhelds requiring permission get a 64px brand-blue top bar after model launch, original tick/X icons and no hover highlight. Dismiss or grant restores the full viewport; stage, typography, projected music overlap and effects use the same animated inset. **Validated:** capability/permission and layout contract tests, touch, hero, preview, nav and effect regressions; physical device and browser animation visual checks pending.
+
 - [x] **Vayn jump whoosh onset (2026-12-29)** — *ChatGPT*, isolated branch `chatgpt/vayn-jump-onset`, base `1dc74a8`: remove 500ms offset, cue exactly at first spin interval. **Validated:** 60/30/20fps, one-shot, interruption/reset before spin, other actions silent, existing footsteps and scroll regressions; device audio acceptance pending.
 
 - [x] **Vayn jump whoosh (2026-12-29)** — *ChatGPT*, isolated work branch `chatgpt/vayn-jump-whoosh`, base `bb915df`: use selected Tiny Whoosh WAV once, 500ms after the baked jump spin begins. **Validated:** original asset hash, actual root track, 60/30/20fps cue timing, interruption/reset cancellation, shared audio and walking/keyboard/touch regression; physical device sound acceptance pending.

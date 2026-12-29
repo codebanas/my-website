@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-29 — Vayn handheld motion access banner
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `ar.module.css`, `ar-motion-access.mjs`, `ar-desktop-preview.mjs`, `ar-fart-effect.mjs`, motion/hero tests and collaboration docs.
+- **Commit Reference:** Base `54d7278` on main.
+- **Summary:** After launch, a brand-blue 64px motion-access banner slides down only on handheld clients that require orientation/motion permission. The existing tick requests access and X dismisses for the current visit; both successful grant and dismissal restore the full viewport with the same 360ms inset animation. No hover highlight. Resize the real canvas and hero rather than overlaying them; convert projected lane/music/effect positions to the resized stage. Existing gesture and shake behavior remains. Automated logic and layout regressions passed; physical motion permissions and browser animation visual acceptance pending.
+
 ## 2026-12-29 — Vayn jump whoosh at spin onset
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/ar/ar-personality-controller.mjs`, `tests/jump-whoosh.test.mjs`, collaboration docs.

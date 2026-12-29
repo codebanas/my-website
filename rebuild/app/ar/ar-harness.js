@@ -12,6 +12,7 @@ import { DANCE_OPTIONS, isDanceClip } from "./ar-dances.mjs";
 import { createPersonalityController } from "./ar-personality-controller.mjs";
 import { createDesktopKeyboard, createDesktopWheel } from "./ar-desktop-input.mjs";
 import { createTouchInput, createStudioGestures, createStudioMotion } from "./ar-touch-input.mjs";
+import { studioMotionAvailability, requestStudioMotionAccess, showStudioMotionAccess } from "./ar-motion-access.mjs";
 import { spreadSeatedArm } from "./ar-idle-gestures.mjs";
 import { createTapBurst } from "./ar-limb-poke.mjs";
 import { pickRobotRegion } from "./ar-pointer-target.mjs";
@@ -144,6 +145,7 @@ function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overl
     fit();
     const observer=typeof ResizeObserver==="function"?new ResizeObserver(fit):null;
     observer?.observe(title);
+    if(title.parentElement)observer?.observe(title.parentElement);
     window.addEventListener("resize",fit);
     document.fonts?.ready?.then(fit);
     document.fonts?.addEventListener?.("loadingdone",fit);
@@ -313,6 +315,7 @@ export default function ArHarness() {
   if(!motionRef.current)motionRef.current=createStudioMotion();
   const motionAimRef=useRef(null);
   const motionEnabledRef=useRef(false);
+  const motionRequestPendingRef=useRef(false);
   const hudHiddenRef=useRef(true);
   const touchDeviceRef=useRef(false);
   const desktopHeadProjectionRef = useRef(new THREE.Vector3());
@@ -378,6 +381,7 @@ export default function ArHarness() {
   const [hudHidden, setHudHidden] = useState(true);
   hudHiddenRef.current=hudHidden;
   const [motionPermission,setMotionPermission]=useState("unavailable");
+  const [motionDismissed,setMotionDismissed]=useState(false);
   gestureTapRef.current=(x,y)=>handleCanvasClick({currentTarget:canvasRef.current,clientX:x,clientY:y},true);
   const [tooDark, setTooDark] = useState(false);
   const lightCanvasRef = useRef(null);
@@ -542,12 +546,9 @@ export default function ArHarness() {
     const sync = () => {touchDeviceRef.current=media.matches;setTouchControls(media.matches);};
     sync();
     if(media.matches)setHudHidden(true);
-    const available=[window.DeviceMotionEvent,window.DeviceOrientationEvent].filter(Boolean);
-    if(available.length){
-      const needsPermission=available.some(type=>typeof type.requestPermission==="function");
-      motionEnabledRef.current=!needsPermission;
-      setMotionPermission(needsPermission?"prompt":"enabled");
-    }
+    const permission=studioMotionAvailability(window);
+    motionEnabledRef.current=permission==="enabled";
+    setMotionPermission(permission);
     if(media.addEventListener)media.addEventListener("change",sync);else media.addListener(sync);
     return () => {if(media.removeEventListener)media.removeEventListener("change",sync);else media.removeListener(sync);};
   }, []);
@@ -575,12 +576,14 @@ export default function ArHarness() {
   }, [mode, desktopPreview, previewZoom]);
 
   async function enableStudioMotion(){
-    try{
-      const types=[window.DeviceMotionEvent,window.DeviceOrientationEvent].filter(type=>typeof type?.requestPermission==="function");
-      const results=await Promise.all(types.map(type=>type.requestPermission()));
-      motionEnabledRef.current=results.every(result=>result==="granted");
-      motionRef.current.reset();setMotionPermission(motionEnabledRef.current?"enabled":"denied");
-    }catch{setMotionPermission("denied");}
+    if(motionRequestPendingRef.current)return;
+    motionRequestPendingRef.current=true;
+    setMotionPermission("requesting");
+    const permission=await requestStudioMotionAccess(window);
+    motionRequestPendingRef.current=false;
+    motionEnabledRef.current=permission==="enabled";
+    motionRef.current.reset();motionAimRef.current=null;
+    setMotionPermission(permission);
   }
   useEffect(() => {
     const studioMotionReady=()=>touchDeviceRef.current&&motionEnabledRef.current&&hudHiddenRef.current&&!settingsOpenRef.current&&!gestureRef.current.active&&placedRef.current&&!document.hidden;
@@ -1129,6 +1132,7 @@ export default function ArHarness() {
             controller: personalityRef.current,
             headingObject: robotModelRef.current?.parent,
             camera: studio?.camera ?? camera,
+            viewport: canvasRef.current?.getBoundingClientRect(),
             placed: placedRef.current,
             settingsOpen: settingsOpenRef.current,
             musicActive: musicActiveRef.current,
@@ -1137,14 +1141,14 @@ export default function ArHarness() {
           // Switch the Play button to brand blue whenever Vayn overlaps it.
           if (desktop && placedRef.current && botRootRef.current && musicButtonRef.current && overlayBoundsRef.current.music) {
             const cam = studio?.camera ?? camera;
-            const w = window.innerWidth, h = window.innerHeight;
+            const {width:w,height:h,left,top}=canvasRef.current.getBoundingClientRect();
             const sp = shadowProjRef.current;
             const bp = botRootRef.current.position;
             sp.mid.set(bp.x, bp.y + 0.125, bp.z).project(cam);
             sp.top.set(bp.x, bp.y + 0.25, bp.z).project(cam);
             sp.bot.set(bp.x, bp.y, bp.z).project(cam);
-            const vx = (sp.mid.x * 0.5 + 0.5) * w;
-            const vy = (-sp.mid.y * 0.5 + 0.5) * h;
+            const vx = left+(sp.mid.x * 0.5 + 0.5) * w;
+            const vy = top+(-sp.mid.y * 0.5 + 0.5) * h;
             const halfH = Math.max(12, Math.abs((-sp.bot.y + sp.top.y) * 0.25 * h));
             const halfW = halfH * 0.62;
             const bounds = overlayBoundsRef.current.music;
@@ -1535,8 +1539,22 @@ export default function ArHarness() {
     } else setStatus("Placement reset. Aim at desk and tap to place.");
   }
 
+  const motionAccessVisible=desktopPreview&&mode==="slam"&&placed&&modelReady&&hudHidden&&!appearanceOpen&&!motionDismissed&&showStudioMotionAccess(motionPermission);
   return (
-    <main className={styles.shell} onPointerDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}} onKeyDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}}>
+    <main className={styles.shell} data-motion-access={motionAccessVisible} onPointerDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}} onKeyDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}}>
+      {desktopPreview && (
+        <div className={styles.studioMotionAccess} inert={!motionAccessVisible} aria-hidden={!motionAccessVisible} data-vayn-cursor-solid="">
+          <span>Turn on motion access to move head</span>
+          <div className={styles.studioMotionActions}>
+            <button type="button" className={styles.studioMotionAction} disabled={motionPermission==="requesting"} aria-label="Allow motion access" aria-busy={motionPermission==="requesting"} onClick={enableStudioMotion}>
+              <span className={styles.studioMotionTick} aria-hidden="true" />
+            </button>
+            <button type="button" className={styles.studioMotionAction} aria-label="Dismiss motion access" onClick={()=>setMotionDismissed(true)}>
+              <span className={styles.studioMotionClose} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
       {desktopPreview && (
         <p className={styles.studioLegalNote}>
           By continuing, you agree to Codebanas’s <strong>Terms of Use</strong>.

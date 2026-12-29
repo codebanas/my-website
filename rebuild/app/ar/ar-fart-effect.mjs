@@ -174,6 +174,7 @@ export function createFartEffect({ getElement = () => null, random = Math.random
     controller,
     headingObject,
     camera,
+    viewport,
     placed = false,
     settingsOpen = false,
     musicActive = false,
@@ -246,10 +247,10 @@ export function createFartEffect({ getElement = () => null, random = Math.random
     topWorld.project(camera);
     botWorld.project(camera);
 
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    const sx = (buttWorld.x * 0.5 + 0.5) * w;
-    const sy = (-buttWorld.y * 0.5 + 0.5) * h;
+    const w = viewport?.width ?? window.innerWidth;
+    const h = viewport?.height ?? window.innerHeight;
+    const sx = (viewport?.left ?? 0) + (buttWorld.x * 0.5 + 0.5) * w;
+    const sy = (viewport?.top ?? 0) + (-buttWorld.y * 0.5 + 0.5) * h;
     const pxSize = Math.max(36, Math.abs((-botWorld.y + topWorld.y) * 0.5 * h));
 
     // When facing front (butt points away from camera), place the GIF behind
