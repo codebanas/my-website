@@ -62,7 +62,8 @@ gest.down(1,0,0,null,0);gest.move(1,50,0,30);gest.down(2,100,0,null,50);gest.up(
 gest.down(1,0,0,null,0);gest.move(1,-50,0,50);gest.up(1,-50,0,100,true);assert.deepEqual(calls.splice(0),[["walk","left"],["walk",null]]);assert.equal(gest.active,false);
 gest.down(1,0,0,"head",0);gest.update(290);keyboard.update(.26);gest.clear();assert.deepEqual(calls.splice(0),[["fall",true],["fall",false]]);assert.equal(gest.active,false);
 const motion=createStudioMotion();
-assert.deepEqual(motion.tilt(30,5),{x:0,y:0});assert.ok(motion.tilt(30,25).x>.5);
+assert.deepEqual(motion.tilt(30,5),{x:0,y:0});assert.ok(motion.tilt(30,25).x<-.5);
+assert.ok(motion.tilt(50,5).y<-.5);
 assert.deepEqual(motion.tilt(30,25,90),{x:0,y:0});
 assert.equal(motion.shake({x:0,y:0,z:9},0),false);assert.equal(motion.shake({x:0,y:0,z:-9},130),true);assert.equal(motion.shake({x:0,y:0,z:9},270),false);
 assert.equal(motion.shake({x:0,y:0,z:0},1200),false);

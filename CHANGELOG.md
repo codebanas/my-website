@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-29 — Invert Vayn head movement for phone tilt
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-touch-input.mjs`, `rebuild/app/ar/tests/touch-studio.test.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `22ee7cf` on `main` (auto-deploy via Vercel)
+- **Summary:** Inverted the `x` and `y` relative tilt outputs returned by `createStudioMotion().tilt()` (normalized with `|| 0` to prevent `-0`) so head movement responds opposite to the previous tilt direction on mobile/touch devices that enable phone movement. Desktop pointer aim, touch hold-drag, and shake detection remain unchanged.
+
 ## 2026-12-29 — Vayn handheld motion access banner
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/ar/ar-harness.js`, `ar.module.css`, `ar-motion-access.mjs`, `ar-desktop-preview.mjs`, `ar-fart-effect.mjs`, motion/hero tests and collaboration docs.

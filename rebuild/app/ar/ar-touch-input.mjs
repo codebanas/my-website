@@ -106,7 +106,8 @@ export function createStudioMotion(){
     if(!base||base.angle!==angle)base={beta,gamma,angle};
     const a=angle*Math.PI/180,dx=wrap(gamma-base.gamma),dy=wrap(beta-base.beta);
     const dead=x=>Math.abs(x)<3?0:clamp((x-Math.sign(x)*3)/25);
-    return {x:dead(dx*Math.cos(a)+dy*Math.sin(a)),y:dead(dy*Math.cos(a)-dx*Math.sin(a))};
+    // Invert relative device tilt so head movement feels natural on handheld screens.
+    return {x:-dead(dx*Math.cos(a)+dy*Math.sin(a))||0,y:-dead(dy*Math.cos(a)-dx*Math.sin(a))||0};
   }
   function shake(acceleration,now){
     const {x,y,z}=acceleration??{};
