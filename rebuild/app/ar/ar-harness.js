@@ -17,6 +17,7 @@ import { createTapBurst } from "./ar-limb-poke.mjs";
 import { pickRobotRegion } from "./ar-pointer-target.mjs";
 import { createStudioCursor } from "./ar-studio-cursor.mjs";
 import { createWalkPinch } from "./ar-walk-controller.mjs";
+import { createFootstepPlayer } from "./ar-footsteps.mjs";
 import { createArAppearance, DEFAULT_APPEARANCE, robotAppearanceDefaults, normalizeRobotGradient, randomGradientColors } from "./ar-appearance.mjs";
 import { ArAppearancePanel } from "./ar-appearance-controls.jsx";
 import { ArColorPicker } from "./ar-color-picker.jsx";
@@ -205,6 +206,23 @@ export default function ArHarness() {
   const placedRef = useRef(false);
   const mixerRef = useRef(null);
   const personalityRef = useRef(null);
+  const footstepsRef = useRef(null);
+  useEffect(() => {
+    const player = createFootstepPlayer();
+    footstepsRef.current = player;
+    // Web Audio is unlocked by real user interaction, including keyboard
+    // walking and mobile touch release. No extra permission UI.
+    const unlock = event => {
+      if (event.type !== "wheel" || navigator.userActivation?.hasBeenActive) player.unlock();
+    };
+    const events = ["keydown", "pointerdown", "pointerup", "touchend", "click", "wheel"];
+    for (const event of events) window.addEventListener(event, unlock, {capture:true, passive:true});
+    return () => {
+      for (const event of events) window.removeEventListener(event, unlock, true);
+      player.dispose();
+      footstepsRef.current = null;
+    };
+  }, []);
   const musicPlayerRef=useRef(null),pendingMusicDanceRef=useRef(null);
   const [musicState,setMusicState]=useState("idle");
   const musicActive=musicState==="loading"||musicState==="playing";
@@ -854,6 +872,7 @@ export default function ArHarness() {
                   clips: gltf.animations,
                   desktopOrbitRecovery: desktop,
                   idlePersonality: true,
+                  onStep: contact => footstepsRef.current?.step(contact),
                   limitStride:desktop?(at,dir,sign,stride)=>limitDepthStride(at,studio.walkingDepth(overlayBoundsRef.current.heroBottom),dir,sign,limitStageStride(stageBounds,studio.rails,dir,sign,stride)):null,
                   onState: ({ animation, state }) => {
                     setWalking(state === "walking");

@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-29 — Vayn furry step sounds
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-footsteps.mjs`, `ar-harness.js`, `ar-personality-controller.mjs`, footstep and scroll tests, two WAV assets under `rebuild/public/vayn-sfx/`, collaboration docs.
+- **Commit Reference:** Base `2d2bf34` on main.
+- **Summary:** Trim the first two distinct impacts from Robert's selected original Vayn-Furry.wav to 113ms and 155ms mono WAVs with short edge fades and moderate gain. Predecode both, unlock on user interaction, fire alternating one-shots from the planted-foot completion callback (including final settling and automatic home walking). No loop, scheduled cadence, backlog, or change to motion/other audio. Actual browser/physical device audio acceptance pending.
+
 ## 2026-12-28 — Enlarge Vayn signature eyes
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/ar/ar-eyes.mjs`, `rebuild/app/ar/tests/eyes.test.mjs`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`

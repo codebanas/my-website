@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] **Vayn footstep SFX (2026-12-29)** — *ChatGPT*, isolated work branch `chatgpt/vayn-footsteps`, base `2d2bf34`: split first two Furry impacts and trigger one shot at each gait contact; preserve existing movement and audio behavior. **Validated:** isolated PCM sample lengths, one-shot playback/alternation, no queued playback, teardown, decoded-equivalent rig forward/back contacts and stop, WASD responsiveness, keyboard, idle return, touch, JSX parse. Actual device audio acceptance pending.
+
 - [x] **Vayn larger signature eyes** — *ChatGPT*, branch `chatgpt/vayn-larger-asterisk-eyes`, base `f3b0911`: enlarge asterisk-only front silhouette by 50%; preserve depth, eye pivots, all animated behavior and original eyes. **Validated:** 25 AR suites and actual rig visor clearance through maximal gaze/rotation, flip blink and dance. Physical visual acceptance pending.
 
 - [x] **Vayn hero letter spacing and weight correction** — *ChatGPT*, branch `chatgpt/vayn-tight-hero`, base `2282cbb`: actual cap-to-cap row gaps, comma clearance, font-stem arrow weight with original curve and unchanged height/width. **Validated:** 25 AR suites, JSX bundle parse, letter-gap convergence and arrow proportions; physical device acceptance pending.
