@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-29 — Match style hero’s painted baseline and row spacing
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `ar-studio-hero.mjs`, `ar.module.css`, `tests/studio-hero.test.mjs`, collaboration docs.
+- **Commit Reference:** Base `9f9581f` on main.
+- **Summary:** Anchor alternate heading to the original greeting’s measured visible cap baseline and copy the actual first and subsequent line gaps using per-row cap markers. Correct the alternate bottom inset rather than moving the title frame or Vayn. Refit before paint on responsive row-count changes and preserve the arrow and walk-rail measurement. Automated regressions passed; physical device visual acceptance pending.
+
 ## 2026-12-29 — Style preview hero and tap-to-randomize
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/ar/ar-harness.js`, `ar-studio-hero.mjs`, `ar.module.css`, `ar-color-picker.jsx`, `tests/studio-hero.test.mjs`, collaboration docs.

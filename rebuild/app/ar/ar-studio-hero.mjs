@@ -39,6 +39,9 @@ export function measureHeroFont(title){
 }
 export const heroRowOffset=(naturalGap,previousOffset,targetGap)=>targetGap-naturalGap+previousOffset;
 export const heroFirstGap=(commaDescent)=>Math.max(16,commaDescent+4);
+// Positive bottom inset lifts the alternate block; negative inset lowers it.
+// Use measured cap baselines instead of either title's line-box boundary.
+export const heroBaselineInset=(currentInset,alternateBaseline,originalBaseline)=>currentInset+alternateBaseline-originalBaseline;
 
 // All rows share one font; the expanded layout uses vertical space above the
 // unchanged title bottom, never changes the character's walking-depth rail.
@@ -47,14 +50,15 @@ export const STYLE_HERO_ROWS={
   compact:["TAP ME","TO SEE","DIFFERENT STYLES"],
   narrow:["TAP ME","TO SEE","DIFFERENT","STYLES"],
 };
-export function fitStyleHeroTypography(width,baseHeight,availableHeight,measure,compact,cap=.73,stem=.12){
+export function fitStyleHeroTypography(width,baseHeight,availableHeight,measure,compact,cap=.73,stem=.12,firstGap=16,nextGap=16){
   const fit=(rows,maxHeight)=>{
     const greeting=measure[rows[0]]/100;
     const topRatio=compact?greeting+HERO_ARROW_HEAD_ASPECT*cap:greeting*2;
     const n=rows.length-1;
+    const gaps=firstGap+(n-1)*nextGap;
     const maxRow=Math.max(...rows.slice(1).map(row=>measure[row]/100));
-    const font=Math.max(0,Math.min((width-16)/topRatio,width/maxRow,(maxHeight-16*n)/(1+n*cap)));
-    return {rows,font,greeting:font*greeting,arrowHeight:font*cap,stroke:font*stem,height:font*(1+n*cap)+16*n};
+    const font=Math.max(0,Math.min((width-16)/topRatio,width/maxRow,(maxHeight-gaps)/(1+n*cap)));
+    return {rows,font,greeting:font*greeting,arrowHeight:font*cap,stroke:font*stem,height:font*(1+n*cap)+gaps};
   };
   if(!compact)return fit(STYLE_HERO_ROWS.desktop,baseHeight);
   const normal=fit(STYLE_HERO_ROWS.compact,baseHeight);

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import * as THREE from "three";
-import {fitStudioHeroTypography,HERO_ARROW_HEAD_ASPECT,heroRowOffset,heroFirstGap,fitStyleHeroTypography,STYLE_HERO_ROWS,studioHeadingFrames,nextStylePattern} from "../ar-studio-hero.mjs";
+import {fitStudioHeroTypography,HERO_ARROW_HEAD_ASPECT,heroRowOffset,heroFirstGap,heroBaselineInset,fitStyleHeroTypography,STYLE_HERO_ROWS,studioHeadingFrames,nextStylePattern} from "../ar-studio-hero.mjs";
 import {createDesktopEnvironment,createDesktopInteractionCamera,fitDesktopPreviewCamera,studioLaunchShadowY} from "../ar-desktop-preview.mjs";
 
 const source = name => readFileSync(new URL("../"+name, import.meta.url),"utf8");
@@ -153,7 +153,7 @@ for(const [w,base,available,compact] of [[1872,440,640,false],[720,300,450,true]
 }
 const expanded=fitStyleHeroTypography(342,250,520,widths,true);
 assert.equal(expanded.rows,STYLE_HERO_ROWS.narrow);
-assert.match(css,/\.studioStyleHeading \{[^}]*inset: auto 0 0;/);
+assert.match(css,/\.studioStyleHeading \{[^}]*inset: auto 0 var\(--studio-style-bottom, 0px\);/);
 assert.match(hero,/overlayBoundsRef.current.heroBottom=bounds.bottom/);
 const frames=studioHeadingFrames("HELLO","TAP ME",()=>0);
 assert.equal(frames[0].text,"HELLO");
@@ -174,3 +174,38 @@ assert.match(picker,/lastStyleRevision.current===styleRevision/);
 assert.match(picker,/setDraft\(\{colorA:toDraft\(value.colorA\),colorB:toDraft\(value.colorB\)\}\)/);
 assert.match(jsx,/<ArColorPicker styleRevision=\{styleRevision\}/);
 assert.match(jsx,/if\(press&&press.id===event.pointerId&&Math.hypot\(event.clientX-press.x,event.clientY-press.y\)>=12\)styleTapRef.current=null/);
+
+// The reference is the visible original baseline, not the surrounding
+// title box. Exercise both directions, repeated fitting, and row growth.
+for(const originalBaseline of [423,785.375,310.5]){
+  for(const currentInset of [-40,0,60]){
+    for(const alternateBaseline of [originalBaseline-85,originalBaseline+70,originalBaseline]){
+      const corrected=heroBaselineInset(currentInset,alternateBaseline,originalBaseline);
+      const paintedAfter=alternateBaseline-(corrected-currentInset);
+      assert.ok(Math.abs(paintedAfter-originalBaseline)<1e-8);
+      assert.equal(heroBaselineInset(corrected,paintedAfter,originalBaseline),corrected);
+    }
+  }
+}
+for(const [w,base,available,compact] of [[1872,440,640,false],[720,300,450,true],[342,250,520,true],[272,130,310,true],[796,170,260,false]]){
+  const firstGap=compact?22:30,nextGap=16;
+  const r=fitStyleHeroTypography(w,base,available,widths,compact,.73,.12,firstGap,nextGap);
+  assert.ok(r.font>0);
+  const gaps=firstGap+(r.rows.length-2)*nextGap;
+  assert.ok(Math.abs(r.height-(r.font*(1+(r.rows.length-1)*.73)+gaps))<1e-8);
+  assert.ok(r.height<=(r.rows.length>3?available:base)+1e-6);
+  // Correct each measured gap independently of line-box leading and font size.
+  for(let i=0;i<r.rows.length-1;i++){
+    const target=i===0?firstGap:nextGap,previous=-17,actual=11+i*3;
+    const corrected=heroRowOffset(actual,previous,target);
+    assert.equal(actual+corrected-previous,target);
+  }
+}
+assert.match(hero,/originalLast=musicCapRef.current\?\.getBoundingClientRect\(\)/);
+assert.match(hero,/firstGap=Math.max\(0,originalFirst.top-originalTop.bottom\)/);
+assert.match(hero,/nextGap=compact\?Math.max\(0,originalLast.top-originalFirst.bottom\):16/);
+assert.match(hero,/heroBaselineInset\(priorInset,measuredStyleBaseline,originalLast.bottom\)/);
+assert.match(hero,/styleHeading.style.setProperty\("--studio-style-bottom",correctedInset\+"px"\)/);
+assert.match(hero,/data-style-cap/);
+assert.match(hero,/\},\[styleLayout\]\);/);
+console.log("PASS exact visible baseline, equal measured cap gaps, and upward-only expansion without changing the walk rail");

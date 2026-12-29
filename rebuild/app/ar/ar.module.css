@@ -729,7 +729,7 @@
    normal title stays laid out and measurable, so the walk rail never moves. */
 .studioStyleHeading {
   position: absolute;
-  inset: auto 0 0;
+  inset: auto 0 var(--studio-style-bottom, 0px);
   display: flex;
   flex-direction: column;
   visibility: hidden;
@@ -747,6 +747,7 @@
 }
 .studioStyleRow {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
   white-space: nowrap;
   margin-top: calc(16px - var(--studio-hero-font) + var(--studio-arrow-height));
