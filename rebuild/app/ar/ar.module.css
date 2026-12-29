@@ -50,9 +50,9 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
   align-items: stretch;
-  gap: 16px;
+  gap: 0;
   margin: 0;
   width: 100%;
   height: var(--studio-hero-height);
@@ -64,6 +64,10 @@
   --studio-hero-font: min(8cqw, calc((var(--studio-hero-height) - 16px) / 2.25));
   --studio-arrow-height: calc(var(--studio-hero-font) * .73);
   --studio-greeting-width: 42%;
+  --studio-arrow-stroke: calc(var(--studio-hero-font) * .12);
+  --studio-arrow-viewbox-stroke: 24;
+  --studio-first-offset: calc(16px - var(--studio-hero-font) + var(--studio-arrow-height));
+  --studio-next-offset: calc(16px - var(--studio-hero-font) + var(--studio-arrow-height));
 }
 
 .studioHeroTop,
@@ -83,7 +87,7 @@
 
   .studioHeroBottom {
     flex-direction: column;
-    gap: 16px;
+    gap: 0;
   }
 
   .studioHeroBottomLine {
@@ -91,6 +95,7 @@
     justify-content: space-between;
     width: 100%;
   }
+  .studioHeroBottomLine + .studioHeroBottomLine { margin-top: var(--studio-next-offset); }
 }
 
 .studioHeroTop {
@@ -112,9 +117,8 @@
   position: relative;
   flex: 0 0 auto;
   width: var(--studio-greeting-width);
-  min-width: calc(var(--studio-arrow-height) * 70 / 128);
+  min-width: calc(var(--studio-arrow-height) * 82 / 128);
   height: var(--studio-arrow-height);
-  --studio-arrow-stroke: calc(var(--studio-arrow-height) * 12 / 128);
 }
 .studioHeroArrow::before {
   content: "";
@@ -124,14 +128,13 @@
   transform: translateY(-50%);
   background: currentColor;
 }
-.studioHeroArrow::after {
-  content: "";
+.studioHeroArrowHead {
   position: absolute;
   inset: 0 0 0 auto;
-  width: calc(var(--studio-arrow-height) * 70 / 128);
-  background: currentColor;
-  -webkit-mask: url("/vayn/hero-arrow-head.svg") center / contain no-repeat;
-  mask: url("/vayn/hero-arrow-head.svg") center / contain no-repeat;
+  width: calc(var(--studio-arrow-height) * 82 / 128);
+  height: var(--studio-arrow-height);
+  overflow: hidden;
+  stroke-width: var(--studio-arrow-viewbox-stroke);
 }
 
 @media (max-width: 767px) {
@@ -158,6 +161,7 @@
 .studioHeroBottom {
   width: 100%;
   display: flex;
+  margin-top: var(--studio-first-offset);
   justify-content: space-between;
   font-size: var(--studio-hero-font);
   white-space: nowrap;

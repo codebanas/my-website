@@ -24,7 +24,7 @@ import { ArNavbar } from "./ar-navbar.jsx";
 import { createMobileRobotLook } from "./ar-mobile-realism.mjs";
 import {createRobotHorizontalBounds,stageCorrection,limitStageStride,depthCorrection,limitDepthStride} from "./ar-stage-boundary.mjs";
 import { createDesktopPreview, isDesktopPreviewViewport, DEFAULT_PREVIEW_ZOOM } from "./ar-desktop-preview.mjs";
-import { fitStudioHeroTypography } from "./ar-studio-hero.mjs";
+import { fitStudioHeroTypography,measureHeroFont,heroRowOffset,heroFirstGap } from "./ar-studio-hero.mjs";
 import { createStudioMusicPlayer } from "./ar-music-player.mjs";
 import { MUSIC_TRACKS } from "./ar-music-tracks.mjs";
 import { createFartEffect } from "./ar-fart-effect.mjs";
@@ -86,7 +86,7 @@ function StudioHello({capRef}={}){
 
 function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overlayBoundsRef}){
   const titleRef=useRef(null),topMeasureRef=useRef(null),bottomMeasureRef=useRef(null);
-  const greetingRef=useRef(null),measureCapRef=useRef(null);
+  const greetingRef=useRef(null),measureCapRef=useRef(null),firstCapRef=useRef(null);
   const firstMeasureRef=useRef(null),secondMeasureRef=useRef(null);
   const musicGlyphRef=useRef(null),musicCapRef=useRef(null),topCapRef=useRef(null);
   const [musicBounds,setMusicBounds]=useState(null);
@@ -104,13 +104,29 @@ function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overl
         ? Math.max(firstMeasureRef.current?.getBoundingClientRect().width||0,secondMeasureRef.current?.getBoundingClientRect().width||0)
         : bottomMeasureRef.current?.getBoundingClientRect().width;
       const capRatio=(measureCapRef.current?.getBoundingClientRect().height||73)/100;
-      const sizes=fitStudioHeroTypography(width,height,topAt100,bottomAt100,compact?2:1,capRatio);
+      const metrics=measureHeroFont(title);
+      const sizes=fitStudioHeroTypography(width,height,topAt100,bottomAt100,compact?2:1,capRatio,metrics.stem);
       if(sizes){
         title.style.setProperty("--studio-hero-font",sizes.font+"px");
         const greetingWidth=greetingRef.current?.getBoundingClientRect().width||sizes.greeting;
         const capHeight=topCapRef.current?.getBoundingClientRect().height||sizes.arrowHeight;
         title.style.setProperty("--studio-greeting-width",greetingWidth+"px");
         title.style.setProperty("--studio-arrow-height",capHeight+"px");
+        title.style.setProperty("--studio-arrow-stroke",sizes.stroke+"px");
+        title.style.setProperty("--studio-arrow-viewbox-stroke",String(capHeight>0?sizes.stroke*128/capHeight:24));
+        // Measure the letter boxes, not the fixed-height title frame. Negative
+        // margin removes the font's built-in leading; retain clearance for the comma.
+        const top=topCapRef.current?.getBoundingClientRect();
+        const first=(compact?firstCapRef.current:musicCapRef.current)?.getBoundingClientRect();
+        const last=musicCapRef.current?.getBoundingClientRect();
+        if(top&&first&&last){
+          const bottom=title.querySelector("[data-hero-bottom]");
+          const second=bottom?.lastElementChild;
+          const priorFirst=bottom?parseFloat(getComputedStyle(bottom).marginTop)||0:0;
+          const priorNext=compact&&second?parseFloat(getComputedStyle(second).marginTop)||0:0;
+          title.style.setProperty("--studio-first-offset",heroRowOffset(first.top-top.bottom,priorFirst,heroFirstGap(metrics.comma*sizes.font))+"px");
+          if(compact)title.style.setProperty("--studio-next-offset",heroRowOffset(last.top-first.bottom,priorNext,16)+"px");
+        }
         // Keep the same advance width as the real O and align the actual
         // button to the capital-letter baseline, outside the canvas layer.
         const glyph=musicGlyphRef.current?.getBoundingClientRect();
@@ -141,9 +157,13 @@ function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overl
     <>
     <div className={styles.studioHero}>
       <h1 ref={titleRef} className={styles.studioHeroTitle} aria-label="HELLO, I'M VAYN NICE TO MEET YOU">
-        <span className={styles.studioHeroTop} data-hero-top><span ref={greetingRef} className={styles.studioHeroGreeting}><StudioHello capRef={topCapRef} />{" "}I&apos;M</span><span className={styles.studioHeroArrow} aria-hidden="true" data-node-id="6325:11" /></span>
+        <span className={styles.studioHeroTop} data-hero-top><span ref={greetingRef} className={styles.studioHeroGreeting}><StudioHello capRef={topCapRef} />{" "}I&apos;M</span><span className={styles.studioHeroArrow} aria-hidden="true" data-node-id="6325:11">
+          <svg className={styles.studioHeroArrowHead} viewBox="-12 0 82 128" aria-hidden="true" fill="none">
+            <path d="M6 0C6 16.9739 12.7428 33.2525 24.7452 45.2548C36.7475 57.2572 53.0261 64 70 64C53.0261 64 36.7475 70.7428 24.7452 82.7452C12.7428 94.7475 6 111.026 6 128" stroke="currentColor" />
+          </svg>
+        </span></span>
         <span className={styles.studioHeroBottom} data-hero-bottom>
-          <span className={styles.studioHeroBottomLine}><span data-hero-word>VAYN</span>{" "}<span data-hero-word>NICE</span></span>{" "}
+          <span className={styles.studioHeroBottomLine}><span data-hero-word>VAYN<span ref={firstCapRef} className={styles.studioMusicCap} aria-hidden="true" /></span>{" "}<span data-hero-word>NICE</span></span>{" "}
           <span className={styles.studioHeroBottomLine}><span data-hero-word>TO</span>{" "}<span data-hero-word>MEET</span>{" "}<span data-hero-word>Y<span className={styles.studioMusicGlyph} data-replaced={!!musicBounds}><span ref={musicGlyphRef}>O</span><span ref={musicCapRef} className={styles.studioMusicCap} aria-hidden="true" /></span>U</span></span>
         </span>
 

@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] **Vayn hero letter spacing and weight correction** — *ChatGPT*, branch `chatgpt/vayn-tight-hero`, base `2282cbb`: actual cap-to-cap row gaps, comma clearance, font-stem arrow weight with original curve and unchanged height/width. **Validated:** 25 AR suites, JSX bundle parse, letter-gap convergence and arrow proportions; physical device acceptance pending.
+
 - [x] **Vayn hero arrow cap height and responsive width (2026-12-28)** — *ChatGPT*, branch `chatgpt/vayn-arrow-cap-height`, base `f09eb1f`: proportional cap-height head, equal greeting/arrow widths on desktop, 16px mobile gap and remaining-width arrow. **Validated:** 25 AR suites and JSX bundle parse; desktop/mobile sizing including 767/768px boundary and cap-height/proportional stroke checks. Physical mobile acceptance pending.
 
 - [x] **Vayn signature eyes and arrow hero (2026-12-28)** — *ChatGPT*, branch `chatgpt/vayn-eyes-arrow`, base `9f6c11b`: local eye style option, real 3D signature geometry sharing current eye behavior, flip blink and preserved dance silhouette; exact Figma 6325:11 arrow with measured font-stem shaft and equal responsive typography. **Validated:** all 25 AR suites, real decoded rig eye envelope/material/flip/gaze/dance, equal-font/arrow fit across responsive widths and JSX bundle parse. Browser visual and physical device acceptance pending.

@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Tighten hero line spacing and match letter-weight arrow
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar-studio-hero.mjs`, `rebuild/app/ar/ar.module.css`, `rebuild/app/ar/tests/studio-hero.test.mjs`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `2282cbb` on `main`
+- **Summary:** Center the compact text rows within the existing hero frame instead of distributing them, measure real cap boxes for the 16px optical row gap (minimum clearance for the comma descender), and match both arrow shaft and original curved head to the measured font stem. Preserve cap height, equal desktop greeting width, fill-width mobile mode, text sizing, theme, music button and existing Vayn movement lane. Fit, JSX and AR regressions checked; physical device acceptance pending.
+
 ## 2026-12-28 — Match hero arrow to cap height and responsive greeting width
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar-studio-hero.mjs`, `rebuild/app/ar/ar.module.css`, `rebuild/app/ar/tests/studio-hero.test.mjs`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`

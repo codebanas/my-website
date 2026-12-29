@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import * as THREE from "three";
-import {fitStudioHeroTypography,HERO_ARROW_HEAD_ASPECT,HERO_ARROW_STROKE_RATIO} from "../ar-studio-hero.mjs";
+import {fitStudioHeroTypography,HERO_ARROW_HEAD_ASPECT,heroRowOffset,heroFirstGap} from "../ar-studio-hero.mjs";
 import {createDesktopEnvironment,createDesktopInteractionCamera,fitDesktopPreviewCamera,studioLaunchShadowY} from "../ar-desktop-preview.mjs";
 
 const source = name => readFileSync(new URL("../"+name, import.meta.url),"utf8");
@@ -12,12 +12,12 @@ assert.match(jsx,/\{desktopPreview && <StudioHero musicState=\{musicState\} onMu
 assert.match(jsx,/<span className=\{styles.studioHello\} data-hero-word>HELLO,/);
 assert.match(hero,/studioHeroGreeting.*<StudioHello capRef=\{topCapRef\} \/>.*I&apos;M.*studioHeroArrow/);
 assert.doesNotMatch(hero,/studioSignatureOverlay/);
-assert.match(hero,/<span className=\{styles.studioHeroBottomLine\}><span data-hero-word>VAYN<\/span>\{" "\}<span data-hero-word>NICE<\/span>/);
+assert.match(hero,/<span className=\{styles.studioHeroBottomLine\}><span data-hero-word>VAYN<span ref=\{firstCapRef\}[^>]*\/><\/span>\{" "\}<span data-hero-word>NICE<\/span>/);
 assert.match(hero,/<span data-hero-word>TO<\/span>\{" "\}<span data-hero-word>MEET<\/span>\{" "\}<span data-hero-word>Y<span className=\{styles.studioMusicGlyph\}/);
 assert.match(hero,/ref=\{musicGlyphRef\}>O<\/span>/);
 assert.match(hero,/<button ref=\{musicButtonRef\} type="button" className=\{styles.studioMusicButton\}/);
 assert.match(hero,/aria-label="HELLO, I'M VAYN NICE TO MEET YOU"/);
-assert.match(hero,/fitStudioHeroTypography\(width,height,topAt100,bottomAt100,compact\?2:1,capRatio\)/);
+assert.match(hero,/fitStudioHeroTypography\(width,height,topAt100,bottomAt100,compact\?2:1,capRatio,metrics.stem\)/);
 assert.match(hero,/matchMedia\("\(max-width: 767px\)"\)/);
 assert.match(hero,/document.fonts\?\.ready\?\.then\(fit\)/);
 const heroStyle = css.match(/\.studioHero\s*\{([^}]+)\}/)[1];
@@ -29,13 +29,14 @@ assert.match(heroStyle,/--studio-hero-height: max\(36px, calc\(\(var\(--studio-h
 assert.match(titleStyle,/margin: 0;/);
 assert.doesNotMatch(css,/--studio-original-font|--studio-hero-top:|96px\)/);
 assert.match(titleStyle,/flex-direction: column;/);
-assert.match(titleStyle,/justify-content: space-between;/);
+assert.match(titleStyle,/justify-content: center;/);
 assert.match(css,/\.studioHeroTop\s*\{[^}]*width: 100%;[^}]*justify-content: space-between;/);
 assert.doesNotMatch(hero,/gapStars|signature-asterisk|studioSignature/);
-assert.match(css,/\.studioHeroArrow::after[\s\S]*?mask: url\("\/vayn\/hero-arrow-head.svg"\)/);
+assert.match(css,/\.studioHeroArrowHead\s*\{[^}]*stroke-width: var\(--studio-arrow-viewbox-stroke\)/);
 const arrow=readFileSync(new URL("../../../public/vayn/hero-arrow-head.svg",import.meta.url),"utf8");
 assert.match(arrow,/width="70" height="128"/);
 assert.match(arrow,/stroke-width="12"/);
+assert.ok(hero.includes(arrow.match(/d="(M6 0[^"]+)"/)[1]),"exact Figma curve retained");
 assert.match(css,/\.studioHeroBottomLine\s*\{\s*display: contents;/);
 assert.match(css,/@media \(max-width: 767px\)\s*\{[\s\S]*?\.studioHeroBottomLine\s*\{\s*display: flex;/);
 assert.match(css,/\.studioHeroBottom\s*\{[^}]*width: 100%;[^}]*justify-content: space-between;/);
@@ -43,7 +44,7 @@ assert.doesNotMatch(css,/\.studioHeroCenter/);
 assert.match(titleStyle,/text-align: left;/);
 assert.match(titleStyle,/height: var\(--studio-hero-height\)/);
 assert.match(heroStyle,/pointer-events: none;/);
-assert.match(titleStyle,/gap: 16px;/);
+assert.match(titleStyle,/gap: 0;/);
 assert.match(titleStyle,/color: var\(--color-text\);/);
 assert.match(titleStyle,/font-family: var\(--font-geist-sans\)/);
 assert.match(heroStyle,/50dvh/);
@@ -79,7 +80,7 @@ for(const [w,h] of [[1920,910],[1440,900],[1024,768],[768,1024],[767,1024],[390,
   assert.ok(sizes.greeting+sizes.arrowWidth+16<=width+1e-8);
   assert.ok(sizes.arrowWidth>=sizes.arrowHeight*HERO_ARROW_HEAD_ASPECT);
   assert.equal(sizes.arrowHeight,sizes.font*.73);
-  assert.equal(sizes.stroke,sizes.arrowHeight*HERO_ARROW_STROKE_RATIO);
+  assert.equal(sizes.stroke,sizes.font*.12);
   if(rows===1)assert.equal(sizes.arrowWidth,sizes.greeting);
   else assert.ok(Math.abs(width-sizes.greeting-sizes.arrowWidth-16)<1e-8);
   assert.ok(sizes.font*bottomAt100/100<=width+1e-8);
@@ -93,7 +94,7 @@ for(let w=240;w<=2560;w+=40){
       for(const ratio of [.65,.73,.8]){
         const {font,stroke,arrowHeight,arrowWidth,greeting}=fitStudioHeroTypography(w,availableHeight,topWidth,bottomWidth,rows,ratio);
         assert.equal(arrowHeight,font*ratio);
-        assert.equal(stroke,arrowHeight*HERO_ARROW_STROKE_RATIO);
+        assert.equal(stroke,font*.12);
         assert.ok(font*(rows+1)+16*rows<=availableHeight+1e-8);
         assert.ok(greeting+arrowWidth+16<=w+1e-8);
         assert.ok(arrowWidth>=arrowHeight*HERO_ARROW_HEAD_ASPECT-1e-8);
@@ -118,4 +119,20 @@ assert.match(navCss,/\.header\[data-placement="bottom"\]\s*\{\s*inset: auto 0 0;
 assert.match(navCss,/\.header\[data-placement="bottom"\]::before\s*\{[^}]*inset: -28px 0 0 0;[^}]*linear-gradient\(\s*to top,/);
 assert.match(navCss,/\.header\[data-placement="bottom"\] \.nav\s*\{[^}]*padding: var\(--nav-padding-bottom\)/);
 assert.match(preview,/setProperty\("--studio-hero-shadow-y",studioLaunchShadowY\(camera,h\)/);
-console.log("PASS cap-height Figma arrow, equal desktop width, 16px mobile gap, equal responsive font, full-viewport center, shadow clearance and navigation");
+// The previous natural gap may include font leading, and the new margin
+// must be stable across repeated measurements/resizing.
+for(const natural of [8,28,72,120])for(const previous of [-22,0,16]){
+ for(const target of [16,heroFirstGap(26)]){
+  const offset=heroRowOffset(natural+previous,previous,target);
+  assert.equal(natural+offset,target);
+  assert.equal(heroRowOffset(natural+offset,offset,target),offset);
+ }
+}
+assert.equal(heroFirstGap(0),16);
+assert.equal(heroFirstGap(26),30);
+assert.match(hero,/measureHeroFont\(title\)/);
+assert.match(hero,/heroRowOffset\(first.top-top.bottom,priorFirst,heroFirstGap/);
+assert.match(hero,/heroRowOffset\(last.top-first.bottom,priorNext,16\)/);
+assert.match(css,/margin-top: var\(--studio-first-offset\)/);
+assert.match(css,/margin-top: var\(--studio-next-offset\)/);
+console.log("PASS tight letter row gaps, measured stem stroke, cap-height Figma arrow, equal desktop width, 16px mobile gap, equal responsive font, full-viewport center, shadow clearance and navigation");
