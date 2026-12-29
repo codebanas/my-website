@@ -42,6 +42,20 @@ test("inset animation moves both hero and camera and restores full stage on eith
   assert.match(preview,/heroBottom-canvas.getBoundingClientRect\(\).top/);
 });
 
+test("motion CTA uses direct icon-only buttons with balanced screen padding and no icon containers",()=>{
+  const read=name=>readFileSync(new URL("../"+name,import.meta.url),"utf8");
+  const jsx=read("ar-harness.js"),css=read("ar.module.css");
+  const banner=jsx.match(/className=\{styles\.studioMotionAccess\}[\s\S]*?<\/div>/)[0];
+  assert.equal((banner.match(/<button /g)||[]).length,2);
+  assert.equal((banner.match(/<span>/g)||[]).length,1);
+  assert.doesNotMatch(banner,/studioMotionActions|<button[^>]*>\s*<span/);
+  assert.doesNotMatch(css,/\.studioMotionActions/);
+  assert.match(css,/\.studioMotionAccess \{[^}]*padding: env\(safe-area-inset-top, 0px\) max\(24px, env\(safe-area-inset-right, 0px\)\) 0 max\(24px, env\(safe-area-inset-left, 0px\)\)/);
+  assert.match(css,/grid-template-columns: minmax\(0, 1fr\) 32px 32px/);
+  assert.match(css,/\.studioMotionClose \{[^}]*--motion-icon-position: 4px center;[^}]*justify-items: end;/);
+  assert.match(css,/\.studioMotionAction::before \{[^}]*mask: var\(--motion-icon\)/);
+});
+
 function mockBrowser(overrides={}){
   const listeners=new Set(),timers=new Map();
   let id=0,requests=0;

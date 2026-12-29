@@ -1553,14 +1553,8 @@ export default function ArHarness() {
       {desktopPreview && (
         <div className={styles.studioMotionAccess} inert={!motionAccessVisible} aria-hidden={!motionAccessVisible} data-vayn-cursor-solid="">
           <span>Turn on motion access to move head</span>
-          <div className={styles.studioMotionActions}>
-            <button type="button" className={styles.studioMotionAction} disabled={motionPermission==="requesting"} aria-label="Allow motion access" aria-busy={motionPermission==="requesting"} onClick={enableStudioMotion}>
-              <span className={styles.studioMotionTick} aria-hidden="true" />
-            </button>
-            <button type="button" className={styles.studioMotionAction} aria-label="Dismiss motion access" onClick={()=>setMotionDismissed(true)}>
-              <span className={styles.studioMotionClose} aria-hidden="true" />
-            </button>
-          </div>
+          <button type="button" className={`${styles.studioMotionAction} ${styles.studioMotionTick}`} disabled={motionPermission==="requesting"} aria-label="Allow motion access" aria-busy={motionPermission==="requesting"} onClick={enableStudioMotion} />
+          <button type="button" className={`${styles.studioMotionAction} ${styles.studioMotionClose}`} aria-label="Dismiss motion access" onClick={()=>setMotionDismissed(true)} />
         </div>
       )}
       {desktopPreview && (

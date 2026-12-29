@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-29 — Align motion banner icon controls
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `ar.module.css`, `tests/motion-access.test.mjs`, collaboration docs.
+- **Commit Reference:** Base `7bdeed0` on main.
+- **Summary:** Remove extra action-group and nested icon wrappers, preserve direct accessible buttons with the existing tick and X artwork, and align the visible X to the same 24px inset as the wording. No hover/press background; 44px vertical click area and keyboard focus remain. Permission and slide behavior unchanged. Regression checks passed; phone visual acceptance pending.
+
 ## 2026-12-29 — Suppress motion prompt when existing access is verified
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/ar/ar-motion-access.mjs`, `ar-harness.js`, `tests/motion-access.test.mjs`, collaboration docs.

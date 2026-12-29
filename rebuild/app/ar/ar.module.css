@@ -27,10 +27,10 @@
   height: calc(64px + env(safe-area-inset-top, 0px));
   box-sizing: border-box;
   padding: env(safe-area-inset-top, 0px) max(24px, env(safe-area-inset-right, 0px)) 0 max(24px, env(safe-area-inset-left, 0px));
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32px 32px;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 12px;
   transform: translateY(calc(var(--vayn-motion-inset) - 100%));
   background: var(--brand-blue);
   color: var(--color-on-brand);
@@ -39,12 +39,11 @@
   font-weight: var(--weight-medium);
 }
 .studioMotionAccess[inert] { pointer-events: none; }
-.studioMotionActions { display: flex; flex: none; align-items: center; gap: 4px; }
 .studioMotionAction {
   display: grid;
   place-items: center;
-  flex: none;
-  width: 40px;
+  appearance: none;
+  width: 32px;
   height: 44px;
   padding: 0;
   border: 0;
@@ -55,15 +54,23 @@
 }
 .studioMotionAction:hover, .studioMotionAction:active { background: transparent; color: inherit; }
 .studioMotionAction:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
-.studioMotionTick, .studioMotionClose {
+.studioMotionAction::before {
+  content: "";
+  display: block;
   width: 24px;
   height: 24px;
   background: currentColor;
-  mask: var(--motion-icon) center / contain no-repeat;
-  -webkit-mask: var(--motion-icon) center / contain no-repeat;
+  mask: var(--motion-icon) var(--motion-icon-position, center) / 24px 24px no-repeat;
+  -webkit-mask: var(--motion-icon) var(--motion-icon-position, center) / 24px 24px no-repeat;
 }
 .studioMotionTick { --motion-icon: url("/cli/yes.svg"); }
-.studioMotionClose { --motion-icon: url("/cli/no.svg"); }
+/* Align the visible X, not the empty inset of its original 24px SVG,
+   to the same screen padding as the text on the left. */
+.studioMotionClose {
+  --motion-icon: url("/cli/no.svg");
+  --motion-icon-position: 4px center;
+  justify-items: end;
+}
 @media (prefers-reduced-motion: reduce) {
   .shell { transition: none; }
 }
