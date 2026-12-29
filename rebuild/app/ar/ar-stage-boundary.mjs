@@ -1,11 +1,11 @@
 import {Matrix4,Vector3} from "three";
 export const VAYN_SIDE_PADDING=24;
-// Maximum safe posed width for the compact studio's fixed framing. Includes
+// Maximum safe posed width for the studio's fixed framing. Includes
 // the conservative full morph/skin and shaggy-fur envelope.
 export const COMPACT_POSE_WIDTH=.31;
 export function isCompactStudio(width,coarse=false){return width<1024||coarse;}
-export function stageRails(camera,width,compact){
-  if(!compact||width<=VAYN_SIDE_PADDING*2)return null;
+export function stageRails(camera,width){
+  if(width<=VAYN_SIDE_PADDING*2)return null;
   const inset=(camera.right-camera.left)*(VAYN_SIDE_PADDING+1)/width;
   return {left:camera.position.x+camera.left+inset,right:camera.position.x+camera.right-inset};
 }

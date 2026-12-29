@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import {createDesktopQuality,desktopRenderRatio,lowEndDesktop} from "./ar-desktop-quality.mjs";
-import {COMPACT_POSE_WIDTH,isCompactStudio,stageRails,heroWalkDepthRails,VAYN_SIDE_PADDING} from "./ar-stage-boundary.mjs";
+import {COMPACT_POSE_WIDTH,stageRails,heroWalkDepthRails,VAYN_SIDE_PADDING} from "./ar-stage-boundary.mjs";
 export const DESKTOP_PREVIEW_QUERY="(min-width: 1024px) and (hover: hover) and (pointer: fine)";
 export const DEFAULT_PREVIEW_ZOOM=100;
 // The previous aerial camera settled at 68% of the original framing.
@@ -18,14 +18,13 @@ export function isDesktopPreviewViewport(win=globalThis.window){
   return !!win?.matchMedia?.(DESKTOP_PREVIEW_QUERY)?.matches;
 }
 // The viewport, not any HUD or panel, defines the camera frustum.
-export function desktopPreviewFrame(width,height,zoom=DEFAULT_PREVIEW_ZOOM,compact=isCompactStudio(width)){
+export function desktopPreviewFrame(width,height,zoom=DEFAULT_PREVIEW_ZOOM){
   const w=Math.max(1,width),h=Math.max(1,height);
-  compact=typeof compact==="boolean"?compact:isCompactStudio(w);
   const base=w<768&&h>w
     ? Math.min(h*.54,w*.78)
     : Math.min(h*.78,w*.77)*FIXED_PREVIEW_SCALE;
   const requested=base*THREE.MathUtils.clamp(zoom,75,120)/100;
-  const target=compact?Math.min(requested,.25*Math.max(1,w-2*(VAYN_SIDE_PADDING+1))/COMPACT_POSE_WIDTH):requested;
+  const target=Math.min(requested,.25*Math.max(1,w-2*(VAYN_SIDE_PADDING+1))/COMPACT_POSE_WIDTH);
   const viewHeight=.25*h/Math.max(1,target),viewWidth=viewHeight*w/h;
   return {left:-viewWidth/2,right:viewWidth/2,top:viewHeight/2,bottom:-viewHeight/2,targetPixels:target};
 }
@@ -34,8 +33,8 @@ export function createDesktopInteractionCamera(){
   positionDesktopInteractionCamera(camera);
   return camera;
 }
-export function fitDesktopPreviewCamera(camera,width,height,zoom,compact=isCompactStudio(width)){
-  const {left,right,top,bottom}=desktopPreviewFrame(width,height,zoom,compact);
+export function fitDesktopPreviewCamera(camera,width,height,zoom){
+  const {left,right,top,bottom}=desktopPreviewFrame(width,height,zoom);
   Object.assign(camera,{left,right,top,bottom});
   // Move the orthographic render camera backwards along its optical axis.
   // Projection is unchanged, but every viewport ray now starts ABOVE the
@@ -80,7 +79,7 @@ export function createDesktopPreview(canvas){
   function setTheme({background}) { if(!disposed){scene.background?.set(background);floor.material.color.set(background);} }
   const trackingCamera=createDesktopInteractionCamera();
   const camera=trackingCamera.clone();
-  let disposed=false,frame=0,zoom=DEFAULT_PREVIEW_ZOOM,width=0,height=0,pixelRatio=0,compact=false;
+  let disposed=false,frame=0,zoom=DEFAULT_PREVIEW_ZOOM,width=0,height=0,pixelRatio=0;
   function fit({zoom:nextZoom=zoom}={}){
     if(disposed)return;
     const rect=canvas.getBoundingClientRect(),w=Math.max(1,rect.width||window.innerWidth),h=Math.max(1,rect.height||window.innerHeight);
@@ -88,8 +87,7 @@ export function createDesktopPreview(canvas){
     const ratio=desktopRenderRatio(quality.tier,w,h,window.devicePixelRatio);
     if(ratio!==pixelRatio){renderer.setPixelRatio(ratio);pixelRatio=ratio;}
     if(w!==width||h!==height){renderer.setSize(w,h,false);width=w;height=h;}
-    compact=isCompactStudio(w,!!window.matchMedia?.("(pointer: coarse)")?.matches);
-    fitDesktopPreviewCamera(camera,w,h,zoom,compact);
+    fitDesktopPreviewCamera(camera,w,h,zoom);
     canvas.parentElement?.style.setProperty("--studio-hero-shadow-y",studioLaunchShadowY(camera,h)+"px");
   }
   let depthBottom=NaN,depthHeight=0,depthTop=NaN,depthRails=null;
@@ -129,5 +127,5 @@ export function createDesktopPreview(canvas){
     for(const g of geometries)g.dispose();for(const m of materials)m.dispose();for(const t of textures)t.dispose();
     scene.environment?.dispose();renderer.dispose();
   }
-  return {scene,camera,trackingCamera,renderer,fit,resetView,start,dispose,setTheme,walkingDepth,get rails(){return stageRails(camera,width,compact);},get speakerRails(){return stageRails(camera,width,true);},get quality(){return quality.tier;},get disposed(){return disposed;}};
+  return {scene,camera,trackingCamera,renderer,fit,resetView,start,dispose,setTheme,walkingDepth,get rails(){return stageRails(camera,width);},get speakerRails(){return stageRails(camera,width);},get quality(){return quality.tier;},get disposed(){return disposed;}};
 }

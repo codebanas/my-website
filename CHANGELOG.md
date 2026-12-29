@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Enforce Vayn stage margins on every screen
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-stage-boundary.mjs`, `rebuild/app/ar/ar-desktop-preview.mjs`, `rebuild/app/ar/tests/stage-boundary.test.mjs`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `e796860` on `main`
+- **Summary:** Remove compact-only gating of 24px-plus-antialias side rails and apply existing full posed geometry/fur correction and proactive stride limit on all studio screens. Apply the existing pose-width framing cap only when needed at any viewport size; preserve normal framing, gait, animation, speaker, depth lane and physical AR. Tested eight viewport sizes, three zoom levels, actual rig with both wearables, all tested action/dance poses in four directions on phone and desktop, and the full AR suite. Physical visual acceptance pending.
+
 ## 2026-12-28 — Place music speaker on a safe random side of Vayn
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/ar/ar-speaker.mjs`, `rebuild/app/ar/ar-desktop-preview.mjs`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/tests/speaker.test.mjs`, `TASKS.md`, `CHANGELOG.md`

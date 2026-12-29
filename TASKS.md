@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] **Vayn universal stage margins (2026-12-28)** — *ChatGPT*, branch `chatgpt/vayn-all-stage-margins`, base `e796860`: enable full-body 24px stage rails across all studio viewports, including visible wearables and animated poses. **Validated:** 24 AR suites; eight viewport sizes and three zooms; actual posed rig with crown and backpack, held/reversed walking, all tested action/dance poses and facing directions on phone and desktop. Physical visual acceptance pending.
+
 - [x] **Vayn side speaker placement (2026-12-28)** — *ChatGPT*, branch `chatgpt/vayn-speaker-side`, base `2b976f9`: random left/right placement beside Vayn; check full rotated silhouette against 24px-plus-antialias rails and switch inward when needed, with smooth retargeting. Preserve 8px rear clearance, shadow and music behavior. **Validated:** both sides and edge fallback at eight viewport sizes and three zooms, moving anchor, no clipped frames, track stability, shadow/lifecycle and regression checks. Physical visual acceptance pending.
 
 - [x] **Vayn music speaker (2026-12-28)** — *ChatGPT*, branch `chatgpt/vayn-speaker`, base `ccafcea`: removed headset; single unbranded grayscale speaker appears on music playback, centered 8px behind rear walking rail, random ±35° per Play, shared contact-shadow texture/opacity and theme gate. **Validated:** geometry, ground projection at eight viewport sizes and three zooms, playback lifecycle, shadow disposal, crown/backpack preservation and full AR tests. Physical visual acceptance pending.
