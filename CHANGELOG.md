@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-29 — 16px color slider tracks with overhanging thumbs
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-color-picker.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `1c1e2d5` on `main` (auto-deploy via Vercel)
+- **Summary:** Reduced `.sliderTrack` height to `16px` with `overflow: visible` so the `24px` circular thumbs overhang cleanly without clipping, while centering the `24px` range input vertically for comfortable drag/tap targeting.
+
 ## 2026-12-29 — Full-width dual-thumb hue & lightness color picker bar
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-color-picker.mjs`, `rebuild/app/ar/ar-color-picker.jsx`, `rebuild/app/ar/ar-color-picker.module.css`, `rebuild/app/ar/tests/color-picker.test.mjs`, `rebuild/app/ar/tests/studio-nav.test.mjs`, `TASKS.md`, `CHANGELOG.md`
