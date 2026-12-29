@@ -273,6 +273,27 @@
   height: 24px;
   flex: none;
 }
+/* Restore the site's original adjusted two-line menu on Vayn only.
+   Scale the old 16px/1.6px artwork proportionally to the studio's 24px
+   icon box and 2px strokes, without touching the CLI's inventory icon. */
+.header[data-placement="bottom"] .menuIcon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: none;
+  -webkit-mask: none;
+  mask: none;
+}
+.header[data-placement="bottom"] .menuIcon img {
+  width: 20px;
+  height: 2px;
+}
+.header[data-placement="bottom"] .menuToggle[aria-expanded="false"] .menuIcon img:first-child {
+  transform: translateY(4px);
+}
+.header[data-placement="bottom"] .menuToggle[aria-expanded="false"] .menuIcon img:last-child {
+  transform: translateY(-4px);
+}
 .header[data-placement="bottom"] .logo {
   flex: 0 0 20px;
   height: 20px;

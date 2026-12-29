@@ -22,7 +22,12 @@ export default function Navigation({ menuOpen, onMenuToggle, menuButtonRef, left
             aria-controls="inventory-panel"
             onClick={onMenuToggle}
           >
-            <span className={styles.menuIcon} aria-hidden="true" />
+            <span className={styles.menuIcon} aria-hidden="true">
+              {placement === "bottom" && <>
+                <img src="/nav/close-up.svg" width="20" height="2" alt="" />
+                <img src="/nav/close-down.svg" width="20" height="2" alt="" />
+              </>}
+            </span>
           </button>
         </div>
       </nav>

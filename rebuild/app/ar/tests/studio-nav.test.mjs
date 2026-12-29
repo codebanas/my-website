@@ -17,7 +17,7 @@ test("studio tools are centered without changing the top navigation or right men
   assert.match(studioNav, /placement="bottom" menuOpen=\{false\}/);
   assert.match(studioNav, /window.location.href = "\/"/);
   assert.doesNotMatch(studioNav, /Sign in|AccountSheet|ProfileCodeBadge/);
-  assert.equal((studioNav.match(/<button type="button"/g) || []).length, 3);
+  assert.equal((studioNav.match(/<button type="button"/g) || []).length, 4);
   assert.match(navCss, /\.controlIcon, \.header\[data-placement="bottom"\] \.menuIcon\s*\{[^}]*width: 24px;[^}]*height: 24px;/);
 });
 test("drawer toggles one icon, transitions the existing panel, and reserves nav clearance", () => {
@@ -44,4 +44,18 @@ test("uses exact exported Color Picker from Figma, matching navbar size and pres
   assert.doesNotMatch(studioNav,/shake-4910-25|rotate\(-18deg\)|name="paintbrush"/);
   assert.match(studioNav,/onClick=\{onShake\} disabled=\{!shakeReady\}/);
   assert.match(navCss,/\.centerControls \{[^}]*align-items: center;/);
+});
+
+test("bottom menu restores the two original line assets; world is the final centered tool",()=>{
+  assert.match(nav,/placement === "bottom" && <>[\s\S]*?src="\/nav\/close-up.svg" width="20" height="2"[\s\S]*?src="\/nav\/close-down.svg" width="20" height="2"/);
+  assert.match(navCss,/\.header\[data-placement="bottom"\] \.menuIcon \{[^}]*mask: none;/);
+  assert.match(navCss,/\.header\[data-placement="bottom"\] \.menuIcon img \{[^}]*width: 20px;[^}]*height: 2px;/);
+  assert.match(navCss,/url\("\/cli\/apps.svg\?v=6223-13"\)/,"CLI top inventory remains unchanged");
+  assert.deepEqual([...studioNav.matchAll(/<ToolIcon name="([^"]+)"/g)].map(x=>x[1]),["color-picker","scan","drawer","world"]);
+  assert.match(studioNav,/disabled aria-label="World — coming later"/);
+  assert.match(studioNav,/world-2165-5647\.svg/);
+  const world=read("../../../public/nav/world-2165-5647.svg");
+  assert.match(world,/width="24" height="24" viewBox="0 0 24 24"/);
+  assert.match(world,/id="world_2"/);
+  assert.match(world,/stroke-width="2"/);
 });

@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-29 — Vayn two-line menu and World icon
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/navigation.js`, `navigation.module.css`, `ar/ar-navbar.jsx`, `ar/tests/studio-nav.test.mjs`, `public/nav/world-2165-5647.svg`, collaboration docs.
+- **Commit Reference:** Base `c46f407` on main.
+- **Summary:** Reuse the existing adjusted close-up/down menu artwork for the bottom-right Vayn button, scaled proportionally to match 2px studio outlines. Add Figma world_2 exact vector after drawer, disabled pending its functionality. Keep center group centered, existing actions and CLI top menu unchanged. Automated regressions passed; device visual acceptance pending.
+
 ## 2026-12-29 — Restore responsive Vayn audio and stabilize motion banner rendering
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/ar/ar-footsteps.mjs`, `ar-harness.js`, removed `ar-native-effects.mjs`, `ar-desktop-preview.mjs`, footstep/framing tests, collaboration docs.

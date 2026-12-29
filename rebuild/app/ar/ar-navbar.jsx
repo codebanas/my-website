@@ -7,6 +7,9 @@ function ToolIcon({ name, drawerOpen }) {
   if (name === "color-picker") {
     return <span className={styles.controlIcon} aria-hidden="true" style={{backgroundColor:"currentColor",mask:'url("/nav/color-picker-2165-7051.svg") center / contain no-repeat',WebkitMask:'url("/nav/color-picker-2165-7051.svg") center / contain no-repeat'}} />;
   }
+  if (name === "world") {
+    return <span className={styles.controlIcon} aria-hidden="true" style={{backgroundColor:"currentColor",mask:'url("/nav/world-2165-5647.svg") center / contain no-repeat',WebkitMask:'url("/nav/world-2165-5647.svg") center / contain no-repeat'}} />;
+  }
   return (
     <svg className={styles.controlIcon} viewBox="0 0 24 24" fill="none"
       stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -45,6 +48,9 @@ export function ArNavbar({ drawerOpen, drawerReady, onDrawerToggle, onShake, sha
             aria-expanded={drawerOpen} aria-controls={drawerReady ? "vayn-controls-drawer" : undefined}
             title={drawerOpen ? "Close controls" : "Open controls"}>
             <ToolIcon name="drawer" drawerOpen={drawerOpen} />
+          </button>
+          <button type="button" className={styles.controlToggle} disabled aria-label="World — coming later" title="World — coming later">
+            <ToolIcon name="world" />
           </button>
         </>
       }
