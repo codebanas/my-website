@@ -17,7 +17,7 @@ import { createTapBurst } from "./ar-limb-poke.mjs";
 import { pickRobotRegion } from "./ar-pointer-target.mjs";
 import { createStudioCursor } from "./ar-studio-cursor.mjs";
 import { createWalkPinch } from "./ar-walk-controller.mjs";
-import { createFootstepPlayer } from "./ar-footsteps.mjs";
+import { createFootstepPlayer, JUMP_WHOOSH_SOURCE } from "./ar-footsteps.mjs";
 import { createArAppearance, DEFAULT_APPEARANCE, robotAppearanceDefaults, normalizeRobotGradient, randomGradientColors } from "./ar-appearance.mjs";
 import { ArAppearancePanel } from "./ar-appearance-controls.jsx";
 import { ArColorPicker } from "./ar-color-picker.jsx";
@@ -208,7 +208,7 @@ export default function ArHarness() {
   const personalityRef = useRef(null);
   const footstepsRef = useRef(null);
   useEffect(() => {
-    const player = createFootstepPlayer();
+    const player = createFootstepPlayer({jumpSource:JUMP_WHOOSH_SOURCE});
     footstepsRef.current = player;
     // Web Audio is unlocked by real user interaction, including keyboard
     // walking and mobile touch release. No extra permission UI.
@@ -873,6 +873,7 @@ export default function ArHarness() {
                   desktopOrbitRecovery: desktop,
                   idlePersonality: true,
                   onStep: contact => footstepsRef.current?.step(contact),
+                  onJumpWhoosh: () => footstepsRef.current?.jump(),
                   limitStride:desktop?(at,dir,sign,stride)=>limitDepthStride(at,studio.walkingDepth(overlayBoundsRef.current.heroBottom),dir,sign,limitStageStride(stageBounds,studio.rails,dir,sign,stride)):null,
                   onState: ({ animation, state }) => {
                     setWalking(state === "walking");

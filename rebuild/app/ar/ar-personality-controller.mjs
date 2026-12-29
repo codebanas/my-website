@@ -18,12 +18,28 @@ const BAKED_PERFORM = ["Dance","Sit","Jump_360","Front_Flip","Back_Flip"];
 const PERFORM = new Set([...BAKED_PERFORM,...DANCE_OPTIONS.map(d=>d.name)]);
 const REQUIRED = [...BAKED_PERFORM,"Turn_Left_Step","Turn_Right_Step","Fall_Back","Get_Up","Stand_Up","Idle_Soft"];
 
+// The baked clip has a crouch and lift before its yaw begins. Derive the
+// first moving Root quaternion interval rather than timing from keydown.
+export function jumpWhooshCueTime(clip){
+  const track=clip?.tracks.find(t=>t.name==="Root.quaternion");
+  if(!track||track.getValueSize()!==4)return null;
+  const initial=new Quaternion().fromArray(track.values,0).normalize(),sample=new Quaternion();
+  for(let i=1;i<track.times.length;i++){
+    sample.fromArray(track.values,i*4).normalize();
+    if(initial.angleTo(sample)>.001){
+      const time=track.times[i-1]+.5;
+      return time<clip.duration?time:null;
+    }
+  }
+  return null;
+}
+
 /**
  * One owner for the existing mixer. heading MUST be an identity yaw Group
  * directly above the unscaled GLTF scene at its origin (below AR placement pivot).
  * anchor is the stable AR placement group. Never rotate the placement anchor to turn.
  */
-export function createPersonalityController({model,heading,anchor,mixer=new AnimationMixer(model),clips,onState=()=>{},manualHead=null,random=Math.random,desktopOrbitRecovery=false,idlePersonality=false,idleRandom=Math.random,danceRandom=random,limitStride=null,onStep=()=>{}}) {
+export function createPersonalityController({model,heading,anchor,mixer=new AnimationMixer(model),clips,onState=()=>{},manualHead=null,random=Math.random,desktopOrbitRecovery=false,idlePersonality=false,idleRandom=Math.random,danceRandom=random,limitStride=null,onStep=()=>{},onJumpWhoosh=()=>{}}) {
   if(!model||!heading||!anchor||model.parent!==heading)throw new Error("Personality: expected model under dedicated heading group.");
   const map=new Map(clips.map(c=>[c.name,c]));
   for(const n of REQUIRED)if(!map.has(n))throw new Error("Personality missing clip "+n);
@@ -35,6 +51,8 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
   if(!head||!left||!right||left.parent!==head||right.parent!==head)throw new Error("Personality: incompatible CG head/eye rig.");
   const poke=createLimbPokeLayer({model,heading,anchor});
   const walk=createWalkController({model,heading,anchor,limitStride,onStep});
+  const jumpCueTime=jumpWhooshCueTime(map.get("Jump_360"));
+  let jumpCuePending=false;
   let walkPending=null,walkBlocked=false,danceWalkBlend=false;
   let keyboardFacing=false,keyboardWalkTarget=null,keyboardMoveHeld=false,keyboardWalking=false,keyboardFallHeld=false,keyboardFallActive=false;
   let pointerAim=null,scrollWalking=false,pointerSuspended=false,homeWalking=false;
@@ -62,7 +80,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     applied=false;
   }
   function resetEyes(){for(const e of eyes){e.node.position.copy(e.position);e.node.scale.copy(e.scale);e.node.rotation.x=0;}}
-  function stopAction(){transition.restore();poke.cancel();restoreHead();manualHead?.beforeMixer?.();mixer.stopAllAction();active=null;activeName=null;completed=false;}
+  function stopAction(){jumpCuePending=false;transition.restore();poke.cancel();restoreHead();manualHead?.beforeMixer?.();mixer.stopAllAction();active=null;activeName=null;completed=false;}
   function start(name,next){
     if(name!=="Sit")standAfterSit=false;
     transition.mark((isDanceClip(name)||isDanceClip(activeName)) ? .40 : undefined);stopAction();
@@ -73,7 +91,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     action.clampWhenFinished=!loops;
     action.setEffectiveTimeScale(1);
     action.setEffectiveWeight(1).play();
-    active=action;activeName=name==="Idle_Soft"?null:name;completed=false;mixer.update(0);setState(next);
+    active=action;activeName=name==="Idle_Soft"?null:name;completed=false;jumpCuePending=name==="Jump_360"&&jumpCueTime!==null;mixer.update(0);setState(next);
     return true;
   }
   function startIdle(){return start("Idle_Soft","idle");}
@@ -416,6 +434,9 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     dt=clamp(Number.isFinite(dt)?dt:0,0,.05);clock+=dt;
     transition.restore();walk.restore();poke.restore();restoreHead();manualHead?.beforeMixer?.();
     mixer.update(dt);
+    if(jumpCuePending&&activeName==="Jump_360"&&active.time+1e-7>=jumpCueTime){
+      jumpCuePending=false;onJumpWhoosh();
+    }
     if(completed){
       completed=false;
       if(state==="idleGesture"){finishIdleRoutine();startIdle();}

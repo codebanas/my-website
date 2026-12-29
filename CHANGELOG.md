@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-29 — Vayn jump whoosh
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-personality-controller.mjs`, `ar-footsteps.mjs`, `ar-harness.js`, `tests/jump-whoosh.test.mjs`, `rebuild/public/vayn-sfx/jump-tiny-whoosh.wav`, collaboration docs.
+- **Commit Reference:** Base `bb915df` on main.
+- **Summary:** Predecode Robert's selected original Tiny Whoosh WAV in the existing gesture-unlocked SFX context. Derive the 500ms spin-relative cue from Jump_360 Root quaternion track (0.45s spin start, 0.95s cue). Play once on the first animation frame reaching that time, cancel pending cue on interruption/reset, preserve walk samples and all motion. Verified actual rig cue timing and regression tests; physical device acceptance pending.
+
 ## 2026-12-29 — Vayn furry step sounds
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/ar/ar-footsteps.mjs`, `ar-harness.js`, `ar-personality-controller.mjs`, footstep and scroll tests, two WAV assets under `rebuild/public/vayn-sfx/`, collaboration docs.
