@@ -27,7 +27,7 @@ test("drawer toggles one icon, transitions the existing panel, and reserves nav 
   assert.match(harness, /id="vayn-controls-drawer"/);
   assert.match(harness, /inert=\{hudHidden && mode !== "error"/);
   assert.match(studioCss, /data-drawer-hidden="true"\] \.bottomBar\s*\{[^}]*transform: translateY/);
-  assert.match(pickerCss, /bottom:\s*max\(12px,\s*env\(safe-area-inset-bottom,\s*0px\)\)/);
+  assert.match(pickerCss, /inset:\s*auto 0 0;/);
 });
 test("color picker opens in place of nav and scan remains camera-free", () => {
   assert.match(studioNav, /aria-label="Open color picker"/);

@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-29 — Full-width dual-thumb hue & lightness color picker bar
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-color-picker.mjs`, `rebuild/app/ar/ar-color-picker.jsx`, `rebuild/app/ar/ar-color-picker.module.css`, `rebuild/app/ar/tests/color-picker.test.mjs`, `rebuild/app/ar/tests/studio-nav.test.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `177c046` on `main` (auto-deploy via Vercel)
+- **Summary:** Removed the intermediate active-colors/style screen so clicking the color picker opens straight into the full-width bar aligned identically to the bottom nav across all screens. Matched all icon buttons to nav specs (`36×36` pill wrappers, `24×24` icons, `var(--typebox-tint)` hover). Placed Shuffle/Swap at left, two `1fr` sliders with `16px` gaps in the middle (75%-saturation rainbow Hue track with dual interactive thumbs for `colorA`/`colorB`, plus a Lightness track `20–80%` synced to the selected thumb), blue Tick/Save at right, and kept `X` at top.
+
 ## 2026-12-29 — Color picker nav trigger, instant nav swap, top X, and 75% hue slider
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-navbar.jsx`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar-color-picker.mjs`, `rebuild/app/ar/ar-color-picker.jsx`, `rebuild/app/ar/ar-color-picker.module.css`, `rebuild/app/ar/tests/color-picker.test.mjs`, `rebuild/app/ar/tests/studio-nav.test.mjs`, `TASKS.md`, `CHANGELOG.md`

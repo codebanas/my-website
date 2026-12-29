@@ -1,124 +1,132 @@
 .picker {
   position: fixed;
   z-index: 4;
-  left: 50%;
-  bottom: max(12px, env(safe-area-inset-bottom, 0px));
-  transform: translateX(-50%);
+  inset: auto 0 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--content-group-gap, 16px);
-  width: min(380px, calc(100% - 24px));
+  padding: 0 max(calc(var(--page-edge-gutter, 32px) - 6px), env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(calc(var(--page-edge-gutter, 32px) - 6px), env(safe-area-inset-left, 0px));
   color: var(--color-text);
-  pointer-events: auto;
+  pointer-events: none;
 }
-.row {
+.bar {
   display: grid;
-  grid-template-columns: 32px minmax(0, 284px) 32px;
+  grid-template-columns: 36px minmax(0, 1fr) minmax(0, 1fr) 36px;
   align-items: center;
   gap: var(--content-group-gap, 16px);
   width: 100%;
+  pointer-events: auto;
 }
-.colors { display: flex; flex-direction: column; gap: var(--content-field-gap, 12px); min-width: 0; }
-.activeColors { display: flex; gap: var(--content-item-gap, 8px); width: 100%; }
-.activeColor {
-  flex: 1 1 0; height: 24px; min-width: 0; padding: 0;
-  border: 0; border-radius: var(--radius-pill, 999px); cursor: var(--cursor-clickable);
-}
-/* Pill-shaped hue & lightness sliders with white-ringed color thumb. */
+/* Pill-shaped hue & lightness sliders with white-ringed color thumbs. */
 .sliderTrack {
   position: relative;
-  width: 100%; height: 24px; margin: 0; box-sizing: border-box;
-  border: 0; border-radius: var(--radius-pill, 999px); cursor: var(--cursor-clickable);
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--radius-pill, 999px);
+  cursor: var(--cursor-clickable);
+  touch-action: none;
 }
 .sliderInput {
-  appearance: none; -webkit-appearance: none; display: block;
-  position: absolute; inset: 0; z-index: 2;
-  width: 100%; height: 24px; margin: 0; padding: 0; border: 0;
-  opacity: 0; box-sizing: border-box; cursor: var(--cursor-clickable); direction: ltr;
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  box-sizing: border-box;
+  cursor: var(--cursor-clickable);
+  direction: ltr;
   background: transparent;
 }
 .sliderInput::-webkit-slider-runnable-track { height: 24px; background: transparent; }
 .sliderInput::-webkit-slider-thumb {
-  appearance: none; -webkit-appearance: none; width: 24px; height: 24px;
-  border: 0; border-radius: 50%;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
 }
 .sliderInput::-moz-range-track { height: 24px; background: transparent; }
 .sliderInput::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; }
 .thumbRail { position: absolute; inset: 0 12px; pointer-events: none; }
-.thumb {
-  position: absolute; left: var(--thumb-position); top: 50%;
+.thumb, .thumbButton {
+  position: absolute;
+  top: 50%;
   transform: translate(-50%, -50%);
-  width: 24px; height: 24px; box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  box-sizing: border-box;
   border-radius: 50%;
   background: var(--neutral-white, #FAFAFA);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
-  display: flex; align-items: center; justify-content: center;
-  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-.thumb::after {
+.thumb { left: var(--thumb-position); pointer-events: none; }
+.thumbButton {
+  z-index: 1;
+  pointer-events: auto;
+  cursor: var(--cursor-clickable);
+}
+.thumbButton[data-active="true"] {
+  z-index: 2;
+  box-shadow: 0 0 0 2px var(--color-text), 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+.thumb::after, .thumbButton::after {
   content: "";
-  width: 12px; height: 12px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   background: var(--thumb-color);
 }
-.sliderInput:focus-visible + .thumbRail .thumb {
-  outline: 2px solid var(--color-text); outline-offset: 2px;
+.sliderInput:focus-visible + .thumbRail .thumb,
+.thumbButton:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
 }
+/* Match nav icon buttons exactly: 24px icon inside 36px pill wrapper. */
 .iconButton {
-  display: flex; align-items: center; justify-content: center;
-  width: 32px; height: 32px; flex-shrink: 0; padding: 0;
-  border: 0; border-radius: var(--radius-pill, 999px); cursor: var(--cursor-clickable);
-  color: inherit; background: transparent; transition: background-color 160ms ease;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill, 999px);
+  cursor: var(--cursor-clickable);
+  color: var(--color-text);
+  background: transparent;
+  pointer-events: auto;
+  transition: background-color 160ms ease;
+  -webkit-tap-highlight-color: transparent;
 }
-.iconButton img { display: block; flex: none; }
-.swap:hover { background: var(--highlight-neutral); }
-.close { background: var(--highlight-neutral); }
-.close:hover { background: var(--highlight-neutral-hover); }
-.save { background: var(--brand-blue); }
-.save:hover { background: var(--command-blue-hover); }
-.saveSlot { width: 32px; height: 32px; pointer-events: none; }
+.iconButton img { display: block; width: 24px; height: 24px; flex: none; }
+.swap:not(:disabled):is(:hover, :focus-visible) { background: var(--typebox-tint); }
+.close { background: var(--typebox-tint); }
+.close:not(:disabled):is(:hover, :focus-visible) { background: var(--highlight-neutral-hover); }
+.save { background: var(--brand-blue); color: var(--color-on-brand); }
+.save:not(:disabled):is(:hover, :focus-visible) { background: var(--command-blue-hover); }
 .picker button:focus-visible {
-  outline: 2px solid var(--color-text); outline-offset: 2px;
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
 }
 @media (prefers-reduced-motion: reduce) { .iconButton { transition: none; } }
-@media (max-width: 420px) { .row { gap: 8px; } }
-
 @media (prefers-color-scheme: light) {
   .swap img, .close img { filter: brightness(0); }
-  .activeColor, .sliderTrack { box-shadow: inset 0 0 0 1px var(--neutral-border-strong); }
+  .sliderTrack { box-shadow: inset 0 0 0 1px var(--neutral-border-strong); }
 }
-
-@media (max-width: 767px), (any-pointer: coarse) {
-  .picker { bottom: max(12px, env(safe-area-inset-bottom, 0px)); width: min(420px, calc(100% - 24px)); gap: 12px; }
-  .row { grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 8px; }
-  .iconButton, .saveSlot { width: 44px; height: 44px; }
-  .activeColor { min-height: 36px; }
-  .sliderTrack, .sliderInput, .sliderInput::-webkit-slider-runnable-track { height: 32px; }
-  .thumbRail { inset: 0 16px; }
-  .thumb { width: 32px; height: 32px; }
-  .thumb::after { width: 16px; height: 16px; }
-  .sliderInput::-webkit-slider-thumb { margin-top: 4px; }
-}
-@media (max-height: 480px) and (orientation: landscape) {
-  .picker { bottom: max(12px, env(safe-area-inset-bottom, 0px)); }
-}
-
-/* Style choices appear only in the normal picker. Editing an individual
-   color shows the rainbow hue and lightness sliders. */
-.styleRow { display:flex; gap:8px; width:100%; max-width:284px; }
-.styleChip {
-  flex:1 1 0; min-width:0; min-height:32px; padding:4px 8px;
-  border:1px solid var(--neutral-border-strong); border-radius:var(--radius-pill,999px);
-  background:var(--theme-background); color:var(--color-text);
-  font:inherit; font-size:12px; line-height:16px; cursor:var(--cursor-clickable);
-  transition:background-color 160ms ease,color 160ms ease,border-color 160ms ease;
-}
-.styleChip:hover { background:var(--highlight-neutral); }
-.styleChip[aria-pressed="true"] {
-  background:var(--brand-blue); border-color:var(--brand-blue); color:var(--color-on-brand);
-}
-@media (max-width:767px), (any-pointer:coarse) {
-  .styleChip { min-height:36px; }
-}
-@media (prefers-reduced-motion:reduce) { .styleChip { transition:none; } }

@@ -1,5 +1,7 @@
 // Palette from Codebanas Figma change-color, node 6292:117.
 export const VAYN_SATURATION=75;
+export const VAYN_LIGHTNESS_MIN=20;
+export const VAYN_LIGHTNESS_MAX=80;
 export const VAYN_PALETTE=Object.freeze(["#f2f2f2","#e1a66b","#dbe16b","#9ae16b","#6be17c","#6be1bd","#6bc3e1","#6b83e1","#946be1","#d56be1","#e16b6b"]);
 const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
 export function hexToHsl(hex){
@@ -26,6 +28,10 @@ export function hueTrack(lightness=50){
   const l=clamp(lightness,0,100);
   const stops=[0,60,120,180,240,300,360].map(h=>`${hslToHex({h,s:VAYN_SATURATION,l})} ${Math.round(h/3.6)}%`);
   return `linear-gradient(to right, ${stops.join(", ")})`;
+}
+export function lightnessTrack(hue,min=VAYN_LIGHTNESS_MIN,max=VAYN_LIGHTNESS_MAX){
+  const mid=(min+max)/2;
+  return `linear-gradient(to right, ${hueColor(hue,min)} 0%, ${hueColor(hue,mid)} 50%, ${hueColor(hue,max)} 100%)`;
 }
 // Lock all chromatic picker colors to 75% saturation.
 export function shadeColor(hex,offset=0){

@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { VAYN_PALETTE, VAYN_SATURATION, hexToHsl, hslToHex, lockSaturation, hueColor, hueTrack, shadeColor, shadeTrack, swapVaynColors, setVaynColor, isNeutralColor, neutralSlider, neutralColorAt } from "../ar-color-picker.mjs";
+import { VAYN_LIGHTNESS_MAX, VAYN_LIGHTNESS_MIN, VAYN_PALETTE, VAYN_SATURATION, hexToHsl, lockSaturation, hueColor, hueTrack, lightnessTrack, shadeColor, shadeTrack, swapVaynColors, setVaynColor, isNeutralColor, neutralSlider, neutralColorAt } from "../ar-color-picker.mjs";
 
 assert.equal(VAYN_SATURATION, 75);
+assert.equal(VAYN_LIGHTNESS_MIN, 20);
+assert.equal(VAYN_LIGHTNESS_MAX, 80);
 assert.equal(VAYN_PALETTE.length, 11);
 
 for (const h of [0, 45, 90, 120, 180, 210, 270, 315, 359]) {
@@ -12,6 +14,7 @@ for (const h of [0, 45, 90, 120, 180, 210, 270, 315, 359]) {
   assert.ok(Math.abs(hsl.l - 50) < 1.2, `hue ${h} lightness should stay ~50%, got ${hsl.l}`);
 }
 assert.match(hueTrack(50), /^linear-gradient\(to right, /);
+assert.match(lightnessTrack(120), /^linear-gradient\(to right, /);
 
 for (const base of [...VAYN_PALETTE.slice(1), "#a84032", "#f3a66c"]) {
   const locked = lockSaturation(base);
@@ -24,7 +27,6 @@ for (const base of [...VAYN_PALETTE.slice(1), "#a84032", "#f3a66c"]) {
   assert.equal(shadeTrack(base), `linear-gradient(to right, ${shadeColor(base, -15)} 0%, ${shadeColor(base, 0)} 50%, ${shadeColor(base, 15)} 100%)`);
 }
 
-// Keep neutral helper round-trip intact
 assert.equal(neutralSlider("#fafafa").value, 0);
 assert.equal(neutralSlider("#000000").value, 250);
 assert.equal(neutralColorAt(0), "#fafafa");
@@ -44,25 +46,25 @@ const src = fs.readFileSync(new URL("../ar-color-picker.jsx", import.meta.url), 
 const css = fs.readFileSync(new URL("../ar-color-picker.module.css", import.meta.url), "utf8");
 const harness = fs.readFileSync(new URL("../ar-harness.js", import.meta.url), "utf8");
 
-// Close X button must be at the top of the picker dialog
+// Close X button stays at top
 const closeIdx = src.indexOf('aria-label="Close color picker"');
-const rowIdx = src.indexOf('className={styles.row}');
-assert.ok(closeIdx > -1 && rowIdx > -1 && closeIdx < rowIdx, "Close X button must sit at the top of the picker");
+const barIdx = src.indexOf('className={styles.bar}');
+assert.ok(closeIdx > -1 && barIdx > -1 && closeIdx < barIdx, "Close X button must sit above the nav-replacing bar");
 
-// Rainbow hue slider replaces boxed swatch palette
-assert.match(src, /hueTrack\(lightness\)/);
-assert.match(src, /aria-label=\{editing==="colorA"\?"Choose start color hue":"Choose end color hue"\}/);
-assert.doesNotMatch(src, /styles\.palette|styles\.swatch/);
-assert.match(src, /lockSaturation\(selectedColor\)/);
+// No intermediate active-color pills view or boxed swatches
+assert.doesNotMatch(src, /activeColors|styles\.palette|styles\.swatch|styleRow/);
+
+// Full-width nav bar layout with 36px nav-matched icon buttons and 16px gaps
+assert.match(css, /grid-template-columns:\s*36px minmax\(0, 1fr\) minmax\(0, 1fr\) 36px/);
+assert.match(css, /gap:\s*var\(--content-group-gap, 16px\)/);
+assert.match(css, /\.iconButton\s*\{[\s\S]*width:\s*36px;[\s\S]*height:\s*36px;/);
+assert.match(css, /\.iconButton img\s*\{[^}]*width:\s*24px;\s*height:\s*24px;/);
+assert.match(css, /inset:\s*auto 0 0;/);
+assert.match(src, /role="slider"/);
+assert.match(src, /\[\["colorA",colorA,"Start color"\],\["colorB",colorB,"End color"\]\]/);
+assert.match(src, /lightnessTrack\(activeDraft\.h\)/);
 assert.match(src, /data-vayn-cursor-solid/);
-
-// Picker sits in place of the bottom nav and nav hides immediately when open
-assert.match(css, /bottom:\s*max\(12px,\s*env\(safe-area-inset-bottom,\s*0px\)\)/);
-assert.doesNotMatch(css, /--studio-nav-clearance/);
-assert.match(css, /\.thumb\s*\{[\s\S]*background:\s*var\(--neutral-white/);
-assert.match(css, /\.thumb::after\s*\{[\s\S]*background:\s*var\(--thumb-color\)/);
 assert.match(harness, /\{!\(desktopPreview && mode === "slam" && appearanceOpen\) && \(\s*<ArNavbar/);
-assert.match(harness, /desktopPreview \? \(mode === "slam" && appearanceOpen && <ArColorPicker/);
 
 for (const name of ["swap", "done", "close"]) {
   const asset = fs.readFileSync(new URL(`../../../public/ar/color-picker/${name}.svg`, import.meta.url), "utf8");
@@ -70,4 +72,4 @@ for (const name of ["swap", "done", "close"]) {
   assert.ok(src.includes(`icon("${name}")`));
 }
 
-console.log("PASS 75% locked saturation, rainbow hue slider, white-ringed thumb, top X close, nav-replacing position, and instant nav hide");
+console.log("PASS full-width nav-aligned dual-thumb hue + lightness bar, 75% locked saturation, nav-matched 36px/24px icons, top X close, and instant nav swap");

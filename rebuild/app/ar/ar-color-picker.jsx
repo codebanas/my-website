@@ -1,107 +1,190 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { hexToHsl, hueColor, hueTrack, lockSaturation, shadeColor, shadeTrack, swapVaynColors } from "./ar-color-picker.mjs";
+import { VAYN_LIGHTNESS_MAX, VAYN_LIGHTNESS_MIN, hexToHsl, hueColor, hueTrack, lightnessTrack } from "./ar-color-picker.mjs";
 import styles from "./ar-color-picker.module.css";
-import { STUDIO_COLOR_STYLES } from "./ar-color-patterns.mjs";
 
 const assets="/ar/color-picker";
-const icon=(name)=><img src={`${assets}/${name}.svg`} alt="" width="20" height="20" draggable={false}/>;
+const icon=(name)=><img src={`${assets}/${name}.svg`} alt="" width="24" height="24" draggable={false}/>;
+const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
+
+function toDraft(hex){
+  const hsl=hexToHsl(hex);
+  return {
+    h:Math.round(((hsl.h%360)+360)%360),
+    l:Math.round(clamp(hsl.l,VAYN_LIGHTNESS_MIN,VAYN_LIGHTNESS_MAX)),
+  };
+}
 
 export function ArColorPicker({value,onChange,onPreview,onClose}){
-  const [editing,setEditing]=useState(null);
-  const [hue,setHue]=useState(()=>Math.round(hexToHsl(value.colorA).h));
-  const [lightness,setLightness]=useState(()=>Math.round(hexToHsl(value.colorA).l));
-  const [offset,setOffset]=useState(0);
-  const baseColor=hueColor(hue,lightness);
-  const selectedColor=shadeColor(baseColor,offset);
-  const huePosition=(hue/360)*100;
-  const shadePosition=100*(offset+15)/30;
+  const [draft,setDraft]=useState(()=>({
+    colorA:toDraft(value.colorA),
+    colorB:toDraft(value.colorB),
+  }));
+  const [activeKey,setActiveKey]=useState("colorA");
   const closeRef=useRef(null);
-  const hueRef=useRef(null);
-  const startRef=useRef(null),endRef=useRef(null);
-  const restoreFocus=useRef(null);
+  const hueTrackRef=useRef(null);
+  const dragKeyRef=useRef(null);
+
+  const colorA=hueColor(draft.colorA.h,draft.colorA.l);
+  const colorB=hueColor(draft.colorB.h,draft.colorB.l);
+  const activeDraft=draft[activeKey];
+  const activeColor=activeKey==="colorA"?colorA:colorB;
+  const lightnessPosition=100*(activeDraft.l-VAYN_LIGHTNESS_MIN)/(VAYN_LIGHTNESS_MAX-VAYN_LIGHTNESS_MIN);
 
   useEffect(()=>{closeRef.current?.focus({preventScroll:true});},[]);
-  useEffect(()=>{
-    if(editing)hueRef.current?.focus({preventScroll:true});
-    else if(restoreFocus.current){(restoreFocus.current==="colorA"?startRef:endRef).current?.focus({preventScroll:true});restoreFocus.current=null;}
-  },[editing]);
 
   function close(){
-    if(editing)onPreview(value);
+    onPreview(value);
     onClose();
   }
   useEffect(()=>{
     const key=e=>{if(e.key==="Escape"){e.preventDefault();close();}};
     window.addEventListener("keydown",key);return()=>window.removeEventListener("keydown",key);
-  },[editing,value,onPreview,onClose]);
+  },[value,onPreview,onClose]);
 
-  function open(key){
-    const hsl=hexToHsl(value[key]);
-    const nextHue=Math.round(hsl.h)%360;
-    const nextLight=Math.max(20,Math.min(80,Math.round(hsl.l)));
-    setEditing(key);
-    setHue(nextHue);
-    setLightness(nextLight);
-    setOffset(0);
-    onPreview({...value,[key]:hueColor(nextHue,nextLight)});
+  function previewDraft(next){
+    onPreview({
+      ...value,
+      colorA:hueColor(next.colorA.h,next.colorA.l),
+      colorB:hueColor(next.colorB.h,next.colorB.l),
+    });
   }
-  function adjustHue(nextHue){
-    const clamped=Math.max(0,Math.min(360,nextHue));
-    setHue(clamped);
-    onPreview({...value,[editing]:shadeColor(hueColor(clamped,lightness),offset)});
+
+  function updateHueFromClientX(key,clientX){
+    const rect=hueTrackRef.current?.getBoundingClientRect();
+    if(!rect||rect.width<=0)return;
+    const inset=Math.min(12,rect.width/2);
+    const usable=Math.max(1,rect.width-inset*2);
+    const ratio=clamp((clientX-(rect.left+inset))/usable,0,1);
+    const h=Math.round(ratio*360);
+    setDraft(prev=>{
+      const next={...prev,[key]:{...prev[key],h}};
+      previewDraft(next);
+      return next;
+    });
   }
-  function adjustShade(position){
-    setOffset(position);
-    onPreview({...value,[editing]:shadeColor(baseColor,position)});
+
+  function onHueTrackPointerDown(e){
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    const key=dragKeyRef.current??activeKey;
+    dragKeyRef.current=key;
+    updateHueFromClientX(key,e.clientX);
   }
-  function save(){
-    if(!editing)return;
-    onChange({...value,[editing]:lockSaturation(selectedColor)});
-    restoreFocus.current=editing;setEditing(null);setOffset(0);
+  function onHueTrackPointerMove(e){
+    if(!dragKeyRef.current)return;
+    updateHueFromClientX(dragKeyRef.current,e.clientX);
   }
+  function onHueTrackPointerEnd(){
+    dragKeyRef.current=null;
+  }
+
+  function onThumbPointerDown(key,e){
+    e.stopPropagation();
+    setActiveKey(key);
+    dragKeyRef.current=key;
+    hueTrackRef.current?.setPointerCapture?.(e.pointerId);
+  }
+
+  function onThumbKeyDown(key,e){
+    let step=0;
+    if(e.key==="ArrowRight"||e.key==="ArrowUp")step=e.shiftKey?15:3;
+    else if(e.key==="ArrowLeft"||e.key==="ArrowDown")step=e.shiftKey?-15:-3;
+    else return;
+    e.preventDefault();
+    setActiveKey(key);
+    setDraft(prev=>{
+      const h=clamp(prev[key].h+step,0,360);
+      const next={...prev,[key]:{...prev[key],h}};
+      previewDraft(next);
+      return next;
+    });
+  }
+
+  function adjustLightness(nextLight){
+    const l=clamp(Math.round(nextLight),VAYN_LIGHTNESS_MIN,VAYN_LIGHTNESS_MAX);
+    setDraft(prev=>{
+      const next={...prev,[activeKey]:{...prev[activeKey],l}};
+      previewDraft(next);
+      return next;
+    });
+  }
+
   function swap(){
-    const next=swapVaynColors(value);onChange(next);
-    if(editing){
-      const other=editing==="colorA"?"colorB":"colorA";
-      setEditing(other);onPreview({...next,[other]:lockSaturation(selectedColor)});
-    }
+    setDraft(prev=>{
+      const next={colorA:prev.colorB,colorB:prev.colorA};
+      previewDraft(next);
+      return next;
+    });
+  }
+
+  function save(){
+    onChange({
+      ...value,
+      colorA,
+      colorB,
+    });
+    onClose();
   }
 
   return <section className={styles.picker} role="dialog" aria-label="Change Vayn colors" data-node-id="6292:117" data-vayn-cursor-solid>
     <button ref={closeRef} type="button" className={`${styles.iconButton} ${styles.close}`} aria-label="Close color picker" title="Close color picker" onClick={close}>{icon("close")}</button>
-    {!editing&&<div className={styles.styleRow} role="group" aria-label="Color style">
-      {STUDIO_COLOR_STYLES.map(([id,label])=><button key={id} type="button" className={styles.styleChip}
-        aria-pressed={id==="linear"?!["stripes","plaid"].includes(value.gradientStyle):value.gradientStyle===id}
-        onClick={()=>onChange({...value,gradientStyle:id})}>{label}</button>)}
-    </div>}
-    <div className={styles.row} data-editing={!!editing}>
-      <button type="button" className={`${styles.iconButton} ${styles.swap}`} onClick={swap} aria-label="Swap colors" title="Swap colors">{icon("swap")}</button>
-      <div className={styles.colors}>
-        {editing?<>
-          <div className={styles.sliderTrack} style={{backgroundImage:hueTrack(lightness),"--thumb-position":`${huePosition}%`,"--thumb-color":baseColor}}>
-            <input ref={hueRef} className={styles.sliderInput} type="range" min="0" max="360"
-              step="1" value={hue} aria-label={editing==="colorA"?"Choose start color hue":"Choose end color hue"} aria-valuetext={baseColor}
-              onChange={e=>adjustHue(Number(e.target.value))}/>
-            <span className={styles.thumbRail} aria-hidden="true">
-              <span className={styles.thumb}/>
-            </span>
-          </div>
-          <div className={styles.sliderTrack} data-node-id="6296:148"
-            style={{backgroundImage:shadeTrack(baseColor),"--thumb-position":`${shadePosition}%`,"--thumb-color":selectedColor}}>
-            <input className={styles.sliderInput} type="range" min="-15" max="15"
-              step="1" value={offset} aria-label="Color lightness" aria-valuetext={selectedColor}
-              onChange={e=>adjustShade(Number(e.target.value))}/>
-            <span className={styles.thumbRail} aria-hidden="true">
-              <span className={styles.thumb}/>
-            </span>
-          </div>
-        </>:<div className={styles.activeColors} role="group" aria-label="Active colors">
-          <button type="button" ref={startRef} className={styles.activeColor} style={{backgroundColor:value.colorA}} onClick={()=>open("colorA")} aria-label={`Edit start color ${value.colorA}`}/>
-          <button type="button" ref={endRef} className={styles.activeColor} style={{backgroundColor:value.colorB}} onClick={()=>open("colorB")} aria-label={`Edit end color ${value.colorB}`}/>
-        </div>}
+    <div className={styles.bar}>
+      <button type="button" className={`${styles.iconButton} ${styles.swap}`} onClick={swap} aria-label="Shuffle colors" title="Swap colors">{icon("swap")}</button>
+      <div
+        ref={hueTrackRef}
+        className={styles.sliderTrack}
+        style={{backgroundImage:hueTrack(50)}}
+        onPointerDown={onHueTrackPointerDown}
+        onPointerMove={onHueTrackPointerMove}
+        onPointerUp={onHueTrackPointerEnd}
+        onPointerCancel={onHueTrackPointerEnd}
+      >
+        <span className={styles.thumbRail}>
+          {[["colorA",colorA,"Start color"],["colorB",colorB,"End color"]].map(([key,hex,label])=>{
+            const isActive=activeKey===key;
+            const pos=(draft[key].h/360)*100;
+            return (
+              <button
+                key={key}
+                type="button"
+                role="slider"
+                className={styles.thumbButton}
+                data-active={isActive}
+                style={{left:`${pos}%`,"--thumb-color":hex}}
+                aria-label={`${label} hue`}
+                aria-valuemin={0}
+                aria-valuemax={360}
+                aria-valuenow={draft[key].h}
+                aria-valuetext={hex}
+                onPointerDown={e=>onThumbPointerDown(key,e)}
+                onFocus={()=>setActiveKey(key)}
+                onKeyDown={e=>onThumbKeyDown(key,e)}
+              />
+            );
+          })}
+        </span>
       </div>
-      {editing?<button type="button" className={`${styles.iconButton} ${styles.save}`} aria-label="Save color" title="Save color" onClick={save}>{icon("done")}</button>:<span className={styles.saveSlot} aria-hidden="true"/>}
+      <div
+        className={styles.sliderTrack}
+        data-node-id="6296:148"
+        style={{backgroundImage:lightnessTrack(activeDraft.h),"--thumb-position":`${lightnessPosition}%`,"--thumb-color":activeColor}}
+      >
+        <input
+          className={styles.sliderInput}
+          type="range"
+          min={VAYN_LIGHTNESS_MIN}
+          max={VAYN_LIGHTNESS_MAX}
+          step="1"
+          value={activeDraft.l}
+          aria-label="Color lightness"
+          aria-valuetext={activeColor}
+          onChange={e=>adjustLightness(Number(e.target.value))}
+        />
+        <span className={styles.thumbRail} aria-hidden="true">
+          <span className={styles.thumb}/>
+        </span>
+      </div>
+      <button type="button" className={`${styles.iconButton} ${styles.save}`} aria-label="Save colors" title="Save colors" onClick={save}>{icon("done")}</button>
     </div>
   </section>;
 }
