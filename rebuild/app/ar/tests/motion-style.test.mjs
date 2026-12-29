@@ -67,8 +67,8 @@ test("one lazily loaded atlas is shared by skin and shells and frame advances wi
   a.dispose();assert.equal(disposed,1);assert.equal(body.material,original);
 });
 
-test("all eleven grayscale atlas variants have correct geometry, timing and preserve colors",()=>{
-  assert.equal(STUDIO_COLOR_STYLES.length,14);
+test("all twelve grayscale atlas variants have correct geometry, timing and preserve colors",()=>{
+  assert.equal(STUDIO_COLOR_STYLES.length,15);
   for(const [style,desc] of Object.entries(MOTION_STYLES)){
     const bytes=readFileSync(new URL("../../.."+"/public"+desc.url,import.meta.url));
     assert.equal(bytes.readUInt32BE(16),desc.cols*desc.tile);
@@ -101,4 +101,16 @@ test("rapid switches discard stale texture requests and keep only one active tex
   assert.deepEqual(u.cgMotionGrid.value.toArray(),[5,5]);
   a.dispose();const late=new THREE.Texture();let lateDisposed=0;late.addEventListener("dispose",()=>lateDisposed++);
   queue[2].resolve(late);assert.equal(lateDisposed,1);
+});
+
+test("all four replacement GIFs and new tunnel preserve original frame timing",()=>{
+  const expected={animated3:[180,.05],animated4:[119,.03],animated5:[120,.03],animated6:[91,.03],animated9:[180,.03]};
+  for(const [style,[count,seconds]] of Object.entries(expected)){
+    const desc=MOTION_STYLES[style];
+    assert.equal(desc.count,count);assert.equal(desc.seconds,seconds);
+    assert.ok(desc.url.endsWith("-v2.png"));
+    assert.equal(motionFrameAt(seconds*count,style),0);
+    assert.equal(motionFrameAt(seconds*(count-1)+.001,style),count-1);
+  }
+  assert.equal(Object.values(MOTION_STYLES).filter(d=>d.count>1).length,9);
 });

@@ -13,6 +13,13 @@ Each entry records:
 
 ---
 
+### 2026-12-29 — ChatGPT — Animated replacement GIFs
+- Files: AR color pattern descriptors, tests, five versioned grayscale atlases, AGENTS.md, TASKS.md.
+- Reference: base 7ccb571; corresponding implementation commit.
+- Replaced four single-frame source patterns with their exact matching animated GIFs and added the checkerboard tunnel. Preserved original frame counts and delays, stable style IDs, two-color controls and one-resident-atlas memory budget. The 180-frame two-tone GIFs use 96px tiles and 32 grayscale levels for download size; remaining replacements use 128px tiles. Kept old small texture URLs for cached clients.
+- Validation: 24 targeted regressions, rig checks and all atlas frame counts passed; physical-device visual acceptance pending.
+
+
 ### 2026-12-29 — ChatGPT — Additional Vayn prints and motion patterns
 - Files: AR color patterns, appearance, studio hero, regression tests, ten grayscale PNG masks, AGENTS.md, TASKS.md.
 - Reference: base 8d8a14d; corresponding implementation commit.

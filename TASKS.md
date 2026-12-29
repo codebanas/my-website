@@ -438,3 +438,8 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] ChatGPT — main (base 8d8a14d): convert seven supplied GIFs to grayscale masks; include mixed-size polka dots, cow print and four-tone camouflage in the tap rotation.
 - [x] 23 targeted regression tests plus actual-rig pattern shader checks passed.
 - [ ] Physical-device visual acceptance; verify Vercel production after push.
+
+### Animated replacement GIFs (2026-12-29)
+- [x] ChatGPT — main (base 7ccb571): match four replacement GIFs to original single-frame sources and add a fifth checkerboard tunnel. Preserve nine animated styles, three procedural prints and three original static gradient patterns.
+- [x] 24 targeted regression tests, actual-rig shader uniform checks and all five atlas frame counts/durations/distinct frame checks passed.
+- [ ] Verify Vercel deployment and physical-device visual acceptance.

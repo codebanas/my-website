@@ -4,7 +4,7 @@ const newStyles=[
   ["animated4","Miguel pattern"],["animated5","Graphic pattern"],
   ["animated6","Reblog pattern"],["animated7","Motion pattern"],
   ["animated8","Hexeosis motion"],["polka","Polka dots"],["cow","Cow print"],
-  ["camouflage","Camouflage"],
+  ["camouflage","Camouflage"],["animated9","Checkerboard tunnel"],
 ];
 export const COLOR_STYLE_IDS=Object.freeze({linear:0,radial:1,diamond:2,stripes:3,plaid:4,animated:5,
   ...Object.fromEntries(newStyles.map(([id],i)=>[id,i+6]))});
@@ -28,15 +28,16 @@ const atlas=(url,count,seconds,cols,rows,tile=128,physical=false)=>Object.freeze
 export const MOTION_STYLES=Object.freeze({
   animated:atlas(MOTION_ATLAS_URL,120,.03,12,10),
   animated2:atlas("/vayn/motion-atlas-2.png",67,.03,9,8),
-  animated3:atlas("/vayn/motion-atlas-3.png",1,1,1,1,256),
-  animated4:atlas("/vayn/motion-atlas-4.png",1,1,1,1,256),
-  animated5:atlas("/vayn/motion-atlas-5.png",1,1,1,1,256),
-  animated6:atlas("/vayn/motion-atlas-6.png",1,1,1,1,256),
+  animated3:atlas("/vayn/motion-atlas-3-v2.png",180,0.05,14,13,96),
+  animated4:atlas("/vayn/motion-atlas-4-v2.png",119,0.03,11,11,128),
+  animated5:atlas("/vayn/motion-atlas-5-v2.png",120,0.03,12,10,128),
+  animated6:atlas("/vayn/motion-atlas-6-v2.png",91,0.03,10,10,128),
   animated7:atlas("/vayn/motion-atlas-7.png",30,.04,6,5),
   animated8:atlas("/vayn/motion-atlas-8.png",24,.04,5,5),
   polka:atlas("/vayn/pattern-polka.png",1,1,1,1,256,true),
   cow:atlas("/vayn/pattern-cow.png",1,1,1,1,256,true),
   camouflage:atlas("/vayn/pattern-camouflage.png",1,1,1,1,256,true),
+  animated9:atlas("/vayn/motion-atlas-9-v2.png",180,.03,14,13,96),
 });
 export function motionFrameAt(seconds,style="animated"){
   const a=MOTION_STYLES[style];
