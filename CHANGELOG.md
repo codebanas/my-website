@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-29 — Fix motion banner slide-down after closing color picker
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `4fb8848` on `main` (auto-deploy via Vercel)
+- **Summary:** Fixed the blue motion access banner failing to slide back down when closing the color picker by driving `data-motion-access` with a `motionBannerActive` state activated on the next animation frame after mounting `.studioMotionAccess`, preserving the 360ms slide-up and unmount behavior for iOS Safari.
+
 ## 2026-12-29 — Align color picker X to motion banner X position
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-color-picker.module.css`, `rebuild/app/ar/tests/color-picker.test.mjs`, `TASKS.md`, `CHANGELOG.md`

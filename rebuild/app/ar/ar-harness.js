@@ -384,6 +384,7 @@ export default function ArHarness() {
   const [motionPermission,setMotionPermission]=useState("unavailable");
   const [motionDismissed,setMotionDismissed]=useState(false);
   const [motionBannerRetained,setMotionBannerRetained]=useState(false);
+  const [motionBannerActive,setMotionBannerActive]=useState(false);
   gestureTapRef.current=(x,y)=>handleCanvasClick({currentTarget:canvasRef.current,clientX:x,clientY:y},true);
   const [tooDark, setTooDark] = useState(false);
   const lightCanvasRef = useRef(null);
@@ -1550,7 +1551,13 @@ export default function ArHarness() {
 
   const motionAccessVisible=desktopPreview&&mode==="slam"&&placed&&modelReady&&hudHidden&&!appearanceOpen&&!motionDismissed&&showStudioMotionAccess(motionPermission);
   useEffect(()=>{
-    if(motionAccessVisible){setMotionBannerRetained(true);return;}
+    if(motionAccessVisible){
+      setMotionBannerRetained(true);
+      // Wait one frame after mounting so CSS always transitions 0px -> 64px cleanly.
+      const frame=window.requestAnimationFrame(()=>setMotionBannerActive(true));
+      return ()=>window.cancelAnimationFrame(frame);
+    }
+    setMotionBannerActive(false);
     // Let the shared viewport inset animate home, then remove the blue node
     // altogether. iOS Safari otherwise retains the tint of an offscreen header.
     const delay=window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:360;
@@ -1558,7 +1565,7 @@ export default function ArHarness() {
     return ()=>window.clearTimeout(timer);
   },[motionAccessVisible]);
   return (
-    <main className={styles.shell} data-motion-access={motionAccessVisible} onPointerDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}} onKeyDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}}>
+    <main className={styles.shell} data-motion-access={motionBannerActive} onPointerDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}} onKeyDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}}>
       {desktopPreview && !motionAccessVisible && <div className={styles.studioStatusBarSurface} aria-hidden="true" />}
       {desktopPreview && (motionAccessVisible||motionBannerRetained) && (
         <div className={styles.studioMotionAccess} inert={!motionAccessVisible} aria-hidden={!motionAccessVisible} data-vayn-cursor-solid="">
