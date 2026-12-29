@@ -1,10 +1,18 @@
 // Shared appearance style values: keep the original numeric shader modes.
-export const COLOR_STYLE_IDS=Object.freeze({linear:0,radial:1,diamond:2,stripes:3,plaid:4,animated:5});
+const newStyles=[
+  ["animated2","Fractal motion"],["animated3","Processing pattern"],
+  ["animated4","Miguel pattern"],["animated5","Graphic pattern"],
+  ["animated6","Reblog pattern"],["animated7","Motion pattern"],
+  ["animated8","Hexeosis motion"],["polka","Polka dots"],["cow","Cow print"],
+  ["camouflage","Camouflage"],
+];
+export const COLOR_STYLE_IDS=Object.freeze({linear:0,radial:1,diamond:2,stripes:3,plaid:4,animated:5,
+  ...Object.fromEntries(newStyles.map(([id],i)=>[id,i+6]))});
 export const STUDIO_COLOR_STYLES=Object.freeze([
-  ["linear","Gradient"],["stripes","Stripes"],["plaid","Plaid"],["animated","Animated"],
+  ["linear","Gradient"],["stripes","Stripes"],["plaid","Plaid"],["animated","Animated"],...newStyles,
 ]);
 export const COLOR_STYLE_OPTIONS=Object.freeze([
-  ["linear","Linear"],["radial","Radial"],["diamond","Diamond"],["stripes","Stripes"],["plaid","Plaid"],["animated","Animated"],
+  ["linear","Linear"],["radial","Radial"],["diamond","Diamond"],["stripes","Stripes"],["plaid","Plaid"],["animated","Animated"],...newStyles,
 ]);
 export const STRIPE_REPEAT=4.5;
 export const PLAID_REPEAT=7.0;
@@ -14,22 +22,43 @@ export const MOTION_ATLAS_URL="/vayn/motion-atlas.png";
 export const MOTION_FRAME_COUNT=120;
 export const MOTION_FRAME_SECONDS=.03;
 export const MOTION_LOOP_SECONDS=MOTION_FRAME_COUNT*MOTION_FRAME_SECONDS;
-export function motionFrameAt(seconds){
-  return Math.min(MOTION_FRAME_COUNT-1,Math.floor(((Math.max(0,seconds)%MOTION_LOOP_SECONDS)+1e-8)/MOTION_FRAME_SECONDS));
+// Each grayscale texture is loaded only when its style is selected.
+const atlas=(url,count,seconds,cols,rows,tile=128,physical=false)=>Object.freeze(
+  {url,count,seconds,cols,rows,tile,physical,duration:count*seconds});
+export const MOTION_STYLES=Object.freeze({
+  animated:atlas(MOTION_ATLAS_URL,120,.03,12,10),
+  animated2:atlas("/vayn/motion-atlas-2.png",67,.03,9,8),
+  animated3:atlas("/vayn/motion-atlas-3.png",1,1,1,1,256),
+  animated4:atlas("/vayn/motion-atlas-4.png",1,1,1,1,256),
+  animated5:atlas("/vayn/motion-atlas-5.png",1,1,1,1,256),
+  animated6:atlas("/vayn/motion-atlas-6.png",1,1,1,1,256),
+  animated7:atlas("/vayn/motion-atlas-7.png",30,.04,6,5),
+  animated8:atlas("/vayn/motion-atlas-8.png",24,.04,5,5),
+  polka:atlas("/vayn/pattern-polka.png",1,1,1,1,256,true),
+  cow:atlas("/vayn/pattern-cow.png",1,1,1,1,256,true),
+  camouflage:atlas("/vayn/pattern-camouflage.png",1,1,1,1,256,true),
+});
+export function motionFrameAt(seconds,style="animated"){
+  const a=MOTION_STYLES[style];
+  if(!a||a.count===1)return 0;
+  return Math.min(a.count-1,Math.floor(((Math.max(0,seconds)%a.duration)+1e-8)/a.seconds));
 }
 export const MOTION_PATTERN_GLSL=`
 uniform sampler2D cgMotionAtlas;
-uniform float cgMotionFrame,cgMotionReady;
+uniform float cgMotionFrame,cgMotionReady,cgMotionTileSize,cgMotionPhysical;
+uniform vec2 cgMotionGrid;
 float cgMotionSample(vec2 uv){
   // Sample only within the current tile's texel centers. No atlas bleed.
-  vec2 tile=vec2(mod(cgMotionFrame,12.0),floor(cgMotionFrame/12.0));
-  vec2 local=(clamp(uv,0.0,1.0)*127.0+0.5)/128.0;
-  return texture2D(cgMotionAtlas,(tile+local)/vec2(12.0,10.0)).r;
+  vec2 tile=vec2(mod(cgMotionFrame,cgMotionGrid.x),floor(cgMotionFrame/cgMotionGrid.x));
+  if(cgMotionPhysical>0.5)uv=fract(uv);
+  vec2 local=(clamp(uv,0.0,1.0)*(cgMotionTileSize-1.0)+0.5)/cgMotionTileSize;
+  return texture2D(cgMotionAtlas,(tile+local)/cgMotionGrid).r;
 }
 float cgMotionColor(vec3 rest,vec3 normal){
   vec3 w=pow(abs(normalize(normal)),vec3(5.0));
   w/=max(dot(w,vec3(1.0)),0.00001);
   // Rest coordinates keep color trails attached to the posed character.
+  if(cgMotionPhysical>0.5)rest=(rest-0.5)*cgBoundsSize/max(cgBoundsSize.y,0.0001)*2.0+0.5;
   return dot(w,vec3(cgMotionSample(vec2(rest.z,1.0-rest.y)),
                     cgMotionSample(vec2(rest.x,rest.z)),
                     cgMotionSample(vec2(rest.x,1.0-rest.y))));

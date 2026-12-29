@@ -13,6 +13,13 @@ Each entry records:
 
 ---
 
+### 2026-12-29 — ChatGPT — Additional Vayn prints and motion patterns
+- Files: AR color patterns, appearance, studio hero, regression tests, ten grayscale PNG masks, AGENTS.md, TASKS.md.
+- Reference: base 8d8a14d; corresponding implementation commit.
+- Converted seven supplied GIFs (three animated, four single-frame); added mixed-size polka dots, cow print and four-tone camouflage. All 14 studio styles are recolorable; no immediate repetition, one resident atlas, stale-load disposal, original frame cycles retained (zero-delay first frame normalized to 40ms).
+- Validation: 23 targeted tests and actual rig pattern tests passed; physical-device visual check pending.
+
+
 ## 2026-12-29 — Match style hero’s painted baseline and row spacing
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/ar/ar-harness.js`, `ar-studio-hero.mjs`, `ar.module.css`, `tests/studio-hero.test.mjs`, collaboration docs.

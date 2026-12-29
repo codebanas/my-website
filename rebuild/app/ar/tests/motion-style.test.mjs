@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {test} from "node:test";
 import * as THREE from "three";
-import {COLOR_STYLE_IDS,MOTION_ATLAS_URL,MOTION_LOOP_SECONDS,motionFrameAt} from "../ar-color-patterns.mjs";
+import {COLOR_STYLE_IDS,STUDIO_COLOR_STYLES,MOTION_STYLES,MOTION_ATLAS_URL,MOTION_LOOP_SECONDS,motionFrameAt} from "../ar-color-patterns.mjs";
 import {createArAppearance,normalizeRobotGradient,robotAppearanceDefaults} from "../ar-appearance.mjs";
 import {nextStylePattern} from "../ar-studio-hero.mjs";
 import {setVaynColor,swapVaynColors} from "../ar-color-picker.mjs";
@@ -18,9 +18,11 @@ test("animated atlas has the original 120-frame 3.6s cycle and no tile overlap",
   assert.equal(motionFrameAt(MOTION_LOOP_SECONDS+.031),1);
 });
 test("taps can select animation without repeats; color operations preserve animated mode",()=>{
-  for(const current of ["linear","stripes","plaid","animated"]){
-    const candidates=Array.from({length:3},(_,i)=>nextStylePattern(current,()=> (i+.5)/3));
-    assert.equal(new Set(candidates).size,3);assert.ok(!candidates.includes(current));
+  const all=STUDIO_COLOR_STYLES.map(([id])=>id);
+  for(const current of all){
+    const n=all.length-1;
+    const candidates=Array.from({length:n},(_,i)=>nextStylePattern(current,()=> (i+.5)/n));
+    assert.deepEqual(new Set(candidates),new Set(all.filter(id=>id!==current)));assert.ok(!candidates.includes(current));
     if(current!=="animated")assert.ok(candidates.includes("animated"));
   }
   const s=normalizeRobotGradient({...robotAppearanceDefaults(true),gradientStyle:"animated"});
@@ -63,4 +65,40 @@ test("one lazily loaded atlas is shared by skin and shells and frame advances wi
   assert.equal(shaders[0].uniforms.cgMotionFrame.value,3,"resume rather than restart");
   assert.equal(a.layers,3);assert.equal(eyes.material,eyeMaterial);
   a.dispose();assert.equal(disposed,1);assert.equal(body.material,original);
+});
+
+test("all eleven grayscale atlas variants have correct geometry, timing and preserve colors",()=>{
+  assert.equal(STUDIO_COLOR_STYLES.length,14);
+  for(const [style,desc] of Object.entries(MOTION_STYLES)){
+    const bytes=readFileSync(new URL("../../.."+"/public"+desc.url,import.meta.url));
+    assert.equal(bytes.readUInt32BE(16),desc.cols*desc.tile);
+    assert.equal(bytes.readUInt32BE(20),desc.rows*desc.tile);
+    assert.equal(bytes[24],8);assert.equal(bytes[25],0);
+    for(let i=0;i<desc.count;i++)assert.equal(motionFrameAt(i*desc.seconds+.001,style),i);
+    assert.equal(motionFrameAt(desc.duration,style),0);
+    const s=normalizeRobotGradient({...robotAppearanceDefaults(true),gradientStyle:style});
+    assert.equal(setVaynColor(s,"colorA","#e1a66b",-10).gradientStyle,style);
+    assert.equal(swapVaynColors(s).gradientStyle,style);
+  }
+});
+test("rapid switches discard stale texture requests and keep only one active texture",()=>{
+  const model=new THREE.Group();const mat=new THREE.MeshStandardMaterial();mat.name="Robot_Red";
+  const body=new THREE.Mesh(new THREE.BoxGeometry(1,2,1),mat);model.add(body);
+  const initial=robotAppearanceDefaults(true),queue=[];
+  const a=createArAppearance(model,initial,{layerLimit:3,motionLoader:(resolve,reject,url)=>queue.push({resolve,reject,url})});
+  const shader={vertexShader:THREE.ShaderLib.standard.vertexShader,fragmentShader:THREE.ShaderLib.standard.fragmentShader,uniforms:{}};
+  body.material.onBeforeCompile(shader);const u=shader.uniforms;
+  a.set({...initial,gradientStyle:"animated2"});
+  a.set({...initial,gradientStyle:"polka"});
+  assert.equal(queue.length,2);assert.equal(queue[1].url,MOTION_STYLES.polka.url);
+  const stale=new THREE.Texture();let staleDisposed=0;stale.addEventListener("dispose",()=>staleDisposed++);
+  queue[0].resolve(stale);assert.equal(staleDisposed,1);assert.equal(u.cgMotionReady.value,0);
+  const active=new THREE.Texture();let activeDisposed=0;active.addEventListener("dispose",()=>activeDisposed++);
+  queue[1].resolve(active);assert.equal(u.cgMotionAtlas.value,active);assert.equal(u.cgMotionPhysical.value,1);
+  a.update(.1);assert.equal(u.cgMotionFrame.value,0);
+  a.set({...initial,gradientStyle:"animated8"});assert.equal(activeDisposed,1);
+  assert.equal(u.cgMotionReady.value,0);assert.equal(u.cgMotionPhysical.value,0);
+  assert.deepEqual(u.cgMotionGrid.value.toArray(),[5,5]);
+  a.dispose();const late=new THREE.Texture();let lateDisposed=0;late.addEventListener("dispose",()=>lateDisposed++);
+  queue[2].resolve(late);assert.equal(lateDisposed,1);
 });

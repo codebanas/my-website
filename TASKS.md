@@ -433,3 +433,8 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [ ] Physical-device visual acceptance.
 
 - [x] ChatGPT — apply the 4px hero type scale (160px desktop, 64px phone, intermediate tablet sizes), wrapping/hyphenation and fixed baseline; 17 targeted tests pass.
+
+### Extended Vayn appearance styles (2026-12-29)
+- [x] ChatGPT — main (base 8d8a14d): convert seven supplied GIFs to grayscale masks; include mixed-size polka dots, cow print and four-tone camouflage in the tap rotation.
+- [x] 23 targeted regression tests plus actual-rig pattern shader checks passed.
+- [ ] Physical-device visual acceptance; verify Vercel production after push.

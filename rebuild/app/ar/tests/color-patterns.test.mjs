@@ -6,9 +6,9 @@ import {COLOR_STYLE_IDS,STUDIO_COLOR_STYLES,COLOR_STYLE_OPTIONS,COLOR_PATTERN_GL
 import {createArAppearance,robotAppearanceDefaults,normalizeRobotGradient,randomGradientColors} from "../ar-appearance.mjs";
 import {setVaynColor,swapVaynColors} from "../ar-color-picker.mjs";
 
-assert.deepEqual(STUDIO_COLOR_STYLES.map(o=>o[0]),["linear","stripes","plaid","animated"]);
-assert.deepEqual(COLOR_STYLE_OPTIONS.map(o=>o[0]),["linear","radial","diamond","stripes","plaid","animated"]);
-assert.deepEqual(COLOR_STYLE_IDS,{linear:0,radial:1,diamond:2,stripes:3,plaid:4,animated:5});
+assert.deepEqual(STUDIO_COLOR_STYLES.map(o=>o[0]),["linear","stripes","plaid","animated",...["animated2","animated3","animated4","animated5","animated6","animated7","animated8","polka","cow","camouflage"]]);
+assert.deepEqual(COLOR_STYLE_OPTIONS.map(o=>o[0]),["linear","radial","diamond","stripes","plaid","animated",...["animated2","animated3","animated4","animated5","animated6","animated7","animated8","polka","cow","camouflage"]]);
+assert.deepEqual(COLOR_STYLE_IDS,{linear:0,radial:1,diamond:2,stripes:3,plaid:4,animated:5,...Object.fromEntries(["animated2","animated3","animated4","animated5","animated6","animated7","animated8","polka","cow","camouflage"].map((id,i)=>[id,i+6]))});
 const defaults=robotAppearanceDefaults(true);
 for(const style of ["stripes","plaid"]){
   const s=normalizeRobotGradient({...defaults,gradientStyle:style});

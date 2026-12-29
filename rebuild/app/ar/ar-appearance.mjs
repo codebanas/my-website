@@ -2,7 +2,7 @@
 // RoomEnvironment, skeleton, animations/morphs, eyes and interaction meshes.
 import * as THREE from "three";
 import {createFurStyleTexture} from "./ar-fur-textures.mjs";
-import {COLOR_STYLE_IDS,COLOR_PATTERN_GLSL,MOTION_PATTERN_GLSL,MOTION_ATLAS_URL,MOTION_LOOP_SECONDS,motionFrameAt} from "./ar-color-patterns.mjs";
+import {COLOR_STYLE_IDS,COLOR_PATTERN_GLSL,MOTION_PATTERN_GLSL,MOTION_STYLES,motionFrameAt} from "./ar-color-patterns.mjs";
 
 const clamp=THREE.MathUtils.clamp;
 export const DEFAULT_APPEARANCE=Object.freeze({
@@ -254,9 +254,9 @@ function localBounds(mesh,modelInverse){
 }
 const U=value=>({value});
 const maxLayers=8;
-function loadMotionAtlas(onLoad,onError){
+function loadMotionAtlas(onLoad,onError,url){
   if(typeof document==="undefined")return;
-  new THREE.TextureLoader().load(MOTION_ATLAS_URL,onLoad,undefined,onError);
+  new THREE.TextureLoader().load(url,onLoad,undefined,onError);
 }
 export function createArAppearance(model,initial=DEFAULT_APPEARANCE,{layerLimit=maxLayers,motionLoader=loadMotionAtlas}={}){
   if(!model)throw new Error("Appearance needs the loaded robot model");
@@ -283,13 +283,14 @@ export function createArAppearance(model,initial=DEFAULT_APPEARANCE,{layerLimit=
   // Only one active advanced texture plus the legacy field. A switch disposes
   // the prior advanced texture; sliders reuse it without texture uploads.
   let styleTexture=null,styleTextureMode=null;
-  let motionAtlas=null,motionPending=false,motionFailed=false,motionElapsed=0;
+  let motionAtlas=null,motionAtlasStyle=null,motionFailed=false,motionGeneration=0;
+  const motionElapsed=new Map();
   const common={
     cgBoundsMin:U(bounds.min.clone()),cgBoundsSize:U(size.clone()),
     cgVisorRect:U(new THREE.Vector4(v0.x,v0.y,v1.x,v1.y)),
     cgVentRect:U(new THREE.Vector4(b0.x,b0.y,b1.x,b1.y)),
     cgFrontBack:U(new THREE.Vector2(v0.z,b1.z)),
-    cgTuft:U(texture),cgMotionAtlas:U(texture),cgMotionReady:U(0),cgMotionFrame:U(0),cgColorA:U(new THREE.Color()),cgColorB:U(new THREE.Color()),
+    cgTuft:U(texture),cgMotionAtlas:U(texture),cgMotionReady:U(0),cgMotionFrame:U(0),cgMotionGrid:U(new THREE.Vector2(12,10)),cgMotionTileSize:U(128),cgMotionPhysical:U(0),cgColorA:U(new THREE.Color()),cgColorB:U(new THREE.Color()),
     cgDirection:U(new THREE.Vector2(0,1)),cgMidpoint:U(.5),cgColorMode:U(0),cgGradientStyle:U(0),cgMode:U(0),
     cgDensity:U(.72),cgTime:U(0),cgMotion:U(0),cgFurLength:U(0),
     cgStyle:U(0),cgPatternScale:U(1),cgBlendFur:U(0),cgBumpWorld:U(0),cgGroom:U(new THREE.Vector2(1,0)),
@@ -356,12 +357,20 @@ export function createArAppearance(model,initial=DEFAULT_APPEARANCE,{layerLimit=
     if(next===renderLimit)return;
     renderLimit=next;setLayers(layerBudget());
   }
-  function ensureMotionAtlas(){
-    if(motionAtlas||motionPending||motionFailed)return;
-    motionPending=true;
+  function ensureMotionAtlas(style){
+    const desc=MOTION_STYLES[style];
+    if(!desc||motionAtlasStyle===style&&!motionFailed)return;
+    motionAtlasStyle=style;motionFailed=false;
+    const generation=++motionGeneration;
+    common.cgMotionReady.value=0;
+    common.cgMotionAtlas.value=texture;
+    motionAtlas?.dispose();motionAtlas=null;
+    common.cgMotionGrid.value.set(desc.cols,desc.rows);
+    common.cgMotionTileSize.value=desc.tile;
+    common.cgMotionPhysical.value=Number(desc.physical);
+    common.cgMotionFrame.value=motionFrameAt(motionElapsed.get(style)??0,style);
     motionLoader(atlas=>{
-      motionPending=false;
-      if(disposed){atlas.dispose();return;}
+      if(disposed||generation!==motionGeneration){atlas.dispose();return;}
       atlas.colorSpace=THREE.NoColorSpace;
       atlas.flipY=false;
       atlas.generateMipmaps=false;
@@ -371,7 +380,7 @@ export function createArAppearance(model,initial=DEFAULT_APPEARANCE,{layerLimit=
       motionAtlas=atlas;
       common.cgMotionAtlas.value=atlas;
       common.cgMotionReady.value=1;
-    },()=>{motionPending=false;motionFailed=true;});
+    },()=>{if(generation===motionGeneration)motionFailed=true;},desc.url);
   }
   function set(next,{transition=false}={}){
     if(disposed)return;
@@ -396,7 +405,7 @@ export function createArAppearance(model,initial=DEFAULT_APPEARANCE,{layerLimit=
     const mode=fur&&!(p&&(settings.density===0||settings.length===0))?(settings.mode==="velvet"?1:2):0;
     common.cgMode.value=mode;common.cgColorMode.value={original:0,solid:1,gradient:2}[settings.colorMode];
     common.cgGradientStyle.value=COLOR_STYLE_IDS[settings.gradientStyle]??0;
-    if(settings.gradientStyle==="animated")ensureMotionAtlas();
+    if(MOTION_STYLES[settings.gradientStyle])ensureMotionAtlas(settings.gradientStyle);
     colorBlend.set(settings.colorA,settings.colorB,transition);
     const angle=THREE.MathUtils.degToRad(settings.angle);
     common.cgDirection.value.set(Math.sin(angle),Math.cos(angle));common.cgMidpoint.value=settings.midpoint/100;
@@ -420,9 +429,11 @@ export function createArAppearance(model,initial=DEFAULT_APPEARANCE,{layerLimit=
     if(disposed||!placed)return;
     dt=clamp(Number.isFinite(dt)?dt:0,0,.1);if(!dt)return;
     colorBlend.update(dt);
-    if(settings.gradientStyle==="animated"&&motionAtlas){
-      motionElapsed=(motionElapsed+dt)%MOTION_LOOP_SECONDS;
-      common.cgMotionFrame.value=motionFrameAt(motionElapsed);
+    const motionStyle=settings.gradientStyle,desc=MOTION_STYLES[motionStyle];
+    if(desc?.count>1&&motionAtlas&&motionAtlasStyle===motionStyle){
+      const elapsed=((motionElapsed.get(motionStyle)??0)+dt)%desc.duration;
+      motionElapsed.set(motionStyle,elapsed);
+      common.cgMotionFrame.value=motionFrameAt(elapsed,motionStyle);
     }
     if(settings.mode==="rubber")return;
     common.cgTime.value=(common.cgTime.value+dt)%600;
