@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-29 — 24px top/bottom screen edge spacing on larger screens
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/globals.css`, `rebuild/app/navigation.module.css`, `rebuild/app/ar/ar-color-picker.module.css`, `rebuild/app/ar/ar.module.css`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `5665c4b` on `main` (auto-deploy via Vercel)
+- **Summary:** Added shared `--screen-edge-y` token (`24px` on screens wider than `640px`, `16px` on `<= 640px`) in `globals.css` and applied it to the top and bottom nav bars, the `/ar` color picker bar, and the `/ar` top legal note. Recorded the permanent default in `AGENTS.md`.
+
 ## 2026-12-29 — 16px color slider tracks with overhanging thumbs
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-color-picker.module.css`, `TASKS.md`, `CHANGELOG.md`

@@ -98,6 +98,7 @@
   --page-gutter: 32px;
   /* Visible edge alignment, independent of the centered content max-width. */
   --page-edge-gutter: var(--page-gutter);
+  --screen-edge-y: 24px;
   --nav-hit-size: 32px;
   --nav-icon-size: 16px;
   --nav-safe-top: env(safe-area-inset-top, 0px);
@@ -150,6 +151,7 @@ html { background: var(--theme-background); }
   :root {
     --page-gutter: 16px;
     --page-edge-gutter: calc(var(--page-gutter) - 4px);
+    --screen-edge-y: 16px;
     --text-size-32: var(--font-size-28);
     scrollbar-width: none;
   }

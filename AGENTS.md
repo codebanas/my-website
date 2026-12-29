@@ -23,6 +23,7 @@
 
 - Keep all icons consistent throughout the site (and matching their source components in Figma).
 - Icon buttons on the page/nav background use `24px × 24px` icons inside `36px × 36px` pill wrappers and lock their hover highlight to `var(--typebox-tint)` so they update automatically with the typebox color. Controls sitting on or inside the typebox surface use a lighter hover highlight (`var(--background-interactive-hover)`) while passing contrast checks for the icon or text inside.
+- On larger screens (`> 640px`), keep anything anchored at the top or bottom of the screen `24px` away from the screen edge by default (reuse `var(--screen-edge-y)` in `rebuild/app/globals.css`, which drops to `16px` at `<= 640px`). Only use a larger edge distance when the user explicitly requests it.
 
 ## Shared AI development workflow (ChatGPT, Gemini, Antigravity)
 

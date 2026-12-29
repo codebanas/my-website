@@ -6,7 +6,7 @@
   flex-direction: column;
   align-items: center;
   gap: var(--content-group-gap, 16px);
-  padding: 0 max(calc(var(--page-edge-gutter, 32px) - 6px), env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(calc(var(--page-edge-gutter, 32px) - 6px), env(safe-area-inset-left, 0px));
+  padding: 0 max(calc(var(--page-edge-gutter, 32px) - 6px), env(safe-area-inset-right, 0px)) calc(var(--screen-edge-y, 24px) + env(safe-area-inset-bottom, 0px)) max(calc(var(--page-edge-gutter, 32px) - 6px), env(safe-area-inset-left, 0px));
   color: var(--color-text);
   pointer-events: none;
 }
