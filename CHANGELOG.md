@@ -996,3 +996,5 @@ Each entry records:
 - **Affected Files:** `rebuild/app/ar/ar-desktop-preview.mjs`, `ar-harness.js`, `ar.module.css`, `tests/studio-hero.test.mjs`, `tests/touch-studio.test.mjs`, collaboration docs.
 - **Commit Reference:** Base 0f9940f.
 - **Summary:** Remove the 96px mobile offset and center the unchanged camera framing and hero text block at the full viewport midpoint on all screens, preserving hierarchy, responsive wrapping, 16px gaps and 24px launch-shadow clearance where geometry permits. Replace the floating promo with a fixed full-width 64px brand-blue bottom link, left-aligned 16px copy without “AI”, exact typebox 16px arrow on the right, on-brand white ink and existing safe-area-aware 24px horizontal inset. Keep existing / destination, normal CTA cursor, hide when HUD/appearance panels are open to avoid blocking controls.
+
+- **2026-12-29 | ChatGPT | AR hero typography:** Added the 4px responsive type scale, shared greeting/style sizing, word wrapping and hyphenation, right-aligned cap-height arrow, and preserved the previous measured bottom baseline and walk rail. 17 targeted tests pass.

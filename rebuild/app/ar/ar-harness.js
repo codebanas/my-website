@@ -27,7 +27,7 @@ import { ArNavbar } from "./ar-navbar.jsx";
 import { createMobileRobotLook } from "./ar-mobile-realism.mjs";
 import {createRobotHorizontalBounds,stageCorrection,limitStageStride,depthCorrection,limitDepthStride} from "./ar-stage-boundary.mjs";
 import { createDesktopPreview, isDesktopPreviewViewport, DEFAULT_PREVIEW_ZOOM } from "./ar-desktop-preview.mjs";
-import { fitStudioHeroTypography,measureHeroFont,heroRowOffset,heroFirstGap,heroBaselineInset,fitStyleHeroTypography,STYLE_HERO_ROWS,studioHeadingFrames,nextStylePattern } from "./ar-studio-hero.mjs";
+import { fitStudioHeroTypography,measureHeroFont,heroRowOffset,heroFirstGap,heroBaselineInset,fitGridHeroPair,studioHeadingFrames,nextStylePattern } from "./ar-studio-hero.mjs";
 import { createStudioMusicPlayer } from "./ar-music-player.mjs";
 import { MUSIC_TRACKS } from "./ar-music-tracks.mjs";
 import { createFartEffect } from "./ar-fart-effect.mjs";
@@ -93,8 +93,9 @@ function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overl
   const firstMeasureRef=useRef(null),secondMeasureRef=useRef(null);
   const musicGlyphRef=useRef(null),musicCapRef=useRef(null),topCapRef=useRef(null);
   const [musicBounds,setMusicBounds]=useState(null);
-  const styleRef=useRef(null),styleMeasureRef=useRef(null),styleLayoutRef=useRef("compact");
-  const [styleLayout,setStyleLayout]=useState("compact");
+  const styleRef=useRef(null),gridRef=useRef(null),gridSignatureRef=useRef("");
+  const visibleMusicGlyphRef=useRef(null),visibleMusicCapRef=useRef(null);
+  const [gridLayout,setGridLayout]=useState(null);
   const [headingAnimating,setHeadingAnimating]=useState(false);
   const visibleStyleRef=useRef(false);
   useEffect(()=>{
@@ -116,12 +117,11 @@ function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overl
         last=index;
         const frame=frames[index],nextStyle=frame.next?styleMode:startStyle;
         clear();show(nextStyle);
-        const selector=nextStyle?"[data-style-heading] [data-hero-word]":"[data-hero-top] [data-hero-word], [data-hero-bottom] [data-hero-word]";
-        let position=0;
+        const selector=nextStyle?"[data-style-heading] [data-hero-from]":"[data-fixed-heading] [data-hero-from]";
         title.querySelectorAll(selector).forEach(node=>{
-          const original=node.textContent.trim(),end=position+original.length;
-          node.setAttribute("data-hero-transition-text",frame.text.slice(position,end));
-          position=end+1;
+          const from=Number(node.dataset.heroFrom),length=Number(node.dataset.heroLength);
+          const chunk=frame.text.slice(from,from+length);
+          node.setAttribute("data-hero-transition-text",chunk+(node.dataset.heroHyphen==="true"&&chunk.length===length?"-":""));
         });
       }
       if(progress<1)raf=requestAnimationFrame(tick);
@@ -182,35 +182,49 @@ function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overl
           const originalTop=topCapRef.current?.getBoundingClientRect();
           const originalFirst=(compact?firstCapRef.current:musicCapRef.current)?.getBoundingClientRect();
           const originalLast=musicCapRef.current?.getBoundingClientRect();
-          const styleHeading=styleRef.current;
-          if(styleHeading&&styleMeasureRef.current&&originalTop&&originalFirst&&originalLast){
+          if(originalTop&&originalFirst&&originalLast){
             const firstGap=Math.max(0,originalFirst.top-originalTop.bottom);
             const nextGap=compact?Math.max(0,originalLast.top-originalFirst.bottom):16;
-            const widths=Object.fromEntries([...styleMeasureRef.current.querySelectorAll("[data-style-measure]")].map(node=>[node.dataset.styleMeasure,node.getBoundingClientRect().width]));
             const stageTop=title.parentElement?.getBoundingClientRect().top??0;
-            const available=Math.max(height,originalLast.bottom-stageTop-24);
-            const styleSizes=fitStyleHeroTypography(width,height,available,widths,compact,capRatio,metrics.stem,firstGap,nextGap);
-            const layout=styleSizes.rows===STYLE_HERO_ROWS.desktop?"desktop":styleSizes.rows===STYLE_HERO_ROWS.narrow?"narrow":"compact";
-            if(styleLayoutRef.current!==layout){styleLayoutRef.current=layout;setStyleLayout(layout);}
-            styleHeading.style.setProperty("--studio-hero-font",styleSizes.font+"px");
-            styleHeading.style.setProperty("--studio-greeting-width",styleSizes.greeting+"px");
-            styleHeading.style.setProperty("--studio-arrow-height",styleSizes.arrowHeight+"px");
-            styleHeading.style.setProperty("--studio-arrow-stroke",styleSizes.stroke+"px");
-            styleHeading.style.setProperty("--studio-arrow-viewbox-stroke",String(styleSizes.arrowHeight>0?styleSizes.stroke*128/styleSizes.arrowHeight:24));
-            const styleRows=[...styleHeading.querySelectorAll("[data-style-row]")];
-            const styleCaps=styleRows.map(row=>row.querySelector("[data-style-cap]"));
-            if(styleRows.length===styleSizes.rows.length&&styleCaps.every(Boolean)){
-              const rects=styleCaps.map(marker=>marker.getBoundingClientRect());
-              const offsets=styleRows.slice(1).map((row,i)=>heroRowOffset(rects[i+1].top-rects[i].bottom,parseFloat(getComputedStyle(row).marginTop)||0,i===0?firstGap:nextGap));
-              offsets.forEach((offset,i)=>styleRows[i+1].style.marginTop=offset+"px");
-              const measuredStyleBaseline=styleCaps.at(-1).getBoundingClientRect().bottom;
-              const priorInset=parseFloat(getComputedStyle(styleHeading).bottom)||0;
-              const correctedInset=heroBaselineInset(priorInset,measuredStyleBaseline,originalLast.bottom);
-              styleHeading.style.setProperty("--studio-style-bottom",correctedInset+"px");
+            const available=originalLast.bottom-stageTop-24;
+            const ctx=document.createElement("canvas").getContext("2d");
+            const computed=getComputedStyle(title);
+            if(ctx){
+              const measure=(word,font)=>{
+                ctx.font=computed.fontWeight+" "+font+"px "+computed.fontFamily;
+                return ctx.measureText(word).width-.045*font*word.length+1;
+              };
+              const pair=fitGridHeroPair(width,window.innerWidth,available,measure,capRatio,metrics.comma,firstGap,nextGap);
+              const signature=JSON.stringify(pair);
+              if(pair&&gridSignatureRef.current!==signature){
+                gridSignatureRef.current=signature;setGridLayout(pair);return;
+              }
+              if(pair)for(const [heading,layout] of [[gridRef.current,pair.normal],[styleRef.current,pair.style]]){
+                if(!heading)continue;
+                heading.style.setProperty("--studio-hero-font",layout.font+"px");
+                heading.style.setProperty("--studio-greeting-width",layout.arrowWidth+"px");
+                heading.style.setProperty("--studio-arrow-height",layout.font*capRatio+"px");
+                heading.style.setProperty("--studio-arrow-stroke",layout.font*metrics.stem+"px");
+                heading.style.setProperty("--studio-arrow-viewbox-stroke",String(metrics.stem*128/capRatio));
+                const rows=[...heading.querySelectorAll("[data-style-row]")];
+                const caps=rows.map(row=>row.querySelector("[data-style-cap]"));
+                if(rows.length!==layout.rows.length||!caps.every(Boolean))continue;
+                for(let i=1;i<rows.length;i++){
+                  const previous=caps[i-1].getBoundingClientRect(),current=caps[i].getBoundingClientRect();
+                  const offset=heroRowOffset(current.top-previous.bottom,parseFloat(getComputedStyle(rows[i]).marginTop)||0,i===1?pair.gap:pair.nextGap);
+                  rows[i].style.marginTop=offset+"px";
+                }
+                const measuredStyleBaseline=caps.at(-1).getBoundingClientRect().bottom;
+                const priorInset=parseFloat(getComputedStyle(heading).bottom)||0;
+                const correctedInset=heroBaselineInset(priorInset,measuredStyleBaseline,originalLast.bottom);
+                heading.style.setProperty("--studio-style-bottom",correctedInset+"px");
+              }
             }
           }
-          const settledCap=originalLast??cap;
-          const next={x:glyph.left+glyph.width/2,y:settledCap.top+settledCap.height/2,size:settledCap.height};
+          const visibleGlyph=visibleMusicGlyphRef.current?.getBoundingClientRect();
+          const settledCap=visibleMusicCapRef.current?.getBoundingClientRect();
+          if(!visibleGlyph||!settledCap)return;
+          const next={x:visibleGlyph.left+visibleGlyph.width/2,y:settledCap.top+settledCap.height/2,size:settledCap.height};
           if(overlayBoundsRef?.current)overlayBoundsRef.current.music={x:next.x,y:next.y,r:next.size/2};
           setMusicBounds(old=>old&&Math.abs(old.x-next.x)<.1&&Math.abs(old.y-next.y)<.1&&Math.abs(old.size-next.size)<.1?old:next);
         }
@@ -229,7 +243,7 @@ function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overl
       window.removeEventListener("resize",fit);
       document.fonts?.removeEventListener?.("loadingdone",fit);
     };
-  },[styleLayout]);
+  },[gridLayout]);
   return (
     <>
     <div className={styles.studioHero}>
@@ -244,19 +258,19 @@ function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overl
           <span className={styles.studioHeroBottomLine}><span data-hero-word>TO</span>{" "}<span data-hero-word>MEET</span>{" "}<span data-hero-word>Y<span className={styles.studioMusicGlyph} data-replaced={!!musicBounds}><span ref={musicGlyphRef}>O</span><span ref={musicCapRef} className={styles.studioMusicCap} aria-hidden="true" /></span>U</span></span>
         </span>
 
-        <span ref={styleRef} className={styles.studioStyleHeading} data-style-heading aria-hidden="true">
-          <span className={styles.studioHeroTop} data-style-row>
-            <span className={styles.studioHeroGreeting}><span data-hero-word>TAP</span>{" "}<span data-hero-word>ME<span className={styles.studioMusicCap} data-style-cap aria-hidden="true" /></span></span><span className={styles.studioHeroArrow} aria-hidden="true" data-node-id="6325:11">
-          <svg className={styles.studioHeroArrowHead} viewBox="-12 0 82 128" aria-hidden="true" fill="none">
-            <path d="M6 0C6 16.9739 12.7428 33.2525 24.7452 45.2548C36.7475 57.2572 53.0261 64 70 64C53.0261 64 36.7475 70.7428 24.7452 82.7452C12.7428 94.7475 6 111.026 6 128" stroke="currentColor" />
-          </svg>
-        </span>
-          </span>
-          {STYLE_HERO_ROWS[styleLayout].slice(1).map(row=><span key={row} className={styles.studioStyleRow} data-style-row>{row.split(" ").map((word,i,words)=><span key={i} data-hero-word>{word}{i===words.length-1&&<span className={styles.studioMusicCap} data-style-cap aria-hidden="true" />}</span>)}</span>)}
-        </span>
-        <span className={styles.studioHeroMeasure} ref={styleMeasureRef} aria-hidden="true">
-          {[...new Set(Object.values(STYLE_HERO_ROWS).flat())].map(row=><span key={row} data-style-measure={row}>{row}</span>)}
-        </span>
+        {gridLayout&&[[false,gridLayout.normal,gridRef],[true,gridLayout.style,styleRef]].map(([alternate,layout,ref])=>
+          <span key={String(alternate)} ref={ref} className={styles.studioStyleHeading}
+            data-style-heading={alternate?"":undefined} data-fixed-heading={alternate?undefined:""} aria-hidden="true">
+            {layout.rows.map((row,i)=><span key={i} className={i===0?styles.studioHeroTop:styles.studioStyleRow} data-style-row>
+              <span className={styles.studioGridWords}>
+                {row.map((token,j)=><span key={token.from} data-hero-word data-hero-from={token.from} data-hero-length={token.length} data-hero-hyphen={!!token.hyphen}>
+                  {!alternate&&token.text==="YOU"?<>Y<span className={styles.studioMusicGlyph} data-replaced={!!musicBounds}><span ref={visibleMusicGlyphRef}>O</span><span ref={visibleMusicCapRef} className={styles.studioMusicCap} /></span>U</>:token.text}
+                  {j===row.length-1&&<span className={styles.studioMusicCap} data-style-cap aria-hidden="true" />}
+                </span>)}
+              </span>
+              {i===0&&<span className={styles.studioHeroArrow} aria-hidden="true" data-node-id="6325:11"><svg className={styles.studioHeroArrowHead} viewBox="-12 0 82 128" aria-hidden="true" fill="none"><path d="M6 0C6 16.9739 12.7428 33.2525 24.7452 45.2548C36.7475 57.2572 53.0261 64 70 64C53.0261 64 36.7475 70.7428 24.7452 82.7452C12.7428 94.7475 6 111.026 6 128" stroke="currentColor" /></svg></span>}
+            </span>)}
+          </span>)}
         <span className={styles.studioHeroMeasure} aria-hidden="true">
           <span ref={topMeasureRef}><StudioHello capRef={measureCapRef} />{" "}I&apos;M</span>
           <span ref={bottomMeasureRef}>VAYN NICE TO MEET Y<span className={styles.studioMusicGlyph}>O<span className={styles.studioMusicCap} /></span>U</span>

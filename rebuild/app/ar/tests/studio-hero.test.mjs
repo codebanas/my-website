@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import * as THREE from "three";
-import {fitStudioHeroTypography,HERO_ARROW_HEAD_ASPECT,heroRowOffset,heroFirstGap,heroBaselineInset,fitStyleHeroTypography,STYLE_HERO_ROWS,studioHeadingFrames,nextStylePattern} from "../ar-studio-hero.mjs";
+import {gridHeroFontSize,layoutGridHero,fitGridHeroPair,fitStudioHeroTypography,HERO_ARROW_HEAD_ASPECT,heroRowOffset,heroFirstGap,heroBaselineInset,fitStyleHeroTypography,STYLE_HERO_ROWS,studioHeadingFrames,nextStylePattern} from "../ar-studio-hero.mjs";
 import {createDesktopEnvironment,createDesktopInteractionCamera,fitDesktopPreviewCamera,studioLaunchShadowY} from "../ar-desktop-preview.mjs";
 
 const source = name => readFileSync(new URL("../"+name, import.meta.url),"utf8");
@@ -205,7 +205,36 @@ assert.match(hero,/originalLast=musicCapRef.current\?\.getBoundingClientRect\(\)
 assert.match(hero,/firstGap=Math.max\(0,originalFirst.top-originalTop.bottom\)/);
 assert.match(hero,/nextGap=compact\?Math.max\(0,originalLast.top-originalFirst.bottom\):16/);
 assert.match(hero,/heroBaselineInset\(priorInset,measuredStyleBaseline,originalLast.bottom\)/);
-assert.match(hero,/styleHeading.style.setProperty\("--studio-style-bottom",correctedInset\+"px"\)/);
+assert.match(hero,/heading.style.setProperty\("--studio-style-bottom",correctedInset\+"px"\)/);
 assert.match(hero,/data-style-cap/);
-assert.match(hero,/\},\[styleLayout\]\);/);
+assert.match(hero,/\},\[gridLayout\]\);/);
 console.log("PASS exact visible baseline, equal measured cap gaps, and upward-only expansion without changing the walk rail");
+
+// The visible hero uses only 4px sizes; wrap before shrinking.
+assert.equal(gridHeroFontSize(390),64);
+assert.equal(gridHeroFontSize(1920),160);
+assert.equal(gridHeroFontSize(1440),160);
+assert.equal(gridHeroFontSize(1024),100);
+for(let w=320;w<=2400;w+=4)assert.equal(gridHeroFontSize(w)%4,0);
+const measure=(word,font)=>word.length*font*.53;
+for(const [w,h] of [[1920,600],[1440,600],[1024,450],[768,450],[390,480],[320,320],[844,180]]){
+ const pair=fitGridHeroPair(w-48,w,h,measure,.73,.15,24,16);
+ assert.ok(pair);
+ assert.equal(pair.normal.font,pair.style.font);
+ assert.equal(pair.normal.font%4,0);
+ for(const layout of [pair.normal,pair.style]){
+  assert.ok(layout.height<=h);
+  assert.ok(layout.rows.every(row=>row.length>0));
+  const width=row=>row.reduce((sum,word)=>sum+measure(word.text,layout.font),0)+8*(row.length-1);
+  assert.ok(width(layout.rows[0])+16+layout.arrowWidth<=w-48+.001);
+  assert.ok(layout.rows.slice(1).every(row=>width(row)<=w-48));
+  assert.ok(layout.arrowWidth>=layout.font*.73*HERO_ARROW_HEAD_ASPECT-.001);
+ }
+ if(w===390||w===1920)assert.equal(pair.normal.font,gridHeroFontSize(w));
+}
+const wrapped=layoutGridHero(250,64,["TAP ME","DIFFERENT STYLES"],measure,.73,true);
+assert.ok(wrapped.rows.flat().some(t=>t.hyphen));
+assert.equal(wrapped.rows.flat().map(t=>t.text.replace(/-$/,"")).join(""),"TAPMEDIFFERENTSTYLES");
+assert.match(hero,/data-fixed-heading/);
+assert.match(hero,/fitGridHeroPair\(width,window.innerWidth/);
+console.log("PASS discrete 4px sizes, whole-word wrapping, hyphenation, shared baseline and arrow fit");

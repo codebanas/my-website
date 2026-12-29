@@ -423,3 +423,5 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] ChatGPT — main (base 0f9940f): center avatar and hero in the full viewport on every screen; replace floating promotion with a fixed full-width 64px brand-blue bottom link, left copy without AI, right existing typebox arrow.
 - [x] Center projection on portrait/landscape at each zoom, typography fit, exact CTA arrow and bar geometry, CSS/JSX parse and all 18 AR/system-appearance test files passed.
 - [ ] Physical-device visual acceptance.
+
+- [x] ChatGPT — apply the 4px hero type scale (160px desktop, 64px phone, intermediate tablet sizes), wrapping/hyphenation and fixed baseline; 17 targeted tests pass.

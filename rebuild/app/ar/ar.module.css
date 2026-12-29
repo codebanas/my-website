@@ -765,3 +765,14 @@
   max-width: 100%;
   overflow: hidden;
 }
+
+/* Keep the original measured frame as the walk-rail/baseline reference only.
+   Both visible headings share the discrete 4px scale and the pinned base. */
+.studioHeroTitle > [data-hero-top],
+.studioHeroTitle > [data-hero-bottom] { visibility: hidden; }
+.studioHeroTitle:not([data-style-visible="true"]) > [data-fixed-heading] { visibility: visible; }
+.studioHeroTitle[data-style-visible="true"] > [data-fixed-heading],
+.studioHeroTitle:not([data-style-visible="true"]) > [data-style-heading] { visibility: hidden; }
+.studioStyleHeading .studioHeroArrow { flex: 0 0 auto; width: var(--studio-greeting-width); }
+.studioGridWords { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.studioStyleRow .studioGridWords { width: 100%; justify-content: space-between; }
