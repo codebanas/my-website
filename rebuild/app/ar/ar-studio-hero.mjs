@@ -75,7 +75,7 @@ export function studioHeadingFrames(previous,next,random=Math.random){
   return [{text:previous,next:false},...scramble.map(text=>({text,next:false})),...erase.map(text=>({text,next:false})),...reveal.map(text=>({text,next:true}))];
 }
 export function nextStylePattern(current,random=Math.random){
-  const candidates=["linear","stripes","plaid"].filter(style=>style!==current);
+  const candidates=["linear","stripes","plaid","animated"].filter(style=>style!==current);
   return candidates[Math.floor(random()*candidates.length)];
 }
 

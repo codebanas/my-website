@@ -2,7 +2,7 @@
 // RoomEnvironment, skeleton, animations/morphs, eyes and interaction meshes.
 import * as THREE from "three";
 import {createFurStyleTexture} from "./ar-fur-textures.mjs";
-import {COLOR_STYLE_IDS,COLOR_PATTERN_GLSL} from "./ar-color-patterns.mjs";
+import {COLOR_STYLE_IDS,COLOR_PATTERN_GLSL,MOTION_PATTERN_GLSL,MOTION_ATLAS_URL,MOTION_LOOP_SECONDS,motionFrameAt} from "./ar-color-patterns.mjs";
 
 const clamp=THREE.MathUtils.clamp;
 export const DEFAULT_APPEARANCE=Object.freeze({
@@ -135,6 +135,7 @@ uniform vec2 cgGroom;
 varying vec3 cgRest,cgRestNormal;
 varying float cgFurMask;
 ${COLOR_PATTERN_GLSL}
+${MOTION_PATTERN_GLSL}
 vec4 cgFurSample(){
   vec3 n=abs(normalize(cgRestNormal));
   vec2 uv=cgRest.xy;
@@ -173,7 +174,9 @@ const fragmentColor=`
   vec3 cgDx=dFdx(-vViewPosition),cgDy=dFdy(-vViewPosition);
   if(cgColorMode>0.5){
     float grad=0.0;
-    if(cgGradientStyle>2.5){
+    if(cgGradientStyle>4.5){
+      grad=cgMotionReady>0.5?cgMotionColor(cgRest,cgRestNormal):cgRest.y;
+    } else if(cgGradientStyle>2.5){
       vec3 p=(cgRest-vec3(0.5))*cgBoundsSize/max(cgBoundsSize.y,0.0001);
       grad=cgPatternColor(p,cgRestNormal,cgGradientStyle,cgMidpoint);
     } else if(cgGradientStyle<0.5){
@@ -185,7 +188,7 @@ const fragmentColor=`
       grad=(ad.x+ad.y)*1.55;
     }
     grad=clamp(grad,0.0,1.0);
-    if(cgGradientStyle<2.5) grad=grad<cgMidpoint?0.5*grad/cgMidpoint:0.5+0.5*(grad-cgMidpoint)/(1.0-cgMidpoint);
+    if(cgGradientStyle<2.5||cgGradientStyle>4.5) grad=grad<cgMidpoint?0.5*grad/cgMidpoint:0.5+0.5*(grad-cgMidpoint)/(1.0-cgMidpoint);
     diffuseColor.rgb=cgColorMode>1.5?mix(cgColorA,cgColorB,grad):cgColorA;
   }
   if(cgMode>0.5){
@@ -240,7 +243,7 @@ function decorate(material,uniforms){
   };
   // One shader per source material feature set. Values, mode and shell index
   // are uniforms; slider changes do not force shader recompilation.
-  material.customProgramCacheKey=()=>"cg-appearance-v3";
+  material.customProgramCacheKey=()=>"cg-appearance-v4";
   material.needsUpdate=true;
 }
 function localBounds(mesh,modelInverse){
@@ -251,7 +254,11 @@ function localBounds(mesh,modelInverse){
 }
 const U=value=>({value});
 const maxLayers=8;
-export function createArAppearance(model,initial=DEFAULT_APPEARANCE,{layerLimit=maxLayers}={}){
+function loadMotionAtlas(onLoad,onError){
+  if(typeof document==="undefined")return;
+  new THREE.TextureLoader().load(MOTION_ATLAS_URL,onLoad,undefined,onError);
+}
+export function createArAppearance(model,initial=DEFAULT_APPEARANCE,{layerLimit=maxLayers,motionLoader=loadMotionAtlas}={}){
   if(!model)throw new Error("Appearance needs the loaded robot model");
   // Only the two red meshes; never recolor eyes, visor, vent holes, reticle,
   // shadow blobs or any of the original collision/hit-test geometry.
@@ -276,12 +283,13 @@ export function createArAppearance(model,initial=DEFAULT_APPEARANCE,{layerLimit=
   // Only one active advanced texture plus the legacy field. A switch disposes
   // the prior advanced texture; sliders reuse it without texture uploads.
   let styleTexture=null,styleTextureMode=null;
+  let motionAtlas=null,motionPending=false,motionFailed=false,motionElapsed=0;
   const common={
     cgBoundsMin:U(bounds.min.clone()),cgBoundsSize:U(size.clone()),
     cgVisorRect:U(new THREE.Vector4(v0.x,v0.y,v1.x,v1.y)),
     cgVentRect:U(new THREE.Vector4(b0.x,b0.y,b1.x,b1.y)),
     cgFrontBack:U(new THREE.Vector2(v0.z,b1.z)),
-    cgTuft:U(texture),cgColorA:U(new THREE.Color()),cgColorB:U(new THREE.Color()),
+    cgTuft:U(texture),cgMotionAtlas:U(texture),cgMotionReady:U(0),cgMotionFrame:U(0),cgColorA:U(new THREE.Color()),cgColorB:U(new THREE.Color()),
     cgDirection:U(new THREE.Vector2(0,1)),cgMidpoint:U(.5),cgColorMode:U(0),cgGradientStyle:U(0),cgMode:U(0),
     cgDensity:U(.72),cgTime:U(0),cgMotion:U(0),cgFurLength:U(0),
     cgStyle:U(0),cgPatternScale:U(1),cgBlendFur:U(0),cgBumpWorld:U(0),cgGroom:U(new THREE.Vector2(1,0)),
@@ -348,6 +356,23 @@ export function createArAppearance(model,initial=DEFAULT_APPEARANCE,{layerLimit=
     if(next===renderLimit)return;
     renderLimit=next;setLayers(layerBudget());
   }
+  function ensureMotionAtlas(){
+    if(motionAtlas||motionPending||motionFailed)return;
+    motionPending=true;
+    motionLoader(atlas=>{
+      motionPending=false;
+      if(disposed){atlas.dispose();return;}
+      atlas.colorSpace=THREE.NoColorSpace;
+      atlas.flipY=false;
+      atlas.generateMipmaps=false;
+      atlas.minFilter=THREE.LinearFilter;
+      atlas.magFilter=THREE.LinearFilter;
+      atlas.needsUpdate=true;
+      motionAtlas=atlas;
+      common.cgMotionAtlas.value=atlas;
+      common.cgMotionReady.value=1;
+    },()=>{motionPending=false;motionFailed=true;});
+  }
   function set(next,{transition=false}={}){
     if(disposed)return;
     const previousMode=settings.mode;
@@ -371,6 +396,7 @@ export function createArAppearance(model,initial=DEFAULT_APPEARANCE,{layerLimit=
     const mode=fur&&!(p&&(settings.density===0||settings.length===0))?(settings.mode==="velvet"?1:2):0;
     common.cgMode.value=mode;common.cgColorMode.value={original:0,solid:1,gradient:2}[settings.colorMode];
     common.cgGradientStyle.value=COLOR_STYLE_IDS[settings.gradientStyle]??0;
+    if(settings.gradientStyle==="animated")ensureMotionAtlas();
     colorBlend.set(settings.colorA,settings.colorB,transition);
     const angle=THREE.MathUtils.degToRad(settings.angle);
     common.cgDirection.value.set(Math.sin(angle),Math.cos(angle));common.cgMidpoint.value=settings.midpoint/100;
@@ -394,6 +420,10 @@ export function createArAppearance(model,initial=DEFAULT_APPEARANCE,{layerLimit=
     if(disposed||!placed)return;
     dt=clamp(Number.isFinite(dt)?dt:0,0,.1);if(!dt)return;
     colorBlend.update(dt);
+    if(settings.gradientStyle==="animated"&&motionAtlas){
+      motionElapsed=(motionElapsed+dt)%MOTION_LOOP_SECONDS;
+      common.cgMotionFrame.value=motionFrameAt(motionElapsed);
+    }
     if(settings.mode==="rubber")return;
     common.cgTime.value=(common.cgTime.value+dt)%600;
     const p=FUR_PRESETS[settings.mode];
@@ -419,7 +449,7 @@ export function createArAppearance(model,initial=DEFAULT_APPEARANCE,{layerLimit=
       for(const shell of r.shells){r.mesh.remove(shell.mesh);shell.material.dispose();}
       r.shells.length=0;
     }
-    texture.dispose();styleTexture?.dispose();styleTexture=null;
+    texture.dispose();styleTexture?.dispose();styleTexture=null;motionAtlas?.dispose();motionAtlas=null;
   }
   try { set(settings); } catch (err) { dispose(); throw err; }
   return {set,setLayerLimit,update,dispose,get layers(){return layers;},get ready(){return true;}};

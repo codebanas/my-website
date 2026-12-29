@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] **Animated Vayn color style (2026-12-29)** — ChatGPT: use the user-provided grayscale loop as a fourth non-repeating avatar tap style. All 120 frames, 30ms original timing, 128px tiles in a single 1536×1280 grayscale atlas, lazy loaded and shared across fur shells. Color edits do not reset playback or upload textures; retain existing gesture and picker behavior. 21 targeted checks plus decoded-rig pattern tests passed. Production pending Vercel daily free deployment limit; physical-device visual acceptance pending.
+
 - [x] **Raise GET VAYN (2026-12-29)** — ChatGPT: increase the CTA's visual gap above the centered nav icon boxes from 24px to 48px per Robert's marked screenshot; preserve all other geometry and behavior. Targeted regression checks passed.
 
 - [x] **Restore plain O in Vayn hero (2026-12-29)** — ChatGPT: remove the overlaid play/stop icon and its overlap projection; render YOU as ordinary text behind Vayn. Keep the existing music player and tracks, speaker/dance functions, and toggle handler ready for the future standalone control. No new music control yet. Keep GET VAYN CTA and sizing/rail unchanged. 22 tests pass; device visual acceptance pending.

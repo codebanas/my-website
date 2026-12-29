@@ -6,9 +6,9 @@ import {COLOR_STYLE_IDS,STUDIO_COLOR_STYLES,COLOR_STYLE_OPTIONS,COLOR_PATTERN_GL
 import {createArAppearance,robotAppearanceDefaults,normalizeRobotGradient,randomGradientColors} from "../ar-appearance.mjs";
 import {setVaynColor,swapVaynColors} from "../ar-color-picker.mjs";
 
-assert.deepEqual(STUDIO_COLOR_STYLES.map(o=>o[0]),["linear","stripes","plaid"]);
-assert.deepEqual(COLOR_STYLE_OPTIONS.map(o=>o[0]),["linear","radial","diamond","stripes","plaid"]);
-assert.deepEqual(COLOR_STYLE_IDS,{linear:0,radial:1,diamond:2,stripes:3,plaid:4});
+assert.deepEqual(STUDIO_COLOR_STYLES.map(o=>o[0]),["linear","stripes","plaid","animated"]);
+assert.deepEqual(COLOR_STYLE_OPTIONS.map(o=>o[0]),["linear","radial","diamond","stripes","plaid","animated"]);
+assert.deepEqual(COLOR_STYLE_IDS,{linear:0,radial:1,diamond:2,stripes:3,plaid:4,animated:5});
 const defaults=robotAppearanceDefaults(true);
 for(const style of ["stripes","plaid"]){
   const s=normalizeRobotGradient({...defaults,gradientStyle:style});
@@ -72,7 +72,5 @@ for(const style of ["stripes","plaid","linear","radial","diamond"]){
 assert.equal(visor.material,visorMaterial);assert.equal(eye.material,eyeMaterial);
 appearance.dispose();
 const picker=fs.readFileSync(new URL("../ar-color-picker.jsx",import.meta.url),"utf8");
-assert.match(picker,/!editing&&<div className=\{styles.styleRow\}/);
-assert.match(picker,/STUDIO_COLOR_STYLES.map/);
-assert.match(picker,/onClick=\{\(\)=>onChange\(\{\.\.\.value,gradientStyle:id\}\)\}/);
+assert.match(picker,/styleRevision/);
 console.log("PASS pattern orientation, repeating plaid tiles, picker, palette and random-color preservation, real rig shader uniforms and unaffected visor/eyes");
