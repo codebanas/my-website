@@ -62,7 +62,8 @@
   line-height: 1;
   text-align: left;
   --studio-hero-font: min(8cqw, calc((var(--studio-hero-height) - 16px) / 2.25));
-  --studio-arrow-stroke: calc(var(--studio-hero-font) * .105);
+  --studio-arrow-height: calc(var(--studio-hero-font) * .73);
+  --studio-greeting-width: 42%;
 }
 
 .studioHeroTop,
@@ -95,8 +96,8 @@
 .studioHeroTop {
   width: 100%;
   display: flex;
-  justify-content: flex-start;
-  align-items: center;
+  justify-content: space-between;
+  align-items: baseline;
   gap: 16px;
   font-size: var(--studio-hero-font);
   white-space: nowrap;
@@ -109,9 +110,11 @@
 .studioHeroGreeting { flex: none; white-space: nowrap; }
 .studioHeroArrow {
   position: relative;
-  flex: 1 1 auto;
-  min-width: calc(var(--studio-arrow-stroke) * 70 / 12);
-  height: calc(var(--studio-arrow-stroke) * 128 / 12);
+  flex: 0 0 auto;
+  width: var(--studio-greeting-width);
+  min-width: calc(var(--studio-arrow-height) * 70 / 128);
+  height: var(--studio-arrow-height);
+  --studio-arrow-stroke: calc(var(--studio-arrow-height) * 12 / 128);
 }
 .studioHeroArrow::before {
   content: "";
@@ -125,10 +128,17 @@
   content: "";
   position: absolute;
   inset: 0 0 0 auto;
-  width: calc(var(--studio-arrow-stroke) * 70 / 12);
+  width: calc(var(--studio-arrow-height) * 70 / 128);
   background: currentColor;
   -webkit-mask: url("/vayn/hero-arrow-head.svg") center / contain no-repeat;
   mask: url("/vayn/hero-arrow-head.svg") center / contain no-repeat;
+}
+
+@media (max-width: 767px) {
+  .studioHeroArrow {
+    flex: 1 1 0;
+    width: auto;
+  }
 }
 
 .studioFartOverlay {

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import * as THREE from "three";
-import {fitStudioHeroTypography,HERO_ARROW_HEAD_WIDTH,HERO_ARROW_HEAD_HEIGHT} from "../ar-studio-hero.mjs";
+import {fitStudioHeroTypography,HERO_ARROW_HEAD_ASPECT,HERO_ARROW_STROKE_RATIO} from "../ar-studio-hero.mjs";
 import {createDesktopEnvironment,createDesktopInteractionCamera,fitDesktopPreviewCamera,studioLaunchShadowY} from "../ar-desktop-preview.mjs";
 
 const source = name => readFileSync(new URL("../"+name, import.meta.url),"utf8");
@@ -17,7 +17,7 @@ assert.match(hero,/<span data-hero-word>TO<\/span>\{" "\}<span data-hero-word>ME
 assert.match(hero,/ref=\{musicGlyphRef\}>O<\/span>/);
 assert.match(hero,/<button ref=\{musicButtonRef\} type="button" className=\{styles.studioMusicButton\}/);
 assert.match(hero,/aria-label="HELLO, I'M VAYN NICE TO MEET YOU"/);
-assert.match(hero,/fitStudioHeroTypography\(width,height,topAt100,bottomAt100,compact\?2:1,stemRatio\)/);
+assert.match(hero,/fitStudioHeroTypography\(width,height,topAt100,bottomAt100,compact\?2:1,capRatio\)/);
 assert.match(hero,/matchMedia\("\(max-width: 767px\)"\)/);
 assert.match(hero,/document.fonts\?\.ready\?\.then\(fit\)/);
 const heroStyle = css.match(/\.studioHero\s*\{([^}]+)\}/)[1];
@@ -30,7 +30,7 @@ assert.match(titleStyle,/margin: 0;/);
 assert.doesNotMatch(css,/--studio-original-font|--studio-hero-top:|96px\)/);
 assert.match(titleStyle,/flex-direction: column;/);
 assert.match(titleStyle,/justify-content: space-between;/);
-assert.match(css,/\.studioHeroTop\s*\{[^}]*width: 100%;[^}]*justify-content: flex-start;/);
+assert.match(css,/\.studioHeroTop\s*\{[^}]*width: 100%;[^}]*justify-content: space-between;/);
 assert.doesNotMatch(hero,/gapStars|signature-asterisk|studioSignature/);
 assert.match(css,/\.studioHeroArrow::after[\s\S]*?mask: url\("\/vayn\/hero-arrow-head.svg"\)/);
 const arrow=readFileSync(new URL("../../../public/vayn/hero-arrow-head.svg",import.meta.url),"utf8");
@@ -60,7 +60,7 @@ for (const color of ["#000000","#FAFAFA"]) {
   assert.equal(scene.environment,lighting);
   floor.geometry.dispose();floor.material.dispose();lighting.dispose();
 }
-for(const [w,h] of [[1920,910],[1440,900],[1024,768],[768,1024],[390,844],[320,568],[844,390]]){
+for(const [w,h] of [[1920,910],[1440,900],[1024,768],[768,1024],[767,1024],[390,844],[320,568],[844,390]]){
   const camera=createDesktopInteractionCamera();
   fitDesktopPreviewCamera(camera,w,h,100);
   const shadow=studioLaunchShadowY(camera,h);
@@ -75,8 +75,13 @@ for(const [w,h] of [[1920,910],[1440,900],[1024,768],[768,1024],[390,844],[320,5
   const width=w-48, rows=w<=767?2:1, bottomAt100=rows===2?590:1120;
   const sizes=fitStudioHeroTypography(width,blockHeight,475,bottomAt100,rows);
   assert.ok(sizes.font>0&&sizes.stroke>0);
-  assert.ok(sizes.font*rows+Math.max(sizes.font,sizes.stroke*HERO_ARROW_HEAD_HEIGHT)+16*rows<=blockHeight+1e-8);
-  assert.ok(sizes.font*4.75+sizes.stroke*HERO_ARROW_HEAD_WIDTH+16<=width+1e-8);
+  assert.ok(sizes.font*(rows+1)+16*rows<=blockHeight+1e-8);
+  assert.ok(sizes.greeting+sizes.arrowWidth+16<=width+1e-8);
+  assert.ok(sizes.arrowWidth>=sizes.arrowHeight*HERO_ARROW_HEAD_ASPECT);
+  assert.equal(sizes.arrowHeight,sizes.font*.73);
+  assert.equal(sizes.stroke,sizes.arrowHeight*HERO_ARROW_STROKE_RATIO);
+  if(rows===1)assert.equal(sizes.arrowWidth,sizes.greeting);
+  else assert.ok(Math.abs(width-sizes.greeting-sizes.arrowWidth-16)<1e-8);
   assert.ok(sizes.font*bottomAt100/100<=width+1e-8);
 }
 // Cover width-limited phones, height-limited landscape, and broad font metrics.
@@ -85,11 +90,15 @@ for(let w=240;w<=2560;w+=40){
     for(const topWidth of [425,475,560]){
       const rows=w+48<=767?2:1;
       const bottomWidth=rows===2?590:1120;
-      for(const ratio of [.08,.105,.14]){
-        const {font,stroke}=fitStudioHeroTypography(w,availableHeight,topWidth,bottomWidth,rows,ratio);
-        assert.equal(stroke,font*ratio);
-        assert.ok(font*rows+Math.max(font,stroke*HERO_ARROW_HEAD_HEIGHT)+16*rows<=availableHeight+1e-8);
-        assert.ok(font*topWidth/100+stroke*HERO_ARROW_HEAD_WIDTH+16<=w+1e-8);
+      for(const ratio of [.65,.73,.8]){
+        const {font,stroke,arrowHeight,arrowWidth,greeting}=fitStudioHeroTypography(w,availableHeight,topWidth,bottomWidth,rows,ratio);
+        assert.equal(arrowHeight,font*ratio);
+        assert.equal(stroke,arrowHeight*HERO_ARROW_STROKE_RATIO);
+        assert.ok(font*(rows+1)+16*rows<=availableHeight+1e-8);
+        assert.ok(greeting+arrowWidth+16<=w+1e-8);
+        assert.ok(arrowWidth>=arrowHeight*HERO_ARROW_HEAD_ASPECT-1e-8);
+        if(rows===1)assert.equal(arrowWidth,greeting);
+        else assert.ok(Math.abs(w-greeting-arrowWidth-16)<1e-8);
         assert.ok(font*bottomWidth/100<=w+1e-8);
       }
     }
@@ -97,6 +106,11 @@ for(let w=240;w<=2560;w+=40){
 }
 assert.ok((css.match(/font-size: var\(--studio-hero-font\)/g)||[]).length===2);
 assert.match(css,/height: var\(--studio-arrow-stroke\)/);
+assert.match(css,/\.studioHeroArrow\s*\{[^}]*width: var\(--studio-greeting-width\);[^}]*height: var\(--studio-arrow-height\);/);
+assert.match(css,/@media \(max-width: 767px\)\s*\{\s*\.studioHeroArrow\s*\{\s*flex: 1 1 0;\s*width: auto;/);
+assert.match(css,/\.studioHeroTop\s*\{[^}]*align-items: baseline;[^}]*gap: 16px;/);
+assert.match(hero,/greetingRef.current\?\.getBoundingClientRect\(\).width/);
+assert.match(hero,/topCapRef.current\?\.getBoundingClientRect\(\).height/);
 assert.doesNotMatch(css,/\.studioCta\b/);
 assert.doesNotMatch(jsx,/studioCta|Want a fluffy friendly/);
 const navCss=readFileSync(new URL("../../navigation.module.css",import.meta.url),"utf8");
@@ -104,4 +118,4 @@ assert.match(navCss,/\.header\[data-placement="bottom"\]\s*\{\s*inset: auto 0 0;
 assert.match(navCss,/\.header\[data-placement="bottom"\]::before\s*\{[^}]*inset: -28px 0 0 0;[^}]*linear-gradient\(\s*to top,/);
 assert.match(navCss,/\.header\[data-placement="bottom"\] \.nav\s*\{[^}]*padding: var\(--nav-padding-bottom\)/);
 assert.match(preview,/setProperty\("--studio-hero-shadow-y",studioLaunchShadowY\(camera,h\)/);
-console.log("PASS original Figma arrow, equal responsive font, 16px gap, full-viewport center, shadow clearance and navigation");
+console.log("PASS cap-height Figma arrow, equal desktop width, 16px mobile gap, equal responsive font, full-viewport center, shadow clearance and navigation");

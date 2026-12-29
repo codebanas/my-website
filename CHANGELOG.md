@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Match hero arrow to cap height and responsive greeting width
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar-studio-hero.mjs`, `rebuild/app/ar/ar.module.css`, `rebuild/app/ar/tests/studio-hero.test.mjs`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `f09eb1f` on `main`
+- **Summary:** Measure the real greeting width and capital height, scale the original arrowhead proportionally and match its shaft stroke, and align to the capital baseline. Above 767px, equal-width greeting/arrow sit at opposite hero edges with an automatic gap; at and below 767px the arrow fills the remaining space with a 16px gap. The equal type size, wrapped lower lines, music button, hero placement and Vayn behavior are unchanged. Responsive fit and JSX checked; physical mobile visual acceptance pending.
+
 ## 2026-12-28 — Selectable signature eyes and equal-size arrow typography
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/ar/ar-eyes.mjs`, `rebuild/app/ar/ar-personality-controller.mjs`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar-studio-hero.mjs`, `rebuild/app/ar/ar.module.css`, `rebuild/public/vayn/hero-arrow-head.svg`, `rebuild/app/ar/tests/eyes.test.mjs`, `rebuild/app/ar/tests/studio-hero.test.mjs`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`

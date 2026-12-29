@@ -24,7 +24,7 @@ import { ArNavbar } from "./ar-navbar.jsx";
 import { createMobileRobotLook } from "./ar-mobile-realism.mjs";
 import {createRobotHorizontalBounds,stageCorrection,limitStageStride,depthCorrection,limitDepthStride} from "./ar-stage-boundary.mjs";
 import { createDesktopPreview, isDesktopPreviewViewport, DEFAULT_PREVIEW_ZOOM } from "./ar-desktop-preview.mjs";
-import { fitStudioHeroTypography,measureHeroStem } from "./ar-studio-hero.mjs";
+import { fitStudioHeroTypography } from "./ar-studio-hero.mjs";
 import { createStudioMusicPlayer } from "./ar-music-player.mjs";
 import { MUSIC_TRACKS } from "./ar-music-tracks.mjs";
 import { createFartEffect } from "./ar-fart-effect.mjs";
@@ -86,6 +86,7 @@ function StudioHello({capRef}={}){
 
 function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overlayBoundsRef}){
   const titleRef=useRef(null),topMeasureRef=useRef(null),bottomMeasureRef=useRef(null);
+  const greetingRef=useRef(null),measureCapRef=useRef(null);
   const firstMeasureRef=useRef(null),secondMeasureRef=useRef(null);
   const musicGlyphRef=useRef(null),musicCapRef=useRef(null),topCapRef=useRef(null);
   const [musicBounds,setMusicBounds]=useState(null);
@@ -102,11 +103,14 @@ function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overl
       const bottomAt100=compact
         ? Math.max(firstMeasureRef.current?.getBoundingClientRect().width||0,secondMeasureRef.current?.getBoundingClientRect().width||0)
         : bottomMeasureRef.current?.getBoundingClientRect().width;
-      const stemRatio=measureHeroStem(title);
-      const sizes=fitStudioHeroTypography(width,height,topAt100,bottomAt100,compact?2:1,stemRatio);
+      const capRatio=(measureCapRef.current?.getBoundingClientRect().height||73)/100;
+      const sizes=fitStudioHeroTypography(width,height,topAt100,bottomAt100,compact?2:1,capRatio);
       if(sizes){
         title.style.setProperty("--studio-hero-font",sizes.font+"px");
-        title.style.setProperty("--studio-arrow-stroke",sizes.stroke+"px");
+        const greetingWidth=greetingRef.current?.getBoundingClientRect().width||sizes.greeting;
+        const capHeight=topCapRef.current?.getBoundingClientRect().height||sizes.arrowHeight;
+        title.style.setProperty("--studio-greeting-width",greetingWidth+"px");
+        title.style.setProperty("--studio-arrow-height",capHeight+"px");
         // Keep the same advance width as the real O and align the actual
         // button to the capital-letter baseline, outside the canvas layer.
         const glyph=musicGlyphRef.current?.getBoundingClientRect();
@@ -137,14 +141,14 @@ function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overl
     <>
     <div className={styles.studioHero}>
       <h1 ref={titleRef} className={styles.studioHeroTitle} aria-label="HELLO, I'M VAYN NICE TO MEET YOU">
-        <span className={styles.studioHeroTop} data-hero-top><span className={styles.studioHeroGreeting}><StudioHello capRef={topCapRef} />{" "}I&apos;M</span><span className={styles.studioHeroArrow} aria-hidden="true" data-node-id="6325:11" /></span>
+        <span className={styles.studioHeroTop} data-hero-top><span ref={greetingRef} className={styles.studioHeroGreeting}><StudioHello capRef={topCapRef} />{" "}I&apos;M</span><span className={styles.studioHeroArrow} aria-hidden="true" data-node-id="6325:11" /></span>
         <span className={styles.studioHeroBottom} data-hero-bottom>
           <span className={styles.studioHeroBottomLine}><span data-hero-word>VAYN</span>{" "}<span data-hero-word>NICE</span></span>{" "}
           <span className={styles.studioHeroBottomLine}><span data-hero-word>TO</span>{" "}<span data-hero-word>MEET</span>{" "}<span data-hero-word>Y<span className={styles.studioMusicGlyph} data-replaced={!!musicBounds}><span ref={musicGlyphRef}>O</span><span ref={musicCapRef} className={styles.studioMusicCap} aria-hidden="true" /></span>U</span></span>
         </span>
 
         <span className={styles.studioHeroMeasure} aria-hidden="true">
-          <span ref={topMeasureRef}><StudioHello />{" "}I&apos;M</span>
+          <span ref={topMeasureRef}><StudioHello capRef={measureCapRef} />{" "}I&apos;M</span>
           <span ref={bottomMeasureRef}>VAYN NICE TO MEET Y<span className={styles.studioMusicGlyph}>O<span className={styles.studioMusicCap} /></span>U</span>
           <span ref={firstMeasureRef}>VAYN NICE</span>
           <span ref={secondMeasureRef}>TO MEET Y<span className={styles.studioMusicGlyph}>O<span className={styles.studioMusicCap} /></span>U</span>
