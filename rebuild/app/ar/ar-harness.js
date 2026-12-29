@@ -87,29 +87,25 @@ function StudioHello({capRef}={}){
   return <span className={styles.studioHello} data-hero-word>HELLO,{capRef&&<span ref={capRef} className={styles.studioMusicCap} aria-hidden="true" />}</span>;
 }
 
-function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overlayBoundsRef,styleMode=false}){
+function StudioHero({musicState,overlayBoundsRef,styleMode=false}){
   const titleRef=useRef(null),topMeasureRef=useRef(null),bottomMeasureRef=useRef(null);
   const greetingRef=useRef(null),measureCapRef=useRef(null),firstCapRef=useRef(null);
   const firstMeasureRef=useRef(null),secondMeasureRef=useRef(null);
-  const musicGlyphRef=useRef(null),musicCapRef=useRef(null),topCapRef=useRef(null);
-  const [musicBounds,setMusicBounds]=useState(null);
+  const musicCapRef=useRef(null),topCapRef=useRef(null);
   const styleRef=useRef(null),gridRef=useRef(null),gridSignatureRef=useRef("");
-  const visibleMusicGlyphRef=useRef(null),visibleMusicCapRef=useRef(null);
   const [gridLayout,setGridLayout]=useState(null);
-  const [headingAnimating,setHeadingAnimating]=useState(false);
   const visibleStyleRef=useRef(false);
   useEffect(()=>{
     const title=titleRef.current;
     if(!title)return;
-    if(visibleStyleRef.current===styleMode){setHeadingAnimating(false);return;}
+    if(visibleStyleRef.current===styleMode)return;
     const normal="HELLO, I'M VAYN NICE TO MEET YOU",alternate="TAP ME TO SEE DIFFERENT STYLES";
     const startStyle=visibleStyleRef.current;
     const clear=()=>title.querySelectorAll("[data-hero-transition-text]").forEach(node=>node.removeAttribute("data-hero-transition-text"));
     const show=nextStyle=>{visibleStyleRef.current=nextStyle;title.dataset.styleVisible=String(nextStyle);};
-    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){clear();show(styleMode);setHeadingAnimating(false);return;}
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){clear();show(styleMode);return;}
     const frames=studioHeadingFrames(startStyle?alternate:normal,styleMode?alternate:normal);
     let raf=0,start=null,last=-1;
-    setHeadingAnimating(true);
     const tick=now=>{
       if(start===null)start=now;
       const progress=Math.min(1,(now-start)/280),index=Math.round(progress*(frames.length-1));
@@ -125,13 +121,12 @@ function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overl
         });
       }
       if(progress<1)raf=requestAnimationFrame(tick);
-      else{clear();show(styleMode);setHeadingAnimating(false);}
+      else{clear();show(styleMode);}
     };
     raf=requestAnimationFrame(tick);
     return ()=>{cancelAnimationFrame(raf);clear();};
   },[styleMode]);
 
-  const musicActive=musicState==="loading"||musicState==="playing";
   useLayoutEffect(()=>{
     const title=titleRef.current;
     if(!title)return;
@@ -168,11 +163,9 @@ function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overl
           title.style.setProperty("--studio-first-offset",heroRowOffset(first.top-top.bottom,priorFirst,heroFirstGap(metrics.comma*sizes.font))+"px");
           if(compact)title.style.setProperty("--studio-next-offset",heroRowOffset(last.top-first.bottom,priorNext,16)+"px");
         }
-        // Keep the same advance width as the real O and align the actual
-        // button to the capital-letter baseline, outside the canvas layer.
-        const glyph=musicGlyphRef.current?.getBoundingClientRect();
+        // The final capital marker anchors the unchanged walk rail.
         const cap=musicCapRef.current?.getBoundingClientRect();
-        if(glyph&&cap&&cap.height>0){
+        if(cap&&cap.height>0){
           const bounds=title.getBoundingClientRect();
           if(overlayBoundsRef?.current)overlayBoundsRef.current.heroBottom=bounds.bottom;
           // The normal greeting remains the only walk-rail reference.
@@ -221,12 +214,7 @@ function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overl
               }
             }
           }
-          const visibleGlyph=visibleMusicGlyphRef.current?.getBoundingClientRect();
-          const settledCap=visibleMusicCapRef.current?.getBoundingClientRect();
-          if(!visibleGlyph||!settledCap)return;
-          const next={x:visibleGlyph.left+visibleGlyph.width/2,y:settledCap.top+settledCap.height/2,size:settledCap.height};
-          if(overlayBoundsRef?.current)overlayBoundsRef.current.music={x:next.x,y:next.y,r:next.size/2};
-          setMusicBounds(old=>old&&Math.abs(old.x-next.x)<.1&&Math.abs(old.y-next.y)<.1&&Math.abs(old.size-next.size)<.1?old:next);
+
         }
       }
     };
@@ -255,7 +243,7 @@ function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overl
         </span></span>
         <span className={styles.studioHeroBottom} data-hero-bottom>
           <span className={styles.studioHeroBottomLine}><span data-hero-word>VAYN<span ref={firstCapRef} className={styles.studioMusicCap} aria-hidden="true" /></span>{" "}<span data-hero-word>NICE</span></span>{" "}
-          <span className={styles.studioHeroBottomLine}><span data-hero-word>TO</span>{" "}<span data-hero-word>MEET</span>{" "}<span data-hero-word>Y<span className={styles.studioMusicGlyph} data-replaced={!!musicBounds}><span ref={musicGlyphRef}>O</span><span ref={musicCapRef} className={styles.studioMusicCap} aria-hidden="true" /></span>U</span></span>
+          <span className={styles.studioHeroBottomLine}><span data-hero-word>TO</span>{" "}<span data-hero-word>MEET</span>{" "}<span data-hero-word>YOU<span ref={musicCapRef} className={styles.studioMusicCap} aria-hidden="true" /></span></span>
         </span>
 
         {gridLayout&&[[false,gridLayout.normal,gridRef],[true,gridLayout.style,styleRef]].map(([alternate,layout,ref])=>
@@ -264,7 +252,7 @@ function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overl
             {layout.rows.map((row,i)=><span key={i} className={i===0?styles.studioHeroTop:styles.studioStyleRow} data-style-row>
               <span className={styles.studioGridWords}>
                 {row.map((token,j)=><span key={token.from} data-hero-word data-hero-from={token.from} data-hero-length={token.length} data-hero-hyphen={!!token.hyphen}>
-                  {!alternate&&token.text==="YOU"?<>Y<span className={styles.studioMusicGlyph} data-replaced={!!musicBounds}><span ref={visibleMusicGlyphRef}>O</span><span ref={visibleMusicCapRef} className={styles.studioMusicCap} /></span>U</>:token.text}
+                  {token.text}
                   {j===row.length-1&&<span className={styles.studioMusicCap} data-style-cap aria-hidden="true" />}
                 </span>)}
               </span>
@@ -273,24 +261,12 @@ function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overl
           </span>)}
         <span className={styles.studioHeroMeasure} aria-hidden="true">
           <span ref={topMeasureRef}><StudioHello capRef={measureCapRef} />{" "}I&apos;M</span>
-          <span ref={bottomMeasureRef}>VAYN NICE TO MEET Y<span className={styles.studioMusicGlyph}>O<span className={styles.studioMusicCap} /></span>U</span>
+          <span ref={bottomMeasureRef}>VAYN NICE TO MEET YOU<span className={styles.studioMusicCap} /></span>
           <span ref={firstMeasureRef}>VAYN NICE</span>
-          <span ref={secondMeasureRef}>TO MEET Y<span className={styles.studioMusicGlyph}>O<span className={styles.studioMusicCap} /></span>U</span>
+          <span ref={secondMeasureRef}>TO MEET YOU<span className={styles.studioMusicCap} /></span>
         </span>
       </h1>
     </div>
-    {musicBounds&&!styleMode&&!headingAnimating&&<button ref={musicButtonRef} type="button" className={styles.studioMusicButton}
-      data-vayn-cursor-solid="" data-playing={musicActive}
-      style={{left:musicBounds.x,top:musicBounds.y,"--music-size":musicBounds.size+"px"}}
-      aria-label={musicActive?"Stop Vayn music":"Play Vayn music"} aria-pressed={musicActive}
-      title={musicState==="error"?"Music could not play — try again":musicActive?"Stop music":"Play music"}
-      disabled={musicDisabled&&!musicActive} onClick={onMusicToggle}>
-      <svg viewBox="0 0 100 100" aria-hidden="true" fill="currentColor">
-        <path fillRule="evenodd" d={musicActive
-          ?"M50 0a50 50 0 1 0 0 100 50 50 0 1 0 0-100ZM34 34h32v32H34Z"
-          :"M50 0a50 50 0 1 0 0 100 50 50 0 1 0 0-100ZM38 28l36 22-36 22Z"}/>
-      </svg>
-    </button>}
     <span className={styles.studioMusicAnnouncement} role="status">{musicState==="error"?"Music could not play. Try again.":""}</span>
     </>
   );
@@ -335,10 +311,7 @@ export default function ArHarness() {
   const mobileLookRef = useRef(null);
   const fartEffectRef = useRef(null);
   const fartImgRef = useRef(null);
-  const musicButtonRef = useRef(null);
-  const overlayBoundsRef = useRef({ music: null,heroBottom:null });
-  const musicOverlapRef = useRef(false);
-  const shadowProjRef = useRef({ mid: new THREE.Vector3(), top: new THREE.Vector3(), bot: new THREE.Vector3() });
+  const overlayBoundsRef = useRef({heroBottom:null});
   useEffect(() => watchSystemAppearance(appearance => {
     desktopSessionRef.current?.setTheme(appearance);
     mobileLookRef.current?.setTheme(appearance);
@@ -510,6 +483,7 @@ export default function ArHarness() {
 
   const [appearanceReady, setAppearanceReady] = useState(false);
   const [appearanceSettings, setAppearanceSettings] = useState({...DEFAULT_APPEARANCE});
+  // Retained for the future standalone play/stop control. No hero glyph control.
   function toggleStudioMusic(event){
     if(!musicPlayerRef.current){
       musicPlayerRef.current=createStudioMusicPlayer({
@@ -1265,27 +1239,6 @@ export default function ArHarness() {
             musicActive: musicActiveRef.current,
             knockedOut: !!knockedOutRef.current,
           });
-          // Switch the Play button to brand blue whenever Vayn overlaps it.
-          if (desktop && placedRef.current && botRootRef.current && musicButtonRef.current && overlayBoundsRef.current.music) {
-            const cam = studio?.camera ?? camera;
-            const {width:w,height:h,left,top}=canvasRef.current.getBoundingClientRect();
-            const sp = shadowProjRef.current;
-            const bp = botRootRef.current.position;
-            sp.mid.set(bp.x, bp.y + 0.125, bp.z).project(cam);
-            sp.top.set(bp.x, bp.y + 0.25, bp.z).project(cam);
-            sp.bot.set(bp.x, bp.y, bp.z).project(cam);
-            const vx = left+(sp.mid.x * 0.5 + 0.5) * w;
-            const vy = top+(-sp.mid.y * 0.5 + 0.5) * h;
-            const halfH = Math.max(12, Math.abs((-sp.bot.y + sp.top.y) * 0.25 * h));
-            const halfW = halfH * 0.62;
-            const bounds = overlayBoundsRef.current.music;
-            const overlap = Math.hypot(Math.abs(vx - bounds.x) / (halfW + bounds.r), Math.abs(vy - bounds.y) / (halfH + bounds.r)) < 1;
-            if (overlap !== musicOverlapRef.current) {
-              musicOverlapRef.current = overlap;
-              musicButtonRef.current.dataset.overlap = overlap ? "true" : "false";
-            }
-          }
-
           // Lightweight 1 Hz low-light check on the camera <video> (does not alter RoomEnvironment/lighting)
           lightClockRef.current += dt;
           if (!desktop && lightClockRef.current >= 1.0) {
@@ -1726,7 +1679,7 @@ export default function ArHarness() {
           <ArColorPicker styleRevision={styleRevision} value={appearanceSettings} onChange={changeAppearance} onPreview={value=>changeAppearance(value,{preview:true})} onClose={closeAppearance}/>
         ) : null}
       />
-      {desktopPreview && <StudioHero musicState={musicState} onMusicToggle={toggleStudioMusic} musicDisabled={mode==="error"||appearanceOpen} musicButtonRef={musicButtonRef} overlayBoundsRef={overlayBoundsRef} styleMode={appearanceOpen} />}
+      {desktopPreview && <StudioHero musicState={musicState} overlayBoundsRef={overlayBoundsRef} styleMode={appearanceOpen} />}
       <img ref={fartImgRef} className={styles.studioFartOverlay} hidden alt="" aria-hidden="true" />
       <canvas
         ref={canvasRef}

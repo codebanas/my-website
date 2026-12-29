@@ -678,11 +678,7 @@
   .hud .topBar, .hud .bottomBar, .hud[data-drawer-hidden="true"] .topBar, .hud[data-drawer-hidden="true"] .bottomBar { transition: none; }
 }
 
-/* The invisible original O retains its exact Geist advance and the cap
-   marker supplies the real baseline. A separate sibling is clickable above
-   the otherwise transparent WebGL canvas without changing hero layout. */
-.studioMusicGlyph { display: inline-block; white-space: nowrap; }
-.studioMusicGlyph[data-replaced="true"] > span:first-child { opacity: 0; }
+/* Zero-width cap marker for the measured hero baseline. */
 .studioMusicCap {
   display: inline-block;
   width: 0;
@@ -690,32 +686,6 @@
   height: 1cap;
   vertical-align: baseline;
 }
-.studioMusicButton {
-  position: fixed;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  width: max(var(--music-size), 44px);
-  height: max(var(--music-size), 44px);
-  padding: 0;
-  transform: translate(-50%, -50%);
-  color: var(--color-text);
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  pointer-events: auto;
-  touch-action: manipulation;
-  cursor: var(--cursor-clickable);
-  transition: color 160ms ease;
-  -webkit-tap-highlight-color: transparent;
-}
-.studioMusicButton[data-overlap="true"] { color: var(--brand-blue); }
-@media (prefers-reduced-motion: reduce) {
-  .studioMusicButton { transition: none; }
-}
-.studioMusicButton svg { display: block; width: var(--music-size); height: var(--music-size); }
-.studioMusicButton:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-.studioMusicButton:disabled { pointer-events: none; }
 .studioMusicAnnouncement {
   position: absolute;
   width: 1px;
