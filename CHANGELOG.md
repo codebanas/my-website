@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-29 — Set centered color picker width to 320px
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-color-picker.module.css`, `rebuild/app/ar/tests/color-picker.test.mjs`, `rebuild/app/ar/tests/studio-nav.test.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `24a1fbb` on `main` (auto-deploy via Vercel)
+- **Summary:** Changed `.picker` width from `50vw` to `320px` on larger screens (`> 640px`), keeping `width: 100%` on `<= 640px` mobile viewports.
+
 ## 2026-12-29 — Hide top legal note and move color picker X to top-right
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar-color-picker.module.css`, `rebuild/app/ar/tests/color-picker.test.mjs`, `TASKS.md`, `CHANGELOG.md`

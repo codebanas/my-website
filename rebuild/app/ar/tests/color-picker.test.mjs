@@ -59,8 +59,8 @@ assert.match(css, /grid-template-columns:\s*36px minmax\(0, 1fr\) minmax\(0, 1fr
 assert.match(css, /gap:\s*var\(--content-group-gap, 16px\)/);
 assert.match(css, /\.iconButton\s*\{[\s\S]*width:\s*36px;[\s\S]*height:\s*36px;/);
 assert.match(css, /\.iconButton img\s*\{[^}]*width:\s*24px;\s*height:\s*24px;/);
-// Centered 50vw inside bottom nav on larger screens, full-width on <= 640px mobile
-assert.match(css, /width:\s*50vw;/);
+// Centered 320px inside bottom nav on larger screens, full-width on <= 640px mobile
+assert.match(css, /width:\s*320px;/);
 // Close X moves to top-right nav-menu slot with hover-only highlight, and top legal note hides while editing colors
 assert.match(css, /\.picker \.close\s*\{[\s\S]*position:\s*fixed;[\s\S]*top:\s*calc\(var\(--screen-edge-y, 24px\) \+ var\(--nav-safe-top, 0px\)\);[\s\S]*right:\s*max\(/);
 assert.match(css, /\.close\s*\{\s*background:\s*transparent;\s*\}/);
