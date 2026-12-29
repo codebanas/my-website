@@ -27,10 +27,11 @@ test("drawer toggles one icon, transitions the existing panel, and reserves nav 
   assert.match(harness, /id="vayn-controls-drawer"/);
   assert.match(harness, /inert=\{hudHidden && mode !== "error"/);
   assert.match(studioCss, /data-drawer-hidden="true"\] \.bottomBar\s*\{[^}]*transform: translateY/);
-  assert.match(pickerCss, /var\(--studio-nav-clearance/);
+  assert.match(pickerCss, /bottom:\s*max\(12px,\s*env\(safe-area-inset-bottom,\s*0px\)\)/);
 });
-test("shake reuses color/motion functions and scan remains camera-free", () => {
-  assert.match(harness, /if \(touchControls && motionPermission === "prompt"\) void enableStudioMotion\(\);\s*else randomizeColors\(\);/);
+test("color picker opens in place of nav and scan remains camera-free", () => {
+  assert.match(studioNav, /aria-label="Open color picker"/);
+  assert.match(harness, /onColorPickerOpen=\{\(\) => \{ setHudHidden\(true\); setAppearanceOpen\(true\); \}\}/);
   assert.match(studioNav, /disabled aria-label="Scan — camera AR coming later"/);
   assert.doesNotMatch(studioNav, /getUserMedia/);
 });
@@ -42,7 +43,7 @@ test("uses exact exported Color Picker from Figma, matching navbar size and pres
   assert.match(asset,/width="24" height="24" viewBox="0 0 24 24"/);
   assert.equal((asset.match(/stroke-width="2"/g)||[]).length,2);
   assert.doesNotMatch(studioNav,/shake-4910-25|rotate\(-18deg\)|name="paintbrush"/);
-  assert.match(studioNav,/onClick=\{onShake\} disabled=\{!shakeReady\}/);
+  assert.match(studioNav,/onClick=\{onColorPickerOpen\} disabled=\{!colorPickerReady\}/);
   assert.match(navCss,/\.centerControls \{[^}]*align-items: center;/);
 });
 

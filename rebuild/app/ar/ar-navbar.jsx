@@ -30,14 +30,13 @@ function ToolIcon({ name, drawerOpen }) {
   );
 }
 
-export function ArNavbar({ drawerOpen, drawerReady, onDrawerToggle, onShake, shakeReady, motionPrompt }) {
+export function ArNavbar({ drawerOpen, drawerReady, onDrawerToggle, colorPickerOpen, colorPickerReady, onColorPickerOpen }) {
   return (
     <Navigation placement="bottom" menuOpen={false} onMenuToggle={() => { window.location.href = "/"; }}
       centerSlot={
         <>
-          <button type="button" className={styles.controlToggle} onClick={onShake} disabled={!shakeReady}
-            aria-label={motionPrompt ? "Enable shake for random colors" : "Randomize Vayn colors"}
-            title={motionPrompt ? "Enable shake for random colors" : "Randomize colors"}>
+          <button type="button" className={styles.controlToggle} onClick={onColorPickerOpen} disabled={!colorPickerReady}
+            aria-label="Open color picker" aria-expanded={!!colorPickerOpen} title="Change colors">
             <ToolIcon name="color-picker" />
           </button>
           <button type="button" className={styles.controlToggle} disabled aria-label="Scan — camera AR coming later" title="Camera AR coming later">

@@ -1573,17 +1573,16 @@ export default function ArHarness() {
           {" "}Our <strong>Privacy Policy</strong> explains how we handle your information.
         </p>
       )}
-      <ArNavbar
-        drawerOpen={!hudHidden && !appearanceOpen && mode === "slam"}
-        drawerReady={mode === "slam" && !appearanceOpen && !musicActive}
-        onDrawerToggle={() => { if (!musicActiveRef.current) setHudHidden(hidden => !hidden); }}
-        shakeReady={placed && appearanceReady && !appearanceOpen}
-        motionPrompt={touchControls && motionPermission === "prompt"}
-        onShake={() => {
-          if (touchControls && motionPermission === "prompt") void enableStudioMotion();
-          else randomizeColors();
-        }}
-      />
+      {!(desktopPreview && mode === "slam" && appearanceOpen) && (
+        <ArNavbar
+          drawerOpen={!hudHidden && !appearanceOpen && mode === "slam"}
+          drawerReady={mode === "slam" && !appearanceOpen && !musicActive}
+          onDrawerToggle={() => { if (!musicActiveRef.current) setHudHidden(hidden => !hidden); }}
+          colorPickerOpen={appearanceOpen}
+          colorPickerReady={mode === "slam" && modelReady && appearanceReady}
+          onColorPickerOpen={() => { setHudHidden(true); setAppearanceOpen(true); }}
+        />
+      )}
       {desktopPreview && <StudioHero musicState={musicState} onMusicToggle={toggleStudioMusic} musicDisabled={mode==="error"||appearanceOpen} musicButtonRef={musicButtonRef} overlayBoundsRef={overlayBoundsRef} />}
       <img ref={fartImgRef} className={styles.studioFartOverlay} hidden alt="" aria-hidden="true" />
       <canvas

@@ -2,12 +2,12 @@
   position: fixed;
   z-index: 4;
   left: 50%;
-  bottom: 48px;
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--content-section-gap, 24px);
+  gap: var(--content-group-gap, 16px);
   width: min(380px, calc(100% - 24px));
   color: var(--color-text);
   pointer-events: auto;
@@ -23,76 +23,52 @@
 .activeColors { display: flex; gap: var(--content-item-gap, 8px); width: 100%; }
 .activeColor {
   flex: 1 1 0; height: 24px; min-width: 0; padding: 0;
-  border: 0; border-radius: 16px; cursor: var(--cursor-clickable);
+  border: 0; border-radius: var(--radius-pill, 999px); cursor: var(--cursor-clickable);
 }
-.palette { display: flex; align-items: center; gap: 2px; width: 100%; }
-.swatch {
-  display: flex; align-items: center; justify-content: center; flex: 1 1 0;
-  height: 24px; max-width: 24px; min-width: 0;
-  padding: 2px; border: 0; border-radius: 6px; background: transparent; cursor: var(--cursor-clickable);
-}
-.swatch > span {
-  display: block; flex: 0 0 auto; width: min(100%, 20px); aspect-ratio: 1; height: auto;
-  border: 1.5px solid var(--dark); border-radius: 4px; box-sizing: border-box;
-}
-/* Draw the selection on the actual square, not the larger hit target.
-   The 2px surrounding ring has the same footprint on touch and desktop. */
-.swatch[aria-pressed="true"] > span {
-  border-color: var(--theme-background);
-  outline: 2px solid var(--color-text); outline-offset: 0;
-}
-/* Native range remains the accessible drag/keyboard surface. The visible
-   thumb is a separate blend layer so Difference uses the actual gradient. */
-.contrast {
-  position: relative; isolation: isolate;
+/* Pill-shaped hue & lightness sliders with white-ringed color thumb. */
+.sliderTrack {
+  position: relative;
   width: 100%; height: 24px; margin: 0; box-sizing: border-box;
   border: 0; border-radius: var(--radius-pill, 999px); cursor: var(--cursor-clickable);
 }
-.contrastInput {
+.sliderInput {
   appearance: none; -webkit-appearance: none; display: block;
   position: absolute; inset: 0; z-index: 2;
   width: 100%; height: 24px; margin: 0; padding: 0; border: 0;
   opacity: 0; box-sizing: border-box; cursor: var(--cursor-clickable); direction: ltr;
   background: transparent;
 }
-.contrastInput::-webkit-slider-runnable-track { height: 24px; background: transparent; }
-.contrastInput::-webkit-slider-thumb {
+.sliderInput::-webkit-slider-runnable-track { height: 24px; background: transparent; }
+.sliderInput::-webkit-slider-thumb {
   appearance: none; -webkit-appearance: none; width: 24px; height: 24px;
   border: 0; border-radius: 50%;
 }
-.contrastInput::-moz-range-track { height: 24px; background: transparent; }
-.contrastInput::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; }
+.sliderInput::-moz-range-track { height: 24px; background: transparent; }
+.sliderInput::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; }
 .thumbRail { position: absolute; inset: 0 12px; pointer-events: none; }
-.thumbFill, .thumbOutline {
+.thumb {
   position: absolute; left: var(--thumb-position); top: 50%;
-  transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
-}
-.thumbFill {
-  width: 20px; height: 20px;
-  background: var(--neutral-black, #000000);
-}
-.contrast[data-neutral="true"] .thumbFill {
+  transform: translate(-50%, -50%);
+  width: 24px; height: 24px; box-sizing: border-box;
+  border-radius: 50%;
   background: var(--neutral-white, #FAFAFA);
-  mix-blend-mode: difference;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
 }
-.contrast[data-neutral="true"] {
-  /* Fixed physical contrast, not a semantic foreground that flips by mode. */
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, color-mix(in srgb, var(--neutral-black) 50%, var(--neutral-white)) 40%, transparent);
+.thumb::after {
+  content: "";
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--thumb-color);
 }
-.swatch[data-neutral="true"] > span {
-  border-color: var(--neutral-border-strong);
-}
-.thumbOutline {
-  box-sizing: border-box; width: 24px; height: 24px;
-  border: 2px solid var(--neutral-white);
-}
-.contrastInput:focus-visible + .thumbRail .thumbOutline {
+.sliderInput:focus-visible + .thumbRail .thumb {
   outline: 2px solid var(--color-text); outline-offset: 2px;
 }
 .iconButton {
   display: flex; align-items: center; justify-content: center;
   width: 32px; height: 32px; flex-shrink: 0; padding: 0;
-  border: 0; border-radius: 16px; cursor: var(--cursor-clickable);
+  border: 0; border-radius: var(--radius-pill, 999px); cursor: var(--cursor-clickable);
   color: inherit; background: transparent; transition: background-color 160ms ease;
 }
 .iconButton img { display: block; flex: none; }
@@ -105,51 +81,31 @@
 .picker button:focus-visible {
   outline: 2px solid var(--color-text); outline-offset: 2px;
 }
-/* Keep keyboard focus accessible without an extra tall/duplicate outline. */
-.picker .swatch:focus-visible { outline: none; }
-.swatch[aria-pressed="false"]:focus-visible > span {
-  outline: 2px dashed var(--color-text); outline-offset: 0;
-}
 @media (prefers-reduced-motion: reduce) { .iconButton { transition: none; } }
 @media (max-width: 420px) { .row { gap: 8px; } }
 
 @media (prefers-color-scheme: light) {
   .swap img, .close img { filter: brightness(0); }
-  .activeColor, .contrast:not([data-neutral="true"]) { box-shadow: inset 0 0 0 1px var(--neutral-border-strong); }
-  .swatch > span { border-color: var(--neutral-border-strong); }
-}
-
-/* White uses exactly the same single selection ring as the colored swatches.
-   Keep the unselected neutral border for visibility in light mode. */
-.swatch[data-neutral="true"][aria-pressed="true"] > span {
-  border-color: var(--theme-background);
+  .activeColor, .sliderTrack { box-shadow: inset 0 0 0 1px var(--neutral-border-strong); }
 }
 
 @media (max-width: 767px), (any-pointer: coarse) {
-  .picker { bottom: max(48px, calc(env(safe-area-inset-bottom, 0px) + 12px)); width: min(420px, calc(100% - 24px)); gap: 12px; }
+  .picker { bottom: max(12px, env(safe-area-inset-bottom, 0px)); width: min(420px, calc(100% - 24px)); gap: 12px; }
   .row { grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 8px; }
-  .iconButton, .saveSlot { width: 44px; height: 44px; border-radius: 24px; }
-  .activeColor, .swatch { min-height: 36px; }
-  .swatch { max-width: none; padding: 2px; }
-  .contrast { height: 32px; }
-  .contrastInput { height: 32px; }
-  .contrastInput::-webkit-slider-runnable-track { height: 32px; }
-  .contrastInput::-webkit-slider-thumb { margin-top: 4px; }
+  .iconButton, .saveSlot { width: 44px; height: 44px; }
+  .activeColor { min-height: 36px; }
+  .sliderTrack, .sliderInput, .sliderInput::-webkit-slider-runnable-track { height: 32px; }
+  .thumbRail { inset: 0 16px; }
+  .thumb { width: 32px; height: 32px; }
+  .thumb::after { width: 16px; height: 16px; }
+  .sliderInput::-webkit-slider-thumb { margin-top: 4px; }
 }
 @media (max-height: 480px) and (orientation: landscape) {
   .picker { bottom: max(12px, env(safe-area-inset-bottom, 0px)); }
 }
-@media (max-width: 420px) {
-  .row[data-editing="true"] { grid-template-columns: 44px minmax(0, 1fr) 44px; }
-  .row[data-editing="true"] .palette { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
-  .row[data-editing="true"] .swatch { min-height: 36px; }
-}
-
-/* Reserve the bottom nav rather than covering it with the picker. */
-.picker { bottom: max(48px, var(--studio-nav-clearance, 48px)); }
 
 /* Style choices appear only in the normal picker. Editing an individual
-   color keeps the original palette, contrast slider and save layout. */
+   color shows the rainbow hue and lightness sliders. */
 .styleRow { display:flex; gap:8px; width:100%; max-width:284px; }
 .styleChip {
   flex:1 1 0; min-width:0; min-height:32px; padding:4px 8px;

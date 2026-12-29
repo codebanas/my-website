@@ -1,4 +1,5 @@
 // Palette from Codebanas Figma change-color, node 6292:117.
+export const VAYN_SATURATION=75;
 export const VAYN_PALETTE=Object.freeze(["#f2f2f2","#e1a66b","#dbe16b","#9ae16b","#6be17c","#6be1bd","#6bc3e1","#6b83e1","#946be1","#d56be1","#e16b6b"]);
 const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
 export function hexToHsl(hex){
@@ -14,15 +15,26 @@ export function hslToHex({h,s,l}){
   const channel=n=>{const k=(n+h/30)%12;const v=light-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(v*255).toString(16).padStart(2,"0");};
   return "#"+channel(0)+channel(8)+channel(4);
 }
-// Chromatic swatches keep the original HSL lightness range.
+export function lockSaturation(hex,saturation=VAYN_SATURATION){
+  const hsl=hexToHsl(hex);
+  return hslToHex({h:hsl.h,s:saturation,l:clamp(hsl.l,0,100)});
+}
+export function hueColor(hue,lightness=50){
+  return hslToHex({h:((hue%360)+360)%360,s:VAYN_SATURATION,l:clamp(lightness,0,100)});
+}
+export function hueTrack(lightness=50){
+  const l=clamp(lightness,0,100);
+  const stops=[0,60,120,180,240,300,360].map(h=>`${hslToHex({h,s:VAYN_SATURATION,l})} ${Math.round(h/3.6)}%`);
+  return `linear-gradient(to right, ${stops.join(", ")})`;
+}
+// Lock all chromatic picker colors to 75% saturation.
 export function shadeColor(hex,offset=0){
   const delta=clamp(offset,-15,15);
-  if(!delta)return hex.toLowerCase();
   const hsl=hexToHsl(hex);
-  return hslToHex({...hsl,l:clamp(hsl.l+delta,0,100)});
+  return hslToHex({h:hsl.h,s:VAYN_SATURATION,l:clamp(hsl.l+delta,0,100)});
 }
 export function shadeTrack(hex){
-  return `linear-gradient(to right, ${shadeColor(hex,-15)} 0%, ${hex} 50%, ${shadeColor(hex,15)} 100%)`;
+  return `linear-gradient(to right, ${shadeColor(hex,-15)} 0%, ${shadeColor(hex,0)} 50%, ${shadeColor(hex,15)} 100%)`;
 }
 export function swapVaynColors(value){return {...value,colorA:value.colorB,colorB:value.colorA};}
 export function setVaynColor(value,key,base,offset){return {...value,[key]:shadeColor(base,offset)};}

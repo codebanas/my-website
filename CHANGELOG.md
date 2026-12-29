@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-29 — Color picker nav trigger, instant nav swap, top X, and 75% hue slider
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-navbar.jsx`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar-color-picker.mjs`, `rebuild/app/ar/ar-color-picker.jsx`, `rebuild/app/ar/ar-color-picker.module.css`, `rebuild/app/ar/tests/color-picker.test.mjs`, `rebuild/app/ar/tests/studio-nav.test.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `ae0de6b` on `main` (auto-deploy via Vercel)
+- **Summary:** Kept the exact Figma paintbrush, world icon, two-line menu, and iOS fixes from `ae0de6b`. Wired the `color-picker` nav button to hide `<ArNavbar>` instantly and open `ArColorPicker` in its place (`bottom: max(12px, env(safe-area-inset-bottom, 0px))`). Moved the close `X` button to the top, replaced boxed palette swatches with a pill rainbow hue slider featuring a white-ringed thumb with the selected color dot inside, and locked all chromatic picker/shade colors to `75%` saturation (`VAYN_SATURATION = 75`).
+
 ## 2026-12-29 — Vayn two-line menu and World icon
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/navigation.js`, `navigation.module.css`, `ar/ar-navbar.jsx`, `ar/tests/studio-nav.test.mjs`, `public/nav/world-2165-5647.svg`, collaboration docs.
