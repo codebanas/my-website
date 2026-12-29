@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import {createDesktopQuality,desktopRenderRatio,lowEndDesktop} from "./ar-desktop-quality.mjs";
-import {COMPACT_POSE_WIDTH,isCompactStudio,stageRails,VAYN_SIDE_PADDING} from "./ar-stage-boundary.mjs";
+import {COMPACT_POSE_WIDTH,isCompactStudio,stageRails,heroWalkDepthRails,VAYN_SIDE_PADDING} from "./ar-stage-boundary.mjs";
 export const DESKTOP_PREVIEW_QUERY="(min-width: 1024px) and (hover: hover) and (pointer: fine)";
 export const DEFAULT_PREVIEW_ZOOM=100;
 // The previous aerial camera settled at 68% of the original framing.
@@ -92,6 +92,17 @@ export function createDesktopPreview(canvas){
     fitDesktopPreviewCamera(camera,w,h,zoom,compact);
     canvas.parentElement?.style.setProperty("--studio-hero-shadow-y",studioLaunchShadowY(camera,h)+"px");
   }
+  let depthBottom=NaN,depthHeight=0,depthTop=NaN,depthRails=null;
+  function walkingDepth(heroBottom){
+    // Fall back to the identical centered title-box calculation until its
+    // first DOM measurement arrives (including resize/initial mount).
+    const bottom=Number.isFinite(heroBottom)?heroBottom:height/2+Math.max(36,2*(studioLaunchShadowY(camera,height)-height/2-24))/2;
+    if(bottom!==depthBottom||height!==depthHeight||camera.top!==depthTop){
+      depthBottom=bottom;depthHeight=height;depthTop=camera.top;
+      depthRails=heroWalkDepthRails(camera,height,bottom);
+    }
+    return depthRails;
+  }
   function resetView(){
     positionDesktopInteractionCamera(trackingCamera);
     fit({zoom:DEFAULT_PREVIEW_ZOOM});
@@ -118,5 +129,5 @@ export function createDesktopPreview(canvas){
     for(const g of geometries)g.dispose();for(const m of materials)m.dispose();for(const t of textures)t.dispose();
     scene.environment?.dispose();renderer.dispose();
   }
-  return {scene,camera,trackingCamera,renderer,fit,resetView,start,dispose,setTheme,get rails(){return stageRails(camera,width,compact);},get quality(){return quality.tier;},get disposed(){return disposed;}};
+  return {scene,camera,trackingCamera,renderer,fit,resetView,start,dispose,setTheme,walkingDepth,get rails(){return stageRails(camera,width,compact);},get quality(){return quality.tier;},get disposed(){return disposed;}};
 }

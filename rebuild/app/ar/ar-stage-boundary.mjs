@@ -77,3 +77,25 @@ export function limitStageStride(bounds,rails,dir,sign,stride){
   const available=delta>0?rails.right-bounds.max:bounds.min-rails.left;
   return Math.min(stride,Math.max(0,available-.012)/Math.abs(delta));
 }
+
+
+// The typography is behind the character, so the walk lane refers to
+// ground contact (the rear edge of the neutral contact shadow), not his
+// head or torso, which intentionally overlap the title.
+export const HERO_WALK_GAP=16,HERO_WALK_DEPTH=32;
+export function heroWalkDepthRails(camera,height,heroBottom){
+  const pixel=z=>(1-new Vector3(0,.002,z-.046).project(camera).y)*height/2;
+  const zero=pixel(0),slope=pixel(1)-zero;
+  if(!(height>0&&Number.isFinite(heroBottom)&&slope>1e-6))return null;
+  return {back:(heroBottom+HERO_WALK_GAP-zero)/slope,
+    front:(heroBottom+HERO_WALK_GAP+HERO_WALK_DEPTH-zero)/slope};
+}
+export function depthCorrection(z,rails){
+  if(!rails||!Number.isFinite(z))return 0;
+  return Math.max(rails.back,Math.min(rails.front,z))-z;
+}
+export function limitDepthStride(at,rails,dir,sign,stride){
+  if(!rails||Math.abs(dir.z)<1e-6)return stride;
+  const delta=dir.z*sign,available=delta>0?rails.front-at.z:at.z-rails.back;
+  return Math.min(stride,Math.max(0,available)/Math.abs(delta));
+}

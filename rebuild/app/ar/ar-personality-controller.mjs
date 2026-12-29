@@ -460,5 +460,5 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     transition.apply(dt);
   }
   function dispose(){reset();mixer.removeEventListener("finished",onFinished);}
-  return {request,requestMusicDance,stopMusicDance,requestPoke,setWalkIntent,setSettingsOpen,translateWalkX:dx=>walk.translateX?.(dx),noteActivity,keyboardTurn,keyboardMove,keyboardSit,keyboardSpace,keyboardFall,pointerActivity,setPointerAim,canScrollStep,requestScrollStep,placedAt,update,reset,dispose,get isWalking(){return state==="walking";},get isPoking(){return poke.active;},get state(){return state;},get activeName(){return activeName;},get idleAction(){return idleRoutine?.name??null;},get inIdleCycle(){return idleCycle;}};
+  return {request,requestMusicDance,stopMusicDance,requestPoke,setWalkIntent,setSettingsOpen,translateWalkX:dx=>walk.translateX?.(dx),translateWalkZ:dz=>walk.translateZ?.(dz),noteActivity,keyboardTurn,keyboardMove,keyboardSit,keyboardSpace,keyboardFall,pointerActivity,setPointerAim,canScrollStep,requestScrollStep,placedAt,update,reset,dispose,get isWalking(){return state==="walking";},get isPoking(){return poke.active;},get state(){return state;},get activeName(){return activeName;},get idleAction(){return idleRoutine?.name??null;},get inIdleCycle(){return idleCycle;}};
 }

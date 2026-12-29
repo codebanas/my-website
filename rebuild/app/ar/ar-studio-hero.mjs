@@ -14,3 +14,19 @@ export function fitStudioHeroTypography(width,height,topAt100,bottomAt100,bottom
   const top=Math.min(topWidthLimit,available-bottom*rows);
   return {top,bottom};
 }
+
+
+// The signature is a cap-height graphic, not a letter. Its swept diameter
+// is slightly larger than its SVG viewport; reserve that plus 16px per gap.
+export function fitHeroGapStars(words,capSize,capY,gap=16){
+  if(!(capSize>0))return [];
+  const diameter=capSize*1.06,result=[];
+  for(let i=0;i<words.length-1;i++){
+    const left=words[i].right,right=words[i+1].left,space=right-left;
+    const n=Math.floor((space-gap)/(diameter+gap));
+    if(n<=0)continue;
+    const free=(space-n*diameter)/(n+1);
+    for(let j=0;j<n;j++)result.push({x:left+free*(j+1)+diameter*(j+.5),y:capY,size:capSize,key:i+"-"+j});
+  }
+  return result;
+}

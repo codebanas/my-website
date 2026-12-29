@@ -22,9 +22,9 @@ import { ArAppearancePanel } from "./ar-appearance-controls.jsx";
 import { ArColorPicker } from "./ar-color-picker.jsx";
 import { ArNavbar } from "./ar-navbar.jsx";
 import { createMobileRobotLook } from "./ar-mobile-realism.mjs";
-import {createRobotHorizontalBounds,stageCorrection,limitStageStride} from "./ar-stage-boundary.mjs";
+import {createRobotHorizontalBounds,stageCorrection,limitStageStride,depthCorrection,limitDepthStride} from "./ar-stage-boundary.mjs";
 import { createDesktopPreview, isDesktopPreviewViewport, DEFAULT_PREVIEW_ZOOM } from "./ar-desktop-preview.mjs";
-import { fitStudioHeroTypography } from "./ar-studio-hero.mjs";
+import { fitStudioHeroTypography,fitHeroGapStars } from "./ar-studio-hero.mjs";
 import { createStudioMusicPlayer } from "./ar-music-player.mjs";
 import { MUSIC_TRACKS } from "./ar-music-tracks.mjs";
 import { createFartEffect } from "./ar-fart-effect.mjs";
@@ -78,14 +78,15 @@ function waitForXr8(timeoutMs = 20000) {
   });
 }
 
-function StudioHello(){
-  return <span className={styles.studioHello}>HELL<img className={styles.studioSignature} src="/vayn/signature-asterisk.svg" alt="" width={64} height={64} />,</span>;
+function StudioHello({capRef}={}){
+  return <span className={styles.studioHello} data-hero-word>HELLO,{capRef&&<span ref={capRef} className={styles.studioMusicCap} aria-hidden="true" />}</span>;
 }
 
 function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overlayBoundsRef}){
   const titleRef=useRef(null),topMeasureRef=useRef(null),bottomMeasureRef=useRef(null);
   const firstMeasureRef=useRef(null),secondMeasureRef=useRef(null);
-  const musicGlyphRef=useRef(null),musicCapRef=useRef(null);
+  const musicGlyphRef=useRef(null),musicCapRef=useRef(null),topCapRef=useRef(null);
+  const [gapStars,setGapStars]=useState([]);
   const [musicBounds,setMusicBounds]=useState(null);
   const musicActive=musicState==="loading"||musicState==="playing";
   useEffect(()=>{
@@ -109,6 +110,24 @@ function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overl
         const glyph=musicGlyphRef.current?.getBoundingClientRect();
         const cap=musicCapRef.current?.getBoundingClientRect();
         if(glyph&&cap&&cap.height>0){
+          const bounds=title.getBoundingClientRect();
+          if(overlayBoundsRef?.current)overlayBoundsRef.current.heroBottom=bounds.bottom;
+          const topCap=topCapRef.current?.getBoundingClientRect();
+          const topWords=[...title.querySelectorAll("[data-hero-top] [data-hero-word]")].map(e=>e.getBoundingClientRect());
+          const bottomWords=[...title.querySelectorAll("[data-hero-bottom] [data-hero-word]")].map(e=>e.getBoundingClientRect());
+          const stars=[];
+          function addRow(words,referenceCap,referenceWord,key){
+            if(words.length<2||!referenceCap||!referenceWord)return;
+            const capY=words[0].top+referenceCap.top-referenceWord.top+referenceCap.height/2;
+            for(const star of fitHeroGapStars(words,referenceCap.height,capY))
+              stars.push({...star,x:star.x-bounds.left,y:star.y-bounds.top,key:key+"-"+star.key});
+          }
+          addRow(topWords,topCap,topWords[0],"top");
+          const bottomReference=bottomWords.at(-1);
+          if(compact){addRow(bottomWords.slice(0,2),cap,bottomReference,"first");addRow(bottomWords.slice(2),cap,bottomReference,"second");}
+          else addRow(bottomWords,cap,bottomReference,"bottom");
+          setGapStars(old=>JSON.stringify(old)===JSON.stringify(stars)?old:stars);
+
           const next={x:glyph.left+glyph.width/2,y:cap.top+cap.height/2,size:cap.height};
           if(overlayBoundsRef?.current)overlayBoundsRef.current.music={x:next.x,y:next.y,r:next.size/2};
           setMusicBounds(old=>old&&Math.abs(old.x-next.x)<.1&&Math.abs(old.y-next.y)<.1&&Math.abs(old.size-next.size)<.1?old:next);
@@ -132,11 +151,12 @@ function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overl
     <>
     <div className={styles.studioHero}>
       <h1 ref={titleRef} className={styles.studioHeroTitle} aria-label="HELLO, I'M VAYN NICE TO MEET YOU">
-        <span className={styles.studioHeroTop}><StudioHello /><span>I&apos;M</span></span>
-        <span className={styles.studioHeroBottom}>
-          <span className={styles.studioHeroBottomLine}><span>VAYN</span>{" "}<span>NICE</span></span>{" "}
-          <span className={styles.studioHeroBottomLine}><span>TO</span>{" "}<span>MEET</span>{" "}<span>Y<span className={styles.studioMusicGlyph} data-replaced={!!musicBounds}><span ref={musicGlyphRef}>O</span><span ref={musicCapRef} className={styles.studioMusicCap} aria-hidden="true" /></span>U</span></span>
+        <span className={styles.studioHeroTop} data-hero-top><StudioHello capRef={topCapRef} /><span data-hero-word>I&apos;M</span></span>
+        <span className={styles.studioHeroBottom} data-hero-bottom>
+          <span className={styles.studioHeroBottomLine}><span data-hero-word>VAYN</span>{" "}<span data-hero-word>NICE</span></span>{" "}
+          <span className={styles.studioHeroBottomLine}><span data-hero-word>TO</span>{" "}<span data-hero-word>MEET</span>{" "}<span data-hero-word>Y<span className={styles.studioMusicGlyph} data-replaced={!!musicBounds}><span ref={musicGlyphRef}>O</span><span ref={musicCapRef} className={styles.studioMusicCap} aria-hidden="true" /></span>U</span></span>
         </span>
+        {gapStars.map((star,index)=><span className={styles.studioSignatureSlot} key={star.key} aria-hidden="true" style={{left:star.x,top:star.y,width:star.size,height:star.size,"--signature-duration":(18+(index%5)*2)+"s","--signature-angle":(index*47%360)+"deg"}}><img className={styles.studioSignature} src="/vayn/signature-asterisk.svg" alt="" width={64} height={64} /></span>)}
         <span className={styles.studioHeroMeasure} aria-hidden="true">
           <span ref={topMeasureRef}><StudioHello />{" "}I&apos;M</span>
           <span ref={bottomMeasureRef}>VAYN NICE TO MEET Y<span className={styles.studioMusicGlyph}>O<span className={styles.studioMusicCap} /></span>U</span>
@@ -185,7 +205,7 @@ export default function ArHarness() {
   const fartEffectRef = useRef(null);
   const fartImgRef = useRef(null);
   const musicButtonRef = useRef(null);
-  const overlayBoundsRef = useRef({ music: null });
+  const overlayBoundsRef = useRef({ music: null,heroBottom:null });
   const musicOverlapRef = useRef(false);
   const shadowProjRef = useRef({ mid: new THREE.Vector3(), top: new THREE.Vector3(), bot: new THREE.Vector3() });
   useEffect(() => watchSystemAppearance(appearance => {
@@ -800,7 +820,7 @@ export default function ArHarness() {
                   clips: gltf.animations,
                   desktopOrbitRecovery: desktop,
                   idlePersonality: true,
-                  limitStride:desktop?(_at,dir,sign,stride)=>limitStageStride(stageBounds,studio.rails,dir,sign,stride):null,
+                  limitStride:desktop?(at,dir,sign,stride)=>limitDepthStride(at,studio.walkingDepth(overlayBoundsRef.current.heroBottom),dir,sign,limitStageStride(stageBounds,studio.rails,dir,sign,stride)):null,
                   onState: ({ animation, state }) => {
                     setWalking(state === "walking");
                     if (state === "walking") facingIdxRef.current = 0;
@@ -1031,6 +1051,19 @@ export default function ArHarness() {
               stageBounds={min:stageBounds.min+dx,max:stageBounds.max+dx};
             }
           }else stageBounds=null;
+          // Every studio viewport shares the typography-relative ground lane.
+          // Correct the anchor AND planted-foot targets after all animation
+          // layers so the stride can settle at a rail without foot snapping.
+          if(desktop&&placedRef.current&&botRootRef.current){
+            const bot=botRootRef.current;
+            const dz=depthCorrection(bot.position.z,studio.walkingDepth(overlayBoundsRef.current.heroBottom));
+            if(Math.abs(dz)>1e-8){
+              bot.position.z+=dz;
+              personalityRef.current?.translateWalkZ(dz);
+              if(lockedDancePosRef.current)lockedDancePosRef.current.z+=dz;
+              bot.updateMatrixWorld(true);
+            }
+          }
           mobileLookRef.current?.update(dt, { placed: placedRef.current });
           fartEffectRef.current?.update(dt, {
             controller: personalityRef.current,

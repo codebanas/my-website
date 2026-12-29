@@ -13,6 +13,13 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Vayn typography-relative walking lane and rotating gap signatures
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar.module.css`, `rebuild/app/ar/ar-studio-hero.mjs`, `rebuild/app/ar/ar-desktop-preview.mjs`, `rebuild/app/ar/ar-stage-boundary.mjs`, `rebuild/app/ar/ar-walk-controller.mjs`, `rebuild/app/ar/ar-personality-controller.mjs`, `rebuild/app/ar/tests/studio-hero.test.mjs`, `rebuild/app/ar/tests/hero-walk-lane.test.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `083b576` on `main`
+- **Summary:** Restored the O in HELLO; decorative cap-height signatures occupy measured word gaps only, reserving 16 CSS px each side, with differing 18–26s counterclockwise rotations and reduced-motion support. Kept YOU music control and responsive text layout. All studio viewports constrain the neutral ground-contact rear edge to a 32px lane starting 16px under the hero title. Pre-limit strides and translate planted-foot targets and dance lock with any final depth correction, preserving compact side rails and original world AR. Full AR regression and eight-size projection tests passed; physical visual acceptance pending.
+
+
 ## 2026-12-28 — Darken dark mode background to `#080808`
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/globals.css`, `rebuild/app/layout.js`, `TASKS.md`, `CHANGELOG.md`

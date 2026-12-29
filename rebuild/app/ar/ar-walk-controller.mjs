@@ -238,10 +238,11 @@ export function createWalkController({model,heading,anchor,onStep=()=>{},limitSt
       if(step.final&&(r.fixedSteps||r.keyboardYaw!==null||r.homeTarget||step.limitStop||Math.abs(intent)<.08)){run=null;if(r.fixedSteps||r.keyboardYaw!==null||r.homeTarget)intent=0;}
     }
   }
-  function translateX(dx){
-    if(!run||!dx)return;
-    for(const target of Object.values(run.targets))target.x+=dx;
-    if(run.step)for(const key of ["from","to","anchorFrom","anchorTo"])run.step[key].x+=dx;
+  function translateWalk(axis,delta){
+    if(!run||!delta)return;
+    for(const target of Object.values(run.targets))target[axis]+=delta;
+    if(run.step)for(const key of ["from","to","anchorFrom","anchorTo"])run.step[key][axis]+=delta;
   }
-  return {start,setIntent,setKeyboardDirection,stop,restore,reset,rememberPlacement,update,translateX,get active(){return !!run;},get intent(){return intent;}};
+  const translateX=dx=>translateWalk("x",dx),translateZ=dz=>translateWalk("z",dz);
+  return {start,setIntent,setKeyboardDirection,stop,restore,reset,rememberPlacement,update,translateX,translateZ,get active(){return !!run;},get intent(){return intent;}};
 }

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import * as THREE from "three";
-import {fitStudioHeroTypography} from "../ar-studio-hero.mjs";
+import {fitStudioHeroTypography,fitHeroGapStars} from "../ar-studio-hero.mjs";
 import {createDesktopEnvironment,createDesktopInteractionCamera,fitDesktopPreviewCamera,studioLaunchShadowY} from "../ar-desktop-preview.mjs";
 
 const source = name => readFileSync(new URL("../"+name, import.meta.url),"utf8");
@@ -9,11 +9,11 @@ const jsx = source("ar-harness.js"), css = source("ar.module.css"), preview = so
 const hero = jsx.match(/function StudioHero\([\s\S]*?export default function ArHarness/)?.[0];
 assert.ok(hero);
 assert.match(jsx,/\{desktopPreview && <StudioHero musicState=\{musicState\} onMusicToggle=\{toggleStudioMusic\}/);
-assert.match(jsx,/<span className=\{styles.studioHello\}>HELL<img className=\{styles.studioSignature\} src="\/vayn\/signature-asterisk.svg" alt="" width=\{64\} height=\{64\} \/>,<\/span>/);
-assert.match(hero,/<span className=\{styles.studioHeroTop\}><StudioHello \/><span>I&apos;M<\/span><\/span>/);
+assert.match(jsx,/<span className=\{styles.studioHello\} data-hero-word>HELLO,/);
+assert.match(hero,/<span className=\{styles.studioHeroTop\} data-hero-top><StudioHello capRef=\{topCapRef\} \/><span data-hero-word>I&apos;M<\/span>/);
 assert.doesNotMatch(hero,/studioSignatureOverlay/);
-assert.match(hero,/<span className=\{styles.studioHeroBottomLine\}><span>VAYN<\/span>\{" "\}<span>NICE<\/span>/);
-assert.match(hero,/<span className=\{styles.studioHeroBottomLine\}><span>TO<\/span>\{" "\}<span>MEET<\/span>\{" "\}<span>Y<span className=\{styles.studioMusicGlyph\}/);
+assert.match(hero,/<span className=\{styles.studioHeroBottomLine\}><span data-hero-word>VAYN<\/span>\{" "\}<span data-hero-word>NICE<\/span>/);
+assert.match(hero,/<span data-hero-word>TO<\/span>\{" "\}<span data-hero-word>MEET<\/span>\{" "\}<span data-hero-word>Y<span className=\{styles.studioMusicGlyph\}/);
 assert.match(hero,/ref=\{musicGlyphRef\}>O<\/span>/);
 assert.match(hero,/<button ref=\{musicButtonRef\} type="button" className=\{styles.studioMusicButton\}/);
 assert.match(hero,/aria-label="HELLO, I'M VAYN NICE TO MEET YOU"/);
@@ -31,7 +31,7 @@ assert.doesNotMatch(css,/--studio-original-font|--studio-hero-top:|96px\)/);
 assert.match(titleStyle,/flex-direction: column;/);
 assert.match(titleStyle,/justify-content: space-between;/);
 assert.match(css,/\.studioHeroTop\s*\{[^}]*width: 100%;[^}]*justify-content: space-between;/);
-assert.match(css,/\.studioSignature\s*\{[^}]*width: 1cap;[^}]*height: 1cap;[^}]*object-fit: contain;[^}]*filter: brightness\(0\) invert\(.980392\)/);
+assert.match(css,/\.studioSignature\s*\{[^}]*width: 100%;[^}]*height: 100%;[^}]*object-fit: contain;[^}]*filter: brightness\(0\) invert\(.980392\)/);
 assert.match(css,/@media \(prefers-color-scheme: light\)\s*\{\s*\.studioSignature\s*\{\s*filter: brightness\(0\);/);
 const signature=readFileSync(new URL("../../../public/vayn/signature-asterisk.svg",import.meta.url),"utf8");
 assert.match(signature,/<svg[^>]*width="64"[^>]*height="64"/);
@@ -105,3 +105,18 @@ assert.match(navCss,/\.header\[data-placement="bottom"\]::before\s*\{[^}]*inset:
 assert.match(navCss,/\.header\[data-placement="bottom"\] \.nav\s*\{[^}]*padding: var\(--nav-padding-bottom\)/);
 assert.match(preview,/setProperty\("--studio-hero-shadow-y",studioLaunchShadowY\(camera,h\)/);
 console.log("PASS Figma signature asset, opposite-edge top, responsive one/two bottom rows, min 16px gaps, 25% top hierarchy, full-viewport center, shadow clearance and bottom-docked nav");
+assert.match(css,/rotate\(calc\(var\(--signature-angle, 0deg\) - 360deg\)\)/);
+assert.match(hero,/fitHeroGapStars\(words,referenceCap.height,capY\)/);
+assert.match(hero,/18\+\(index%5\)\*2/);
+for(const size of [16,32,64,120,240]){
+  const d=size*1.06;
+  assert.deepEqual(fitHeroGapStars([{right:0},{left:d+31}],size,10),[]);
+  for(const gap of [d+32,d*3+100,d*5+96]){
+    const stars=fitHeroGapStars([{right:20},{left:20+gap}],size,10);
+    assert.ok(stars.length>0);
+    let prior=20;
+    for(const star of stars){assert.equal(star.size,size);assert.ok(star.x-d/2-prior>=16-1e-8);prior=star.x+d/2;}
+    assert.ok(20+gap-prior>=16-1e-8);
+  }
+}
+console.log("PASS gap fillers reserve 16px around cap-height, counterclockwise signature");

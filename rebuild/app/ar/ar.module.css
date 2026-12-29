@@ -107,26 +107,30 @@
   white-space: nowrap;
 }
 
+.studioSignatureSlot {
+  position: absolute;
+  display: block;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
 .studioSignature {
-  display: inline-block;
-  width: .73em;
-  height: .73em;
-  width: 1cap;
-  height: 1cap;
-  vertical-align: baseline;
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
   filter: brightness(0) invert(.980392);
   transform-origin: center;
-  animation: studioAsteriskSpin 60s linear infinite;
+  animation: studioAsteriskSpin var(--signature-duration, 20s) linear infinite;
 }
 
 @keyframes studioAsteriskSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from { transform: rotate(var(--signature-angle, 0deg)); }
+  to { transform: rotate(calc(var(--signature-angle, 0deg) - 360deg)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .studioSignature { animation: none; }
+  .studioSignature { animation: none; transform: rotate(var(--signature-angle, 0deg)); }
 }
 
 .studioFartOverlay {

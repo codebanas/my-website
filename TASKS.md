@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] **Vayn typography walk lane and gap asterisks (2026-12-28)** — *ChatGPT*, branch `chatgpt/vayn-hero-walk`, base `083b576`: responsive 16px/32px walking ground lane and restored HELLO; rotating signature in measured gaps only. **Validated:** 23 AR suites, projection across eight viewport sizes and three zooms, real rig walking/settling/reversal, gap fit and JSX. Physical visual acceptance pending.
+
 - [x] **Vayn snug backpack straps (2026-12-28)** — *ChatGPT*, base `7cfead5`: reduced the forward strap bow with visible fur clearance, preserving bag shape, material and animation. Actual neutral skinned torso raycast, accessory fit and animation tests passed; physical visual acceptance pending.
 
 - [x] **Vayn diagonal stripes, plaid and snug headband (2026-12-28)** — *ChatGPT*, branch `chatgpt/vayn-patterns`, base `d65afb8`: added two existing-palette color patterns to the studio picker and shared fur shader, preserving randomization and original gradient; lowered the top of the headset and reduced crown lift while preserving ear-cup clearance. **Validated:** actual rig pattern uniform, color, fit, animation and regression tests. Physical visual acceptance pending.
