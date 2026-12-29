@@ -126,7 +126,7 @@ export function ArColorPicker({value,onChange,onPreview,onClose}){
     onClose();
   }
 
-  return <section className={styles.picker} role="dialog" aria-label="Change Vayn colors" data-node-id="6292:117" data-vayn-cursor-solid>
+  return <section className={styles.picker} role="dialog" aria-label="Change Vayn colors" data-node-id="6292:117" data-color-picker-open="true" data-vayn-cursor-solid>
     <button ref={closeRef} type="button" className={`${styles.iconButton} ${styles.close}`} aria-label="Close color picker" title="Close color picker" onClick={close}>{icon("close")}</button>
     <div className={styles.bar}>
       <button type="button" className={`${styles.iconButton} ${styles.swap}`} onClick={swap} aria-label="Shuffle colors" title="Swap colors">{icon("swap")}</button>

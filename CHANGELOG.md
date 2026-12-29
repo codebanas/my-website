@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-29 — Keep logo/menu visible with 50vw centered color picker on larger screens
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-navbar.jsx`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar-color-picker.jsx`, `rebuild/app/ar/ar-color-picker.module.css`, `rebuild/app/navigation.module.css`, `rebuild/app/ar/tests/color-picker.test.mjs`, `rebuild/app/ar/tests/studio-nav.test.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `65dc4de` on `main` (auto-deploy via Vercel)
+- **Summary:** Rendered `ArColorPicker` inside `ArNavbar`'s `centerSlot` at `width: 50vw` on larger screens (`> 640px`) so the Codebanas logo and two-line menu remain in their original positions while the close `X` floats `16px` above the centered picker bar. On screens `<= 640px`, CSS hides `.brand`/`.actions` and expands the picker to full width.
+
 ## 2026-12-29 — 24px top/bottom screen edge spacing on larger screens
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/globals.css`, `rebuild/app/navigation.module.css`, `rebuild/app/ar/ar-color-picker.module.css`, `rebuild/app/ar/ar.module.css`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`

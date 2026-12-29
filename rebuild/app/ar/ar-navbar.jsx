@@ -30,10 +30,10 @@ function ToolIcon({ name, drawerOpen }) {
   );
 }
 
-export function ArNavbar({ drawerOpen, drawerReady, onDrawerToggle, colorPickerOpen, colorPickerReady, onColorPickerOpen }) {
+export function ArNavbar({ drawerOpen, drawerReady, onDrawerToggle, colorPickerOpen, colorPickerReady, onColorPickerOpen, colorPickerSlot }) {
   return (
     <Navigation placement="bottom" menuOpen={false} onMenuToggle={() => { window.location.href = "/"; }}
-      centerSlot={
+      centerSlot={colorPickerSlot || (
         <>
           <button type="button" className={styles.controlToggle} onClick={onColorPickerOpen} disabled={!colorPickerReady}
             aria-label="Open color picker" aria-expanded={!!colorPickerOpen} title="Change colors">
@@ -52,7 +52,7 @@ export function ArNavbar({ drawerOpen, drawerReady, onDrawerToggle, colorPickerO
             <ToolIcon name="world" />
           </button>
         </>
-      }
+      )}
     />
   );
 }

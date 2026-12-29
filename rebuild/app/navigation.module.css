@@ -251,6 +251,18 @@
   justify-content: center;
   gap: 8px;
 }
+@media (max-width: 640px) {
+  .header[data-placement="bottom"]:has([data-color-picker-open="true"]) .nav[data-centered="true"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .header[data-placement="bottom"]:has([data-color-picker-open="true"]) .brand,
+  .header[data-placement="bottom"]:has([data-color-picker-open="true"]) .actions {
+    display: none;
+  }
+  .header[data-placement="bottom"]:has([data-color-picker-open="true"]) .centerControls {
+    width: 100%;
+  }
+}
 .controlToggle {
   display: grid;
   place-items: center;

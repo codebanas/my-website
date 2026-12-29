@@ -1573,16 +1573,17 @@ export default function ArHarness() {
           {" "}Our <strong>Privacy Policy</strong> explains how we handle your information.
         </p>
       )}
-      {!(desktopPreview && mode === "slam" && appearanceOpen) && (
-        <ArNavbar
-          drawerOpen={!hudHidden && !appearanceOpen && mode === "slam"}
-          drawerReady={mode === "slam" && !appearanceOpen && !musicActive}
-          onDrawerToggle={() => { if (!musicActiveRef.current) setHudHidden(hidden => !hidden); }}
-          colorPickerOpen={appearanceOpen}
-          colorPickerReady={mode === "slam" && modelReady && appearanceReady}
-          onColorPickerOpen={() => { setHudHidden(true); setAppearanceOpen(true); }}
-        />
-      )}
+      <ArNavbar
+        drawerOpen={!hudHidden && !appearanceOpen && mode === "slam"}
+        drawerReady={mode === "slam" && !appearanceOpen && !musicActive}
+        onDrawerToggle={() => { if (!musicActiveRef.current) setHudHidden(hidden => !hidden); }}
+        colorPickerOpen={appearanceOpen}
+        colorPickerReady={mode === "slam" && modelReady && appearanceReady}
+        onColorPickerOpen={() => { setHudHidden(true); setAppearanceOpen(true); }}
+        colorPickerSlot={desktopPreview && mode === "slam" && appearanceOpen ? (
+          <ArColorPicker value={appearanceSettings} onChange={changeAppearance} onPreview={value=>changeAppearance(value,{preview:true})} onClose={closeAppearance}/>
+        ) : null}
+      />
       {desktopPreview && <StudioHero musicState={musicState} onMusicToggle={toggleStudioMusic} musicDisabled={mode==="error"||appearanceOpen} musicButtonRef={musicButtonRef} overlayBoundsRef={overlayBoundsRef} />}
       <img ref={fartImgRef} className={styles.studioFartOverlay} hidden alt="" aria-hidden="true" />
       <canvas
@@ -1818,8 +1819,9 @@ export default function ArHarness() {
           </footer>
         )}
       </div>
-      {desktopPreview ? (mode === "slam" && appearanceOpen && <ArColorPicker value={appearanceSettings} onChange={changeAppearance} onPreview={value=>changeAppearance(value,{preview:true})} onClose={closeAppearance}/>) :
-        <ArAppearancePanel open={mode === "slam" && appearanceOpen} value={appearanceSettings} onChange={changeAppearance} onClose={closeAppearance} />}
+      {!desktopPreview && (
+        <ArAppearancePanel open={mode === "slam" && appearanceOpen} value={appearanceSettings} onChange={changeAppearance} onClose={closeAppearance} />
+      )}
       <div ref={studioCursorDotRef} className={styles.studioCursor} aria-hidden="true" hidden><span className={styles.studioCursorDot}/></div>
     </main>
   );

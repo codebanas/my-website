@@ -1,14 +1,18 @@
 .picker {
-  position: fixed;
-  z-index: 4;
-  inset: auto 0 0;
+  position: relative;
+  width: 50vw;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--content-group-gap, 16px);
-  padding: 0 max(calc(var(--page-edge-gutter, 32px) - 6px), env(safe-area-inset-right, 0px)) calc(var(--screen-edge-y, 24px) + env(safe-area-inset-bottom, 0px)) max(calc(var(--page-edge-gutter, 32px) - 6px), env(safe-area-inset-left, 0px));
   color: var(--color-text);
-  pointer-events: none;
+  pointer-events: auto;
+}
+.picker .close {
+  position: absolute;
+  bottom: calc(100% + var(--content-group-gap, 16px));
+  left: 50%;
+  transform: translateX(-50%);
 }
 .bar {
   display: grid;
@@ -17,6 +21,11 @@
   gap: var(--content-group-gap, 16px);
   width: 100%;
   pointer-events: auto;
+}
+@media (max-width: 640px) {
+  .picker {
+    width: 100%;
+  }
 }
 /* Pill-shaped hue & lightness sliders (16px track) with 24px thumbs overhanging cleanly. */
 .sliderTrack {

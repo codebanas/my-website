@@ -59,12 +59,16 @@ assert.match(css, /grid-template-columns:\s*36px minmax\(0, 1fr\) minmax\(0, 1fr
 assert.match(css, /gap:\s*var\(--content-group-gap, 16px\)/);
 assert.match(css, /\.iconButton\s*\{[\s\S]*width:\s*36px;[\s\S]*height:\s*36px;/);
 assert.match(css, /\.iconButton img\s*\{[^}]*width:\s*24px;\s*height:\s*24px;/);
-assert.match(css, /inset:\s*auto 0 0;/);
+// Centered 50vw inside bottom nav on larger screens, full-width on <= 640px mobile
+assert.match(css, /width:\s*50vw;/);
+assert.match(css, /\.picker \.close\s*\{[\s\S]*bottom:\s*calc\(100%\s*\+\s*var\(--content-group-gap, 16px\)\)/);
+assert.match(css, /@media \(max-width:\s*640px\)\s*\{\s*\.picker\s*\{\s*width:\s*100%;/);
 assert.match(src, /role="slider"/);
 assert.match(src, /\[\["colorA",colorA,"Start color"\],\["colorB",colorB,"End color"\]\]/);
 assert.match(src, /lightnessTrack\(activeDraft\.h\)/);
 assert.match(src, /data-vayn-cursor-solid/);
-assert.match(harness, /\{!\(desktopPreview && mode === "slam" && appearanceOpen\) && \(\s*<ArNavbar/);
+assert.match(src, /data-color-picker-open="true"/);
+assert.match(harness, /colorPickerSlot=\{desktopPreview && mode === "slam" && appearanceOpen \?/);
 
 for (const name of ["swap", "done", "close"]) {
   const asset = fs.readFileSync(new URL(`../../../public/ar/color-picker/${name}.svg`, import.meta.url), "utf8");
