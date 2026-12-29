@@ -1,16 +1,17 @@
 import {ExtrudeGeometry,Shape} from "three";
 export const EYE_OPTIONS=[{id:"square",label:"Original"},{id:"asterisk",label:"Asterisk"}];
 export const EYE_STORAGE_KEY="vayn-eye-style";
+export const ASTERISK_EYE_SCALE=1.5;
 export const normalizeEyeStyle=value=>value==="asterisk"?"asterisk":"square";
 // Exact outline from the site's 64x64 signature-asterisk.svg. Use a
-// shallow beveled solid rather than a texture; preserve the original eye
-// envelope, local pivot, material and animated transforms.
+// shallow beveled solid rather than a texture; enlarge its face silhouette
+// while preserving the original depth, local pivot, material and transforms.
 const outline=[[55.7589,8.91803],[64,22.9071],[44.3616,32],[64,40.918],[55.7589,55.082],[38.0493,42.6667],[40.1534,64],[23.8466,64],[25.9507,42.6667],[8.24109,55.082],[0,40.918],[19.6384,32],[0,22.9071],[8.24109,8.91803],[25.9507,21.3333],[23.8466,0],[40.1534,0],[38.0493,21.1585]];
 export function createVaynEyes(left,right){
   const entries=[left,right].filter(Boolean).map(node=>{
     const original=node.geometry;original.computeBoundingBox();
     const box=original.boundingBox, width=box.max.x-box.min.x,height=box.max.y-box.min.y,depth=box.max.z-box.min.z;
-    const size=Math.min(width,height),shape=new Shape();
+    const size=Math.min(width,height)*ASTERISK_EYE_SCALE,shape=new Shape();
     outline.forEach(([x,y],i)=>{const px=(x-32)*size/64,py=(32-y)*size/64;i?shape.lineTo(px,py):shape.moveTo(px,py);});shape.closePath();
     const asterisk=new ExtrudeGeometry(shape,{depth:depth*.7,bevelEnabled:true,bevelSize:size*.018,bevelThickness:depth*.15,bevelSegments:2,steps:1,curveSegments:1});
     asterisk.computeBoundingBox();asterisk.center();asterisk.computeBoundingBox();

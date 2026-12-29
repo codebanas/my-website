@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Enlarge Vayn signature eyes
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-eyes.mjs`, `rebuild/app/ar/tests/eyes.test.mjs`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `f3b0911` on `main`
+- **Summary:** Increase the asterisk eye face silhouette by 50% without changing depth, pivot, material, original square eyes or animation. Validate the larger actual rig eye geometry against visor margins through maximal gaze and dizzy rotation, flips and dance, including stage bounds. Physical visual acceptance pending.
+
 ## 2026-12-28 — Tighten hero line spacing and match letter-weight arrow
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar-studio-hero.mjs`, `rebuild/app/ar/ar.module.css`, `rebuild/app/ar/tests/studio-hero.test.mjs`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`

@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] **Vayn larger signature eyes** — *ChatGPT*, branch `chatgpt/vayn-larger-asterisk-eyes`, base `f3b0911`: enlarge asterisk-only front silhouette by 50%; preserve depth, eye pivots, all animated behavior and original eyes. **Validated:** 25 AR suites and actual rig visor clearance through maximal gaze/rotation, flip blink and dance. Physical visual acceptance pending.
+
 - [x] **Vayn hero letter spacing and weight correction** — *ChatGPT*, branch `chatgpt/vayn-tight-hero`, base `2282cbb`: actual cap-to-cap row gaps, comma clearance, font-stem arrow weight with original curve and unchanged height/width. **Validated:** 25 AR suites, JSX bundle parse, letter-gap convergence and arrow proportions; physical device acceptance pending.
 
 - [x] **Vayn hero arrow cap height and responsive width (2026-12-28)** — *ChatGPT*, branch `chatgpt/vayn-arrow-cap-height`, base `f09eb1f`: proportional cap-height head, equal greeting/arrow widths on desktop, 16px mobile gap and remaining-width arrow. **Validated:** 25 AR suites and JSX bundle parse; desktop/mobile sizing including 767/768px boundary and cap-height/proportional stroke checks. Physical mobile acceptance pending.
