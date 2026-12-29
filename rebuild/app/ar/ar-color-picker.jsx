@@ -15,7 +15,7 @@ function toDraft(hex){
   };
 }
 
-export function ArColorPicker({value,onChange,onPreview,onClose}){
+export function ArColorPicker({value,onChange,onPreview,onClose,styleRevision=0}){
   const [draft,setDraft]=useState(()=>({
     colorA:toDraft(value.colorA),
     colorB:toDraft(value.colorB),
@@ -32,6 +32,15 @@ export function ArColorPicker({value,onChange,onPreview,onClose}){
   const lightnessPosition=100*(activeDraft.l-VAYN_LIGHTNESS_MIN)/(VAYN_LIGHTNESS_MAX-VAYN_LIGHTNESS_MIN);
 
   useEffect(()=>{closeRef.current?.focus({preventScroll:true});},[]);
+  // Synchronize both hue handles with the new committed appearance without
+  // remounting the picker or moving focus to its close icon.
+  const lastStyleRevision=useRef(styleRevision);
+  useEffect(()=>{
+    if(lastStyleRevision.current===styleRevision)return;
+    lastStyleRevision.current=styleRevision;
+    dragKeyRef.current=null;
+    setDraft({colorA:toDraft(value.colorA),colorB:toDraft(value.colorB)});
+  },[styleRevision,value.colorA,value.colorB]);
 
   function close(){
     onPreview(value);

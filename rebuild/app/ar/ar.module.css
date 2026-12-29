@@ -724,3 +724,43 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Alternate heading grows upward from the unchanged greeting baseline. The
+   normal title stays laid out and measurable, so the walk rail never moves. */
+.studioStyleHeading {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  visibility: hidden;
+  font-size: var(--studio-hero-font);
+  letter-spacing: -0.045em;
+  line-height: 1;
+  pointer-events: none;
+}
+.studioHeroTitle[data-style-visible="true"] > [data-hero-top],
+.studioHeroTitle[data-style-visible="true"] > [data-hero-bottom] {
+  visibility: hidden;
+}
+.studioHeroTitle[data-style-visible="true"] > .studioStyleHeading {
+  visibility: visible;
+}
+.studioStyleRow {
+  display: flex;
+  justify-content: space-between;
+  white-space: nowrap;
+  margin-top: calc(16px - var(--studio-hero-font) + var(--studio-arrow-height));
+}
+.studioHeroTitle [data-hero-word] { position: relative; }
+.studioHeroTitle [data-hero-transition-text] {
+  color: transparent;
+}
+.studioHeroTitle [data-hero-transition-text]::after {
+  content: attr(data-hero-transition-text);
+  position: absolute;
+  inset: 0 auto auto 0;
+  color: var(--color-text);
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+}

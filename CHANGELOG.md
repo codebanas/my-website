@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-29 — Style preview hero and tap-to-randomize
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `ar-studio-hero.mjs`, `ar.module.css`, `ar-color-picker.jsx`, `tests/studio-hero.test.mjs`, collaboration docs.
+- **Commit Reference:** Base `37b959a` on main.
+- **Summary:** Show TAP ME TO SEE DIFFERENT STYLES while the current color picker is open, returning to the original hero on X. Use the same scramble/erase/reveal timing and arrow geometry, keeping the measured normal hero bottom fixed. Responsive fourth row expands up. Real body taps commit random picker-compatible colors and a different pattern, sync both hue handles and preserve normal body reactions outside the picker. Keep music stop accessible by disabling picker while playing. Automated tests passed; physical device visual acceptance pending.
+
 ## 2026-12-29 — Fix motion banner slide-down after closing color picker
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-harness.js`, `TASKS.md`, `CHANGELOG.md`

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import * as THREE from "three";
-import {fitStudioHeroTypography,HERO_ARROW_HEAD_ASPECT,heroRowOffset,heroFirstGap} from "../ar-studio-hero.mjs";
+import {fitStudioHeroTypography,HERO_ARROW_HEAD_ASPECT,heroRowOffset,heroFirstGap,fitStyleHeroTypography,STYLE_HERO_ROWS,studioHeadingFrames,nextStylePattern} from "../ar-studio-hero.mjs";
 import {createDesktopEnvironment,createDesktopInteractionCamera,fitDesktopPreviewCamera,studioLaunchShadowY} from "../ar-desktop-preview.mjs";
 
 const source = name => readFileSync(new URL("../"+name, import.meta.url),"utf8");
@@ -16,7 +16,7 @@ assert.match(hero,/<span className=\{styles.studioHeroBottomLine\}><span data-he
 assert.match(hero,/<span data-hero-word>TO<\/span>\{" "\}<span data-hero-word>MEET<\/span>\{" "\}<span data-hero-word>Y<span className=\{styles.studioMusicGlyph\}/);
 assert.match(hero,/ref=\{musicGlyphRef\}>O<\/span>/);
 assert.match(hero,/<button ref=\{musicButtonRef\} type="button" className=\{styles.studioMusicButton\}/);
-assert.match(hero,/aria-label="HELLO, I'M VAYN NICE TO MEET YOU"/);
+assert.match(hero,/aria-label=\{styleMode\?"TAP ME TO SEE DIFFERENT STYLES":"HELLO, I'M VAYN NICE TO MEET YOU"\}/);
 assert.match(hero,/fitStudioHeroTypography\(width,height,topAt100,bottomAt100,compact\?2:1,capRatio,metrics.stem\)/);
 assert.match(hero,/matchMedia\("\(max-width: 767px\)"\)/);
 assert.match(hero,/document.fonts\?\.ready\?\.then\(fit\)/);
@@ -105,7 +105,7 @@ for(let w=240;w<=2560;w+=40){
     }
   }
 }
-assert.ok((css.match(/font-size: var\(--studio-hero-font\)/g)||[]).length===2);
+assert.ok((css.match(/font-size: var\(--studio-hero-font\)/g)||[]).length===3);
 assert.match(css,/height: var\(--studio-arrow-stroke\)/);
 assert.match(css,/\.studioHeroArrow\s*\{[^}]*width: var\(--studio-greeting-width\);[^}]*height: var\(--studio-arrow-height\);/);
 assert.match(css,/@media \(max-width: 767px\)\s*\{\s*\.studioHeroArrow\s*\{\s*flex: 1 1 0;\s*width: auto;/);
@@ -136,3 +136,41 @@ assert.match(hero,/heroRowOffset\(last.top-first.bottom,priorNext,16\)/);
 assert.match(css,/margin-top: var\(--studio-first-offset\)/);
 assert.match(css,/margin-top: var\(--studio-next-offset\)/);
 console.log("PASS tight letter row gaps, measured stem stroke, cap-height Figma arrow, equal desktop width, 16px mobile gap, equal responsive font, full-viewport center, shadow clearance and navigation");
+
+// Alternative headline uses one common font and expands only above the
+// original bottom edge: the rail measurement always remains the normal title.
+const widths={"TAP ME":335,"TO SEE DIFFERENT STYLES":1250,"TO SEE":340,"DIFFERENT STYLES":865,"DIFFERENT":510,"STYLES":340};
+for(const [w,base,available,compact] of [[1872,440,640,false],[720,300,450,true],[342,250,520,true],[272,130,310,true],[796,170,260,false]]){
+ const r=fitStyleHeroTypography(w,base,available,widths,compact);
+ assert.ok(r.font>0);
+ assert.equal(r.rows.join(" "),"TAP ME TO SEE DIFFERENT STYLES");
+ assert.ok(r.height<=(r.rows.length>3?available:base)+1e-6);
+ for(const row of r.rows.slice(1))assert.ok(widths[row]*r.font/100<=w+1e-6);
+ const arrow=compact?w-r.greeting-16:r.greeting;
+ assert.ok(arrow>=r.arrowHeight*HERO_ARROW_HEAD_ASPECT-1e-6);
+ assert.ok(r.greeting+arrow+16<=w+1e-6);
+ assert.equal(r.stroke,r.font*.12);
+}
+const expanded=fitStyleHeroTypography(342,250,520,widths,true);
+assert.equal(expanded.rows,STYLE_HERO_ROWS.narrow);
+assert.match(css,/\.studioStyleHeading \{[^}]*inset: auto 0 0;/);
+assert.match(hero,/overlayBoundsRef.current.heroBottom=bounds.bottom/);
+const frames=studioHeadingFrames("HELLO","TAP ME",()=>0);
+assert.equal(frames[0].text,"HELLO");
+assert.equal(frames[1].text,"AAAAA");
+assert.equal(frames.filter(frame=>!frame.next).at(-1).text,"");
+assert.deepEqual(frames.at(-1),{text:"TAP ME",next:true});
+assert.match(hero,/requestAnimationFrame\(tick\)/);
+assert.match(hero,/prefers-reduced-motion: reduce/);
+for(const current of ["linear","stripes","plaid"])for(const rand of [0,.99])assert.notEqual(nextStylePattern(current,()=>rand),current);
+assert.match(jsx,/styleMode=\{appearanceOpen\}/);
+assert.match(jsx,/settingsOpenRef.current\&\&!musicActiveRef.current/);
+assert.match(jsx,/event.type==="pointerup"[^\n]*getRobotRegionAt[^\n]*randomizeStyle\(\)/);
+assert.match(jsx,/changeAppearance\(\{\.\.\.current,colorA:pickerColor\(randomColors.colorA\),colorB:pickerColor\(randomColors.colorB\),gradientStyle:nextStylePattern\(current.gradientStyle\)\},\{transition:true\}\)/);
+console.log("PASS style heading pinned to original base, responsive arrow and expanded rows, typebox scramble sequence, non-repeating style taps");
+
+const picker=source("ar-color-picker.jsx");
+assert.match(picker,/lastStyleRevision.current===styleRevision/);
+assert.match(picker,/setDraft\(\{colorA:toDraft\(value.colorA\),colorB:toDraft\(value.colorB\)\}\)/);
+assert.match(jsx,/<ArColorPicker styleRevision=\{styleRevision\}/);
+assert.match(jsx,/if\(press&&press.id===event.pointerId&&Math.hypot\(event.clientX-press.x,event.clientY-press.y\)>=12\)styleTapRef.current=null/);

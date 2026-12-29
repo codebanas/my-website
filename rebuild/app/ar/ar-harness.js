@@ -22,11 +22,12 @@ import { createFootstepPlayer, JUMP_WHOOSH_SOURCE } from "./ar-footsteps.mjs";
 import { createArAppearance, DEFAULT_APPEARANCE, robotAppearanceDefaults, normalizeRobotGradient, randomGradientColors } from "./ar-appearance.mjs";
 import { ArAppearancePanel } from "./ar-appearance-controls.jsx";
 import { ArColorPicker } from "./ar-color-picker.jsx";
+import {hexToHsl,hueColor,VAYN_LIGHTNESS_MIN,VAYN_LIGHTNESS_MAX} from "./ar-color-picker.mjs";
 import { ArNavbar } from "./ar-navbar.jsx";
 import { createMobileRobotLook } from "./ar-mobile-realism.mjs";
 import {createRobotHorizontalBounds,stageCorrection,limitStageStride,depthCorrection,limitDepthStride} from "./ar-stage-boundary.mjs";
 import { createDesktopPreview, isDesktopPreviewViewport, DEFAULT_PREVIEW_ZOOM } from "./ar-desktop-preview.mjs";
-import { fitStudioHeroTypography,measureHeroFont,heroRowOffset,heroFirstGap } from "./ar-studio-hero.mjs";
+import { fitStudioHeroTypography,measureHeroFont,heroRowOffset,heroFirstGap,fitStyleHeroTypography,STYLE_HERO_ROWS,studioHeadingFrames,nextStylePattern } from "./ar-studio-hero.mjs";
 import { createStudioMusicPlayer } from "./ar-music-player.mjs";
 import { MUSIC_TRACKS } from "./ar-music-tracks.mjs";
 import { createFartEffect } from "./ar-fart-effect.mjs";
@@ -86,12 +87,50 @@ function StudioHello({capRef}={}){
   return <span className={styles.studioHello} data-hero-word>HELLO,{capRef&&<span ref={capRef} className={styles.studioMusicCap} aria-hidden="true" />}</span>;
 }
 
-function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overlayBoundsRef}){
+function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overlayBoundsRef,styleMode=false}){
   const titleRef=useRef(null),topMeasureRef=useRef(null),bottomMeasureRef=useRef(null);
   const greetingRef=useRef(null),measureCapRef=useRef(null),firstCapRef=useRef(null);
   const firstMeasureRef=useRef(null),secondMeasureRef=useRef(null);
   const musicGlyphRef=useRef(null),musicCapRef=useRef(null),topCapRef=useRef(null);
   const [musicBounds,setMusicBounds]=useState(null);
+  const styleRef=useRef(null),styleMeasureRef=useRef(null),styleLayoutRef=useRef("compact");
+  const [styleLayout,setStyleLayout]=useState("compact");
+  const [headingAnimating,setHeadingAnimating]=useState(false);
+  const visibleStyleRef=useRef(false);
+  useEffect(()=>{
+    const title=titleRef.current;
+    if(!title)return;
+    if(visibleStyleRef.current===styleMode){setHeadingAnimating(false);return;}
+    const normal="HELLO, I'M VAYN NICE TO MEET YOU",alternate="TAP ME TO SEE DIFFERENT STYLES";
+    const startStyle=visibleStyleRef.current;
+    const clear=()=>title.querySelectorAll("[data-hero-transition-text]").forEach(node=>node.removeAttribute("data-hero-transition-text"));
+    const show=nextStyle=>{visibleStyleRef.current=nextStyle;title.dataset.styleVisible=String(nextStyle);};
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){clear();show(styleMode);setHeadingAnimating(false);return;}
+    const frames=studioHeadingFrames(startStyle?alternate:normal,styleMode?alternate:normal);
+    let raf=0,start=null,last=-1;
+    setHeadingAnimating(true);
+    const tick=now=>{
+      if(start===null)start=now;
+      const progress=Math.min(1,(now-start)/280),index=Math.round(progress*(frames.length-1));
+      if(index!==last){
+        last=index;
+        const frame=frames[index],nextStyle=frame.next?styleMode:startStyle;
+        clear();show(nextStyle);
+        const selector=nextStyle?"[data-style-heading] [data-hero-word]":"[data-hero-top] [data-hero-word], [data-hero-bottom] [data-hero-word]";
+        let position=0;
+        title.querySelectorAll(selector).forEach(node=>{
+          const original=node.textContent.trim(),end=position+original.length;
+          node.setAttribute("data-hero-transition-text",frame.text.slice(position,end));
+          position=end+1;
+        });
+      }
+      if(progress<1)raf=requestAnimationFrame(tick);
+      else{clear();show(styleMode);setHeadingAnimating(false);}
+    };
+    raf=requestAnimationFrame(tick);
+    return ()=>{cancelAnimationFrame(raf);clear();};
+  },[styleMode]);
+
   const musicActive=musicState==="loading"||musicState==="playing";
   useEffect(()=>{
     const title=titleRef.current;
@@ -107,6 +146,20 @@ function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overl
         : bottomMeasureRef.current?.getBoundingClientRect().width;
       const capRatio=(measureCapRef.current?.getBoundingClientRect().height||73)/100;
       const metrics=measureHeroFont(title);
+      const styleHeading=styleRef.current;
+      if(styleHeading&&styleMeasureRef.current){
+        const widths=Object.fromEntries([...styleMeasureRef.current.querySelectorAll("[data-style-measure]")].map(node=>[node.dataset.styleMeasure,node.getBoundingClientRect().width]));
+        const stageTop=title.parentElement?.getBoundingClientRect().top??0;
+        const available=Math.max(height,title.getBoundingClientRect().bottom-stageTop-24);
+        const styleSizes=fitStyleHeroTypography(width,height,available,widths,compact,capRatio,metrics.stem);
+        const layout=styleSizes.rows===STYLE_HERO_ROWS.desktop?"desktop":styleSizes.rows===STYLE_HERO_ROWS.narrow?"narrow":"compact";
+        if(styleLayoutRef.current!==layout){styleLayoutRef.current=layout;setStyleLayout(layout);}
+        styleHeading.style.setProperty("--studio-hero-font",styleSizes.font+"px");
+        styleHeading.style.setProperty("--studio-greeting-width",styleSizes.greeting+"px");
+        styleHeading.style.setProperty("--studio-arrow-height",styleSizes.arrowHeight+"px");
+        styleHeading.style.setProperty("--studio-arrow-stroke",styleSizes.stroke+"px");
+        styleHeading.style.setProperty("--studio-arrow-viewbox-stroke",String(styleSizes.arrowHeight>0?styleSizes.stroke*128/styleSizes.arrowHeight:24));
+      }
       const sizes=fitStudioHeroTypography(width,height,topAt100,bottomAt100,compact?2:1,capRatio,metrics.stem);
       if(sizes){
         title.style.setProperty("--studio-hero-font",sizes.font+"px");
@@ -159,8 +212,8 @@ function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overl
   return (
     <>
     <div className={styles.studioHero}>
-      <h1 ref={titleRef} className={styles.studioHeroTitle} aria-label="HELLO, I'M VAYN NICE TO MEET YOU">
-        <span className={styles.studioHeroTop} data-hero-top><span ref={greetingRef} className={styles.studioHeroGreeting}><StudioHello capRef={topCapRef} />{" "}I&apos;M</span><span className={styles.studioHeroArrow} aria-hidden="true" data-node-id="6325:11">
+      <h1 ref={titleRef} className={styles.studioHeroTitle} aria-label={styleMode?"TAP ME TO SEE DIFFERENT STYLES":"HELLO, I'M VAYN NICE TO MEET YOU"}>
+        <span className={styles.studioHeroTop} data-hero-top><span ref={greetingRef} className={styles.studioHeroGreeting}><StudioHello capRef={topCapRef} />{" "}<span data-hero-word>I&apos;M</span></span><span className={styles.studioHeroArrow} aria-hidden="true" data-node-id="6325:11">
           <svg className={styles.studioHeroArrowHead} viewBox="-12 0 82 128" aria-hidden="true" fill="none">
             <path d="M6 0C6 16.9739 12.7428 33.2525 24.7452 45.2548C36.7475 57.2572 53.0261 64 70 64C53.0261 64 36.7475 70.7428 24.7452 82.7452C12.7428 94.7475 6 111.026 6 128" stroke="currentColor" />
           </svg>
@@ -170,6 +223,19 @@ function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overl
           <span className={styles.studioHeroBottomLine}><span data-hero-word>TO</span>{" "}<span data-hero-word>MEET</span>{" "}<span data-hero-word>Y<span className={styles.studioMusicGlyph} data-replaced={!!musicBounds}><span ref={musicGlyphRef}>O</span><span ref={musicCapRef} className={styles.studioMusicCap} aria-hidden="true" /></span>U</span></span>
         </span>
 
+        <span ref={styleRef} className={styles.studioStyleHeading} data-style-heading aria-hidden="true">
+          <span className={styles.studioHeroTop} data-style-row>
+            <span className={styles.studioHeroGreeting}><span data-hero-word>TAP</span>{" "}<span data-hero-word>ME</span></span><span className={styles.studioHeroArrow} aria-hidden="true" data-node-id="6325:11">
+          <svg className={styles.studioHeroArrowHead} viewBox="-12 0 82 128" aria-hidden="true" fill="none">
+            <path d="M6 0C6 16.9739 12.7428 33.2525 24.7452 45.2548C36.7475 57.2572 53.0261 64 70 64C53.0261 64 36.7475 70.7428 24.7452 82.7452C12.7428 94.7475 6 111.026 6 128" stroke="currentColor" />
+          </svg>
+        </span>
+          </span>
+          {STYLE_HERO_ROWS[styleLayout].slice(1).map(row=><span key={row} className={styles.studioStyleRow} data-style-row>{row.split(" ").map((word,i)=><span key={i} data-hero-word>{word}</span>)}</span>)}
+        </span>
+        <span className={styles.studioHeroMeasure} ref={styleMeasureRef} aria-hidden="true">
+          {[...new Set(Object.values(STYLE_HERO_ROWS).flat())].map(row=><span key={row} data-style-measure={row}>{row}</span>)}
+        </span>
         <span className={styles.studioHeroMeasure} aria-hidden="true">
           <span ref={topMeasureRef}><StudioHello capRef={measureCapRef} />{" "}I&apos;M</span>
           <span ref={bottomMeasureRef}>VAYN NICE TO MEET Y<span className={styles.studioMusicGlyph}>O<span className={styles.studioMusicCap} /></span>U</span>
@@ -178,7 +244,7 @@ function StudioHero({musicState,onMusicToggle,musicDisabled,musicButtonRef,overl
         </span>
       </h1>
     </div>
-    {musicBounds&&<button ref={musicButtonRef} type="button" className={styles.studioMusicButton}
+    {musicBounds&&!styleMode&&!headingAnimating&&<button ref={musicButtonRef} type="button" className={styles.studioMusicButton}
       data-vayn-cursor-solid="" data-playing={musicActive}
       style={{left:musicBounds.x,top:musicBounds.y,"--music-size":musicBounds.size+"px"}}
       aria-label={musicActive?"Stop Vayn music":"Play Vayn music"} aria-pressed={musicActive}
@@ -392,6 +458,21 @@ export default function ArHarness() {
   const darkCountRef = useRef(0);
   const brightCountRef = useRef(0);
   const [appearanceOpen, setAppearanceOpen] = useState(false);
+  const styleTapRef=useRef(null);
+  const [styleRevision,setStyleRevision]=useState(0);
+  function randomizeStyle(){
+    if(!desktopSessionRef.current||!placedRef.current||!appearanceRef.current?.ready||!settingsOpenRef.current||musicActiveRef.current)return false;
+    const current=appearanceSettingsRef.current;
+    const randomColors=randomGradientColors();
+    const pickerColor=hex=>{
+      const {h,l}=hexToHsl(hex);
+      return hueColor(Math.round(h),Math.round(Math.min(VAYN_LIGHTNESS_MAX,Math.max(VAYN_LIGHTNESS_MIN,l))));
+    };
+    changeAppearance({...current,colorA:pickerColor(randomColors.colorA),colorB:pickerColor(randomColors.colorB),gradientStyle:nextStylePattern(current.gradientStyle)},{transition:true});
+    setStyleRevision(n=>n+1);
+    return true;
+  }
+
   const [appearanceReady, setAppearanceReady] = useState(false);
   const [appearanceSettings, setAppearanceSettings] = useState({...DEFAULT_APPEARANCE});
   function toggleStudioMusic(event){
@@ -478,6 +559,7 @@ export default function ArHarness() {
     }
   }
   const closeAppearance = useCallback(() => {
+    styleTapRef.current=null;
     setAppearanceOpen(false);
     requestAnimationFrame(() => (desktopSessionRef.current?canvasRef.current:appearanceButtonRef.current)?.focus({preventScroll:true}));
   }, []);
@@ -1306,6 +1388,13 @@ export default function ArHarness() {
     refreshDesktopCursor(performance.now(),true);
   }
   function handleDesktopPointerDown(event) {
+    if(desktopSessionRef.current&&placedRef.current&&settingsOpenRef.current&&!musicActiveRef.current){
+      if(event.button!==0||!event.isPrimary){styleTapRef.current=null;return;}
+      const region=getRobotRegionAt(event.currentTarget,event.clientX,event.clientY);
+      styleTapRef.current=region?{id:event.pointerId,x:event.clientX,y:event.clientY}:null;
+      if(region)event.currentTarget.setPointerCapture?.(event.pointerId);
+      return;
+    }
     if(!desktopSessionRef.current||!placedRef.current||settingsOpenRef.current||musicActiveRef.current||event.button!==0)return;
     if(event.pointerType==="touch"){
       if(settingsOpenRef.current)return;
@@ -1326,6 +1415,11 @@ export default function ArHarness() {
   }
   function handleDesktopPointerMove(event) {
     if(!desktopSessionRef.current)return;
+    if(settingsOpenRef.current){
+      const press=styleTapRef.current;
+      if(press&&press.id===event.pointerId&&Math.hypot(event.clientX-press.x,event.clientY-press.y)>=12)styleTapRef.current=null;
+      return;
+    }
     if(event.pointerType==="touch"){if(!musicActiveRef.current)handleStudioTouchMove(event);return;}
     desktopHoverRef.current={x:event.clientX,y:event.clientY};
     if(musicActiveRef.current){desktopPointerAimRef.current=null;return;}
@@ -1337,6 +1431,11 @@ export default function ArHarness() {
     desktopPointerAimRef.current=desktopHotRef.current||press?null:desktopHoverRef.current;
   }
   function handleDesktopPointerEnd(event) {
+    if(desktopSessionRef.current&&settingsOpenRef.current){
+      const press=styleTapRef.current;styleTapRef.current=null;
+      if(press&&press.id===event.pointerId&&event.type==="pointerup"&&Math.hypot(event.clientX-press.x,event.clientY-press.y)<12&&getRobotRegionAt(event.currentTarget,event.clientX,event.clientY))randomizeStyle();
+      return;
+    }
     if(event.pointerType==="touch"){
       if(!desktopSessionRef.current)return;
       gestureRef.current.up(event.pointerId,event.clientX,event.clientY,performance.now(),event.type!=="pointerup");
@@ -1585,13 +1684,13 @@ export default function ArHarness() {
         drawerReady={mode === "slam" && !appearanceOpen && !musicActive}
         onDrawerToggle={() => { if (!musicActiveRef.current) setHudHidden(hidden => !hidden); }}
         colorPickerOpen={appearanceOpen}
-        colorPickerReady={mode === "slam" && modelReady && appearanceReady}
+        colorPickerReady={mode === "slam" && modelReady && appearanceReady && !musicActive}
         onColorPickerOpen={() => { setHudHidden(true); setAppearanceOpen(true); }}
         colorPickerSlot={desktopPreview && mode === "slam" && appearanceOpen ? (
-          <ArColorPicker value={appearanceSettings} onChange={changeAppearance} onPreview={value=>changeAppearance(value,{preview:true})} onClose={closeAppearance}/>
+          <ArColorPicker styleRevision={styleRevision} value={appearanceSettings} onChange={changeAppearance} onPreview={value=>changeAppearance(value,{preview:true})} onClose={closeAppearance}/>
         ) : null}
       />
-      {desktopPreview && <StudioHero musicState={musicState} onMusicToggle={toggleStudioMusic} musicDisabled={mode==="error"||appearanceOpen} musicButtonRef={musicButtonRef} overlayBoundsRef={overlayBoundsRef} />}
+      {desktopPreview && <StudioHero musicState={musicState} onMusicToggle={toggleStudioMusic} musicDisabled={mode==="error"||appearanceOpen} musicButtonRef={musicButtonRef} overlayBoundsRef={overlayBoundsRef} styleMode={appearanceOpen} />}
       <img ref={fartImgRef} className={styles.studioFartOverlay} hidden alt="" aria-hidden="true" />
       <canvas
         ref={canvasRef}
