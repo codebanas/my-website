@@ -60,3 +60,22 @@ test("bottom menu restores the two original line assets; world is the final cent
   assert.match(world,/id="world_2"/);
   assert.match(world,/stroke-width="2"/);
 });
+
+test("GET VAYN remains centered above the icons and reveals the exact unwrapped Figma arrow",()=>{
+  assert.match(studioNav,/showGetVayn && <a href="\/" className=\{styles.getVayn\} data-cta="" data-node-id="2165:4846">GET VAYN<\/a>/);
+  assert.match(harness,/showGetVayn=\{desktopPreview && hudHidden && !appearanceOpen\}/);
+  const pill=navCss.match(/\.getVayn \{([^}]+)\}/)[1];
+  for(const value of ["position: absolute","left: 50%","bottom: calc(100% + 24px - 6px)","transform: translateX(-50%)","height: 40px","padding: 0 24px","border: 3px solid currentColor","border-radius: var(--radius-pill)","var(--weight-medium, 500) 16px"])assert.ok(pill.includes(value),value);
+  const icon=navCss.match(/\.getVayn::after \{([^}]+)\}/)[1];
+  assert.match(icon,/width: 24px;\s*height: 24px;/);
+  assert.match(icon,/right: calc\(20px - 3px - 7\.586px\)/);
+  assert.match(icon,/mask: url\("\/nav\/expand-right-2165-4846.svg"\)/);
+  assert.match(navCss,/\.getVayn:hover \{ padding-inline-end: 44px; \}/);
+  assert.match(navCss,/\.getVayn:hover::after \{ opacity: 1; transform: translate\(0, -50%\); \}/);
+  assert.match(navCss,/\.getVayn:focus-visible::after/);
+  const arrow=read("../../../public/nav/expand-right-2165-4846.svg");
+  assert.match(arrow,/width="24" height="24" viewBox="0 0 24 24"/);
+  assert.match(arrow,/id="Expand_right"/);
+  assert.match(arrow,/d="M9 6L15 12L9 18" stroke-width="2"/);
+  assert.ok(Math.abs(3+(20-3-7.586)+(24-15-Math.SQRT2)-20)<.001);
+});

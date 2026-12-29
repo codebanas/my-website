@@ -317,3 +317,60 @@
 @media (max-width: 320px) {
   .centerControls { gap: 4px; }
 }
+
+/* Keep GET VAYN out of the nav's geometry: the icons and hero stay put. */
+.header[data-placement="bottom"] .centerControls { position: relative; }
+
+.getVayn {
+  position: absolute;
+  left: 50%;
+  /* The 24px icon box is vertically centered in its 36px hit target. */
+  bottom: calc(100% + 24px - 6px);
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 24px;
+  border: 3px solid currentColor;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text);
+  font: var(--weight-medium, 500) 16px / 24px var(--font-geist-sans);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: var(--cursor-clickable);
+  -webkit-tap-highlight-color: transparent;
+  transition: padding-inline-end 200ms ease;
+}
+.getVayn::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  /* Figma's 24px asset has a mitered tip at x=16.414. Measure from the outer pill edge. */
+  right: calc(20px - 3px - 7.586px);
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  -webkit-mask: url("/nav/expand-right-2165-4846.svg") center / contain no-repeat;
+  mask: url("/nav/expand-right-2165-4846.svg") center / contain no-repeat;
+  transform: translate(8px, -50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 200ms ease, opacity 160ms ease;
+}
+.getVayn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  padding-inline-end: 44px;
+}
+.getVayn:focus-visible::after { opacity: 1; transform: translate(0, -50%); }
+
+@media (hover: hover) and (pointer: fine) {
+  .getVayn:hover { padding-inline-end: 44px; }
+  .getVayn:hover::after { opacity: 1; transform: translate(0, -50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .getVayn, .getVayn::after { transition: none; }
+}

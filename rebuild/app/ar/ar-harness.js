@@ -1715,6 +1715,7 @@ export default function ArHarness() {
         </p>
       )}
       <ArNavbar
+        showGetVayn={desktopPreview && hudHidden && !appearanceOpen}
         drawerOpen={!hudHidden && !appearanceOpen && mode === "slam"}
         drawerReady={mode === "slam" && !appearanceOpen && !musicActive}
         onDrawerToggle={() => { if (!musicActiveRef.current) setHudHidden(hidden => !hidden); }}

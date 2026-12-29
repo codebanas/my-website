@@ -30,11 +30,12 @@ function ToolIcon({ name, drawerOpen }) {
   );
 }
 
-export function ArNavbar({ drawerOpen, drawerReady, onDrawerToggle, colorPickerOpen, colorPickerReady, onColorPickerOpen, colorPickerSlot }) {
+export function ArNavbar({ drawerOpen, drawerReady, onDrawerToggle, colorPickerOpen, colorPickerReady, onColorPickerOpen, colorPickerSlot, showGetVayn }) {
   return (
     <Navigation placement="bottom" menuOpen={false} onMenuToggle={() => { window.location.href = "/"; }}
       centerSlot={colorPickerSlot || (
         <>
+          {showGetVayn && <a href="/" className={styles.getVayn} data-cta="" data-node-id="2165:4846">GET VAYN</a>}
           <button type="button" className={styles.controlToggle} onClick={onColorPickerOpen} disabled={!colorPickerReady}
             aria-label="Open color picker" aria-expanded={!!colorPickerOpen} title="Change colors">
             <ToolIcon name="color-picker" />
