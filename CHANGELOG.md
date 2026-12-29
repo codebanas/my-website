@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-29 — Vayn native iOS SFX, Safari top tint and Figma color picker
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-native-effects.mjs`, `ar-footsteps.mjs`, `ar-harness.js`, `ar.module.css`, `ar-navbar.jsx`, `public/nav/color-picker-2165-7051.svg`, relevant tests and collaboration docs.
+- **Commit Reference:** Base `0be4641` on main.
+- **Summary:** Reuse gesture-authorized native media elements on Apple handhelds for independent non-looping original step and jump cues, preserving desktop Web Audio. Remove blue motion CTA after exit animation instead of leaving a fixed hidden element, and expose the current theme surface at the top edge. Replace paintbrush with exact Figma eyedropper 24px/2px vector, preserving color action and navbar alignment. Relevant automated checks passed; physical iPhone audio and Safari chrome need verification.
+
 ## 2026-12-29 — Paintbrush icon for Vayn color control
 - **Responsible AI:** ChatGPT
 - **Affected Files:** Figma Custom component `4936:19`, `rebuild/app/ar/ar-navbar.jsx`, `tests/studio-nav.test.mjs`, collaboration docs.

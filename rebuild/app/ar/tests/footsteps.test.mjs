@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import {createFootstepPlayer,FURRY_STEP_SOURCES,JUMP_WHOOSH_SOURCE,mobilePlaybackAudioSession} from "../ar-footsteps.mjs";
+import {createFootstepPlayer,FURRY_STEP_SOURCES,JUMP_WHOOSH_SOURCE,mobilePlaybackAudioSession,isAppleMobileEffects} from "../ar-footsteps.mjs";
 
 const played=[], requests=[], nodes=[];
 const ctx={
@@ -83,3 +83,42 @@ const harness=fs.readFileSync(new URL("../ar-harness.js",import.meta.url),"utf8"
 assert.match(harness,/event.isTrusted===false/);
 assert.match(harness,/"touchstart", "touchend", "click"/);
 console.log("PASS iOS playback category independent of music; already-running/suspended/interrupted contexts, unsupported API and cleanup");
+
+// Safari's media path uses each authorized element for its own original clip.
+// Simulate permission being granted on genuine touch release only.
+assert.equal(isAppleMobileEffects(audioNav),true);
+assert.equal(isAppleMobileEffects({userAgent:"Macintosh",platform:"MacIntel",maxTouchPoints:5}),true);
+assert.equal(isAppleMobileEffects({userAgent:"Windows",maxTouchPoints:0}),false);
+const nativeCalls=[],elements=[],revoked=[];
+let trusted=false;
+const native=createFootstepPlayer({
+  jumpSource:JUMP_WHOOSH_SOURCE,useNative:true,createContext:()=>{throw Error("iOS must not use Web Audio");},
+  fetchSample:async src=>src,
+  nativeOptions:{
+    createSampleURL:bytes=>"blob:"+bytes,revokeSampleURL:url=>revoked.push(url),
+    createAudio(){
+      const a={src:"",currentTime:0,muted:false,loop:false,allowed:false,
+        play(){if(trusted)this.allowed=true;if(!this.allowed)return Promise.reject(new Error("NotAllowedError"));nativeCalls.push(this.src);return Promise.resolve();},
+        pause(){this.paused=true;},load(){},removeAttribute(){this.src="";}
+      };elements.push(a);return a;
+    }
+  }
+});
+await native.ready;
+assert.equal(native.step({number:1}),false);
+native.unlock({type:"touchstart"});
+assert.equal(nativeCalls.length,0);
+trusted=true;native.unlock({type:"touchend"});trusted=false;
+await new Promise(r=>setImmediate(r));
+assert.equal(nativeCalls.length,3);
+assert.ok(nativeCalls.every(src=>src.startsWith("data:audio/wav")));
+assert.equal(native.step({number:1}),true);
+assert.equal(native.step({number:2}),true);
+assert.equal(native.jump(),true);
+assert.deepEqual(nativeCalls.slice(3),[...FURRY_STEP_SOURCES,JUMP_WHOOSH_SOURCE].map(src=>"blob:"+src));
+assert.ok(elements.every(a=>!a.muted&&!a.loop));
+await new Promise(r=>setImmediate(r));
+native.dispose();
+assert.equal(revoked.length,3);
+assert.equal(native.step({number:3}),false);
+console.log("PASS native iPhone media path with gesture-authorized one-shots, no music or Web Audio required");

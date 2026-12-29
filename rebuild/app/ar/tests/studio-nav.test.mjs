@@ -35,12 +35,13 @@ test("shake reuses color/motion functions and scan remains camera-free", () => {
   assert.doesNotMatch(studioNav, /getUserMedia/);
 });
 
-test("paintbrush matches the editable Figma reference, common optical size and stroke; existing shake action stays intact",()=>{
-  assert.match(studioNav,/viewBox="0 0 24 24" fill="none"\s*stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/);
-  assert.match(studioNav,/<ToolIcon name="paintbrush" \/>/);
-  assert.match(studioNav,/M5 3H7\.5L9 5\.4L10\.5 3H19V10\.5/);
-  assert.match(studioNav,/M5 10\.5H19/);
-  assert.doesNotMatch(studioNav,/shake-4910-25|rotate\(-18deg\)|name="shake"/);
+test("uses exact exported Color Picker from Figma, matching navbar size and preserving color behavior",()=>{
+  assert.match(studioNav,/<ToolIcon name="color-picker" \/>/);
+  assert.match(studioNav,/color-picker-2165-7051\.svg/);
+  const asset=read("../../../public/nav/color-picker-2165-7051.svg");
+  assert.match(asset,/width="24" height="24" viewBox="0 0 24 24"/);
+  assert.equal((asset.match(/stroke-width="2"/g)||[]).length,2);
+  assert.doesNotMatch(studioNav,/shake-4910-25|rotate\(-18deg\)|name="paintbrush"/);
   assert.match(studioNav,/onClick=\{onShake\} disabled=\{!shakeReady\}/);
   assert.match(navCss,/\.centerControls \{[^}]*align-items: center;/);
 });

@@ -18,8 +18,21 @@
 .shell[data-motion-access="true"] {
   --vayn-motion-inset: calc(64px + env(safe-area-inset-top, 0px));
 }
-.studioMotionAccess {
+/* Give Safari's native top chrome an opaque theme surface after dismissal.
+   The blue banner is viewport-relative via the studio shell, not a fixed
+   element that Safari can keep sampling even after it leaves the screen. */
+.studioStatusBarSurface {
   position: fixed;
+  z-index: 10;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: var(--theme-background);
+  pointer-events: none;
+}
+.studioMotionAccess {
+  position: absolute;
   z-index: 11;
   top: 0;
   left: 0;

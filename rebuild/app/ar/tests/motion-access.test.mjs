@@ -128,3 +128,14 @@ test("cleanup or intentional permission request cancels pending probe; no stale 
   assert.equal(a.listeners.size,0);
   assert.equal(a.requests,0);
 });
+
+test("after dismiss or grant remove blue banner node and reset Safari top chrome to system theme",()=>{
+  const jsx=readFileSync(new URL("../ar-harness.js",import.meta.url),"utf8");
+  const css=readFileSync(new URL("../ar.module.css",import.meta.url),"utf8");
+  assert.match(jsx,/desktopPreview && \(motionAccessVisible\|\|motionBannerRetained\) &&/);
+  assert.match(jsx,/setMotionBannerRetained\(false\),delay/);
+  assert.match(jsx,/desktopPreview && !motionAccessVisible && <div className=\{styles.studioStatusBarSurface\}/);
+  assert.match(css,/\.studioStatusBarSurface \{[^}]*position: fixed;[^}]*top: 0;[^}]*height: 8px;[^}]*background: var\(--theme-background\);/);
+  assert.match(css,/\.studioMotionAccess \{[^}]*position: absolute;/);
+  assert.match(jsx,/prefers-reduced-motion: reduce/);
+});

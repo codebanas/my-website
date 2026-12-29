@@ -216,7 +216,7 @@ export default function ArHarness() {
     // walking and mobile touch release. No extra permission UI.
     const unlock = event => {
       if (event.isTrusted===false) return;
-      if (event.type !== "wheel" || navigator.userActivation?.hasBeenActive) player.unlock();
+      if (event.type !== "wheel" || navigator.userActivation?.hasBeenActive) player.unlock(event);
     };
     const events = ["keydown", "pointerdown", "pointerup", "touchstart", "touchend", "click", "wheel"];
     for (const event of events) window.addEventListener(event, unlock, {capture:true, passive:true});
@@ -384,6 +384,7 @@ export default function ArHarness() {
   hudHiddenRef.current=hudHidden;
   const [motionPermission,setMotionPermission]=useState("unavailable");
   const [motionDismissed,setMotionDismissed]=useState(false);
+  const [motionBannerRetained,setMotionBannerRetained]=useState(false);
   gestureTapRef.current=(x,y)=>handleCanvasClick({currentTarget:canvasRef.current,clientX:x,clientY:y},true);
   const [tooDark, setTooDark] = useState(false);
   const lightCanvasRef = useRef(null);
@@ -1549,9 +1550,18 @@ export default function ArHarness() {
   }
 
   const motionAccessVisible=desktopPreview&&mode==="slam"&&placed&&modelReady&&hudHidden&&!appearanceOpen&&!motionDismissed&&showStudioMotionAccess(motionPermission);
+  useEffect(()=>{
+    if(motionAccessVisible){setMotionBannerRetained(true);return;}
+    // Let the shared viewport inset animate home, then remove the blue node
+    // altogether. iOS Safari otherwise retains the tint of an offscreen header.
+    const delay=window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:360;
+    const timer=window.setTimeout(()=>setMotionBannerRetained(false),delay);
+    return ()=>window.clearTimeout(timer);
+  },[motionAccessVisible]);
   return (
     <main className={styles.shell} data-motion-access={motionAccessVisible} onPointerDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}} onKeyDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}}>
-      {desktopPreview && (
+      {desktopPreview && !motionAccessVisible && <div className={styles.studioStatusBarSurface} aria-hidden="true" />}
+      {desktopPreview && (motionAccessVisible||motionBannerRetained) && (
         <div className={styles.studioMotionAccess} inert={!motionAccessVisible} aria-hidden={!motionAccessVisible} data-vayn-cursor-solid="">
           <span>Turn on motion access to move head</span>
           <button type="button" className={`${styles.studioMotionAction} ${styles.studioMotionTick}`} disabled={motionPermission==="requesting"} aria-label="Allow motion access" aria-busy={motionPermission==="requesting"} onClick={enableStudioMotion} />

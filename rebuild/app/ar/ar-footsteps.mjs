@@ -1,3 +1,4 @@
+import {createNativeEffectPlayer} from "./ar-native-effects.mjs";
 // One shared audio context for gesture-unlocked, non-looping character effects.
 export const FURRY_STEP_SOURCES = ["/vayn-sfx/furry-step-1.wav", "/vayn-sfx/furry-step-2.wav"];
 
@@ -6,14 +7,18 @@ export const JUMP_WHOOSH_SOURCE = "/vayn-sfx/jump-tiny-whoosh.wav";
 // iOS treats Web Audio as ambient (and may mute it with the silent switch),
 // while the HTML music player uses a media playback session. Request the same
 // output category for intentional game sounds, only on Apple handhelds.
-export function mobilePlaybackAudioSession(nav=globalThis.navigator) {
-  const appleMobile=/iPhone|iPad|iPod/i.test(nav?.userAgent??"") ||
+export function isAppleMobileEffects(nav=globalThis.navigator) {
+  return /iPhone|iPad|iPod/i.test(nav?.userAgent??"") ||
     (/Macintosh|MacIntel/i.test((nav?.userAgent??"")+" "+(nav?.platform??""))&&nav?.maxTouchPoints>1);
-  return appleMobile?nav?.audioSession:null;
+}
+export function mobilePlaybackAudioSession(nav=globalThis.navigator) {
+  return isAppleMobileEffects(nav)?nav?.audioSession:null;
 }
 
 export function createFootstepPlayer({
   jumpSource = null,
+  useNative = isAppleMobileEffects()&&typeof globalThis.Audio==="function",
+  nativeOptions = {},
   getAudioSession = mobilePlaybackAudioSession,
   createContext = () => {
     const Context = globalThis.AudioContext || globalThis.webkitAudioContext;
@@ -25,9 +30,12 @@ export function createFootstepPlayer({
     return response.arrayBuffer();
   },
 } = {}) {
+  const sources = jumpSource ? [...FURRY_STEP_SOURCES,jumpSource] : FURRY_STEP_SOURCES;
+  if(useNative){
+    try{return createNativeEffectPlayer({sources,fetchSample,...nativeOptions});}catch{}
+  }
   let context = null, disposed = false;
   let playbackSession = null, previousSessionType = null;
-  const sources = jumpSource ? [...FURRY_STEP_SOURCES,jumpSource] : FURRY_STEP_SOURCES;
   const buffers = sources.map(()=>null), voices = new Set();
   try { context = createContext(); } catch {}
   // Decode once, while the studio loads. Decode or autoplay failures must never
