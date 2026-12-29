@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-29 — Make Vayn effects independent of music on iOS
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-footsteps.mjs`, `ar-harness.js`, `tests/footsteps.test.mjs`, collaboration docs.
+- **Commit Reference:** Base `0c9bb48` on main.
+- **Summary:** On supported Apple handhelds, set the browser Audio Session API to media playback from trusted interaction, before resuming the shared Web Audio context. This also handles a running but silently muted context, and attempts recovery after interruption. Listen to touch start and end, avoid fake events, restore prior audio session on teardown, and leave desktop/unsupported browsers on existing Web Audio. Preserve original footstep alternation, one-shot jump spin cue, music separation and movement. All applicable tests passed; physical iPhone listening test pending.
+
 ## 2026-12-29 — Align motion banner icon controls
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/ar/ar-harness.js`, `ar.module.css`, `tests/motion-access.test.mjs`, collaboration docs.
