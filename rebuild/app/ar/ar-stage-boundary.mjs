@@ -82,9 +82,9 @@ export function limitStageStride(bounds,rails,dir,sign,stride){
 // The typography is behind the character, so the walk lane refers to
 // ground contact (the rear edge of the neutral contact shadow), not his
 // head or torso, which intentionally overlap the title.
-export const HERO_WALK_GAP=16,HERO_WALK_DEPTH=32;
+export const HERO_WALK_GAP=16,HERO_WALK_DEPTH=32,HERO_WALK_CONTACT_BACK=.046;
 export function heroWalkDepthRails(camera,height,heroBottom){
-  const pixel=z=>(1-new Vector3(0,.002,z-.046).project(camera).y)*height/2;
+  const pixel=z=>(1-new Vector3(0,.002,z-HERO_WALK_CONTACT_BACK).project(camera).y)*height/2;
   const zero=pixel(0),slope=pixel(1)-zero;
   if(!(height>0&&Number.isFinite(heroBottom)&&slope>1e-6))return null;
   return {back:(heroBottom+HERO_WALK_GAP-zero)/slope,

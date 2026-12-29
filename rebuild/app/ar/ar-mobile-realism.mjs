@@ -61,20 +61,32 @@ export function createMobileRobotLook({scene,renderer,reflection=true,video=null
   scene.add(hemi,key,key.target);
   // Physical AR always has its contact shadows. The virtual studio lazily
   // allocates them only in light mode, and releases them in dark mode.
-  let tex=null,geometry=null;
+  let tex=null,geometry=null,propBlob=null;
   const blobs=[];
+  function makeBlob(order){
+    const mat=new THREE.MeshBasicMaterial({map:tex,color:0x000000,transparent:true,opacity:0,depthWrite:false,
+      side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,toneMapped:false});
+    const o=new THREE.Mesh(geometry,mat);o.visible=false;o.renderOrder=order;scene.add(o);return o;
+  }
   function enableShadows(){
     if(blobs.length)return;
     tex=makeShadowTexture();geometry=new THREE.PlaneGeometry(1,1);geometry.rotateX(-Math.PI/2);
-    for(let i=0;i<3;i++){
-      const mat=new THREE.MeshBasicMaterial({map:tex,color:0x000000,transparent:true,opacity:0,depthWrite:false,
-        side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,toneMapped:false});
-      const o=new THREE.Mesh(geometry,mat);o.visible=false;o.renderOrder=1+i;scene.add(o);blobs.push(o);
-    }
+    for(let i=0;i<3;i++)blobs.push(makeBlob(1+i));
   }
   function disableShadows(){
+    if(propBlob){scene.remove(propBlob);propBlob.material.dispose();propBlob=null;}
     for(const b of blobs){scene.remove(b);b.material.dispose();}
     blobs.length=0;geometry?.dispose();tex?.dispose();geometry=tex=null;
+  }
+  // Same texture, material, opacity strength and light/dark allocation as
+  // Vayn's contact shadows; the scene-mounted speaker has a fixed footprint.
+  function updatePropShadow(footprint,placed){
+    if(!blobs.length||!footprint||!placed){if(propBlob)propBlob.visible=false;return;}
+    if(!propBlob){propBlob=makeBlob(1);propBlob.name="VaynSpeakerContactShadow";}
+    propBlob.visible=true;
+    propBlob.position.set(footprint.x,.002,footprint.z);
+    propBlob.scale.set(footprint.width,1,footprint.depth);propBlob.rotation.y=footprint.yaw;
+    propBlob.material.opacity=(contactShadows?1:.7)*.42*footprint.opacity;
   }
   if(contactShadows)enableShadows();
   let bound=null,anchor=null,feet=[],spine=null,head=null,eye=null,eyeBase=1.35,visor=null,appearance=null;
@@ -174,13 +186,14 @@ export function createMobileRobotLook({scene,renderer,reflection=true,video=null
       setLightEstimate({brightness,r,g,b});
     }catch{} // camera estimation is optional.
   }
-  function update(dt,{placed=true}={}){
+  function update(dt,{placed=true,propShadow=null}={}){
     if(disposed)return;
     dt=clamp(Number.isFinite(dt)?dt:0,0,.10);sampleVideo(dt);
     const a=1-Math.exp(-2.8*dt);
     tint.lerp(targetTint,a);hemi.color.copy(hemiWarm).multiply(tint);key.color.copy(keyWarm).multiply(tint);
     hemi.intensity=mix(hemi.intensity,targetHemi,a);key.intensity=mix(key.intensity,targetKey,a);
     if(eye)eye.emissiveIntensity=mix(eye.emissiveIntensity,appearance?.mode==="light"?0:eyeBase+clamp((.25-luma)*1.4,0,.3),a);
+    updatePropShadow(propShadow,placed);
     if(!blobs.length||!placed||!bound||!anchor){for(const b of blobs)b.visible=false;return;}
     // All positions come from existing evaluated bone matrices. No skinned-vertex traversal or Box3 per frame.
     anchor.getWorldPosition(origin);bound.getWorldScale(worldScale);

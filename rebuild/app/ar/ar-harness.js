@@ -28,7 +28,8 @@ import { fitStudioHeroTypography,fitHeroGapStars } from "./ar-studio-hero.mjs";
 import { createStudioMusicPlayer } from "./ar-music-player.mjs";
 import { MUSIC_TRACKS } from "./ar-music-tracks.mjs";
 import { createFartEffect } from "./ar-fart-effect.mjs";
-import { createVaynObjects, OBJECT_OPTIONS, DEFAULT_OBJECT, OBJECT_STORAGE_KEY, normalizeObject, musicHeadsetVisible, objectOptionActive, toggleObjectSelection } from "./ar-objects.mjs";
+import {createVaynSpeaker,musicSpeakerVisible,randomSpeakerYaw} from "./ar-speaker.mjs";
+import { createVaynObjects, OBJECT_OPTIONS, DEFAULT_OBJECT, OBJECT_STORAGE_KEY, normalizeObject, objectOptionActive, toggleObjectSelection } from "./ar-objects.mjs";
 
 // Camera placement remains implemented, but is not a launch mode until explicitly enabled.
 const CAMERA_AR_ENABLED = false;
@@ -215,7 +216,8 @@ export default function ArHarness() {
   }), []);
   const appearanceRef = useRef(null);
   const objectsRef = useRef(null);
-  const musicHeadsetRef = useRef(false);
+  const speakerRef=useRef(null);
+  const speakerPlaybackRef=useRef({active:false,yaw:0});
   const objectSelectionRef = useRef([DEFAULT_OBJECT]);
   const [objectSelection,setObjectSelection] = useState([DEFAULT_OBJECT]);
   const [objectsReady,setObjectsReady] = useState(false);
@@ -354,10 +356,11 @@ export default function ArHarness() {
         tracks:MUSIC_TRACKS,dances:DANCE_OPTIONS.map(({name})=>name),
         onState:state=>{
           setMusicState(state);
-          // Keep the headphones on through inter-track loading, but only put
-          // them on after the first successful play confirmation.
-          musicHeadsetRef.current=musicHeadsetVisible(musicHeadsetRef.current,state);
-          objectsRef.current?.setMusicPlaying(musicHeadsetRef.current);
+          // A speaker appears after successful playback and stays through
+          // track changes. Its direction is chosen once per Play click.
+          const playback=speakerPlaybackRef.current;
+          playback.active=musicSpeakerVisible(playback.active,state);
+          speakerRef.current?.setPlayback(playback.active,playback.yaw);
         },
         onDance:name=>{
           if(settingsOpenRef.current){pendingMusicDanceRef.current=null;return;}
@@ -372,6 +375,7 @@ export default function ArHarness() {
         }
       });
     }
+    if(!musicPlayerRef.current.running)speakerPlaybackRef.current.yaw=randomSpeakerYaw();
     musicPlayerRef.current.toggle();
     // Pointer clicks leave game keyboard focus on the stage; a keyboard
     // user can deliberately keep the button focused and activate it again.
@@ -571,6 +575,7 @@ export default function ArHarness() {
       appearanceRef.current = null;
       objectsRef.current?.dispose();
       objectsRef.current = null;
+      speakerRef.current?.dispose();speakerRef.current=null;
       mobileLookRef.current?.dispose?.();
       mobileLookRef.current = null;
       fartEffectRef.current?.dispose?.();
@@ -621,6 +626,7 @@ export default function ArHarness() {
     tapBurstRef.current?.cancel();tapBurstRef.current=null;pinchRef.current.cancel();
     appearanceRef.current?.dispose();appearanceRef.current=null;
     objectsRef.current?.dispose();objectsRef.current=null;setObjectsReady(false);
+    speakerRef.current?.dispose();speakerRef.current=null;
     mobileLookRef.current?.dispose?.();mobileLookRef.current=null;
     fartEffectRef.current?.dispose?.();fartEffectRef.current=null;
     personalityRef.current?.dispose?.();personalityRef.current=null;
@@ -702,6 +708,9 @@ export default function ArHarness() {
           mobileLookRef.current?.dispose?.();
           mobileLookRef.current = createMobileRobotLook({ scene, renderer, reflection: false, contactShadows: !desktop });
           mobileLookRef.current.setTheme(readSystemAppearance());
+          speakerRef.current?.dispose();
+          speakerRef.current=desktop?createVaynSpeaker(scene):null;
+          speakerRef.current?.setPlayback(speakerPlaybackRef.current.active,speakerPlaybackRef.current.yaw);
           fartEffectRef.current?.dispose?.();
           fartEffectRef.current = createFartEffect({ getElement: () => fartImgRef.current });
 
@@ -852,7 +861,6 @@ export default function ArHarness() {
               objectsRef.current = createVaynObjects(hBone,hMesh,model.getObjectByName("Chest"));
               objectsRef.current.setTheme(readSystemAppearance());
               objectsRef.current.select(objectSelectionRef.current,{immediate:true});
-              objectsRef.current.setMusicPlaying(musicHeadsetRef.current,{immediate:true});
               setObjectsReady(objectsRef.current.ready);
               setLoadMs(Math.round(performance.now() - t0));
               if (desktop) {
@@ -1064,7 +1072,10 @@ export default function ArHarness() {
               bot.updateMatrixWorld(true);
             }
           }
-          mobileLookRef.current?.update(dt, { placed: placedRef.current });
+          const propShadow=desktop?speakerRef.current?.update(dt,{
+            placed:placedRef.current,rails:studio.walkingDepth(overlayBoundsRef.current.heroBottom)
+          }):null;
+          mobileLookRef.current?.update(dt, { placed: placedRef.current,propShadow });
           fartEffectRef.current?.update(dt, {
             controller: personalityRef.current,
             headingObject: robotModelRef.current?.parent,

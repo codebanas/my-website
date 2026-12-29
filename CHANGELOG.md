@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Replace music headset with grayscale floor speaker
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-speaker.mjs`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar-objects.mjs`, `rebuild/app/ar/ar-mobile-realism.mjs`, `rebuild/app/ar/ar-stage-boundary.mjs`, `rebuild/app/ar/tests/objects.test.mjs`, `rebuild/app/ar/tests/speaker.test.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `ccafcea` on `main`
+- **Summary:** Deleted headphone geometry, playback mounting and crown lift. Added a standalone unbranded gray cabinet with carry handle, cone woofer, tweeter and status dot. Speaker scales in on confirmed music playback, remains during track changes, scales out on stop/error and randomly chooses ±35° on each new Play click. Its frontmost projected ground footprint stays 8 CSS px behind the rear walking rail at horizontal center on every studio viewport. Shares Vayn's existing light-mode contact shadow texture/material/opacity, no studio dark-mode shadow; music, animations, existing crown/backpack and walking controls unchanged. Geometry, playback, projection, theme/disposal and AR regression checks passed; visual acceptance pending.
+
 ## 2026-12-28 — Vayn typography-relative walking lane and rotating gap signatures
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar.module.css`, `rebuild/app/ar/ar-studio-hero.mjs`, `rebuild/app/ar/ar-desktop-preview.mjs`, `rebuild/app/ar/ar-stage-boundary.mjs`, `rebuild/app/ar/ar-walk-controller.mjs`, `rebuild/app/ar/ar-personality-controller.mjs`, `rebuild/app/ar/tests/studio-hero.test.mjs`, `rebuild/app/ar/tests/hero-walk-lane.test.mjs`, `TASKS.md`, `CHANGELOG.md`
