@@ -65,7 +65,7 @@ test("GET VAYN remains centered above the icons and reveals the exact unwrapped 
   assert.match(studioNav,/showGetVayn && <a href="\/" className=\{styles.getVayn\} data-cta="" data-node-id="2165:4846">GET VAYN<\/a>/);
   assert.match(harness,/showGetVayn=\{desktopPreview && hudHidden && !appearanceOpen\}/);
   const pill=navCss.match(/\.getVayn \{([^}]+)\}/)[1];
-  for(const value of ["position: absolute","left: 50%","bottom: calc(100% + 24px - 6px)","transform: translateX(-50%)","height: 40px","padding: 0 24px","border: 3px solid currentColor","border-radius: var(--radius-pill)","var(--weight-medium, 500) 16px"])assert.ok(pill.includes(value),value);
+  for(const value of ["position: absolute","left: 50%","bottom: calc(100% + 48px - 6px)","transform: translateX(-50%)","height: 40px","padding: 0 24px","border: 3px solid currentColor","border-radius: var(--radius-pill)","var(--weight-medium, 500) 16px"])assert.ok(pill.includes(value),value);
   const icon=navCss.match(/\.getVayn::after \{([^}]+)\}/)[1];
   assert.match(icon,/width: 24px;\s*height: 24px;/);
   assert.match(icon,/right: calc\(20px - 3px - 7\.586px\)/);

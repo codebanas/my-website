@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] **Raise GET VAYN (2026-12-29)** — ChatGPT: increase the CTA's visual gap above the centered nav icon boxes from 24px to 48px per Robert's marked screenshot; preserve all other geometry and behavior. Targeted regression checks passed.
+
 - [x] **Restore plain O in Vayn hero (2026-12-29)** — ChatGPT: remove the overlaid play/stop icon and its overlap projection; render YOU as ordinary text behind Vayn. Keep the existing music player and tracks, speaker/dance functions, and toggle handler ready for the future standalone control. No new music control yet. Keep GET VAYN CTA and sizing/rail unchanged. 22 tests pass; device visual acceptance pending.
 
 - [x] **GET VAYN CTA (2026-12-29)** — ChatGPT, base `1d9cdf9`: add centered outline pill 24px above studio icon boxes, 40px height, 3px stroke, 24px resting padding, 16px medium. Exact Figma 2165:4846 arrow slides in on hover/focus with its painted tip 20px from the right, center remains fixed. Reuse old promo destination, hide in control panels, theme-aware. 18 relevant tests pass; live visual/physical device acceptance pending.

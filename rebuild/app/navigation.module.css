@@ -325,7 +325,7 @@
   position: absolute;
   left: 50%;
   /* The 24px icon box is vertically centered in its 36px hit target. */
-  bottom: calc(100% + 24px - 6px);
+  bottom: calc(100% + 48px - 6px);
   transform: translateX(-50%);
   display: inline-flex;
   align-items: center;

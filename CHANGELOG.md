@@ -1002,3 +1002,5 @@ Each entry records:
 - **2026-12-29 | ChatGPT | Vayn GET VAYN CTA:** Centered outline pill above studio icons, exact Figma Expand_right asset shown on hover/focus, stationary center, 40px height and 3px stroke. Existing main-site destination and control-panel guards retained; 18 regression tests passed.
 
 - **2026-12-29 | ChatGPT | Vayn hero:** Restored plain YOU and removed the play/stop glyph, stale overlay bounds and overlap calculation. Music implementation retained for a future independent control. 22 targeted tests pass.
+
+- **2026-12-29 | ChatGPT | GET VAYN:** Raised the CTA by 24px (48px above icon boxes), without changing the navigation or hero.
