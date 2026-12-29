@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-28 — Darken dark mode background to `#080808`
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/globals.css`, `rebuild/app/layout.js`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `f4d3708` on `main` (auto-deploy via Vercel)
+- **Summary:** Darkened dark mode `--theme-background` from `--surface-popup` (`#101010`) to `#080808`—halfway between pure black and `#101010`—so the canvas stays calm and near-black while restoring subtle elevation for `--surface-popup` (`#101010`) overlays. Updated dark `themeColor` in `layout.js` to `#080808`.
+
 ## 2026-12-28 — Use calmer dark mode background token (`--surface-popup`)
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/globals.css`, `rebuild/app/layout.js`, `TASKS.md`, `CHANGELOG.md`
