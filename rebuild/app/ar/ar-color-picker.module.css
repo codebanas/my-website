@@ -11,11 +11,11 @@
 .picker .close {
   position: fixed;
   z-index: 12;
-  top: calc(var(--screen-edge-y, 24px) + var(--nav-safe-top, 0px));
-  right: max(calc(var(--page-edge-gutter, 32px) - 6px), env(safe-area-inset-right, 0px));
+  top: calc(env(safe-area-inset-top, 0px) + 32px);
+  right: max(18px, calc(env(safe-area-inset-right, 0px) - 6px));
   left: auto;
   bottom: auto;
-  transform: none;
+  transform: translateY(-50%);
 }
 .bar {
   display: grid;

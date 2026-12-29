@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-29 — Align color picker X to motion banner X position
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-color-picker.module.css`, `rebuild/app/ar/tests/color-picker.test.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `abb9788` on `main` (auto-deploy via Vercel)
+- **Summary:** Aligned `.picker .close` to the exact coordinates of `.studioMotionClose` on the blue motion banner (`top: calc(env(safe-area-inset-top, 0px) + 32px); transform: translateY(-50%); right: max(18px, calc(env(safe-area-inset-right, 0px) - 6px));`) so the X sits right where the banner X appears without mounting it inside the banner.
+
 ## 2026-12-29 — Set centered color picker width to 320px
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-color-picker.module.css`, `rebuild/app/ar/tests/color-picker.test.mjs`, `rebuild/app/ar/tests/studio-nav.test.mjs`, `TASKS.md`, `CHANGELOG.md`

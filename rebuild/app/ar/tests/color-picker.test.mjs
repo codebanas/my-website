@@ -61,8 +61,8 @@ assert.match(css, /\.iconButton\s*\{[\s\S]*width:\s*36px;[\s\S]*height:\s*36px;/
 assert.match(css, /\.iconButton img\s*\{[^}]*width:\s*24px;\s*height:\s*24px;/);
 // Centered 320px inside bottom nav on larger screens, full-width on <= 640px mobile
 assert.match(css, /width:\s*320px;/);
-// Close X moves to top-right nav-menu slot with hover-only highlight, and top legal note hides while editing colors
-assert.match(css, /\.picker \.close\s*\{[\s\S]*position:\s*fixed;[\s\S]*top:\s*calc\(var\(--screen-edge-y, 24px\) \+ var\(--nav-safe-top, 0px\)\);[\s\S]*right:\s*max\(/);
+// Close X aligns to the exact coordinates of the motion banner's X, with hover-only highlight, and top legal note hides while editing colors
+assert.match(css, /\.picker \.close\s*\{[\s\S]*position:\s*fixed;[\s\S]*top:\s*calc\(env\(safe-area-inset-top, 0px\) \+ 32px\);[\s\S]*right:\s*max\(18px, calc\(env\(safe-area-inset-right, 0px\) - 6px\)\);[\s\S]*transform:\s*translateY\(-50%\);/);
 assert.match(css, /\.close\s*\{\s*background:\s*transparent;\s*\}/);
 assert.match(css, /\.close:not\(:disabled\):is\(:hover, :focus-visible\)\s*\{\s*background:\s*var\(--typebox-tint\);\s*\}/);
 assert.match(css, /@media \(max-width:\s*640px\)\s*\{\s*\.picker\s*\{\s*width:\s*100%;/);
