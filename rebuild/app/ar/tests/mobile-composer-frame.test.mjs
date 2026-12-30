@@ -21,7 +21,7 @@ test("a visible, unfocused composer never gates avatar input",()=>{
 });
 test("normal layout remains independent of the compact camera; live controls use the focus gate",()=>{
   const preview=read("../ar-desktop-preview.mjs"),harness=read("../ar-harness.js"),home=read("../../home-page.js"),css=read("../ar.module.css");
-  assert.match(preview,/return \{target,center:\(typebox\.top-rect\.top\)-\.32\*target\};/);
+  assert.match(preview,/studioComposerAvatarFrame\(cap,rect\)/);
   assert.match(preview,/fitDesktopPreviewCamera\(layoutCamera,w,h,zoom,\{top,bottom,large,compactBalance\}\)/);
   assert.match(preview,/heroWalkDepthRails\(layoutCamera,height,bottom\)/);
   assert.match(harness,/studioComposerBlocked\(composerOpen,composerState.focused,composerState.results\)/);

@@ -130,16 +130,11 @@ export function createDesktopPreview(canvas){
       shell?.style.setProperty("--studio-hero-shadow-y",studioLaunchShadowY(layoutCamera,h)+"px");
       shell?.dispatchEvent(new Event("vayn-studio-frame"));
     }
-    // When the typebox is focused on any screen, Vayn lies flat on his back
-    // (head left) with half of his body tucked behind the top edge of the typebox.
-    const focusedComposer=shell?.dataset.studioComposerFocused==="true"&&shell.dataset.studioResults!=="true";
-    const typebox=focusedComposer?shell.querySelector('[data-studio="true"] form')?.getBoundingClientRect():null;
-    const avatar=typebox?(()=>{
-      const normal=desktopPreviewFrame(w,h,zoom,{top,bottom,large,compactBalance});
-      const target=normal.targetPixels;
-      // The camera looks at y=0.125m; lying torso center is ~y=0.045m (0.08m / 0.25m = 0.32 * target below).
-      return {target,center:(typebox.top-rect.top)-.32*target};
-    })():null;
+    // Both headings share one measured cap baseline. The ready marker remains
+    // measurable during the text scramble and when the typing row is visible.
+    const cap=shell?.dataset.studioComposer==="true"&&shell.dataset.studioResults!=="true"
+      ?shell.querySelector('[data-composer-heading="ready"] [data-style-cap]')?.getBoundingClientRect():null;
+    const avatar=studioComposerAvatarFrame(cap,rect);
     if(avatar){
       if(layoutChanged||avatar.target!==avatarTarget||avatar.center!==avatarCenter){
         fitDesktopPreviewCamera(camera,w,h,zoom,{avatar});

@@ -540,10 +540,6 @@ export default function ArHarness() {
   const composerClock=useRef(0);
   const composerResults=studioResultsVisible(composerOpen,composerState.results);
   const composerBlocked=studioComposerBlocked(composerOpen,composerState.focused,composerState.results);
-  const composerLying=desktopPreview&&mode==="slam"&&placed&&composerOpen&&composerState.focused&&!composerResults;
-  useEffect(()=>{
-    personalityRef.current?.setComposerLying?.(composerLying);
-  },[composerLying]);
   composerGateRef.current=composerBlocked;
   const composerResultsRef=useRef(false);
   composerResultsRef.current=composerResults;
@@ -823,7 +819,7 @@ export default function ArHarness() {
       window.visualViewport?.removeEventListener("scroll",scheduleFit);
       shell?.removeEventListener("vayn-studio-heading",scheduleFit);
     };
-  }, [mode, desktopPreview, previewZoom, composerOpen, composerState.focused, composerResults]);
+  }, [mode, desktopPreview, previewZoom, composerOpen, composerResults]);
 
   async function enableStudioMotion(){
     if(motionRequestPendingRef.current)return;
@@ -1827,7 +1823,7 @@ export default function ArHarness() {
     return ()=>window.clearTimeout(timer);
   },[motionAccessVisible]);
   return (
-    <main className={styles.shell} data-motion-access={motionBannerActive} data-studio-results={composerResults} data-studio-composer={composerOpen} data-studio-composer-focused={composerLying} onPointerDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}} onKeyDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}}>
+    <main className={styles.shell} data-motion-access={motionBannerActive} data-studio-results={composerResults} data-studio-composer={composerOpen} onPointerDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}} onKeyDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}}>
       {desktopPreview && !motionAccessVisible && <div className={styles.studioStatusBarSurface} aria-hidden="true" />}
       {desktopPreview && (motionAccessVisible||motionBannerRetained) && (
         <div className={styles.studioMotionAccess} inert={!motionAccessVisible} aria-hidden={!motionAccessVisible} data-vayn-cursor-solid="">

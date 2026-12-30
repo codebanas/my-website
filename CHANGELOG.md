@@ -13,30 +13,6 @@ Each entry records:
 
 ---
 
-## 2026-12-30 — All screens: Vayn lies on his back half behind typebox; revert group shift
-- **Responsible AI:** Antigravity
-- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar-desktop-preview.mjs`, `rebuild/app/ar/ar.module.css`, `TASKS.md`, `CHANGELOG.md`
-- **Commit Reference:** Follow-up to `ed9e40e` on `main` (auto-deploy via Vercel)
-- **Summary:** Removed the `< 1024px` gate so Vayn instantly lies on his back (head left) on all screen sizes when the Ask Vayn typebox is focused. Reverted the `--studio-composer-shift-y` downward shift of the heading+Vayn group, and positioned the camera so half of Vayn's lying body sits behind the top edge of the typebox (`center = (typebox.top - rect.top) - 0.32 * target`).
-
-## 2026-12-30 — Fix composerResults TDZ ReferenceError in ar-harness.js
-- **Responsible AI:** Antigravity
-- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `CHANGELOG.md`
-- **Commit Reference:** Follow-up to `1b94ccc` on `main` (auto-deploy via Vercel)
-- **Summary:** Moved `composerLying` and its effect below `const composerResults` to resolve the initialization-order `ReferenceError` introduced in `1b94ccc`.
-
-## 2026-12-30 — Smaller devices: Vayn lies on his back (head left) on typebox focus
-- **Responsible AI:** Antigravity
-- **Affected Files:** `rebuild/app/ar/ar-personality-controller.mjs`, `rebuild/app/ar/ar-desktop-preview.mjs`, `rebuild/app/ar/ar-harness.js`, `TASKS.md`, `CHANGELOG.md`
-- **Commit Reference:** Follow-up to `954ddb6` on `main` (auto-deploy via Vercel)
-- **Summary:** Added `setComposerLying()` using the baked `Fall_Back` end frame paused with `heading.rotation.y = initialHeading + Math.PI / 2` so Vayn lies flat on his back with his head on the left. On screens `< 1024px`, clicking into the Ask Vayn typebox triggers this instant lying pose instead of shrinking/shifting; leaving focus instantly restores `Idle_Soft` standing.
-
-## 2026-12-30 — Shrink and shift Vayn + heading only on typebox focus
-- **Responsible AI:** Antigravity
-- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar-desktop-preview.mjs`, `rebuild/app/ar/ar.module.css`, `TASKS.md`, `CHANGELOG.md`
-- **Commit Reference:** Local follow-up to `e321527` on `main`
-- **Summary:** Kept Vayn at full size and normal position when AI Command is open but unfocused. Switched the compact cap-matched framing to trigger only when `data-studio-composer-focused="true"` (typebox focused), and moved both the heading typography and Vayn down together by half the distance between the group bottom (`cap.bottom + 16`) and the top of the typebox (`--studio-composer-shift-y`).
-
 ## 2026-12-30 — Typography-sized composing Vayn and focus-aware interactions
 - **Responsible AI:** ChatGPT
 - **Affected files:** AR preview, harness, studio layout/composer, CSS, embedded home composer and focused tests.
