@@ -21,7 +21,6 @@ import { createWalkPinch } from "./ar-walk-controller.mjs";
 import { createFootstepPlayer, JUMP_WHOOSH_SOURCE } from "./ar-footsteps.mjs";
 import { createArAppearance, DEFAULT_APPEARANCE, robotAppearanceDefaults, normalizeRobotGradient, randomGradientColors } from "./ar-appearance.mjs";
 import { ArAppearancePanel } from "./ar-appearance-controls.jsx";
-import { ArColorPicker } from "./ar-color-picker.jsx";
 import {hexToHsl,hueColor,VAYN_LIGHTNESS_MIN,VAYN_LIGHTNESS_MAX} from "./ar-color-picker.mjs";
 import { ArNavbar } from "./ar-navbar.jsx";
 import { createMobileRobotLook } from "./ar-mobile-realism.mjs";
@@ -470,6 +469,7 @@ export default function ArHarness() {
   const brightCountRef = useRef(0);
   const [appearanceOpen, setAppearanceOpen] = useState(false);
   const styleTapRef=useRef(null);
+  const appearanceEntryRef=useRef(null);
   const [styleRevision,setStyleRevision]=useState(0);
   function randomizeStyle(){
     if(!desktopSessionRef.current||!placedRef.current||!appearanceRef.current?.ready||!settingsOpenRef.current||musicActiveRef.current)return false;
@@ -570,7 +570,19 @@ export default function ArHarness() {
       setAppearanceSettings(appearanceSettingsRef.current);
     }
   }
+  function openAppearance(){
+    if(settingsOpenRef.current||musicActiveRef.current||!placedRef.current||!appearanceRef.current?.ready)return;
+    appearanceEntryRef.current={...appearanceSettingsRef.current};
+    settingsOpenRef.current=true;
+    setHudHidden(true);
+    setAppearanceOpen(true);
+  }
+  function cancelAppearance(){
+    if(appearanceEntryRef.current)changeAppearance(appearanceEntryRef.current);
+    closeAppearance();
+  }
   const closeAppearance = useCallback(() => {
+    appearanceEntryRef.current=null;
     styleTapRef.current=null;
     setAppearanceOpen(false);
     requestAnimationFrame(() => (desktopSessionRef.current?canvasRef.current:appearanceButtonRef.current)?.focus({preventScroll:true}));
@@ -712,7 +724,10 @@ export default function ArHarness() {
       }
     };
     const onMotion = e => {
-      if(studioMotionReady()&&motionRef.current.shake(e.acceleration,performance.now()))randomizeColors();
+      if(e.isTrusted!==false&&studioMotionReady()&&motionRef.current.shake(e.acceleration,performance.now())){
+        if(desktopSessionRef.current)openAppearance();
+        else randomizeColors();
+      }
     };
     window.addEventListener("deviceorientation", onOrientation, { passive: true });
     window.addEventListener("devicemotion", onMotion, { passive: true });
@@ -1643,7 +1658,7 @@ export default function ArHarness() {
     } else setStatus("Placement reset. Aim at desk and tap to place.");
   }
 
-  const motionAccessVisible=desktopPreview&&mode==="slam"&&placed&&modelReady&&hudHidden&&!appearanceOpen&&!motionDismissed&&showStudioMotionAccess(motionPermission);
+  const motionAccessVisible=desktopPreview&&mode==="slam"&&placed&&modelReady&&hudHidden&&!motionDismissed&&showStudioMotionAccess(motionPermission);
   useEffect(()=>{
     if(motionAccessVisible){
       setMotionBannerRetained(true);
@@ -1669,23 +1684,23 @@ export default function ArHarness() {
         </div>
       )}
       {desktopPreview && (
-        <p className={styles.studioLegalNote} data-studio-legal="" data-editing={appearanceOpen} aria-hidden={appearanceOpen}>
+        <p className={styles.studioLegalNote} data-studio-legal="">
           By continuing, you agree to Codebanas’s <strong>Terms of Use</strong>.
           {" "}Our <strong>Privacy Policy</strong> explains how we handle your information.
         </p>
       )}
       {desktopPreview && <div className={styles.studioCtaReserve} data-studio-cta-reserve="" aria-hidden="true" />}
       <ArNavbar
-        showGetVayn={desktopPreview && hudHidden && !appearanceOpen}
+        showGetVayn={desktopPreview && hudHidden && mode === "slam"}
         drawerOpen={!hudHidden && !appearanceOpen && mode === "slam"}
         drawerReady={mode === "slam" && !appearanceOpen && !musicActive}
         onDrawerToggle={() => { if (!musicActiveRef.current) setHudHidden(hidden => !hidden); }}
         colorPickerOpen={appearanceOpen}
         colorPickerReady={mode === "slam" && modelReady && appearanceReady && !musicActive}
-        onColorPickerOpen={() => { setHudHidden(true); setAppearanceOpen(true); }}
-        colorPickerSlot={desktopPreview && mode === "slam" && appearanceOpen ? (
-          <ArColorPicker styleRevision={styleRevision} value={appearanceSettings} onChange={changeAppearance} onPreview={value=>changeAppearance(value,{preview:true})} onClose={closeAppearance}/>
-        ) : null}
+        onColorPickerOpen={desktopPreview?openAppearance:()=>{setHudHidden(true);setAppearanceOpen(true);}}
+        pickerProps={desktopPreview && mode === "slam" ? {
+          styleRevision,value:appearanceSettings,onChange:changeAppearance,onPreview:value=>changeAppearance(value,{preview:true}),onClose:closeAppearance,onCancel:cancelAppearance
+        } : null}
       />
       {desktopPreview && <StudioHero musicState={musicState} overlayBoundsRef={overlayBoundsRef} styleMode={appearanceOpen} />}
       <img ref={fartImgRef} className={styles.studioFartOverlay} hidden alt="" aria-hidden="true" />

@@ -259,18 +259,8 @@
   justify-content: center;
   gap: 8px;
 }
-@media (max-width: 640px) {
-  .header[data-placement="bottom"]:has([data-color-picker-open="true"]) .nav[data-centered="true"] {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .header[data-placement="bottom"]:has([data-color-picker-open="true"]) .brand,
-  .header[data-placement="bottom"]:has([data-color-picker-open="true"]) .actions {
-    display: none;
-  }
-  .header[data-placement="bottom"]:has([data-color-picker-open="true"]) .centerControls {
-    width: 100%;
-  }
-}
+/* In edit mode the same three-column navigation stays in place. */
+.header[data-placement="bottom"] .nav[data-centered="true"] > button { justify-self: start; }
 .controlToggle {
   display: grid;
   place-items: center;
@@ -329,59 +319,3 @@
 /* Keep GET VAYN out of the nav geometry; its raised slot is reserved for the editor. */
 .header[data-placement="bottom"] .centerControls { position: relative; }
 
-.getVayn {
-  position: absolute;
-  left: 50%;
-  /* The 24px icon box is vertically centered in its 36px hit target. */
-  bottom: calc(100% + var(--studio-cta-gap, 64px) - 6px);
-  transform: translateX(-50%);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  height: 56px;
-  min-width: min(224px, calc(100vw - 48px));
-  padding: 0 24px;
-  border: 3px solid currentColor;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--color-text);
-  font: var(--weight-medium, 500) 16px / 24px var(--font-geist-sans);
-  white-space: nowrap;
-  text-decoration: none;
-  cursor: var(--cursor-clickable);
-  -webkit-tap-highlight-color: transparent;
-  transition: padding-inline-end 200ms ease;
-}
-.getVayn::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  /* Figma's 24px asset has a mitered tip at x=16.414. Measure from the outer pill edge. */
-  right: calc(20px - 3px - 7.586px);
-  width: 24px;
-  height: 24px;
-  background: currentColor;
-  -webkit-mask: url("/nav/expand-right-2165-4846.svg") center / contain no-repeat;
-  mask: url("/nav/expand-right-2165-4846.svg") center / contain no-repeat;
-  transform: translate(8px, -50%);
-  opacity: 0;
-  pointer-events: none;
-  transition: transform 200ms ease, opacity 160ms ease;
-}
-.getVayn:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 4px;
-  padding-inline-end: 44px;
-}
-.getVayn:focus-visible::after { opacity: 1; transform: translate(0, -50%); }
-
-@media (hover: hover) and (pointer: fine) {
-  .getVayn:hover { padding-inline-end: 44px; }
-  .getVayn:hover::after { opacity: 1; transform: translate(0, -50%); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .getVayn, .getVayn::after { transition: none; }
-}
-
-@media (max-height: 480px) { .getVayn { height: 48px; } }

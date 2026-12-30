@@ -1,54 +1,27 @@
-.picker {
-  position: relative;
-  width: 320px;
-  max-width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  color: var(--color-text);
-  pointer-events: auto;
-}
-.picker .close {
-  position: fixed;
-  z-index: 12;
-  top: calc(env(safe-area-inset-top, 0px) + 32px);
-  right: max(18px, calc(env(safe-area-inset-right, 0px) - 6px));
-  left: auto;
-  bottom: auto;
-  transform: translateY(-50%);
-}
- .bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--content-group-gap, 16px);
-  width: 100%;
-}
-@media (max-width: 640px) { .picker { width: 100%; } }
+/* Same visible dimensions in both states. The 28px external thumb
+   allowance keeps every handle inside the studio's safe-area gutters. */
 .pill {
   position: absolute;
   left: 50%;
-  bottom: calc(100% + var(--studio-cta-gap, 64px) - 6px - 8px);
+  bottom: calc(100% + var(--studio-cta-gap, 112px) - 6px);
   transform: translateX(-50%);
-  width: min(280px, calc(100vw - max(var(--studio-inline-gutter, 24px), env(safe-area-inset-left, 0px)) - max(var(--studio-inline-gutter, 24px), env(safe-area-inset-right, 0px)) - 48px));
-  aspect-ratio: 280 / 96;
+  width: min(224px, calc(100vw - max(var(--studio-inline-gutter, 24px), env(safe-area-inset-left, 0px)) - max(var(--studio-inline-gutter, 24px), env(safe-area-inset-right, 0px)) - 56px));
+  height: 56px;
   touch-action: none;
   isolation: isolate;
-  animation: studioPickerOpen 200ms ease both;
-}
-@keyframes studioPickerOpen {
-  from { opacity: 0; transform: translateX(-50%) scale(.86); }
-  to { opacity: 1; transform: translateX(-50%) scale(1); }
 }
 .tracks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .hitTrack { pointer-events: stroke; cursor: var(--cursor-clickable); touch-action: none; }
 .title {
-  position: absolute; inset: 32px 56px;
+  position: absolute; inset: 12px 24px;
+  border: 0; padding: 0; background: transparent;
   display: grid; place-items: center;
   font: var(--weight-medium, 500) 16px / 24px var(--font-geist-sans);
   color: var(--color-text); text-decoration: none; white-space: nowrap;
   cursor: var(--cursor-clickable);
+  -webkit-tap-highlight-color: transparent;
 }
+.title:disabled { cursor: default; }
 .thumbButton {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -65,7 +38,6 @@
 }
 .thumbButton[data-active="true"] { z-index: 3; }
 .thumbButton:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-@media (prefers-reduced-motion: reduce) { .pill { animation: none; } }
 /* Match nav icon buttons exactly: 24px icon inside 36px pill wrapper. */
 .iconButton {
   display: grid;
@@ -89,7 +61,7 @@
 .close:not(:disabled):is(:hover, :focus-visible) { background: var(--typebox-tint); }
 .save { background: var(--brand-blue); color: var(--color-on-brand); }
 .save:not(:disabled):is(:hover, :focus-visible) { background: var(--command-blue-hover); }
-.picker button:focus-visible {
+.iconButton:focus-visible, .title:focus-visible {
   outline: 2px solid var(--color-text);
   outline-offset: 2px;
 }
@@ -99,4 +71,4 @@
 
 }
 
-@media (max-height: 480px) { .pill { width: min(232px, calc(100vw - max(var(--studio-inline-gutter, 24px), env(safe-area-inset-left, 0px)) - max(var(--studio-inline-gutter, 24px), env(safe-area-inset-right, 0px)) - 48px)); bottom: calc(100% + var(--studio-cta-gap, 24px) + 12px); } .title { inset: 24px 44px; } }
+@media (max-height: 480px) { .pill { height: 48px; } .title { inset: 12px 24px; } }

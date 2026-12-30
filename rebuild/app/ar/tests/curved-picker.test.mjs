@@ -1,20 +1,22 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {pillPoint,pillRatio,pillThumbAnchor,pillThumbStyle,PILL_TRACKS,PILL_TRACK_WIDTH,PILL_THUMB_SIZE,PILL_THUMB_GAP,PILL_WIDTH,PILL_HEIGHT,studioContentFrame} from "../ar-studio-layout.mjs";
+import {createPillGeometry,PILL_TRACK_WIDTH,PILL_THUMB_SIZE,PILL_THUMB_GAP,PILL_WIDTH,PILL_HEIGHT,studioContentFrame} from "../ar-studio-layout.mjs";
 import {hueColor} from "../ar-color-picker.mjs";
 import {readFileSync} from "node:fs";
 const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
 test("both curved tracks are continuous, left-right and invertible",()=>{
+  const geometry=createPillGeometry();
+  assert.deepEqual([PILL_WIDTH,PILL_HEIGHT],[224,56]);
   for(const half of ["hue","light"]){
-    assert.ok(PILL_TRACKS[half].startsWith("M12 48"));
+    assert.ok(geometry.tracks[half].startsWith("M4 28"));
     for(let i=0;i<=1000;i++){
-      const point=pillPoint(i/1000,half);
-      assert.ok(Math.abs(pillRatio(point.x,point.y,half)-i/1000)<1e-8);
-      assert.ok(point.x>=12&&point.x<=268);
-      assert.ok(half==="hue"?point.y<=48:point.y>=48);
+      const point=geometry.point(i/1000,half);
+      assert.ok(Math.abs(geometry.ratio(point.x,point.y,half)-i/1000)<1e-8);
+      assert.ok(point.x>=4&&point.x<=220);
+      assert.ok(half==="hue"?point.y<=28:point.y>=28);
     }
-    assert.deepEqual(pillPoint(0,half),{x:12,y:48});
-    const end=pillPoint(1,half);assert.ok(Math.abs(end.x-268)<1e-8&&Math.abs(end.y-48)<1e-8);
+    assert.deepEqual(geometry.point(0,half),{x:4,y:28});
+    const end=geometry.point(1,half);assert.ok(Math.abs(end.x-220)<1e-8&&Math.abs(end.y-28)<1e-8);
   }
   assert.equal(hueColor(120,100),"#ffffff");
   assert.equal(hueColor(120,0),"#000000");
@@ -29,7 +31,7 @@ test("raised launch frame fits between actual terms and reserved picker at phone
 });
 test("keeps label, both hue thumbs, full white-black lower track, preview and commit controls",()=>{
   const jsx=read("ar-color-picker.jsx"),css=read("ar-color-picker.module.css"),harness=read("ar-harness.js"),stage=read("ar-desktop-preview.mjs"),style=read("ar.module.css");
-  assert.match(jsx,/>GET VAYN<\/a>/);
+  assert.match(jsx,/>GET VAYN<\/button>/);
   assert.match(jsx,/\["colorA","colorB"\]\.map/);
   assert.match(jsx,/ratio=\{1-activeDraft.l\/100\}/);
   assert.match(jsx,/setPointerCapture/);
@@ -40,34 +42,41 @@ test("keeps label, both hue thumbs, full white-black lower track, preview and co
   assert.match(css,/width: var\(--thumb-size, 20px\); height: var\(--thumb-size, 20px\)/);
   assert.match(css,/border: 2px solid var\(--color-text\)/);
   assert.match(css,/background: var\(--thumb-color\)/);
-  assert.match(jsx,/pillThumbStyle\(ratio,half\)/);
-  assert.match(css,/aspect-ratio: 280 \/ 96/);
+  assert.match(jsx,/geometry.thumbStyle\(ratio,half\)/);
+  assert.match(css,/height: 56px/);
   assert.match(harness,/data-studio-legal/);
   assert.match(harness,/data-studio-cta-reserve/);
   assert.match(stage,/studioContentFrame\(h,layout.top,layout.bottom,sideTarget\)/);
-  assert.match(style,/--studio-cta-gap: 64px/);
+  assert.match(style,/--studio-cta-gap: 112px/);
   assert.match(style,/var\(--studio-center-y\) - 24px/);
 });
 
 test("solid 20px thumbs keep an exact 8px outer gap across responsive scales and all arcs",()=>{
   assert.equal(PILL_THUMB_SIZE,20);
   assert.equal(PILL_THUMB_GAP,8);
-  for(const scale of [1,.95,.8,.65]){
+  for(const [width,height] of [[224,56],[224,48],[216,56],[192,48],[176,56]]){
+    const geometry=createPillGeometry(width,height);
     for(const half of ["hue","light"]){
       for(let i=0;i<=1000;i++){
-        const ratio=i/1000,p=pillPoint(ratio,half),anchor=pillThumbAnchor(ratio,half);
-        const style=pillThumbStyle(ratio,half);
-        const pixel=(css,size)=>{
-          const m=css.match(/^calc\(([-+\d.e]+)% ([+-]) ([-+\d.e]+)px\)$/);
-          assert.ok(m,css);return Number(m[1])*size*scale/100+(m[2]==="-"?-1:1)*Number(m[3]);
-        };
-        const x=pixel(style.left,PILL_WIDTH),y=pixel(style.top,PILL_HEIGHT);
-        const gap=Math.hypot(x-p.x*scale,y-p.y*scale)-PILL_TRACK_WIDTH*scale/2-PILL_THUMB_SIZE/2;
+        const ratio=i/1000,p=geometry.point(ratio,half),anchor=geometry.anchor(ratio,half);
+        const style=geometry.thumbStyle(ratio,half);
+        const x=parseFloat(style.left),y=parseFloat(style.top);
+        const gap=Math.hypot(x-p.x,y-p.y)-PILL_TRACK_WIDTH/2-PILL_THUMB_SIZE/2;
         assert.ok(Math.abs(gap-8)<1e-7);
         assert.ok(Math.abs(Math.hypot(anchor.nx,anchor.ny)-1)<1e-8);
-        assert.ok(Math.abs(pillRatio(x/scale,y/scale,half)-ratio)<1e-8);
-        assert.ok(x-10>=-24&&x+10<=PILL_WIDTH*scale+24);
+        assert.ok(Math.abs(geometry.ratio(x,y,half)-ratio)<1e-8);
+        assert.ok(x-10>=-28&&x+10<=width+28);
+        assert.ok(y-10>=-28&&y+10<=height+28);
       }
     }
   }
+});
+test("CTA keeps exact original size, fixed raised position, and reserved thumb room in both states",()=>{
+  const css=read("ar-color-picker.module.css"),studio=read("ar.module.css");
+  assert.match(css,/width: min\(224px,/);assert.match(css,/height: 56px/);
+  assert.match(css,/max-height: 480px[\s\S]*height: 48px/);
+  assert.match(studio,/--studio-cta-gap: 112px;\s*--studio-cta-reserve: 84px/);
+  assert.match(studio,/--studio-cta-gap: 48px; --studio-cta-reserve: 76px/);
+  assert.ok(48-6-28>=12);
+  assert.doesNotMatch(css,/data-color-picker-open[^}]*height/);
 });

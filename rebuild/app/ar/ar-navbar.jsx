@@ -1,6 +1,7 @@
 "use client";
 
 import Navigation from "../navigation";
+import { ArColorPicker } from "./ar-color-picker.jsx";
 import styles from "../navigation.module.css";
 
 function ToolIcon({ name, drawerOpen }) {
@@ -30,30 +31,33 @@ function ToolIcon({ name, drawerOpen }) {
   );
 }
 
-export function ArNavbar({ drawerOpen, drawerReady, onDrawerToggle, colorPickerOpen, colorPickerReady, onColorPickerOpen, colorPickerSlot, showGetVayn }) {
-  return (
-    <Navigation placement="bottom" menuOpen={false} onMenuToggle={() => { window.location.href = "/"; }}
-      centerSlot={colorPickerSlot || (
-        <>
-          {showGetVayn && <a href="/" className={styles.getVayn} data-cta="" data-node-id="2165:4846">GET VAYN</a>}
-          <button type="button" className={styles.controlToggle} onClick={onColorPickerOpen} disabled={!colorPickerReady}
-            aria-label="Open color picker" aria-expanded={!!colorPickerOpen} title="Change colors">
-            <ToolIcon name="color-picker" />
-          </button>
-          <button type="button" className={styles.controlToggle} disabled aria-label="Scan — camera AR coming later" title="Camera AR coming later">
-            <ToolIcon name="scan" />
-          </button>
-          <button type="button" className={styles.controlToggle} onClick={onDrawerToggle} disabled={!drawerReady}
-            aria-label={drawerOpen ? "Close Vayn controls" : "Open Vayn controls"}
-            aria-expanded={drawerOpen} aria-controls={drawerReady ? "vayn-controls-drawer" : undefined}
-            title={drawerOpen ? "Close controls" : "Open controls"}>
-            <ToolIcon name="drawer" drawerOpen={drawerOpen} />
-          </button>
-          <button type="button" className={styles.controlToggle} disabled aria-label="World — coming later" title="World — coming later">
-            <ToolIcon name="world" />
-          </button>
-        </>
-      )}
-    />
+export function ArNavbar({ drawerOpen, drawerReady, onDrawerToggle, colorPickerOpen, colorPickerReady, onColorPickerOpen, pickerProps, showGetVayn }) {
+  const normalTools=(
+    <>
+      <button type="button" className={styles.controlToggle} onClick={onColorPickerOpen} disabled={!colorPickerReady}
+        aria-label="Open color picker" aria-expanded={!!colorPickerOpen} title="Change colors">
+        <ToolIcon name="color-picker" />
+      </button>
+      <button type="button" className={styles.controlToggle} disabled aria-label="Scan — camera AR coming later" title="Camera AR coming later">
+        <ToolIcon name="scan" />
+      </button>
+      <button type="button" className={styles.controlToggle} onClick={onDrawerToggle} disabled={!drawerReady}
+        aria-label={drawerOpen ? "Close Vayn controls" : "Open Vayn controls"}
+        aria-expanded={drawerOpen} aria-controls={drawerReady ? "vayn-controls-drawer" : undefined}
+        title={drawerOpen ? "Close controls" : "Open controls"}>
+        <ToolIcon name="drawer" drawerOpen={drawerOpen} />
+      </button>
+      <button type="button" className={styles.controlToggle} disabled aria-label="World — coming later" title="World — coming later">
+        <ToolIcon name="world" />
+      </button>
+    </>
   );
+  // The same wheel stays mounted across edit mode; a drag can open it and
+  // retain pointer capture as the navigation changes around it.
+  const navigation=({pill,cancel,swap,save}={})=>
+    <Navigation placement="bottom" menuOpen={false} onMenuToggle={() => { window.location.href = "/"; }}
+      brandSlot={cancel||undefined} menuSlot={save||undefined}
+      centerSlot={<>{pill}{colorPickerOpen&&pickerProps?swap:normalTools}</>}
+    />;
+  return pickerProps?<ArColorPicker {...pickerProps} open={colorPickerOpen} enabled={colorPickerReady} showPill={showGetVayn} onOpen={onColorPickerOpen}>{navigation}</ArColorPicker>:navigation();
 }

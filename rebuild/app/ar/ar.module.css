@@ -14,8 +14,8 @@
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
   --vayn-motion-inset: 0px;
   --studio-inline-gutter: 24px;
-  --studio-cta-gap: 64px;
-  --studio-cta-reserve: 112px;
+  --studio-cta-gap: 112px;
+  --studio-cta-reserve: 84px;
   transition: --vayn-motion-inset 360ms cubic-bezier(.22, .75, .24, 1);
 }
 .shell[data-motion-access="true"] {
@@ -110,9 +110,7 @@
   user-select: none;
 }
 
-/* Hidden legal copy retains its measurement, so opening the editor cannot
-   reposition the character or the shared hero baseline. */
-.studioLegalNote[data-editing="true"] { visibility: hidden; }
+/* Legal note stays visible and measured in both studio states. */
 .studioCtaReserve {
   position: fixed;
   bottom: calc(var(--screen-edge-y, 24px) + env(safe-area-inset-bottom, 0px) + 36px + var(--studio-cta-gap) - 6px);
@@ -123,7 +121,7 @@
   visibility: hidden;
 }
 @media (max-height: 480px) {
-  .shell { --studio-cta-gap: 24px; --studio-cta-reserve: 120px; }
+  .shell { --studio-cta-gap: 48px; --studio-cta-reserve: 76px; }
 }
 .studioLegalNote strong {
   font-weight: var(--weight-semibold);

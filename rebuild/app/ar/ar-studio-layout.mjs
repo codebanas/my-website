@@ -1,41 +1,43 @@
 // Pixel geometry shared by the picker tracks and the studio layout.
 const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
-export const PILL_WIDTH=280,PILL_HEIGHT=96;
+export const PILL_WIDTH=224,PILL_HEIGHT=56;
 export const PILL_TRACK_WIDTH=8,PILL_THUMB_SIZE=20,PILL_THUMB_GAP=8;
-const left=12,right=268,cy=48,r=36,x0=left+r,x1=right-r;
-const arc=Math.PI*r/2,straight=x1-x0,length=2*arc+straight;
-export const PILL_TRACKS={hue:"M12 48 A36 36 0 0 1 48 12 H232 A36 36 0 0 1 268 48",light:"M12 48 A36 36 0 0 0 48 84 H232 A36 36 0 0 0 268 48"};
-export function pillPoint(ratio,half="hue"){
-  const s=clamp(ratio,0,1)*length,sign=half==="hue"?-1:1;
-  if(s===0)return {x:left,y:cy};
-  if(s===length)return {x:right,y:cy};
-  if(s<arc){const t=s/r;return {x:x0-r*Math.cos(t),y:cy+sign*r*Math.sin(t)};}
-  if(s<=arc+straight)return {x:x0+s-arc,y:cy+sign*r};
-  const t=(s-arc-straight)/r;return {x:x1+r*Math.sin(t),y:cy+sign*r*Math.cos(t)};
-}
-// Anchor at the outside edge of the scaled track, then add a fixed CSS-pixel
-// offset for the clear gap and thumb radius. The gap is independent of scale.
-export function pillThumbAnchor(ratio,half="hue"){
-  const p=pillPoint(ratio,half);
-  const nx=(p.x-clamp(p.x,x0,x1))/r,ny=(p.y-cy)/r;
-  return {x:p.x+nx*PILL_TRACK_WIDTH/2,y:p.y+ny*PILL_TRACK_WIDTH/2,nx,ny};
-}
-export function pillThumbStyle(ratio,half="hue"){
-  const {x,y,nx,ny}=pillThumbAnchor(ratio,half);
-  const offset=PILL_THUMB_GAP+PILL_THUMB_SIZE/2;
-  const axis=(p,n,size)=>`calc(${p/size*100}% ${n<0?"-":"+"} ${Math.abs(n)*offset}px)`;
-  return {left:axis(x,nx,PILL_WIDTH),top:axis(y,ny,PILL_HEIGHT)};
-}
-// Project a pointer onto the nearest point on the chosen half-capsule.
-// The track keeps ownership during a drag even if the pointer crosses center.
-export function pillRatio(x,y,half="hue"){
-  const sign=half==="hue"?-1:1,py=(y-cy)*sign;
-  const choices=[
-    r*clamp(Math.atan2(py,x0-x),0,Math.PI/2),
-    arc+clamp(x-x0,0,straight),
-    arc+straight+r*clamp(Math.atan2(x-x1,py),0,Math.PI/2),
-  ].map(s=>{const p=pillPoint(s/length,half);return {ratio:s/length,d:(p.x-x)**2+(p.y-y)**2};});
-  return choices.reduce((a,b)=>a.d<=b.d?a:b).ratio;
+// The track is inset by its half stroke, so the visible wheel is exactly
+// the old GET VAYN button's dimensions, including the colored border.
+export function createPillGeometry(width=PILL_WIDTH,height=PILL_HEIGHT){
+  const inset=PILL_TRACK_WIDTH/2,left=inset,right=width-inset,cy=height/2,r=cy-inset,x0=left+r,x1=right-r;
+  const arc=Math.PI*r/2,straight=x1-x0,length=2*arc+straight;
+  const tracks={
+    hue:`M${left} ${cy} A${r} ${r} 0 0 1 ${x0} ${inset} H${x1} A${r} ${r} 0 0 1 ${right} ${cy}`,
+    light:`M${left} ${cy} A${r} ${r} 0 0 0 ${x0} ${height-inset} H${x1} A${r} ${r} 0 0 0 ${right} ${cy}`,
+  };
+  function point(ratio,half="hue"){
+    const s=clamp(ratio,0,1)*length,sign=half==="hue"?-1:1;
+    if(s===0)return {x:left,y:cy};
+    if(s===length)return {x:right,y:cy};
+    if(s<arc){const t=s/r;return {x:x0-r*Math.cos(t),y:cy+sign*r*Math.sin(t)};}
+    if(s<=arc+straight)return {x:x0+s-arc,y:cy+sign*r};
+    const t=(s-arc-straight)/r;return {x:x1+r*Math.sin(t),y:cy+sign*r*Math.cos(t)};
+  }
+  function anchor(ratio,half="hue"){
+    const p=point(ratio,half),nx=(p.x-clamp(p.x,x0,x1))/r,ny=(p.y-cy)/r;
+    return {x:p.x+nx*inset,y:p.y+ny*inset,nx,ny};
+  }
+  function thumbStyle(ratio,half="hue"){
+    const {x,y,nx,ny}=anchor(ratio,half),offset=PILL_THUMB_GAP+PILL_THUMB_SIZE/2;
+    return {left:`${x+nx*offset}px`,top:`${y+ny*offset}px`};
+  }
+  // Project any pointer (including the detached handles) onto its chosen half.
+  function ratio(x,y,half="hue"){
+    const sign=half==="hue"?-1:1,py=(y-cy)*sign;
+    const choices=[
+      r*clamp(Math.atan2(py,x0-x),0,Math.PI/2),
+      arc+clamp(x-x0,0,straight),
+      arc+straight+r*clamp(Math.atan2(x-x1,py),0,Math.PI/2),
+    ].map(s=>{const p=point(s/length,half);return {ratio:s/length,d:(p.x-x)**2+(p.y-y)**2};});
+    return choices.reduce((a,b)=>a.d<=b.d?a:b).ratio;
+  }
+  return {width,height,tracks,point,ratio,anchor,thumbStyle};
 }
 // Reserve real space between terms and the *largest* CTA variant, including
 // navigation, while preserving the existing character size when it fits.

@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { studioMotionAvailability } from "../ar-motion-access.mjs";
+import { createStudioMotion } from "../ar-touch-input.mjs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const nav = read("../../navigation.js");
@@ -27,11 +29,11 @@ test("drawer toggles one icon, transitions the existing panel, and reserves nav 
   assert.match(harness, /id="vayn-controls-drawer"/);
   assert.match(harness, /inert=\{hudHidden && mode !== "error"/);
   assert.match(studioCss, /data-drawer-hidden="true"\] \.bottomBar\s*\{[^}]*transform: translateY/);
-  assert.match(pickerCss, /width:\s*320px;/);
+  assert.match(pickerCss, /width: min\(224px,/);
 });
 test("color picker opens in place of nav and scan remains camera-free", () => {
   assert.match(studioNav, /aria-label="Open color picker"/);
-  assert.match(harness, /onColorPickerOpen=\{\(\) => \{ setHudHidden\(true\); setAppearanceOpen\(true\); \}\}/);
+  assert.match(harness, /onColorPickerOpen=\{desktopPreview\?openAppearance:/);
   assert.match(studioNav, /disabled aria-label="Scan — camera AR coming later"/);
   assert.doesNotMatch(studioNav, /getUserMedia/);
 });
@@ -61,29 +63,43 @@ test("bottom menu restores the two original line assets; world is the final cent
   assert.match(world,/stroke-width="2"/);
 });
 
-test("GET VAYN remains centered above the icons and reveals the exact unwrapped Figma arrow",()=>{
-  assert.match(studioNav,/showGetVayn && <a href="\/" className=\{styles.getVayn\} data-cta="" data-node-id="2165:4846">GET VAYN<\/a>/);
-  assert.match(harness,/showGetVayn=\{desktopPreview && hudHidden && !appearanceOpen\}/);
-  const pill=navCss.match(/\.getVayn \{([^}]+)\}/)[1];
-  for(const value of ["position: absolute","left: 50%","bottom: calc(100% + var(--studio-cta-gap, 64px) - 6px)","transform: translateX(-50%)","height: 56px","padding: 0 24px","border: 3px solid currentColor","border-radius: var(--radius-pill)","var(--weight-medium, 500) 16px"])assert.ok(pill.includes(value),value);
-  const icon=navCss.match(/\.getVayn::after \{([^}]+)\}/)[1];
-  assert.match(icon,/width: 24px;\s*height: 24px;/);
-  assert.match(icon,/right: calc\(20px - 3px - 7\.586px\)/);
-  assert.match(icon,/mask: url\("\/nav\/expand-right-2165-4846.svg"\)/);
-  assert.match(navCss,/\.getVayn:hover \{ padding-inline-end: 44px; \}/);
-  assert.match(navCss,/\.getVayn:hover::after \{ opacity: 1; transform: translate\(0, -50%\); \}/);
-  assert.match(navCss,/\.getVayn:focus-visible::after/);
-  const arrow=read("../../../public/nav/expand-right-2165-4846.svg");
-  assert.match(arrow,/width="24" height="24" viewBox="0 0 24 24"/);
-  assert.match(arrow,/id="Expand_right"/);
-  assert.match(arrow,/d="M9 6L15 12L9 18" stroke-width="2"/);
-  assert.ok(Math.abs(3+(20-3-7.586)+(24-15-Math.SQRT2)-20)<.001);
+test("GET VAYN is a persistent same-size wheel; edit replaces the existing three nav positions",()=>{
+  assert.match(studioNav,/pickerProps\?<ArColorPicker/);
+  assert.match(studioNav,/brandSlot=\{cancel\|\|undefined\} menuSlot=\{save\|\|undefined\}/);
+  assert.match(studioNav,/centerSlot=\{<>{pill}\{colorPickerOpen&&pickerProps\?swap:normalTools\}/);
+  assert.match(nav,/brandSlot \?\? <a/);
+  assert.match(nav,/menuSlot \?\? <button/);
+  assert.match(harness,/showGetVayn=\{desktopPreview && hudHidden && mode === "slam"\}/);
+  assert.match(harness,/styleMode=\{appearanceOpen\}/);
+  assert.doesNotMatch(navCss,/has\(\[data-color-picker-open="true"\]\)/);
+  const pill=pickerCss.match(/\.pill \{([^}]+)\}/)[1];
+  for(const value of ["position: absolute","left: 50%","bottom: calc(100% + var(--studio-cta-gap, 112px) - 6px)","transform: translateX(-50%)","height: 56px","width: min(224px"])assert.ok(pill.includes(value),value);
 });
-
+test("only permission-enabled genuine motion starts customization, with desktop click fallback",()=>{
+  assert.match(harness,/studioMotionReady=\(\)=>touchDeviceRef.current&&motionEnabledRef.current&&hudHiddenRef.current&&!settingsOpenRef.current/);
+  assert.match(harness,/if\(e.isTrusted!==false&&studioMotionReady\(\)&&motionRef.current.shake\(e.acceleration,performance.now\(\)\)\)\{\s*if\(desktopSessionRef.current\)openAppearance\(\)/);
+  assert.match(harness,/function openAppearance\(\)\{\s*if\(settingsOpenRef.current\|\|musicActiveRef.current/);
+  assert.match(harness,/motionAccessVisible=desktopPreview&&mode==="slam"&&placed&&modelReady&&hudHidden&&!motionDismissed/);
+});
 test("mobile studio navigation and picker share the safe-area-aware typography gutter", () => {
   assert.match(studioCss, /\.shell\s*\{[^}]*--studio-inline-gutter: 24px;/);
   assert.match(studioCss, /\.studioHero\s*\{[^}]*padding-inline: max\(var\(--studio-inline-gutter\), env\(safe-area-inset-left, 0px\)\) max\(var\(--studio-inline-gutter\), env\(safe-area-inset-right, 0px\)\)/);
   assert.match(navCss, /@media \(max-width: 767px\)\s*\{\s*\.header\[data-placement="bottom"\] \.nav\s*\{\s*padding-inline: max\(var\(--studio-inline-gutter, 24px\), env\(safe-area-inset-left, 0px\)\) max\(var\(--studio-inline-gutter, 24px\), env\(safe-area-inset-right, 0px\)\)/);
-  assert.match(navCss, /@media \(max-width: 640px\)\s*\{\s*\.header\[data-placement="bottom"\]:has\(\[data-color-picker-open="true"\]\) \.nav\[data-centered="true"\]\s*\{\s*grid-template-columns: minmax\(0, 1fr\)/);
-  assert.match(pickerCss, /@media \(max-width: 640px\)\s*\{\s*\.picker\s*\{\s*width: 100%;/);
+  assert.match(pickerCss, /width: min\(224px, calc\(100vw - max\(var\(--studio-inline-gutter, 24px\), env\(safe-area-inset-left, 0px\)\) - max\(var\(--studio-inline-gutter, 24px\), env\(safe-area-inset-right, 0px\)\) - 56px\)\)/);
+});
+
+test("real mobile shake detector rejects normal movement and desktop resize cannot enable motion",()=>{
+  class Sensor {}
+  class PermissionSensor { static requestPermission(){return Promise.resolve("granted");} }
+  const win=(userAgent,maxTouchPoints,SensorType=Sensor)=>({navigator:{userAgent,maxTouchPoints},DeviceOrientationEvent:SensorType,DeviceMotionEvent:SensorType,isSecureContext:true,innerWidth:390});
+  assert.equal(studioMotionAvailability(win("Windows NT 10.0 Chrome",0)),"unavailable");
+  assert.equal(studioMotionAvailability(win("Windows NT 10.0 Chrome",10)),"unavailable");
+  assert.equal(studioMotionAvailability(win("iPhone",5,PermissionSensor)),"prompt");
+  assert.equal(studioMotionAvailability(win("Android",5)),"enabled");
+  const motion=createStudioMotion();
+  assert.equal(motion.shake({x:null,y:null,z:null},0),false);
+  assert.equal(motion.shake({x:.2,y:.2,z:.2},25),false);
+  assert.equal(motion.shake({x:6,y:0,z:0},100),false);
+  assert.equal(motion.shake({x:-6,y:0,z:0},220),true);
+  assert.equal(motion.shake({x:7,y:0,z:0},350),false);
 });

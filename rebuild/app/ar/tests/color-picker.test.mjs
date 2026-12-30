@@ -46,29 +46,27 @@ const src = fs.readFileSync(new URL("../ar-color-picker.jsx", import.meta.url), 
 const css = fs.readFileSync(new URL("../ar-color-picker.module.css", import.meta.url), "utf8");
 const harness = fs.readFileSync(new URL("../ar-harness.js", import.meta.url), "utf8");
 
-// Close X button stays at top
-const closeIdx = src.indexOf('aria-label="Close color picker"');
-const barIdx = src.indexOf('className={styles.bar}');
-assert.ok(closeIdx > -1 && barIdx > -1 && closeIdx < barIdx, "Close X button must sit above the nav-replacing bar");
-
-// No intermediate active-color pills view or boxed swatches
+// The wheel and its geometry persist, while controls and handles appear
+// only in edit mode. Navigation owns each of the three action slots.
 assert.doesNotMatch(src, /activeColors|styles\.palette|styles\.swatch|styleRow/);
-
-// Larger raised pill, split curved tracks, and the existing icon actions.
-assert.match(css, /aspect-ratio:\s*280 \/ 96/);
-assert.match(css, /--studio-cta-gap, 64px/);
+assert.match(css, /height:\s*56px/);
+assert.match(css, /--studio-cta-gap, 112px/);
 assert.match(css, /\.iconButton\s*\{[\s\S]*width:\s*36px;[\s\S]*height:\s*36px;/);
-assert.match(css, /\.iconButton img\s*\{[^}]*width:\s*24px;\s*height:\s*24px;/);
-assert.match(css, /width:\s*320px;/);
-assert.match(css, /\.picker \.close\s*\{[\s\S]*position:\s*fixed;[\s\S]*top:\s*calc\(env\(safe-area-inset-top, 0px\) \+ 32px\)/);
-assert.match(harness, /data-studio-legal="" data-editing=\{appearanceOpen\}/);
+assert.match(css, /\.iconButton img\s*\{[^}]*width:\s*24px;[^}]*height:\s*24px;/);
+assert.match(harness, /data-studio-legal=""/);
+assert.doesNotMatch(harness, /data-editing=\{appearanceOpen\}/);
 assert.match(src, /role="slider"/);
-assert.match(src, /\["colorA","colorB"\]\.map/);
-assert.match(src, /<Track half="light" hue=\{activeDraft.h\}/);
-assert.match(src, />GET VAYN<\/a>/);
+assert.match(src, /open&&\["colorA","colorB"\]\.map/);
+assert.match(src, /<Track geometry=\{geometry\} half="light" hue=\{activeDraft.h\}/);
+assert.match(src, />GET VAYN<\/button>/);
 assert.match(src, /data-vayn-cursor-solid/);
-assert.match(src, /data-color-picker-open="true"/);
-assert.match(harness, /colorPickerSlot=\{desktopPreview && mode === "slam" && appearanceOpen \?/);
+assert.match(src, /data-color-picker-open=\{open\}/);
+assert.match(harness, /pickerProps=\{desktopPreview && mode === "slam" \?/);
+assert.match(src,/if\(!open\)onOpen\(\)/);
+assert.match(src,/onClick=\{onOpen\}/);
+assert.match(src,/callbacks.current.onCancel\(\)/);
+assert.match(harness,/appearanceEntryRef.current=\{\.\.\.appearanceSettingsRef.current\}/);
+assert.match(harness,/if\(appearanceEntryRef.current\)changeAppearance\(appearanceEntryRef.current\)/);
 
 for (const name of ["swap", "done", "close"]) {
   const asset = fs.readFileSync(new URL(`../../../public/ar/color-picker/${name}.svg`, import.meta.url), "utf8");
@@ -76,4 +74,4 @@ for (const name of ["swap", "done", "close"]) {
   assert.ok(src.includes(`icon("${name}")`));
 }
 
-console.log("PASS outer-edge dual-thumb hue + lightness pill, 75% locked saturation, nav-matched 36px/24px icons, top X close, and instant nav swap");
+console.log("PASS outer-edge dual-thumb hue + lightness pill, 75% locked saturation, nav-matched 36px/24px icons, in-place X/swap/tick, and persistent wheel");

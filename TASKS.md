@@ -455,3 +455,8 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] ChatGPT — main (base b39fb6a): replace Difference handles with 20px selected-color circles with theme outlines and 8px gap, follow rounded track; preserve existing picker actions and responsive clearance.
 - [x] Twelve focused regression tests passed, including exact 8px gap and invertible thumb projection at four scales.
 - [ ] Vercel production and physical-device visual acceptance.
+
+### Persistent inline Vayn appearance picker (2026-12-29)
+- [x] ChatGPT — main (base 056d72e): raise current-size color-wheel CTA, activate via tap/drag/icon or permitted mobile shake, replace bottom nav with X/swap/tick and preserve the terms, baseline and style cycling.
+- [x] Fifteen focused picker, geometry, navigation and mobile motion regression tests passed.
+- [ ] Vercel build and physical iPhone acceptance; full Three.js tests require dependencies not present in the source snapshot.

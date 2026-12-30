@@ -172,9 +172,9 @@ assert.match(jsx,/changeAppearance\(\{\.\.\.current,colorA:pickerColor\(randomCo
 console.log("PASS style heading pinned to original base, responsive arrow and expanded rows, typebox scramble sequence, non-repeating style taps");
 
 const picker=source("ar-color-picker.jsx");
-assert.match(picker,/lastStyleRevision.current===styleRevision/);
-assert.match(picker,/setDraft\(\{colorA:toDraft\(value.colorA\),colorB:toDraft\(value.colorB\)\}\)/);
-assert.match(jsx,/<ArColorPicker styleRevision=\{styleRevision\}/);
+assert.match(picker,/revision.current===styleRevision/);
+assert.match(picker,/const next=toDrafts\(value\);draftRef.current=next;setDraft\(next\)/);
+assert.match(jsx,/pickerProps=\{desktopPreview && mode === "slam" \? \{\s*styleRevision,value:appearanceSettings/);
 assert.match(jsx,/if\(press&&press.id===event.pointerId&&Math.hypot\(event.clientX-press.x,event.clientY-press.y\)>=12\)styleTapRef.current=null/);
 
 // The reference is the visible original baseline, not the surrounding

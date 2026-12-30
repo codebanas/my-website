@@ -13,6 +13,14 @@ Each entry records:
 
 ---
 
+## 2026-12-29 — Persistent inline Vayn color wheel
+- **Responsible AI:** ChatGPT
+- **Affected files:** AR picker, studio geometry, harness, nav/CTA, shared navigation slots, regression tests and project notes.
+- **Reference:** Base 056d72e; corresponding implementation commit.
+- **Summary:** Keep the 224×56px wheel visible, raise by 48px on normal screens; activate by click/drag, picker icon or deliberate permission-enabled mobile shake. Place X/swap/tick in original navigation slots, preserve terms and hero baseline, keep style taps, and restore original appearance on cancel.
+- **Validation:** Fifteen focused tests passed, including actual handheld eligibility and shake thresholds plus exact curved thumb geometry. Device visual testing and full build pending.
+
+
 ## 2026-12-29 — Detached color picker thumbs
 - **Responsible AI:** ChatGPT
 - **Affected files:** AR color picker JSX/CSS, studio layout geometry/CSS, curve tests and shared project notes.
