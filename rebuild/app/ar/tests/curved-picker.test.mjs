@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {createPillGeometry,PILL_TRACK_WIDTH,PILL_THUMB_SIZE,PILL_THUMB_GAP,PILL_WIDTH,PILL_HEIGHT,studioContentFrame} from "../ar-studio-layout.mjs";
+import {createPillGeometry,PILL_TRACK_WIDTH,PILL_THUMB_SIZE,PILL_THUMB_GAP,PILL_WIDTH,PILL_HEIGHT,studioContentFrame,isLargeStudioFrame,LARGE_STUDIO_CTA_DROP,LARGE_STUDIO_VAYN_SCALE} from "../ar-studio-layout.mjs";
 import {hueColor} from "../ar-color-picker.mjs";
 import {readFileSync} from "node:fs";
 const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
@@ -46,7 +46,7 @@ test("keeps label, both hue thumbs, full white-black lower track, preview and co
   assert.match(css,/height: 56px/);
   assert.match(harness,/data-studio-legal/);
   assert.match(harness,/data-studio-cta-reserve/);
-  assert.match(stage,/studioContentFrame\(h,layout.top,layout.bottom,sideTarget\)/);
+  assert.match(stage,/studioContentFrame\(h,layout.top,layout.bottom,sideTarget,layout.large\?\?isLargeStudioFrame\(w,h\)\)/);
   assert.match(style,/--studio-cta-gap: 112px/);
   assert.match(style,/var\(--studio-center-y\) - 24px/);
 });
@@ -79,4 +79,32 @@ test("CTA keeps exact original size, fixed raised position, and reserved thumb r
   assert.match(studio,/--studio-cta-gap: 48px; --studio-cta-reserve: 76px/);
   assert.ok(48-6-28>=12);
   assert.doesNotMatch(css,/data-color-picker-open[^}]*height/);
+});
+
+test("desktop wheel and ground reference move down 48px, standing Vayn is 12% smaller, and mobile stays unchanged",()=>{
+  const css=read("ar.module.css"),stage=read("ar-stage-boundary.mjs"),preview=read("ar-desktop-preview.mjs");
+  assert.equal(LARGE_STUDIO_CTA_DROP,48);
+  assert.equal(LARGE_STUDIO_VAYN_SCALE,.88);
+  assert.match(css, /@media \(min-width: 1024px\) and \(min-height: 481px\) \{\s*\.shell \{ --studio-cta-gap: 64px;/);
+  assert.match(stage,/VAYN_SIDE_PADDING=24/);
+  assert.match(stage,/HERO_WALK_GAP=16,HERO_WALK_DEPTH=32/);
+  assert.match(preview,/heroWalkDepthRails\(camera,height,bottom\)/);
+  for(const [w,h,top,oldBottom,requested] of [
+    [1024,600,64,326,318],[1280,720,64,446,382],[1440,900,64,626,477],
+    [1920,936,64,662,496],[2560,1440,64,1166,764],[1024,1600,64,1326,540],
+    [1024,481,64,207,255],[1440,900,128,626,477]
+  ]){
+    assert.ok(isLargeStudioFrame(w,h));
+    const old=studioContentFrame(h,top,oldBottom,requested);
+    const next=studioContentFrame(h,top,oldBottom+48,requested,true);
+    assert.ok(Math.abs(next.target-old.target*.88)<1e-8);
+    assert.ok(Math.abs((next.center+next.target/2)-(old.center+old.target/2)-48)<1e-8);
+    assert.ok(next.center>old.center);
+    assert.ok(next.center-next.target/2>old.center-old.target/2);
+    assert.ok(next.center+next.target/2<=oldBottom+48+1e-8);
+  }
+  for(const [w,h] of [[390,844],[768,1024],[1023,900],[1280,480]]){
+    assert.equal(isLargeStudioFrame(w,h),false);
+    assert.deepEqual(studioContentFrame(h,64,h-200,304,isLargeStudioFrame(w,h)),studioContentFrame(h,64,h-200,304));
+  }
 });

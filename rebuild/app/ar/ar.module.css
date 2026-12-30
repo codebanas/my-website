@@ -120,6 +120,11 @@
   pointer-events: none;
   visibility: hidden;
 }
+/* Wider studio: lower the same wheel and its measured frame reserve
+   together. The phone and short-landscape arrangement is unchanged. */
+@media (min-width: 1024px) and (min-height: 481px) {
+  .shell { --studio-cta-gap: 64px; }
+}
 @media (max-height: 480px) {
   .shell { --studio-cta-gap: 48px; --studio-cta-reserve: 76px; }
 }

@@ -465,3 +465,8 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] ChatGPT — main (base 35d9c17): show all three handles in normal view; keep X/swap/tick centered in the original tool group, match icon weight, smoothly restore tools after 5s idle without interrupting drag.
 - [x] Fifteen focused tests passed, including fake-clock timer and responsive handle geometry.
 - [ ] Vercel production and mobile visual acceptance.
+
+### Desktop Vayn frame and color wheel (2026-12-30)
+- [x] ChatGPT — main (base 76fcaf9): lower desktop hero and wheel, shrink Vayn with extra terms clearance, preserve the 24px side and 16px + 32px ground-contact limits and mobile layout.
+- [x] Sixteen focused tests passed, including desktop-fit geometry and unchanged mobile/short-height behavior.
+- [ ] Vercel production and physical-device visual acceptance.

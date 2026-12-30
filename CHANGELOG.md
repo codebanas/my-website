@@ -13,6 +13,14 @@ Each entry records:
 
 ---
 
+## 2026-12-30 — Larger-screen Vayn framing
+- **Responsible AI:** ChatGPT
+- **Affected files:** Studio layout and orthographic fit, studio CSS, geometry regression tests and project notes.
+- **Reference:** Base 76fcaf9; corresponding implementation commit.
+- **Summary:** On viewports at least 1024×481, lower the wheel and standing ground/hero reference by 48px, reduce prior fitted Vayn size by 12%, leave terms, mobile layout and all walking rails intact.
+- **Validation:** Sixteen focused tests passed, including eight desktop frame cases and mobile/short-window invariance; full 3D visual acceptance pending.
+
+
 ## 2026-12-29 — Always-visible Vayn handles and timed tool group
 - **Responsible AI:** ChatGPT
 - **Affected files:** AR color picker logic/JSX/CSS, studio navbar, navigation CSS, focused regression tests and shared notes.

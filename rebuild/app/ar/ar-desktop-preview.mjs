@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import {studioContentFrame} from "./ar-studio-layout.mjs";
+import {isLargeStudioFrame,studioContentFrame} from "./ar-studio-layout.mjs";
 import {createDesktopQuality,desktopRenderRatio,lowEndDesktop} from "./ar-desktop-quality.mjs";
 import {COMPACT_POSE_WIDTH,stageRails,heroWalkDepthRails,VAYN_SIDE_PADDING} from "./ar-stage-boundary.mjs";
 export const DESKTOP_PREVIEW_QUERY="(min-width: 1024px) and (hover: hover) and (pointer: fine)";
@@ -26,7 +26,7 @@ export function desktopPreviewFrame(width,height,zoom=DEFAULT_PREVIEW_ZOOM,layou
     : Math.min(h*.78,w*.77)*FIXED_PREVIEW_SCALE;
   const requested=base*THREE.MathUtils.clamp(zoom,75,120)/100;
   const sideTarget=Math.min(requested,.25*Math.max(1,w-2*(VAYN_SIDE_PADDING+1))/COMPACT_POSE_WIDTH);
-  const {target,center}=layout?studioContentFrame(h,layout.top,layout.bottom,sideTarget):{target:sideTarget,center:h/2};
+  const {target,center}=layout?studioContentFrame(h,layout.top,layout.bottom,sideTarget,layout.large??isLargeStudioFrame(w,h)):{target:sideTarget,center:h/2};
   const viewHeight=.25*h/Math.max(1,target),viewWidth=viewHeight*w/h;
   const shift=(center-h/2)*viewHeight/h;
   return {left:-viewWidth/2,right:viewWidth/2,top:viewHeight/2+shift,bottom:-viewHeight/2+shift,targetPixels:target,centerPixels:center};
@@ -107,7 +107,7 @@ export function createDesktopPreview(canvas){
   const trackingCamera=createDesktopInteractionCamera();
   const camera=trackingCamera.clone();
   const drawingBuffer=createStudioDrawingBuffer(renderer);
-  let disposed=false,frame=0,zoom=DEFAULT_PREVIEW_ZOOM,width=0,height=0,layoutTop=NaN,layoutBottom=NaN,launchCenter=0;
+  let disposed=false,frame=0,zoom=DEFAULT_PREVIEW_ZOOM,width=0,height=0,layoutTop=NaN,layoutBottom=NaN,layoutLarge=false,launchCenter=0;
   function fit({zoom:nextZoom=zoom}={}){
     if(disposed)return;
     const rect=canvas.getBoundingClientRect(),w=Math.max(1,rect.width||window.innerWidth),h=Math.max(1,rect.height||window.innerHeight);
@@ -117,9 +117,10 @@ export function createDesktopPreview(canvas){
     const cta=shell?.querySelector("[data-studio-cta-reserve]")?.getBoundingClientRect();
     const top=legal?Math.max(0,legal.bottom-rect.top+8):24;
     const bottom=cta?Math.max(top,cta.top-rect.top-24):h-128;
-    if(w===width&&h===height&&nextZoom===zoom&&top===layoutTop&&bottom===layoutBottom)return;
-    zoom=nextZoom;width=w;height=h;layoutTop=top;layoutBottom=bottom;
-    launchCenter=fitDesktopPreviewCamera(camera,w,h,zoom,{top,bottom});
+    const large=isLargeStudioFrame(window.innerWidth,window.innerHeight);
+    if(w===width&&h===height&&nextZoom===zoom&&top===layoutTop&&bottom===layoutBottom&&large===layoutLarge)return;
+    zoom=nextZoom;width=w;height=h;layoutTop=top;layoutBottom=bottom;layoutLarge=large;
+    launchCenter=fitDesktopPreviewCamera(camera,w,h,zoom,{top,bottom,large});
     shell?.style.setProperty("--studio-launch-center-y",launchCenter+"px");
     shell?.style.setProperty("--studio-hero-shadow-y",studioLaunchShadowY(camera,h)+"px");
     shell?.dispatchEvent(new Event("vayn-studio-frame"));
