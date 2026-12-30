@@ -14,14 +14,41 @@
 .hitTrack { pointer-events: stroke; cursor: var(--cursor-clickable); touch-action: none; }
 .title {
   position: absolute; inset: 12px 24px;
-  border: 0; padding: 0; background: transparent;
+  border: 0; padding: 0; background: transparent; box-sizing: border-box;
   display: grid; place-items: center;
   font: var(--weight-medium, 500) 16px / 24px var(--font-geist-sans);
   color: var(--color-text); text-decoration: none; white-space: nowrap;
   cursor: var(--cursor-clickable);
   -webkit-tap-highlight-color: transparent;
+  transition: padding-inline-end 200ms ease;
 }
 .title:disabled { cursor: default; }
+/* Original Figma chevron, inside the unchanged wheel. The visible arrow
+   tip ends 20px from the outer edge; no new interactive overlay. */
+.pill::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: calc(20px - 7.586px);
+  width: 24px;
+  height: 24px;
+  background: var(--color-text);
+  -webkit-mask: url("/nav/expand-right-2165-4846.svg") center / contain no-repeat;
+  mask: url("/nav/expand-right-2165-4846.svg") center / contain no-repeat;
+  transform: translate(8px, -50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 200ms ease, opacity 160ms ease;
+}
+.pill[data-color-picker-open="false"]:has(.title:focus-visible) .title { padding-inline-end: 24px; }
+.pill[data-color-picker-open="false"]:has(.title:focus-visible)::after { opacity: 1; transform: translate(0, -50%); }
+@media (hover: hover) and (pointer: fine) {
+  .pill[data-color-picker-open="false"]:hover:not(:has(.thumbButton:hover, .title:disabled)) .title { padding-inline-end: 24px; }
+  .pill[data-color-picker-open="false"]:hover:not(:has(.thumbButton:hover, .title:disabled))::after { opacity: 1; transform: translate(0, -50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pill::after, .title { transition: none; }
+}
 .thumbButton {
   position: absolute;
   transform: translate(-50%, -50%);

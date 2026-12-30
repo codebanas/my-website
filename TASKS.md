@@ -475,3 +475,8 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] ChatGPT — main (base 13e442a): shift all three elements 36px up together, preserve scale and rails.
 - [x] Sixteen focused tests passed, including desktop frame shift and mobile invariance.
 - [ ] Vercel production and visual acceptance.
+
+### Restore GET VAYN hover arrow (2026-12-30)
+- [x] ChatGPT — main (base 9b692e6): restore exact Figma arrow animation without changing wheel, slider or CTA layout.
+- [x] Seventeen focused tests passed.
+- [ ] Vercel production and visual acceptance.

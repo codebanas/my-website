@@ -13,6 +13,14 @@ Each entry records:
 
 ---
 
+## 2026-12-30 — Restore GET VAYN hover arrow
+- **Responsible AI:** ChatGPT
+- **Affected files:** Color wheel CSS, navigation regression test, shared project notes.
+- **Reference:** Base 9b692e6; corresponding implementation commit.
+- **Summary:** Restore the exact original Figma arrow slide/fade with a 20px optical inset, theme color and reduced-motion support. Keep wheel/handles stationary and existing editing action unchanged.
+- **Validation:** Seventeen focused tests passed; live device visual acceptance pending.
+
+
 ## 2026-12-30 — Lift desktop Vayn group to reference line
 - **Responsible AI:** ChatGPT
 - **Affected files:** Studio layout geometry/CSS, regression tests and shared notes.

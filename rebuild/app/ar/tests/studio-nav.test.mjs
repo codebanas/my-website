@@ -109,3 +109,16 @@ test("real mobile shake detector rejects normal movement and desktop resize cann
   assert.equal(motion.shake({x:-6,y:0,z:0},220),true);
   assert.equal(motion.shake({x:7,y:0,z:0},350),false);
 });
+
+test("GET VAYN restores its exact Figma hover chevron without moving the wheel or handles",()=>{
+  const arrow=pickerCss.match(/\.pill::after \{([^}]+)\}/)[1];
+  assert.match(arrow,/width: 24px;\s*height: 24px;/);
+  assert.match(arrow,/right: calc\(20px - 7\.586px\)/);
+  assert.match(arrow,/mask: url\("\/nav\/expand-right-2165-4846.svg"\)/);
+  assert.match(arrow,/pointer-events: none/);
+  assert.match(pickerCss,/data-color-picker-open="false"[^\n]*:hover[^\n]*::after \{ opacity: 1; transform: translate\(0, -50%\); \}/);
+  assert.match(pickerCss,/data-color-picker-open="false"[^\n]*:focus-visible[^\n]*::after/);
+  assert.match(pickerCss,/prefers-reduced-motion: reduce\) \{\s*\.pill::after, \.title \{ transition: none;/);
+  const asset=read("../../../public/nav/expand-right-2165-4846.svg");
+  assert.match(asset,/d="M9 6L15 12L9 18" stroke-width="2"/);
+});
