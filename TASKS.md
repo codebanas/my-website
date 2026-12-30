@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] ChatGPT on `main` (2026-12-30) — Set Vayn’s launch gradient to green over black in both modes. Four launch and picker tests passed. Visual device checks pending.
+
 - [x] **Keep Vayn until results and protect legal text (2026-12-30)** — ChatGPT, isolated work, base `7a51100`: remove pop, retain ready/typing avatar and original rig, instant results-only hide, theme-aware fixed legal fade and measured scroll clearance. 36 focused checks passed; rendered mobile/desktop acceptance pending.
 
 - [x] **Furry Vayn pop (2026-12-30)** — ChatGPT, isolated work, base `3b6cd08`: replace composer spin with a colored fur-tuft burst and reverse materialization, retaining synchronized 280ms timing and motion limits. 36 focused checks passed; rendered WebGL/physical-device acceptance pending.

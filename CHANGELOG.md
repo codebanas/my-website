@@ -13,6 +13,9 @@ Each entry records:
 
 ---
 
+## 2026-12-30 — Consistent Vayn launch colors
+- ChatGPT updated ar-launch-colors.mjs, launch-colors.test.mjs and the project notes based on 149538e. Both modes now start with Vayn green above pure black. Four focused tests passed.
+
 ## 2026-12-30 — Theme-aware launch gradient
 - **Responsible AI:** ChatGPT
 - **Affected files:** AR harness, launch-color helper, color-picker draft handling and regression tests.
