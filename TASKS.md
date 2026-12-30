@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] **Private Vayn control hints (2026-12-30)** — ChatGPT, isolated work, base `c93d7e4`: remove owner-only controls-opening instructions from the public hint rotation without altering access or gestures; use 500 medium weight throughout all hints. 23 focused tests passed; deployment and physical-device visual acceptance pending.
+
 - [x] **Vayn interaction hints (2026-12-30)** — ChatGPT, isolated work, base `b38ce0c`: cycle device-specific controls above the measured hero cap tops and switch to editor-only hints in Appearance. 16px desktop / 12px touch, 75% theme ink, four-second subtle fade/slide, reduced motion; real motion permission gates tilt/shake. Keep walk-rail reference unchanged. Play hint pending actual separate control. 22 focused tests passed; full build and rendered physical-device acceptance pending.
 
 - [x] **Vayn mobile nav gutters (2026-12-29)** — ChatGPT, isolated work, base `c54d404`: share the hero’s 24px/safe-area inline gutter with the studio nav on widths up to 767px, including both full-width color-picker end controls. Keep desktop and main-site navigation unchanged. Ten targeted regression tests and component/CSS bundle passed; rendered and physical-device acceptance pending (local browser unavailable, live browser timed out).

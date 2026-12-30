@@ -13,6 +13,13 @@ Each entry records:
 
 ---
 
+## 2026-12-30 — Keep Vayn controls-opening hints private
+- **Responsible AI:** ChatGPT
+- **Affected files:** Interaction hint data, hero CSS, regression tests, shared project notes.
+- **Reference:** Base c93d7e4; corresponding implementation commit.
+- **Summary:** Remove desktop controls-icon and mobile two-finger controls-opening hints from public guidance, including screen reader text. Use 500 medium font weight for all instruction text. Existing controls access, gestures and public interactions stay unchanged.
+- **Validation:** 23 focused tests passed; physical-device visual acceptance pending.
+
 ## 2026-12-30 — Rotating Vayn interaction hints
 - **Responsible AI:** ChatGPT
 - **Affected files:** AR harness, hero CSS, interaction-hint data and tests, shared project notes.

@@ -17,7 +17,6 @@ const desktop = [
   ["TRIPLE-CLICK BODY", "TO BACK FLIP"],
   ["SHIFT", "TO RANDOMIZE COLORS"],
   ["COLOR WHEEL", "TO CHANGE COLORS"],
-  ["CONTROLS ICON", "TO OPEN ACTIONS"],
 ];
 const mobile = [
   ["DRAG + HOLD", "TO WALK"],
@@ -33,7 +32,6 @@ const mobile = [
   ["DOUBLE-TAP BODY", "TO FRONT FLIP"],
   ["TRIPLE-TAP BODY", "TO BACK FLIP"],
   ["COLOR WHEEL", "TO CHANGE COLORS"],
-  ["TWO-FINGER TAP", "FOR CONTROLS"],
 ];
 export function studioInteractionHints({touch=false,appearance=false,motion=false,music=false}={}){
   if(music)return [];

@@ -6,14 +6,17 @@ const text=options=>studioInteractionHints(options).map(hint=>hint.join(" ")).jo
 test("desktop controls match the actual keyboard and mouse gestures",()=>{
   assert.equal(TOUCH_HINT_QUERY,"(pointer: coarse)");
   assert.equal(HINT_CYCLE_MS,4000);
-  for(const control of ["W, A, S, D / ARROWS","SPACE","HOLD CTRL","RELEASE CTRL","MOUSE MOVE","SCROLL UP / PGUP","SCROLL DOWN / PGDN","CLICK LIMBS","CLICK HEAD","DOUBLE-CLICK BODY","TRIPLE-CLICK BODY","SHIFT","COLOR WHEEL","CONTROLS ICON"])assert.ok(text({}).includes(control),control);
+  for(const control of ["W, A, S, D / ARROWS","SPACE","HOLD CTRL","RELEASE CTRL","MOUSE MOVE","SCROLL UP / PGUP","SCROLL DOWN / PGDN","CLICK LIMBS","CLICK HEAD","DOUBLE-CLICK BODY","TRIPLE-CLICK BODY","SHIFT","COLOR WHEEL"])assert.ok(text({}).includes(control),control);
   assert.doesNotMatch(text({}),/TAP|PINCH|SHAKE|TILT|PLAY/);
 });
 test("touch controls use actual gesture order and advertise motion only when permitted",()=>{
   const options={touch:true};
-  for(const control of ["DRAG + HOLD","SWIPE UP ON VAYN","SWIPE DOWN ON VAYN","HOLD VAYN","RELEASE VAYN","HOLD STAGE + DRAG","PINCH IN","PINCH OUT","TAP LIMBS","TAP HEAD","DOUBLE-TAP BODY","TRIPLE-TAP BODY","TWO-FINGER TAP"])assert.ok(text(options).includes(control),control);
+  for(const control of ["DRAG + HOLD","SWIPE UP ON VAYN","SWIPE DOWN ON VAYN","HOLD VAYN","RELEASE VAYN","HOLD STAGE + DRAG","PINCH IN","PINCH OUT","TAP LIMBS","TAP HEAD","DOUBLE-TAP BODY","TRIPLE-TAP BODY"])assert.ok(text(options).includes(control),control);
   assert.doesNotMatch(text(options),/SHIFT|CTRL|CLICK|TILT|SHAKE/);
   assert.match(text({...options,motion:true}),/TILT PHONE.*\nSHAKE PHONE/);
+});
+test("owner-only shortcuts are never advertised in public hints",()=>{
+  for(const touch of [false,true])for(const motion of [false,true])for(const appearance of [false,true])assert.doesNotMatch(text({touch,motion,appearance}),/CONTROLS ICON|TO OPEN ACTIONS|TWO-FINGER TAP|FOR CONTROLS/);
 });
 test("appearance mode explains only editor controls; dance does not advertise blocked actions",()=>{
   assert.match(text({appearance:true}),/CLICK VAYN TO CHANGE STYLE/);
@@ -39,5 +42,7 @@ test("hints anchor both headings, use theme text and reduced-motion support with
   assert.match(source,/clearInterval\(timer\)/);
   assert.match(css,/\.studioInteractionHints\s*\{[^}]*position: absolute;[^}]*color: var\(--color-text\);[^}]*opacity: \.75;/);
   assert.match(css,/\.studioInteractionHints\[data-touch-hints="true"\]\s*\{[^}]*font-size: 12px/);
+  assert.match(css,/\.studioInteractionHints\s*\{[^}]*font-weight: var\(--weight-medium\);/);
+  assert.match(css,/\.studioHintFrame strong \{ font-weight: inherit; \}/);
   assert.match(css,/@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.studioHintFrame \{ animation: none; \}/);
 });

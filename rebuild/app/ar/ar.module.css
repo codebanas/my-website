@@ -784,7 +784,7 @@
   opacity: .75;
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   font-size: 16px;
-  font-weight: var(--weight-regular);
+  font-weight: var(--weight-medium);
   line-height: 24px;
   pointer-events: none;
   visibility: hidden;
@@ -809,7 +809,7 @@
   animation: studioHintCycle 4s both;
   white-space: nowrap;
 }
-.studioHintFrame strong { font-weight: var(--weight-medium); }
+.studioHintFrame strong { font-weight: inherit; }
 .studioHintScreenReader {
   position: absolute;
   width: 1px;
