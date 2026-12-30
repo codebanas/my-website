@@ -3,11 +3,13 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {studioLaunchColors,followsLaunchColors,VAYN_GREEN} from "../ar-launch-colors.mjs";
 import {createPickerColorDraft,pickerDraftColor,editPickerColorDraft,hexToHsl,isNeutralColor} from "../ar-color-picker.mjs";
-test("launch gradient uses green at the top and black at the bottom in both modes",()=>{
-  assert.deepEqual(studioLaunchColors({mode:"dark",foreground:"#FAFAFA"}),{colorA:"#000000",colorB:"#99eab2"});
-  assert.deepEqual(studioLaunchColors({mode:"light",foreground:"#000000"}),{colorA:"#000000",colorB:"#99eab2"});
+test("launch gradient uses green at 50% lightness at the top and black at the bottom in both modes",()=>{
+  assert.deepEqual(studioLaunchColors({mode:"dark",foreground:"#FAFAFA"}),{colorA:"#000000",colorB:"#20df5b"});
+  assert.deepEqual(studioLaunchColors({mode:"light",foreground:"#000000"}),{colorA:"#000000",colorB:"#20df5b"});
   const win={document:{documentElement:{}},getComputedStyle:()=>({getPropertyValue:key=>key==="--color-vayn-accent"?" #99EAB2 ":""})};
-  assert.equal(studioLaunchColors({foreground:"#fafafa"},win).colorB,VAYN_GREEN);
+  const top=studioLaunchColors({foreground:"#fafafa"},win).colorB;
+  assert.ok(Math.abs(hexToHsl(top).h-hexToHsl(VAYN_GREEN).h)<0.1);
+  assert.equal(hexToHsl(top).l,50);
 });
 test("only the uncustomized launch palette tracks the accent",()=>{
   const launch=studioLaunchColors({mode:"dark"});

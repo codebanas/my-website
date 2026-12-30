@@ -13,6 +13,9 @@ Each entry records:
 
 ---
 
+## 2026-12-30 — Darker launch green
+- ChatGPT adjusted ar-launch-colors.mjs, launch-colors.test.mjs and project notes from e9fe5d5. Use the accent hue at 50% picker lightness in both modes. The shared site accent stays unchanged.
+
 ## 2026-12-30 — Consistent Vayn launch colors
 - ChatGPT updated ar-launch-colors.mjs, launch-colors.test.mjs and the project notes based on 149538e. Both modes now start with Vayn green above pure black. Four focused tests passed.
 
