@@ -68,7 +68,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
   let initialHeading=0,targetHeading=0,turnDelta=0,manualUntil=0,pending=null,standAfterSit=false;
   let musicDanceName=null;
   let clock=0,overheadDwell=0,turnDwell=0,recoverDwell=0,turnSign=0;
-  let desktopOverheadArmed=true,desktopOverheadFall=false;
+  let desktopOverheadArmed=true,desktopOverheadFall=false,composerLying=false;
   let idleQuiet=0,idleCycle=false,idleRoutine=null,lastIdle=null;
   let settingsOpen=false,settingsElapsed=0;
   const idleCameraPosition=new Vector3(),idleCameraQ=new Quaternion(),sampleCameraPosition=new Vector3(),sampleCameraQ=new Quaternion();
@@ -204,8 +204,42 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     }
   }
   function finishIdleRoutine(){idleRoutine=null;idleQuiet=0;}
+  function setComposerLying(isLying){
+    isLying=!!isLying;
+    if(composerLying===isLying)return;
+    composerLying=isLying;
+    if(!placed)return;
+    if(isLying){
+      finishIdleRoutine();walk.reset();walkPending=null;walkBlocked=false;
+      keyboardWalking=false;scrollWalking=false;homeWalking=false;
+      keyboardWalkTarget=null;keyboardMoveHeld=false;keyboardFallHeld=false;keyboardFallActive=false;
+      desktopOverheadFall=false;pending=null;recoverDwell=0;overheadDwell=turnDwell=0;
+      stopAction();
+      const clip=map.get("Fall_Back");
+      const action=mixer.clipAction(clip);
+      action.reset();
+      action.setLoop(LoopOnce,1);
+      action.clampWhenFinished=true;
+      action.setEffectiveTimeScale(1);
+      action.setEffectiveWeight(1).play();
+      action.time=clip.duration;
+      action.paused=true;
+      active=action;activeName="Fall_Back";completed=false;
+      // Rotate +90deg around Y so head (pointing -Z in Fall_Back) lands on the left (-X).
+      heading.rotation.y=initialHeading+Math.PI/2;
+      setState("lying");
+      mixer.update(0);
+      model.updateWorldMatrix(true,true);
+    }else{
+      heading.rotation.y=initialHeading;
+      stopAction();
+      startIdle();
+      mixer.update(0);
+      model.updateWorldMatrix(true,true);
+    }
+  }
   function updateIdle(dt,camera){
-    if(!idlePersonality)return;
+    if(!idlePersonality||composerLying)return;
     if(settingsOpen)settingsElapsed+=dt;
     camera.getWorldPosition(sampleCameraPosition);camera.getWorldQuaternion(sampleCameraQ);
     if(sampleCameraPosition.distanceTo(idleCameraPosition)>.025||sampleCameraQ.angleTo(idleCameraQ)>rad(3)){
@@ -307,7 +341,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     startIdle();
   }
   function reset(){
-    transition.reset();walk.reset();walkPending=null;walkBlocked=false;danceWalkBlend=false;keyboardFacing=false;keyboardWalkTarget=null;keyboardMoveHeld=false;keyboardWalking=false;keyboardFallHeld=false;keyboardFallActive=false;pointerAim=null;scrollWalking=false;pointerSuspended=false;homeWalking=false;stopAction();resetEyes();heading.rotation.y=0;
+    transition.reset();walk.reset();walkPending=null;walkBlocked=false;danceWalkBlend=false;keyboardFacing=false;keyboardWalkTarget=null;keyboardMoveHeld=false;keyboardWalking=false;keyboardFallHeld=false;keyboardFallActive=false;pointerAim=null;scrollWalking=false;pointerSuspended=false;homeWalking=false;composerLying=false;stopAction();resetEyes();heading.rotation.y=0;
     placed=false;pending=null;musicDanceName=null;standAfterSit=false;clock=0;manualUntil=0;overheadDwell=turnDwell=recoverDwell=0;
     desktopOverheadArmed=true;desktopOverheadFall=false;
     idleQuiet=0;idleCycle=false;idleRoutine=null;lastIdle=null;settingsOpen=false;settingsElapsed=0;
@@ -315,6 +349,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     setState("unplaced");
   }
   function auto(camera,dt){
+    if(composerLying)return;
     camera.getWorldPosition(camPos);head.getWorldPosition(headPos);anchor.getWorldPosition(anchorPos);
     heading.getWorldQuaternion(headingQ).invert();
     dir.copy(camPos).sub(headPos).applyQuaternion(headingQ);
@@ -482,5 +517,5 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     transition.apply(dt);
   }
   function dispose(){reset();mixer.removeEventListener("finished",onFinished);}
-  return {request,requestMusicDance,stopMusicDance,requestPoke,setWalkIntent,setSettingsOpen,translateWalkX:dx=>walk.translateX?.(dx),translateWalkZ:dz=>walk.translateZ?.(dz),noteActivity,keyboardTurn,keyboardMove,keyboardSit,keyboardSpace,keyboardFall,pointerActivity,setPointerAim,canScrollStep,requestScrollStep,placedAt,update,reset,dispose,get isWalking(){return state==="walking";},get isPoking(){return poke.active;},get state(){return state;},get activeName(){return activeName;},get idleAction(){return idleRoutine?.name??null;},get inIdleCycle(){return idleCycle;}};
+  return {request,requestMusicDance,stopMusicDance,requestPoke,setWalkIntent,setSettingsOpen,setComposerLying,translateWalkX:dx=>walk.translateX?.(dx),translateWalkZ:dz=>walk.translateZ?.(dz),noteActivity,keyboardTurn,keyboardMove,keyboardSit,keyboardSpace,keyboardFall,pointerActivity,setPointerAim,canScrollStep,requestScrollStep,placedAt,update,reset,dispose,get isWalking(){return state==="walking";},get isPoking(){return poke.active;},get state(){return state;},get activeName(){return activeName;},get idleAction(){return idleRoutine?.name??null;},get inIdleCycle(){return idleCycle;}};
 }

@@ -25,6 +25,7 @@ import {hexToHsl,hueColor,VAYN_LIGHTNESS_MIN,VAYN_LIGHTNESS_MAX} from "./ar-colo
 import { ArNavbar } from "./ar-navbar.jsx";
 import HomePage from "../home-page";
 import { STUDIO_COMPOSER_MS, studioComposerFont, studioResultsVisible, studioComposerBlocked } from "./ar-studio-composer.mjs";
+import { LARGE_STUDIO_WIDTH } from "./ar-studio-layout.mjs";
 import { createMobileRobotLook } from "./ar-mobile-realism.mjs";
 import {createRobotHorizontalBounds,stageCorrection,limitStageStride,depthCorrection,limitDepthStride} from "./ar-stage-boundary.mjs";
 import { createDesktopPreview, isDesktopPreviewViewport, DEFAULT_PREVIEW_ZOOM } from "./ar-desktop-preview.mjs";
@@ -536,6 +537,17 @@ export default function ArHarness() {
   const [composerOpen,setComposerOpen]=useState(false);
   const [composerMounted,setComposerMounted]=useState(false);
   const [composerState,setComposerState]=useState({typing:false,results:false,focused:false});
+  const [compactViewport,setCompactViewport]=useState(false);
+  useEffect(()=>{
+    const update=()=>setCompactViewport(window.innerWidth<LARGE_STUDIO_WIDTH);
+    update();
+    window.addEventListener("resize",update,{passive:true});
+    return()=>window.removeEventListener("resize",update);
+  },[]);
+  const composerLying=desktopPreview&&mode==="slam"&&placed&&compactViewport&&composerOpen&&composerState.focused&&!composerResults;
+  useEffect(()=>{
+    personalityRef.current?.setComposerLying?.(composerLying);
+  },[composerLying]);
   const composerGateRef=useRef(false);
   const composerClock=useRef(0);
   const composerResults=studioResultsVisible(composerOpen,composerState.results);
@@ -1823,7 +1835,7 @@ export default function ArHarness() {
     return ()=>window.clearTimeout(timer);
   },[motionAccessVisible]);
   return (
-    <main className={styles.shell} data-motion-access={motionBannerActive} data-studio-results={composerResults} data-studio-composer={composerOpen} data-studio-composer-focused={composerOpen&&composerState.focused&&!composerResults} onPointerDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}} onKeyDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}}>
+    <main className={styles.shell} data-motion-access={motionBannerActive} data-studio-results={composerResults} data-studio-composer={composerOpen} data-studio-composer-focused={!compactViewport&&composerOpen&&composerState.focused&&!composerResults} onPointerDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}} onKeyDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}}>
       {desktopPreview && !motionAccessVisible && <div className={styles.studioStatusBarSurface} aria-hidden="true" />}
       {desktopPreview && (motionAccessVisible||motionBannerRetained) && (
         <div className={styles.studioMotionAccess} inert={!motionAccessVisible} aria-hidden={!motionAccessVisible} data-vayn-cursor-solid="">

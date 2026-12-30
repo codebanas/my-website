@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-30 — Smaller devices: Vayn lies on his back (head left) on typebox focus
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-personality-controller.mjs`, `rebuild/app/ar/ar-desktop-preview.mjs`, `rebuild/app/ar/ar-harness.js`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `954ddb6` on `main` (auto-deploy via Vercel)
+- **Summary:** Added `setComposerLying()` using the baked `Fall_Back` end frame paused with `heading.rotation.y = initialHeading + Math.PI / 2` so Vayn lies flat on his back with his head on the left. On screens `< 1024px`, clicking into the Ask Vayn typebox triggers this instant lying pose instead of shrinking/shifting; leaving focus instantly restores `Idle_Soft` standing.
+
 ## 2026-12-30 — Shrink and shift Vayn + heading only on typebox focus
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar-desktop-preview.mjs`, `rebuild/app/ar/ar.module.css`, `TASKS.md`, `CHANGELOG.md`

@@ -130,10 +130,10 @@ export function createDesktopPreview(canvas){
       shell?.style.setProperty("--studio-hero-shadow-y",studioLaunchShadowY(layoutCamera,h)+"px");
       shell?.dispatchEvent(new Event("vayn-studio-frame"));
     }
-    // Both headings share one measured cap baseline. Only shrink Vayn and shift
-    // the group (heading + Vayn) down by half the distance to the typebox when
-    // the user clicks into the typebox to type.
-    const focusedComposer=shell?.dataset.studioComposerFocused==="true"&&shell.dataset.studioResults!=="true";
+    // On larger screens (>= 1024px), shrink Vayn to cap height and shift the
+    // group (heading + Vayn) down halfway to the typebox when focused.
+    // On smaller screens (< 1024px), Vayn instantly lies on his back instead.
+    const focusedComposer=!large&&!compactBalance?false:shell?.dataset.studioComposerFocused==="true"&&shell.dataset.studioResults!=="true"&&window.innerWidth>=1024;
     const capEl=focusedComposer?shell.querySelector('[data-composer-heading="ready"] [data-style-cap]'):null;
     const cap=capEl?.getBoundingClientRect()??null;
     const rawAvatar=studioComposerAvatarFrame(cap,rect);
