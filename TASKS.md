@@ -450,3 +450,8 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] ChatGPT — main (base 1bcf242): preserve both hue endpoints and GET VAYN text; use arc-length top hue and bottom full-range lightness, raise enlarged CTA and coordinate typography/avatar with measured terms and reserved picker.
 - [x] Eleven targeted picker/navigation/curve geometry tests passed; source-only workspace lacked Three.js/Next.js for full local rendering.
 - [ ] Vercel build verification and physical-device visual acceptance.
+
+### Detached color picker thumbs (2026-12-29)
+- [x] ChatGPT — main (base b39fb6a): replace Difference handles with 20px selected-color circles with theme outlines and 8px gap, follow rounded track; preserve existing picker actions and responsive clearance.
+- [x] Twelve focused regression tests passed, including exact 8px gap and invertible thumb projection at four scales.
+- [ ] Vercel production and physical-device visual acceptance.

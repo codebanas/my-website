@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { hexToHsl, hueColor } from "./ar-color-picker.mjs";
-import { PILL_WIDTH,PILL_HEIGHT,PILL_TRACKS,pillPoint,pillRatio } from "./ar-studio-layout.mjs";
+import { PILL_WIDTH,PILL_HEIGHT,PILL_TRACKS,PILL_TRACK_WIDTH,PILL_THUMB_SIZE,pillThumbStyle,pillRatio } from "./ar-studio-layout.mjs";
 import styles from "./ar-color-picker.module.css";
 
 const assets="/ar/color-picker";
@@ -15,7 +15,7 @@ function Track({half,hue=0}){
   // Color progresses by arc length, not by x position, so the rounded
   // portions and both handles faithfully select the color beneath them.
   const path=PILL_TRACKS[half];
-  return <g fill="none" pointerEvents="none" strokeWidth="8" aria-hidden="true">
+  return <g fill="none" pointerEvents="none" strokeWidth={PILL_TRACK_WIDTH} aria-hidden="true">
     <path d={path} stroke={half==="hue"?hueColor(0):hueColor(hue,50)}/>
     {Array.from({length:SEGMENTS},(_,i)=>{
       const ratio=(i+.5)/SEGMENTS;
@@ -24,9 +24,8 @@ function Track({half,hue=0}){
   </g>;
 }
 function Thumb({ratio,half,color,active,label,value,max,onPointerDown,onKeyDown,onFocus}){
-  const p=pillPoint(ratio,half);
   return <button type="button" role="slider" className={styles.thumbButton} data-active={active}
-    data-half={half} style={{left:`${p.x/PILL_WIDTH*100}%`,top:`${p.y/PILL_HEIGHT*100}%`,"--thumb-color":color}}
+    data-half={half} style={{...pillThumbStyle(ratio,half),"--thumb-color":color,"--thumb-size":`${PILL_THUMB_SIZE}px`}}
     aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} aria-valuetext={color}
     onPointerDown={onPointerDown} onKeyDown={onKeyDown} onFocus={onFocus}/>;
 }

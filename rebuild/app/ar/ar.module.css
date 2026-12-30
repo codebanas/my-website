@@ -15,7 +15,7 @@
   --vayn-motion-inset: 0px;
   --studio-inline-gutter: 24px;
   --studio-cta-gap: 64px;
-  --studio-cta-reserve: 96px;
+  --studio-cta-reserve: 112px;
   transition: --vayn-motion-inset 360ms cubic-bezier(.22, .75, .24, 1);
 }
 .shell[data-motion-access="true"] {
@@ -123,7 +123,7 @@
   visibility: hidden;
 }
 @media (max-height: 480px) {
-  .shell { --studio-cta-gap: 24px; --studio-cta-reserve: 80px; }
+  .shell { --studio-cta-gap: 24px; --studio-cta-reserve: 120px; }
 }
 .studioLegalNote strong {
   font-weight: var(--weight-semibold);

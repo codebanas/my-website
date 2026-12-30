@@ -13,6 +13,14 @@ Each entry records:
 
 ---
 
+## 2026-12-29 — Detached color picker thumbs
+- **Responsible AI:** ChatGPT
+- **Affected files:** AR color picker JSX/CSS, studio layout geometry/CSS, curve tests and shared project notes.
+- **Reference:** Base b39fb6a; corresponding implementation commit.
+- **Summary:** Replace all three blended handles with 20px circles filled with their actual selected colors, 2px theme-text borders and an exact 8px exterior gap. Preserve curved drag mapping, selected colors, label and all existing controls; reserve clearance on narrow and short screens.
+- **Validation:** Twelve focused tests passed, including responsive curve/drag geometry; full device visual acceptance pending.
+
+
 ## 2026-12-29 — Outer-edge GET VAYN color picker and raised hero
 - **Responsible AI:** ChatGPT
 - **Affected files:** AR color picker, studio layout and preview camera, harness, CSS, nav CSS, regression tests and project preferences.
