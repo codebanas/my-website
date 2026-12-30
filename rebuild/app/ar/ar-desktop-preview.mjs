@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import {studioContentFrame} from "./ar-studio-layout.mjs";
 import {createDesktopQuality,desktopRenderRatio,lowEndDesktop} from "./ar-desktop-quality.mjs";
 import {COMPACT_POSE_WIDTH,stageRails,heroWalkDepthRails,VAYN_SIDE_PADDING} from "./ar-stage-boundary.mjs";
 export const DESKTOP_PREVIEW_QUERY="(min-width: 1024px) and (hover: hover) and (pointer: fine)";
@@ -18,23 +19,25 @@ export function isDesktopPreviewViewport(win=globalThis.window){
   return !!win?.matchMedia?.(DESKTOP_PREVIEW_QUERY)?.matches;
 }
 // The viewport, not any HUD or panel, defines the camera frustum.
-export function desktopPreviewFrame(width,height,zoom=DEFAULT_PREVIEW_ZOOM){
+export function desktopPreviewFrame(width,height,zoom=DEFAULT_PREVIEW_ZOOM,layout=null){
   const w=Math.max(1,width),h=Math.max(1,height);
   const base=w<768&&h>w
     ? Math.min(h*.54,w*.78)
     : Math.min(h*.78,w*.77)*FIXED_PREVIEW_SCALE;
   const requested=base*THREE.MathUtils.clamp(zoom,75,120)/100;
-  const target=Math.min(requested,.25*Math.max(1,w-2*(VAYN_SIDE_PADDING+1))/COMPACT_POSE_WIDTH);
+  const sideTarget=Math.min(requested,.25*Math.max(1,w-2*(VAYN_SIDE_PADDING+1))/COMPACT_POSE_WIDTH);
+  const {target,center}=layout?studioContentFrame(h,layout.top,layout.bottom,sideTarget):{target:sideTarget,center:h/2};
   const viewHeight=.25*h/Math.max(1,target),viewWidth=viewHeight*w/h;
-  return {left:-viewWidth/2,right:viewWidth/2,top:viewHeight/2,bottom:-viewHeight/2,targetPixels:target};
+  const shift=(center-h/2)*viewHeight/h;
+  return {left:-viewWidth/2,right:viewWidth/2,top:viewHeight/2+shift,bottom:-viewHeight/2+shift,targetPixels:target,centerPixels:center};
 }
 export function createDesktopInteractionCamera(){
   const camera=new THREE.OrthographicCamera(-.5,.5,.5,-.5,.01,30);
   positionDesktopInteractionCamera(camera);
   return camera;
 }
-export function fitDesktopPreviewCamera(camera,width,height,zoom){
-  const {left,right,top,bottom}=desktopPreviewFrame(width,height,zoom);
+export function fitDesktopPreviewCamera(camera,width,height,zoom,layout=null){
+  const {left,right,top,bottom,centerPixels}=desktopPreviewFrame(width,height,zoom,layout);
   Object.assign(camera,{left,right,top,bottom});
   // Move the orthographic render camera backwards along its optical axis.
   // Projection is unchanged, but every viewport ray now starts ABOVE the
@@ -48,6 +51,7 @@ export function fitDesktopPreviewCamera(camera,width,height,zoom){
   camera.lookAt(0,.125,0);
   camera.far=Math.max(30,retreat+halfSpan/Math.abs(direction.y)+10);
   camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
+  return centerPixels;
 }
 // Resolve the same inherited token that paints the site's body. The floor is
 // deliberately unlit / not tone-mapped so studio lighting cannot turn black gray.
@@ -103,21 +107,28 @@ export function createDesktopPreview(canvas){
   const trackingCamera=createDesktopInteractionCamera();
   const camera=trackingCamera.clone();
   const drawingBuffer=createStudioDrawingBuffer(renderer);
-  let disposed=false,frame=0,zoom=DEFAULT_PREVIEW_ZOOM,width=0,height=0;
+  let disposed=false,frame=0,zoom=DEFAULT_PREVIEW_ZOOM,width=0,height=0,layoutTop=NaN,layoutBottom=NaN,launchCenter=0;
   function fit({zoom:nextZoom=zoom}={}){
     if(disposed)return;
     const rect=canvas.getBoundingClientRect(),w=Math.max(1,rect.width||window.innerWidth),h=Math.max(1,rect.height||window.innerHeight);
     drawingBuffer.fit({width:w,height:h,bottom:rect.height?rect.bottom:h},quality.tier,window.devicePixelRatio);
-    if(w===width&&h===height&&nextZoom===zoom)return;
-    zoom=nextZoom;width=w;height=h;
-    fitDesktopPreviewCamera(camera,w,h,zoom);
-    canvas.parentElement?.style.setProperty("--studio-hero-shadow-y",studioLaunchShadowY(camera,h)+"px");
+    const shell=canvas.parentElement;
+    const legal=shell?.querySelector("[data-studio-legal]")?.getBoundingClientRect();
+    const cta=shell?.querySelector("[data-studio-cta-reserve]")?.getBoundingClientRect();
+    const top=legal?Math.max(0,legal.bottom-rect.top+8):24;
+    const bottom=cta?Math.max(top,cta.top-rect.top-24):h-128;
+    if(w===width&&h===height&&nextZoom===zoom&&top===layoutTop&&bottom===layoutBottom)return;
+    zoom=nextZoom;width=w;height=h;layoutTop=top;layoutBottom=bottom;
+    launchCenter=fitDesktopPreviewCamera(camera,w,h,zoom,{top,bottom});
+    shell?.style.setProperty("--studio-launch-center-y",launchCenter+"px");
+    shell?.style.setProperty("--studio-hero-shadow-y",studioLaunchShadowY(camera,h)+"px");
+    shell?.dispatchEvent(new Event("vayn-studio-frame"));
   }
   let depthBottom=NaN,depthHeight=0,depthTop=NaN,depthRails=null;
   function walkingDepth(heroBottom){
     // Fall back to the identical centered title-box calculation until its
     // first DOM measurement arrives (including resize/initial mount).
-    const bottom=Number.isFinite(heroBottom)?heroBottom-canvas.getBoundingClientRect().top:height/2+Math.max(36,2*(studioLaunchShadowY(camera,height)-height/2-24))/2;
+    const bottom=Number.isFinite(heroBottom)?heroBottom-canvas.getBoundingClientRect().top:launchCenter+Math.max(36,2*(studioLaunchShadowY(camera,height)-launchCenter-24))/2;
     if(bottom!==depthBottom||height!==depthHeight||camera.top!==depthTop){
       depthBottom=bottom;depthHeight=height;depthTop=camera.top;
       depthRails=heroWalkDepthRails(camera,height,bottom);

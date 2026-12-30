@@ -13,6 +13,14 @@ Each entry records:
 
 ---
 
+## 2026-12-29 — Outer-edge GET VAYN color picker and raised hero
+- **Responsible AI:** ChatGPT
+- **Affected files:** AR color picker, studio layout and preview camera, harness, CSS, nav CSS, regression tests and project preferences.
+- **Reference:** Base 1bcf242; corresponding implementation commit.
+- **Summary:** Two curved tracks follow exact arc length, with both hue endpoint handles and active full-range lightness, live preview and explicit save/cancel. Keep GET VAYN text, enlarge and raise CTA, and use measured terms and reserved picker to fit the raised title and avatar with shared spacing.
+- **Validation:** Eleven focused tests passed; full local rendering unavailable in this source-only workspace, Vercel and physical-device acceptance pending.
+
+
 ## 2026-12-29 — Align mobile Vayn navigation with typography
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/navigation.module.css`, `rebuild/app/ar/ar.module.css`, `tests/studio-nav.test.mjs`, `tests/studio-hero.test.mjs`, collaboration docs.

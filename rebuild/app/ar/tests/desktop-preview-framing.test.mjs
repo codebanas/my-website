@@ -67,3 +67,16 @@ assert.equal(buffer.apply(),false);
 buffer.fit({width:932,height:430,bottom:430},{maxDpr:1,pixels:2000000},3);
 assert.equal(buffer.apply(),true,"quality changes still update backing resolution");
 console.log("PASS motion CTA round-trip: consistent backing store and continuous framing, deferred genuine resize/quality changes");
+
+// Live studio reserves measured terms and the raised CTA but leaves tracking
+// camera and horizontal side rails unchanged. Check the actual projection.
+for(const [w,h,top,bottom] of [[390,844,84,610],[430,672,84,440],[1024,768,64,532],[1920,900,64,660],[844,390,64,204]]){
+  const c=tracking.clone();
+  const center=fitDesktopPreviewCamera(c,w,h,100,{top,bottom});
+  const head=new T.Vector3(0,.25,0).project(c),foot=new T.Vector3(0,0,0).project(c);
+  const px=y=>(1-y)*h/2;
+  assert.ok(Math.abs((px(head.y)+px(foot.y))/2-center)<.001);
+  assert.ok(center<h/2);
+  assert.ok(px(head.y)>=top&&px(foot.y)<=bottom);
+  assert.equal(c.left,-c.right);
+}

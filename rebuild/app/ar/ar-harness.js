@@ -179,7 +179,8 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false}){
             const firstGap=Math.max(0,originalFirst.top-originalTop.bottom);
             const nextGap=compact?Math.max(0,originalLast.top-originalFirst.bottom):16;
             const stageTop=title.parentElement?.getBoundingClientRect().top??0;
-            const available=originalLast.bottom-stageTop-24;
+            const legal=title.closest("main")?.querySelector("[data-studio-legal]")?.getBoundingClientRect().bottom??stageTop;
+            const available=Math.max(36,originalLast.bottom-Math.max(stageTop+24,legal+8));
             const ctx=document.createElement("canvas").getContext("2d");
             const computed=getComputedStyle(title);
             if(ctx){
@@ -223,12 +224,14 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false}){
     observer?.observe(title);
     if(title.parentElement)observer?.observe(title.parentElement);
     window.addEventListener("resize",fit);
+    const shell=title.closest("main");shell?.addEventListener("vayn-studio-frame",fit);
     document.fonts?.ready?.then(fit);
     document.fonts?.addEventListener?.("loadingdone",fit);
     return ()=>{
       disposed=true;
       observer?.disconnect();
       window.removeEventListener("resize",fit);
+      shell?.removeEventListener("vayn-studio-frame",fit);
       document.fonts?.removeEventListener?.("loadingdone",fit);
     };
   },[gridLayout]);
@@ -670,7 +673,11 @@ export default function ArHarness() {
     const fit = () => session.fit({zoom: previewZoom});
     fit();
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(fit) : null;
-    if (observer && canvasRef.current) observer.observe(canvasRef.current);
+    if (observer && canvasRef.current) {
+      observer.observe(canvasRef.current);
+      const shell=canvasRef.current.parentElement;
+      for(const node of shell?.querySelectorAll("[data-studio-legal],[data-studio-cta-reserve]")??[])observer.observe(node);
+    }
     window.addEventListener("resize", fit);
     return () => {observer?.disconnect();window.removeEventListener("resize", fit);};
   }, [mode, desktopPreview, previewZoom]);
@@ -1661,12 +1668,13 @@ export default function ArHarness() {
           <button type="button" className={`${styles.studioMotionAction} ${styles.studioMotionClose}`} aria-label="Dismiss motion access" onClick={()=>setMotionDismissed(true)} />
         </div>
       )}
-      {desktopPreview && !appearanceOpen && (
-        <p className={styles.studioLegalNote}>
+      {desktopPreview && (
+        <p className={styles.studioLegalNote} data-studio-legal="" data-editing={appearanceOpen} aria-hidden={appearanceOpen}>
           By continuing, you agree to Codebanas’s <strong>Terms of Use</strong>.
           {" "}Our <strong>Privacy Policy</strong> explains how we handle your information.
         </p>
       )}
+      {desktopPreview && <div className={styles.studioCtaReserve} data-studio-cta-reserve="" aria-hidden="true" />}
       <ArNavbar
         showGetVayn={desktopPreview && hudHidden && !appearanceOpen}
         drawerOpen={!hudHidden && !appearanceOpen && mode === "slam"}

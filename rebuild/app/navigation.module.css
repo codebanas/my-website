@@ -326,20 +326,21 @@
   .centerControls { gap: 4px; }
 }
 
-/* Keep GET VAYN out of the nav's geometry: the icons and hero stay put. */
+/* Keep GET VAYN out of the nav geometry; its raised slot is reserved for the editor. */
 .header[data-placement="bottom"] .centerControls { position: relative; }
 
 .getVayn {
   position: absolute;
   left: 50%;
   /* The 24px icon box is vertically centered in its 36px hit target. */
-  bottom: calc(100% + 48px - 6px);
+  bottom: calc(100% + var(--studio-cta-gap, 64px) - 6px);
   transform: translateX(-50%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  height: 40px;
+  height: 56px;
+  min-width: min(224px, calc(100vw - 48px));
   padding: 0 24px;
   border: 3px solid currentColor;
   border-radius: var(--radius-pill);
@@ -382,3 +383,5 @@
 @media (prefers-reduced-motion: reduce) {
   .getVayn, .getVayn::after { transition: none; }
 }
+
+@media (max-height: 480px) { .getVayn { height: 48px; } }

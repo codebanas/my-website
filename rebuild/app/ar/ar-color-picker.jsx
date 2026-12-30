@@ -1,198 +1,111 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { VAYN_LIGHTNESS_MAX, VAYN_LIGHTNESS_MIN, hexToHsl, hueColor, hueTrack, lightnessTrack } from "./ar-color-picker.mjs";
+import { hexToHsl, hueColor } from "./ar-color-picker.mjs";
+import { PILL_WIDTH,PILL_HEIGHT,PILL_TRACKS,pillPoint,pillRatio } from "./ar-studio-layout.mjs";
 import styles from "./ar-color-picker.module.css";
 
 const assets="/ar/color-picker";
 const icon=(name)=><img src={`${assets}/${name}.svg`} alt="" width="24" height="24" draggable={false}/>;
 const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
-
-function toDraft(hex){
-  const hsl=hexToHsl(hex);
-  return {
-    h:Math.round(((hsl.h%360)+360)%360),
-    l:Math.round(clamp(hsl.l,VAYN_LIGHTNESS_MIN,VAYN_LIGHTNESS_MAX)),
-  };
+const toDraft=hex=>{const {h,l}=hexToHsl(hex);return {h:Math.round(h),l:Math.round(l)};};
+const toDrafts=value=>({colorA:toDraft(value.colorA),colorB:toDraft(value.colorB)});
+const getColor=d=>hueColor(d.h,d.l);
+const SEGMENTS=120;
+function Track({half,hue=0}){
+  // Color progresses by arc length, not by x position, so the rounded
+  // portions and both handles faithfully select the color beneath them.
+  const path=PILL_TRACKS[half];
+  return <g fill="none" pointerEvents="none" strokeWidth="8" aria-hidden="true">
+    <path d={path} stroke={half==="hue"?hueColor(0):hueColor(hue,50)}/>
+    {Array.from({length:SEGMENTS},(_,i)=>{
+      const ratio=(i+.5)/SEGMENTS;
+      return <path key={i} d={path} pathLength="1" stroke={half==="hue"?hueColor(ratio*360):hueColor(hue,100-ratio*100)} strokeDasharray={`${1/SEGMENTS+.0008} 1`} strokeDashoffset={-i/SEGMENTS}/>;
+    })}
+  </g>;
 }
-
+function Thumb({ratio,half,color,active,label,value,max,onPointerDown,onKeyDown,onFocus}){
+  const p=pillPoint(ratio,half);
+  return <button type="button" role="slider" className={styles.thumbButton} data-active={active}
+    data-half={half} style={{left:`${p.x/PILL_WIDTH*100}%`,top:`${p.y/PILL_HEIGHT*100}%`,"--thumb-color":color}}
+    aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} aria-valuetext={color}
+    onPointerDown={onPointerDown} onKeyDown={onKeyDown} onFocus={onFocus}/>;
+}
 export function ArColorPicker({value,onChange,onPreview,onClose,styleRevision=0}){
-  const [draft,setDraft]=useState(()=>({
-    colorA:toDraft(value.colorA),
-    colorB:toDraft(value.colorB),
-  }));
+  const [draft,setDraft]=useState(()=>toDrafts(value));
+  const draftRef=useRef(draft);
   const [activeKey,setActiveKey]=useState("colorA");
-  const closeRef=useRef(null);
-  const hueTrackRef=useRef(null);
-  const dragKeyRef=useRef(null);
-
-  const colorA=hueColor(draft.colorA.h,draft.colorA.l);
-  const colorB=hueColor(draft.colorB.h,draft.colorB.l);
-  const activeDraft=draft[activeKey];
-  const activeColor=activeKey==="colorA"?colorA:colorB;
-  const lightnessPosition=100*(activeDraft.l-VAYN_LIGHTNESS_MIN)/(VAYN_LIGHTNESS_MAX-VAYN_LIGHTNESS_MIN);
-
+  const activeDraft=draft[activeKey],activeColor=getColor(activeDraft);
+  const closeRef=useRef(null),surfaceRef=useRef(null),dragRef=useRef(null);
+  const revision=useRef(styleRevision);
+  const callbacks=useRef({value,onPreview,onClose});callbacks.current={value,onPreview,onClose};
   useEffect(()=>{closeRef.current?.focus({preventScroll:true});},[]);
-  // Synchronize both hue handles with the new committed appearance without
-  // remounting the picker or moving focus to its close icon.
-  const lastStyleRevision=useRef(styleRevision);
   useEffect(()=>{
-    if(lastStyleRevision.current===styleRevision)return;
-    lastStyleRevision.current=styleRevision;
-    dragKeyRef.current=null;
-    setDraft({colorA:toDraft(value.colorA),colorB:toDraft(value.colorB)});
+    if(revision.current===styleRevision)return;
+    revision.current=styleRevision;dragRef.current=null;
+    const next=toDrafts(value);draftRef.current=next;setDraft(next);
   },[styleRevision,value.colorA,value.colorB]);
-
-  function close(){
-    onPreview(value);
-    onClose();
-  }
+  function close(){callbacks.current.onPreview(callbacks.current.value);callbacks.current.onClose();}
   useEffect(()=>{
     const key=e=>{if(e.key==="Escape"){e.preventDefault();close();}};
     window.addEventListener("keydown",key);return()=>window.removeEventListener("keydown",key);
-  },[value,onPreview,onClose]);
-
-  function previewDraft(next){
-    onPreview({
-      ...value,
-      colorA:hueColor(next.colorA.h,next.colorA.l),
-      colorB:hueColor(next.colorB.h,next.colorB.l),
-    });
+  },[]);
+  function setNext(next){
+    draftRef.current=next;setDraft(next);
+    onPreview({...value,colorA:getColor(next.colorA),colorB:getColor(next.colorB)});
   }
-
-  function updateHueFromClientX(key,clientX){
-    const rect=hueTrackRef.current?.getBoundingClientRect();
-    if(!rect||rect.width<=0)return;
-    const inset=Math.min(12,rect.width/2);
-    const usable=Math.max(1,rect.width-inset*2);
-    const ratio=clamp((clientX-(rect.left+inset))/usable,0,1);
-    const h=Math.round(ratio*360);
-    setDraft(prev=>{
-      const next={...prev,[key]:{...prev[key],h}};
-      previewDraft(next);
-      return next;
-    });
+  function change(key,half,n){
+    const field=half==="hue"?"h":"l",max=half==="hue"?360:100;
+    setNext({...draftRef.current,[key]:{...draftRef.current[key],[field]:clamp(Math.round(n),0,max)}});
   }
-
-  function onHueTrackPointerDown(e){
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-    const key=dragKeyRef.current??activeKey;
-    dragKeyRef.current=key;
-    updateHueFromClientX(key,e.clientX);
+  function coordinates(e){
+    const rect=surfaceRef.current?.getBoundingClientRect();
+    if(!rect||!rect.width||!rect.height)return null;
+    return {x:(e.clientX-rect.left)*PILL_WIDTH/rect.width,y:(e.clientY-rect.top)*PILL_HEIGHT/rect.height};
   }
-  function onHueTrackPointerMove(e){
-    if(!dragKeyRef.current)return;
-    updateHueFromClientX(dragKeyRef.current,e.clientX);
+  function move(e,drag=dragRef.current){
+    if(!drag||drag.id!==e.pointerId)return;
+    const p=coordinates(e);if(!p)return;
+    const ratio=pillRatio(p.x,p.y,drag.half);
+    change(drag.key,drag.half,drag.half==="hue"?ratio*360:(1-ratio)*100);
   }
-  function onHueTrackPointerEnd(){
-    dragKeyRef.current=null;
-  }
-
-  function onThumbPointerDown(key,e){
-    e.stopPropagation();
+  function start(e,half,key,fromThumb=false){
+    if(dragRef.current||e.button!==0)return;
+    e.stopPropagation();e.preventDefault();
     setActiveKey(key);
-    dragKeyRef.current=key;
-    hueTrackRef.current?.setPointerCapture?.(e.pointerId);
+    const drag={id:e.pointerId,half,key};dragRef.current=drag;
+    surfaceRef.current?.setPointerCapture?.(e.pointerId);
+    if(!fromThumb)move(e,drag);
   }
-
-  function onThumbKeyDown(key,e){
-    let step=0;
-    if(e.key==="ArrowRight"||e.key==="ArrowUp")step=e.shiftKey?15:3;
-    else if(e.key==="ArrowLeft"||e.key==="ArrowDown")step=e.shiftKey?-15:-3;
+  function end(e){if(dragRef.current?.id===e.pointerId)dragRef.current=null;}
+  function keyboard(e,key,half){
+    const field=half==="hue"?"h":"l",max=half==="hue"?360:100;
+    let next=draftRef.current[key][field];
+    const step=e.shiftKey?(half==="hue"?15:10):(half==="hue"?3:1);
+    if(e.key==="Home")next=0;
+    else if(e.key==="End")next=max;
+    else if(e.key==="ArrowUp")next+=step;
+    else if(e.key==="ArrowDown")next-=step;
+    else if(e.key==="ArrowRight")next+=half==="light"?-step:step;
+    else if(e.key==="ArrowLeft")next+=half==="light"?step:-step;
     else return;
-    e.preventDefault();
-    setActiveKey(key);
-    setDraft(prev=>{
-      const h=clamp(prev[key].h+step,0,360);
-      const next={...prev,[key]:{...prev[key],h}};
-      previewDraft(next);
-      return next;
-    });
+    e.preventDefault();setActiveKey(key);change(key,half,next);
   }
-
-  function adjustLightness(nextLight){
-    const l=clamp(Math.round(nextLight),VAYN_LIGHTNESS_MIN,VAYN_LIGHTNESS_MAX);
-    setDraft(prev=>{
-      const next={...prev,[activeKey]:{...prev[activeKey],l}};
-      previewDraft(next);
-      return next;
-    });
-  }
-
-  function swap(){
-    setDraft(prev=>{
-      const next={colorA:prev.colorB,colorB:prev.colorA};
-      previewDraft(next);
-      return next;
-    });
-  }
-
-  function save(){
-    onChange({
-      ...value,
-      colorA,
-      colorB,
-    });
-    onClose();
-  }
-
-  return <section className={styles.picker} role="dialog" aria-label="Change Vayn colors" data-node-id="6292:117" data-color-picker-open="true" data-vayn-cursor-solid>
+  function swap(){setNext({colorA:draftRef.current.colorB,colorB:draftRef.current.colorA});}
+  function save(){const d=draftRef.current;onChange({...value,colorA:getColor(d.colorA),colorB:getColor(d.colorB)});onClose();}
+  return <section className={styles.picker} role="dialog" aria-label="Change Vayn colors" data-color-picker-open="true" data-vayn-cursor-solid>
     <button ref={closeRef} type="button" className={`${styles.iconButton} ${styles.close}`} aria-label="Close color picker" title="Close color picker" onClick={close}>{icon("close")}</button>
+    <div className={styles.pill} ref={surfaceRef} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={e=>{if(e.target===surfaceRef.current)end(e);}}>
+      <svg className={styles.tracks} viewBox="0 0 280 96" aria-hidden="true">
+        <Track half="hue"/><Track half="light" hue={activeDraft.h}/>
+        {["hue","light"].map(half=><path key={half} d={PILL_TRACKS[half]} fill="none" stroke="transparent" strokeWidth="32" className={styles.hitTrack} onPointerDown={e=>start(e,half,activeKey)}/>)}
+      </svg>
+      <a href="/" className={styles.title} data-cta="">GET VAYN</a>
+      {["colorA","colorB"].map(key=><Thumb key={key} half="hue" ratio={draft[key].h/360} color={getColor(draft[key])} active={activeKey===key} label={key==="colorA"?"Start color hue":"End color hue"} value={draft[key].h} max={360}
+        onPointerDown={e=>{const other=key==="colorA"?"colorB":"colorA";const coincident=Math.abs(draftRef.current.colorA.h-draftRef.current.colorB.h)<8;start(e,"hue",coincident&&activeKey===key?other:key,true);}} onFocus={()=>setActiveKey(key)} onKeyDown={e=>keyboard(e,key,"hue")}/>)}
+      <Thumb half="light" ratio={1-activeDraft.l/100} color={activeColor} active={true} label="Color lightness" value={activeDraft.l} max={100} onPointerDown={e=>start(e,"light",activeKey,true)} onKeyDown={e=>keyboard(e,activeKey,"light")}/>
+    </div>
     <div className={styles.bar}>
-      <button type="button" className={`${styles.iconButton} ${styles.swap}`} onClick={swap} aria-label="Shuffle colors" title="Swap colors">{icon("swap")}</button>
-      <div
-        ref={hueTrackRef}
-        className={styles.sliderTrack}
-        style={{backgroundImage:hueTrack(50)}}
-        onPointerDown={onHueTrackPointerDown}
-        onPointerMove={onHueTrackPointerMove}
-        onPointerUp={onHueTrackPointerEnd}
-        onPointerCancel={onHueTrackPointerEnd}
-      >
-        <span className={styles.thumbRail}>
-          {[["colorA",colorA,"Start color"],["colorB",colorB,"End color"]].map(([key,hex,label])=>{
-            const isActive=activeKey===key;
-            const pos=(draft[key].h/360)*100;
-            return (
-              <button
-                key={key}
-                type="button"
-                role="slider"
-                className={styles.thumbButton}
-                data-active={isActive}
-                style={{left:`${pos}%`,"--thumb-color":hex}}
-                aria-label={`${label} hue`}
-                aria-valuemin={0}
-                aria-valuemax={360}
-                aria-valuenow={draft[key].h}
-                aria-valuetext={hex}
-                onPointerDown={e=>onThumbPointerDown(key,e)}
-                onFocus={()=>setActiveKey(key)}
-                onKeyDown={e=>onThumbKeyDown(key,e)}
-              />
-            );
-          })}
-        </span>
-      </div>
-      <div
-        className={styles.sliderTrack}
-        data-node-id="6296:148"
-        style={{backgroundImage:lightnessTrack(activeDraft.h),"--thumb-position":`${lightnessPosition}%`,"--thumb-color":activeColor}}
-      >
-        <input
-          className={styles.sliderInput}
-          type="range"
-          min={VAYN_LIGHTNESS_MIN}
-          max={VAYN_LIGHTNESS_MAX}
-          step="1"
-          value={activeDraft.l}
-          aria-label="Color lightness"
-          aria-valuetext={activeColor}
-          onChange={e=>adjustLightness(Number(e.target.value))}
-        />
-        <span className={styles.thumbRail} aria-hidden="true">
-          <span className={styles.thumb}/>
-        </span>
-      </div>
+      <button type="button" className={`${styles.iconButton} ${styles.swap}`} onClick={swap} aria-label="Swap colors" title="Swap colors">{icon("swap")}</button>
       <button type="button" className={`${styles.iconButton} ${styles.save}`} aria-label="Save colors" title="Save colors" onClick={save}>{icon("done")}</button>
     </div>
   </section>;

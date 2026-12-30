@@ -54,22 +54,18 @@ assert.ok(closeIdx > -1 && barIdx > -1 && closeIdx < barIdx, "Close X button mus
 // No intermediate active-color pills view or boxed swatches
 assert.doesNotMatch(src, /activeColors|styles\.palette|styles\.swatch|styleRow/);
 
-// Full-width nav bar layout with 36px nav-matched icon buttons and 16px gaps
-assert.match(css, /grid-template-columns:\s*36px minmax\(0, 1fr\) minmax\(0, 1fr\) 36px/);
-assert.match(css, /gap:\s*var\(--content-group-gap, 16px\)/);
+// Larger raised pill, split curved tracks, and the existing icon actions.
+assert.match(css, /aspect-ratio:\s*280 \/ 96/);
+assert.match(css, /--studio-cta-gap, 64px/);
 assert.match(css, /\.iconButton\s*\{[\s\S]*width:\s*36px;[\s\S]*height:\s*36px;/);
 assert.match(css, /\.iconButton img\s*\{[^}]*width:\s*24px;\s*height:\s*24px;/);
-// Centered 320px inside bottom nav on larger screens, full-width on <= 640px mobile
 assert.match(css, /width:\s*320px;/);
-// Close X aligns to the exact coordinates of the motion banner's X, with hover-only highlight, and top legal note hides while editing colors
-assert.match(css, /\.picker \.close\s*\{[\s\S]*position:\s*fixed;[\s\S]*top:\s*calc\(env\(safe-area-inset-top, 0px\) \+ 32px\);[\s\S]*right:\s*max\(18px, calc\(env\(safe-area-inset-right, 0px\) - 6px\)\);[\s\S]*transform:\s*translateY\(-50%\);/);
-assert.match(css, /\.close\s*\{\s*background:\s*transparent;\s*\}/);
-assert.match(css, /\.close:not\(:disabled\):is\(:hover, :focus-visible\)\s*\{\s*background:\s*var\(--typebox-tint\);\s*\}/);
-assert.match(css, /@media \(max-width:\s*640px\)\s*\{\s*\.picker\s*\{\s*width:\s*100%;/);
-assert.match(harness, /\{desktopPreview && !appearanceOpen && \(\s*<p className=\{styles\.studioLegalNote\}>/);
+assert.match(css, /\.picker \.close\s*\{[\s\S]*position:\s*fixed;[\s\S]*top:\s*calc\(env\(safe-area-inset-top, 0px\) \+ 32px\)/);
+assert.match(harness, /data-studio-legal="" data-editing=\{appearanceOpen\}/);
 assert.match(src, /role="slider"/);
-assert.match(src, /\[\["colorA",colorA,"Start color"\],\["colorB",colorB,"End color"\]\]/);
-assert.match(src, /lightnessTrack\(activeDraft\.h\)/);
+assert.match(src, /\["colorA","colorB"\]\.map/);
+assert.match(src, /<Track half="light" hue=\{activeDraft.h\}/);
+assert.match(src, />GET VAYN<\/a>/);
 assert.match(src, /data-vayn-cursor-solid/);
 assert.match(src, /data-color-picker-open="true"/);
 assert.match(harness, /colorPickerSlot=\{desktopPreview && mode === "slam" && appearanceOpen \?/);
@@ -80,4 +76,4 @@ for (const name of ["swap", "done", "close"]) {
   assert.ok(src.includes(`icon("${name}")`));
 }
 
-console.log("PASS full-width nav-aligned dual-thumb hue + lightness bar, 75% locked saturation, nav-matched 36px/24px icons, top X close, and instant nav swap");
+console.log("PASS outer-edge dual-thumb hue + lightness pill, 75% locked saturation, nav-matched 36px/24px icons, top X close, and instant nav swap");

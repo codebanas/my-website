@@ -445,3 +445,8 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] ChatGPT — main (base 7ccb571): match four replacement GIFs to original single-frame sources and add a fifth checkerboard tunnel. Preserve nine animated styles, three procedural prints and three original static gradient patterns.
 - [x] 24 targeted regression tests, actual-rig shader uniform checks and all five atlas frame counts/durations/distinct frame checks passed.
 - [ ] Verify Vercel deployment and physical-device visual acceptance.
+
+### Outer-edge GET VAYN color picker and raised hero (2026-12-29)
+- [x] ChatGPT — main (base 1bcf242): preserve both hue endpoints and GET VAYN text; use arc-length top hue and bottom full-range lightness, raise enlarged CTA and coordinate typography/avatar with measured terms and reserved picker.
+- [x] Eleven targeted picker/navigation/curve geometry tests passed; source-only workspace lacked Three.js/Next.js for full local rendering.
+- [ ] Vercel build verification and physical-device visual acceptance.
