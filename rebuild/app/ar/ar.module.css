@@ -877,3 +877,15 @@
   opacity: 0;
   pointer-events: none;
 }
+
+/* Temporary mobile composer framing: use the actual fixed canvas/hero
+   rectangles, not 100dvh (iOS keeps it larger than the keyboard viewport).
+   Both ready and typing stay in the same visible character zone. */
+.shell[data-studio-composer-fit="true"] .studioHeroTitle {
+  transform: translateY(calc(var(--studio-composer-center-y) - var(--studio-composer-hero-half)));
+}
+.shell[data-studio-composer-fit="true"] .studioComposerHeading {
+  inset: 50% 0 auto;
+  transform: translateY(-50%);
+  font-size: var(--studio-composer-visible-font, var(--studio-composer-font, 64px));
+}

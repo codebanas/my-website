@@ -173,6 +173,21 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermissio
     const fit=()=>{
       if(disposed)return;
       const {width,height}=title.getBoundingClientRect();
+      // The hidden multi-row greeting may be much smaller when the keyboard
+      // is up. Fit the visible single-row heading independently to its zone.
+      const shell=title.closest("main");
+      if(shell?.dataset.studioComposerFit==="true"){
+        const computed=getComputedStyle(title);
+        const preferred=parseFloat(computed.getPropertyValue("--studio-composer-font"))||64;
+        const ctx=document.createElement("canvas").getContext("2d");
+        if(ctx){
+          const font=studioComposerFont(width,preferred,(word,size)=>{
+            ctx.font=computed.fontWeight+" "+size+"px "+computed.fontFamily;
+            return ctx.measureText(word).width-.045*size*word.length+1;
+          });
+          title.style.setProperty("--studio-composer-visible-font",font+"px");
+        }
+      }
       const topAt100=topMeasureRef.current?.getBoundingClientRect().width;
       const compact=window.matchMedia("(max-width: 767px)").matches;
       const bottomAt100=compact
@@ -296,7 +311,7 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermissio
   },[gridLayout,touchHints]);
   return (
     <>
-    <div className={styles.studioHero}>
+    <div className={styles.studioHero} data-studio-hero="">
       {interactionReady&&!composerOpen&&<StudioInteractionHints touch={touchHints} appearance={styleMode} motion={motionPermission==="enabled"} music={musicActive}/>}
       <h1 ref={titleRef} className={styles.studioHeroTitle} data-composer-results={composerResults} aria-hidden={composerResults} aria-label={headings[heroMode]}>
         <span className={styles.studioHeroTop} data-hero-top><span ref={greetingRef} className={styles.studioHeroGreeting}><StudioHello capRef={topCapRef} />{" "}<span data-hero-word>I&apos;M</span></span><span className={styles.studioHeroArrow} aria-hidden="true" data-node-id="6325:11">
@@ -790,15 +805,30 @@ export default function ArHarness() {
     if (!session || mode !== "slam") return;
     const fit = () => session.fit({zoom: previewZoom});
     fit();
+    let raf=0;
+    const scheduleFit=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;fit();});};
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(fit) : null;
+    const shell=canvasRef.current?.parentElement;
+    const panel=shell?.querySelector("[data-studio-composer-panel]");
     if (observer && canvasRef.current) {
       observer.observe(canvasRef.current);
-      const shell=canvasRef.current.parentElement;
       for(const node of shell?.querySelectorAll("[data-studio-legal],[data-studio-cta-reserve]")??[])observer.observe(node);
+      if(panel)observer?.observe(panel);
     }
-    window.addEventListener("resize", fit);
-    return () => {observer?.disconnect();window.removeEventListener("resize", fit);};
-  }, [mode, desktopPreview, previewZoom]);
+    window.addEventListener("resize", scheduleFit);
+    window.visualViewport?.addEventListener("resize",scheduleFit);
+    window.visualViewport?.addEventListener("scroll",scheduleFit);
+    shell?.addEventListener("vayn-composer-viewport",scheduleFit);
+    panel?.addEventListener("animationend",scheduleFit);
+    return () => {
+      observer?.disconnect();cancelAnimationFrame(raf);
+      window.removeEventListener("resize",scheduleFit);
+      window.visualViewport?.removeEventListener("resize",scheduleFit);
+      window.visualViewport?.removeEventListener("scroll",scheduleFit);
+      shell?.removeEventListener("vayn-composer-viewport",scheduleFit);
+      panel?.removeEventListener("animationend",scheduleFit);
+    };
+  }, [mode, desktopPreview, previewZoom, composerOpen, composerResults]);
 
   async function enableStudioMotion(){
     if(motionRequestPendingRef.current)return;
@@ -1353,7 +1383,7 @@ export default function ArHarness() {
           // Every studio viewport shares the typography-relative ground lane.
           // Correct the anchor AND planted-foot targets after all animation
           // layers so the stride can settle at a rail without foot snapping.
-          if(desktop&&placedRef.current&&botRootRef.current){
+          if(desktop&&placedRef.current&&botRootRef.current&&!studio.composerFit){
             const bot=botRootRef.current;
             const dz=depthCorrection(bot.position.z,studio.walkingDepth(overlayBoundsRef.current.heroBottom));
             if(Math.abs(dz)>1e-8){
@@ -1794,7 +1824,7 @@ export default function ArHarness() {
     return ()=>window.clearTimeout(timer);
   },[motionAccessVisible]);
   return (
-    <main className={styles.shell} data-motion-access={motionBannerActive} data-studio-results={composerResults} onPointerDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}} onKeyDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}}>
+    <main className={styles.shell} data-motion-access={motionBannerActive} data-studio-results={composerResults} data-studio-composer={composerOpen} onPointerDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}} onKeyDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}}>
       {desktopPreview && !motionAccessVisible && <div className={styles.studioStatusBarSurface} aria-hidden="true" />}
       {desktopPreview && (motionAccessVisible||motionBannerRetained) && (
         <div className={styles.studioMotionAccess} inert={!motionAccessVisible} aria-hidden={!motionAccessVisible} data-vayn-cursor-solid="">

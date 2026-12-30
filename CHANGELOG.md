@@ -13,6 +13,13 @@ Each entry records:
 
 ---
 
+## 2026-12-30 — Keep Vayn above the mobile keyboard composer
+- **Responsible AI:** ChatGPT
+- **Affected files:** AR preview camera, harness, studio layout and CSS, embedded home composer, mobile composer frame tests.
+- **Reference:** Base 13e565c; corresponding implementation commit.
+- **Summary:** Fit the camera and centered READY/TYPING heading to the measured visual viewport and actual composer top on smaller devices, with 16px clearance; refit on keyboard pan/resize and composer growth, restore ordinary framing on close. Keep desktop, results visibility and normal walking limits unchanged.
+- **Validation:** 39 focused checks passed; full local render unavailable, physical iOS verification pending.
+
 ## 2026-12-30 — Keep Vayn visible until results; fade beneath the terms
 - **Responsible AI:** ChatGPT
 - **Affected files:** AR harness and CSS, studio composer helper and tests, shared home composer and results CSS; remove obsolete fur-pop module.

@@ -82,3 +82,20 @@ export function studioContentFrame(height,top,bottom,requested,large=false,compa
   const center=high>low?clamp(desired,low+target/2,high-target/2):h/2;
   return {target,center};
 }
+
+// All inputs are client coordinates, including the visual viewport's offset.
+// Convert to the fixed canvas's coordinates before changing its projection.
+export function studioComposerZone(canvas,viewport,panel,legal){
+  const height=Math.max(1,canvas.height);
+  const visibleTop=Math.max(canvas.top,viewport.top);
+  const visibleBottom=Math.min(canvas.top+height,viewport.top+viewport.height,panel.top);
+  const legalBottom=legal&&legal.bottom>visibleTop&&legal.top<visibleBottom
+    ?Math.min(legal.bottom,visibleBottom):visibleTop;
+  const bottom=clamp(visibleBottom-canvas.top-16,0,height);
+  const top=clamp(Math.max(visibleTop,legalBottom)-canvas.top+8,0,bottom);
+  return {top,bottom};
+}
+export function studioComposerFrame(height,top,bottom,requested){
+  const h=Math.max(1,height),low=clamp(top,0,h),high=clamp(bottom,low,h);
+  return {target:Math.max(1,Math.min(requested,(high-low)*.8)),center:(low+high)/2};
+}

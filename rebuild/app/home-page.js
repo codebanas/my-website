@@ -1575,6 +1575,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false,
       rootStyle.setProperty("--visual-viewport-top", `${top}px`);
       rootStyle.setProperty("--visual-viewport-bottom", `${bottom}px`);
       updateResultsEditing(viewport.height, keyboardInset);
+      if(studio)dockRef.current?.dispatchEvent(new Event("vayn-composer-viewport",{bubbles:true}));
     }
 
     function scheduleViewportUpdate() {
@@ -2117,7 +2118,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false,
             <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} />
           </div>
         ) : null}
-          <section ref={commandPanelRef} className={styles.composer} aria-label="Codebanas Vayn">
+          <section ref={commandPanelRef} data-studio-composer-panel={studio ? "" : undefined} className={styles.composer} aria-label="Codebanas Vayn">
             <div className={styles.panelAnchor}>
               <form className={styles.panel} data-inventory-open={inventoryOpen} onSubmit={runCommand}
                 onKeyDown={event => {

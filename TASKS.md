@@ -496,3 +496,7 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] ChatGPT — main (base 9b692e6): restore exact Figma arrow animation without changing wheel, slider or CTA layout.
 - [x] Seventeen focused tests passed.
 - [ ] Vercel production and visual acceptance.
+
+### Mobile composer keyboard framing (2026-12-30)
+- [x] ChatGPT — main (base 13e565c): fit the visible Vayn and ready/typing heading above the real composer on small screens; preserve normal studio framing, results visibility and navigation. 39 focused tests passed.
+- [ ] Physical iOS keyboard and rendered WebGL acceptance; production build verification.
