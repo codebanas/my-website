@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import * as THREE from "three";
-import {gridHeroFontSize,layoutGridHero,fitGridHeroPair,fitStudioHeroTypography,HERO_ARROW_HEAD_ASPECT,heroRowOffset,heroFirstGap,heroBaselineInset,fitStyleHeroTypography,STYLE_HERO_ROWS,studioHeadingFrames,nextStylePattern} from "../ar-studio-hero.mjs";
+import {gridHeroFontSize,gridHeroWordGap,layoutGridHero,fitGridHeroPair,fitStudioHeroTypography,HERO_ARROW_HEAD_ASPECT,heroRowOffset,heroFirstGap,heroBaselineInset,fitStyleHeroTypography,STYLE_HERO_ROWS,studioHeadingFrames,nextStylePattern} from "../ar-studio-hero.mjs";
 import {createDesktopEnvironment,createDesktopInteractionCamera,fitDesktopPreviewCamera,studioLaunchShadowY} from "../ar-desktop-preview.mjs";
 
 const source = name => readFileSync(new URL("../"+name, import.meta.url),"utf8");
@@ -209,7 +209,7 @@ assert.match(hero,/nextGap=compact\?Math.max\(0,originalLast.top-originalFirst.b
 assert.match(hero,/heroBaselineInset\(priorInset,measuredStyleBaseline,originalLast.bottom\)/);
 assert.match(hero,/heading.style.setProperty\("--studio-style-bottom",correctedInset\+"px"\)/);
 assert.match(hero,/data-style-cap/);
-assert.match(hero,/\},\[gridLayout\]\);/);
+assert.match(hero,/\},\[gridLayout,touchHints\]\);/);
 console.log("PASS exact visible baseline, equal measured cap gaps, and upward-only expansion without changing the walk rail");
 
 // The visible hero uses only 4px sizes; wrap before shrinking.
@@ -227,7 +227,7 @@ for(const [w,h] of [[1920,600],[1440,600],[1024,450],[768,450],[390,480],[320,32
  for(const layout of [pair.normal,pair.style]){
   assert.ok(layout.height<=h);
   assert.ok(layout.rows.every(row=>row.length>0));
-  const width=row=>row.reduce((sum,word)=>sum+measure(word.text,layout.font),0)+8*(row.length-1);
+  const width=row=>row.reduce((sum,word)=>sum+measure(word.text,layout.font),0)+gridHeroWordGap(layout.font)*(row.length-1);
   assert.ok(width(layout.rows[0])+16+layout.arrowWidth<=w-48+.001);
   assert.ok(layout.rows.slice(1).every(row=>width(row)<=w-48));
   assert.ok(layout.arrowWidth>=layout.font*.73*HERO_ARROW_HEAD_ASPECT-.001);

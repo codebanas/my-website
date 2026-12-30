@@ -226,6 +226,7 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermissio
               if(pair)for(const [heading,layout] of [[gridRef.current,pair.normal],[styleRef.current,pair.style]]){
                 if(!heading)continue;
                 heading.style.setProperty("--studio-hero-font",layout.font+"px");
+                heading.style.setProperty("--studio-word-gap",layout.wordGap+"px");
                 heading.style.setProperty("--studio-greeting-width",layout.arrowWidth+"px");
                 heading.style.setProperty("--studio-arrow-height",layout.font*capRatio+"px");
                 heading.style.setProperty("--studio-arrow-stroke",layout.font*metrics.stem+"px");

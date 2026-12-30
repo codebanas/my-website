@@ -768,7 +768,7 @@
 .studioHeroTitle[data-style-visible="true"] > [data-fixed-heading],
 .studioHeroTitle:not([data-style-visible="true"]) > [data-style-heading] { visibility: hidden; }
 .studioStyleHeading .studioHeroArrow { flex: 0 0 auto; width: var(--studio-greeting-width); }
-.studioGridWords { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.studioGridWords { display: flex; align-items: baseline; gap: var(--studio-word-gap, 12px); white-space: nowrap; }
 .studioStyleRow .studioGridWords { width: 100%; justify-content: space-between; }
 
 

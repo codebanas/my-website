@@ -13,6 +13,13 @@ Each entry records:
 
 ---
 
+## 2026-12-30 — Proportional Vayn hero word spacing
+- **Responsible AI:** ChatGPT
+- **Affected files:** Hero layout helper, harness, CSS, tests, shared project notes.
+- **Reference:** Base 5947a5f; corresponding implementation commit.
+- **Summary:** Replace fixed 8px word gaps with the approved 20%-of-font gap rounded to 4px, passed from the row/arrow fitter directly to visible headings. Keep tracking, lower-row justification, 16px minimum arrow gap, baseline and walking reference intact.
+- **Validation:** 28 focused tests passed; physical-device and actual browser visual acceptance pending.
+
 ## 2026-12-30 — Fit the appearance heading in two rows when space permits
 - **Responsible AI:** ChatGPT
 - **Affected files:** Hero layout helper, regression tests, shared project notes.

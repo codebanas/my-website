@@ -82,8 +82,10 @@ export function nextStylePattern(current,random=Math.random){
 
 // Fixed 4px type scale. Spacing and word breaks absorb width changes first.
 export const gridHeroFontSize=width=>Math.max(64,Math.min(160,64+4*Math.round((width-767)*24/(1440-767))));
+// Proportional minimum word gap, rounded to the same 4px grid as the type.
+export const gridHeroWordGap=font=>Math.max(4,4*Math.round(font*.2/4));
 export function layoutGridHero(width,font,parts,measure,cap=.73,compact=false,firstGap=16,nextGap=16){
-  const gap=8,arrowMin=font*cap*HERO_ARROW_HEAD_ASPECT;
+  const gap=gridHeroWordGap(font),arrowMin=font*cap*HERO_ARROW_HEAD_ASPECT;
   let position=0;
   const groups=parts.map(part=>part.split(" ").map(text=>{
     const token={text,from:position,length:text.length};position+=text.length+1;return token;
@@ -126,7 +128,7 @@ export function layoutGridHero(width,font,parts,measure,cap=.73,compact=false,fi
   const last=rows.at(-1),previous=rows.at(-2);
   if(rows.length>2&&last.length===1&&previous.length>2&&!previous.at(-1).hyphen&&rowWidth([previous.at(-1),...last])<=width)last.unshift(previous.pop());
   const greeting=rowWidth(rows[0]),remaining=width-greeting-16;
-  return {rows,font,arrowWidth:compact?remaining:Math.min(remaining,Math.max(arrowMin,greeting)),
+  return {rows,font,wordGap:gap,arrowWidth:compact?remaining:Math.min(remaining,Math.max(arrowMin,greeting)),
     height:rows.length*font*cap+firstGap+Math.max(0,rows.length-2)*nextGap};
 }
 // Appearance can borrow spare greeting/arrow-row width before adding another
