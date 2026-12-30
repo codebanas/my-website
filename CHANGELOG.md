@@ -13,6 +13,13 @@ Each entry records:
 
 ---
 
+## 2026-12-30 — Theme-aware launch gradient
+- **Responsible AI:** ChatGPT
+- **Affected files:** AR harness, launch-color helper, color-picker draft handling and regression tests.
+- **Reference:** Base 7fbd9c6; corresponding implementation commit.
+- **Summary:** Launch studio Vayn in the upright gradient with signature green (CSS Vayn accent) at his head and the theme foreground at his feet. Live theme changes update the untouched launch palette; defer while editing and preserve committed custom styles. Keep exact incoming picker tokens until their respective handle moves, including neutral shades; retain the 75% chromatic wheel, current styling and physical-camera AR defaults.
+- **Validation:** 43 focused checks passed; real WebGL/physical-device acceptance pending.
+
 ## 2026-12-30 — Typography-sized composing Vayn and focus-aware interactions
 - **Responsible AI:** ChatGPT
 - **Affected files:** AR preview, harness, studio layout/composer, CSS, embedded home composer and focused tests.

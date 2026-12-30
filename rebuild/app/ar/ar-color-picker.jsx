@@ -1,6 +1,6 @@
 "use client";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { hexToHsl, hueColor, createPickerIdleTimer } from "./ar-color-picker.mjs";
+import { hueColor, hslToHex, createPickerColorDraft, pickerDraftColor, editPickerColorDraft, createPickerIdleTimer } from "./ar-color-picker.mjs";
 import { PILL_WIDTH,PILL_HEIGHT,PILL_TRACK_WIDTH,PILL_THUMB_SIZE,createPillGeometry } from "./ar-studio-layout.mjs";
 import styles from "./ar-color-picker.module.css";
 
@@ -10,20 +10,19 @@ const icon=name=><svg width="24" height="24" viewBox={name==="close"?"3 3 14 14"
   {name==="swap"&&<path d="M15 6.66667H3.33333M6.66667 10L3.33333 6.66667L6.66667 3.33333M5 13.3333H16.6667M13.3333 16.6667L16.6667 13.3333L13.3333 10" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>}
   {name==="done"&&<path d="M4.16667 11.6667L7.5 14.1667L15 5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>}
 </svg>;
-const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
-const toDraft=hex=>{const {h,l}=hexToHsl(hex);return {h:Math.round(h),l:Math.round(l)};};
-const toDrafts=value=>({colorA:toDraft(value.colorA),colorB:toDraft(value.colorB)});
-const getColor=d=>hueColor(d.h,d.l);
+const toDrafts=value=>({colorA:createPickerColorDraft(value.colorA),colorB:createPickerColorDraft(value.colorB)});
+const getColor=pickerDraftColor;
 const SEGMENTS=120;
-const Track=memo(function Track({geometry,half,hue=0}){
+const Track=memo(function Track({geometry,half,hue=0,neutral=false}){
   // Color progresses by arc length, not by x position, so the rounded
   // portions and both handles faithfully select the color beneath them.
   const path=geometry.tracks[half];
+  const shade=l=>neutral?hslToHex({h:0,s:0,l}):hueColor(hue,l);
   return <g fill="none" pointerEvents="none" strokeWidth={PILL_TRACK_WIDTH} aria-hidden="true">
-    <path d={path} stroke={half==="hue"?hueColor(0):hueColor(hue,50)}/>
+    <path d={path} stroke={half==="hue"?hueColor(0):shade(50)}/>
     {Array.from({length:SEGMENTS},(_,i)=>{
       const ratio=(i+.5)/SEGMENTS;
-      return <path key={i} d={path} pathLength="1" stroke={half==="hue"?hueColor(ratio*360):hueColor(hue,100-ratio*100)} strokeDasharray={`${1/SEGMENTS+.0008} 1`} strokeDashoffset={-i/SEGMENTS}/>;
+      return <path key={i} d={path} pathLength="1" stroke={half==="hue"?hueColor(ratio*360):shade(100-ratio*100)} strokeDasharray={`${1/SEGMENTS+.0008} 1`} strokeDashoffset={-i/SEGMENTS}/>;
     })}
   </g>;
 });
@@ -72,8 +71,7 @@ export function ArColorPicker({value,onChange,onPreview,onClose,onCancel,onOpen,
     onPreview({...value,colorA:getColor(next.colorA),colorB:getColor(next.colorB)});
   }
   function change(key,half,n){
-    const field=half==="hue"?"h":"l",max=half==="hue"?360:100;
-    setNext({...draftRef.current,[key]:{...draftRef.current[key],[field]:clamp(Math.round(n),0,max)}});
+    setNext({...draftRef.current,[key]:editPickerColorDraft(draftRef.current[key],half,n)});
   }
   function coordinates(e){
     const rect=surfaceRef.current?.getBoundingClientRect();
@@ -122,7 +120,7 @@ export function ArColorPicker({value,onChange,onPreview,onClose,onCancel,onOpen,
   const pill=showPill&&<div className={styles.pill} ref={surfaceRef} data-color-picker-open={open} data-vayn-cursor-solid
       onPointerDown={e=>{if(enabled&&e.button===0){if(!open)onOpen();else idle.activity();}}} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={e=>{if(e.target===surfaceRef.current)end(e);}}>
       <svg className={styles.tracks} viewBox={`0 0 ${geometry.width} ${geometry.height}`} aria-hidden="true">
-        <Track geometry={geometry} half="hue"/><Track geometry={geometry} half="light" hue={activeDraft.h}/>
+        <Track geometry={geometry} half="hue"/><Track geometry={geometry} half="light" hue={activeDraft.h} neutral={activeDraft.neutral}/>
         {enabled&&["hue","light"].map(half=><path key={half} d={geometry.tracks[half]} fill="none" stroke="transparent" strokeWidth="24" className={styles.hitTrack} onPointerDown={e=>start(e,half,activeKey)}/>)}
       </svg>
       {open?<span className={styles.title}>GET VAYN</span>:<button type="button" className={styles.title} aria-label="GET VAYN — customize colors" aria-expanded={false} disabled={!enabled} data-cta="" onClick={onOpen}>GET VAYN</button>}

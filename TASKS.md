@@ -504,3 +504,7 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 ### Typography-sized composer Vayn (2026-12-30)
 - [x] ChatGPT — main (base b30050b): replace mobile keyboard projection with cap-height + 32px avatar on all composer screens, restore interaction whenever input is not focused and results are absent. 39 focused checks passed.
 - [ ] Physical-device/webGL acceptance pending.
+
+### Theme-aware default Vayn launch gradient (2026-12-30)
+- [x] ChatGPT — main (base 7fbd9c6): signature green top, typography-colored bottom, follow theme while default remains selected, preserve custom gradients and picker. 43 focused checks passed.
+- [ ] Real WebGL and physical-device visual acceptance pending.

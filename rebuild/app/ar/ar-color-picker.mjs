@@ -82,3 +82,17 @@ export function createPickerIdleTimer(onIdle,{setTimer=setTimeout,clearTimer=cle
     release(){held=false;arm();},
   };
 }
+
+// Keep the exact incoming colors (including brand and theme tokens) until
+// their own handle is moved. Chromatic edits continue using the 75% wheel.
+export function createPickerColorDraft(hex){
+  const {h,l}=hexToHsl(hex);
+  return {h:Math.round(h),l:Math.round(l),exact:hex,neutral:isNeutralColor(hex)};
+}
+export function pickerDraftColor(draft){
+  return draft.exact??hslToHex({h:draft.h,s:draft.neutral?0:VAYN_SATURATION,l:draft.l});
+}
+export function editPickerColorDraft(draft,half,n){
+  const field=half==="hue"?"h":"l",max=half==="hue"?360:100;
+  return {...draft,[field]:clamp(Math.round(n),0,max),exact:null,neutral:half==="light"&&draft.neutral};
+}

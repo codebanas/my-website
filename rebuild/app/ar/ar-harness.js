@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { readSystemAppearance, watchSystemAppearance } from "../system-appearance.mjs";
+import {studioLaunchColors,followsLaunchColors} from "./ar-launch-colors.mjs";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
@@ -383,6 +384,7 @@ export default function ArHarness() {
     desktopSessionRef.current?.setTheme(appearance);
     mobileLookRef.current?.setTheme(appearance);
     objectsRef.current?.setTheme(appearance);
+    syncStudioLaunchColors(appearance);
   }), []);
   const appearanceRef = useRef(null);
   const objectsRef = useRef(null);
@@ -417,6 +419,7 @@ export default function ArHarness() {
     try { localStorage.setItem(OBJECT_STORAGE_KEY,JSON.stringify(next)); } catch { /* Session selection still works. */ }
   }
   const appearanceSettingsRef = useRef({...DEFAULT_APPEARANCE});
+  const launchPaletteRef=useRef(null);
   const appearanceButtonRef = useRef(null);
   const headSelectedRef = useRef("neutral");
   const lastTimeRef = useRef(0);
@@ -651,6 +654,17 @@ export default function ArHarness() {
     touchAimRef.current=null;
     motionAimRef.current=null;
   },[musicActive]);
+  function syncStudioLaunchColors(appearance){
+    // Defer a theme switch while the user is editing; close/cancel rechecks
+    // the new theme without replacing a committed custom style.
+    if(!launchPaletteRef.current||appearanceEntryRef.current)return;
+    const previous=launchPaletteRef.current,current=appearanceSettingsRef.current;
+    const colors=studioLaunchColors(appearance);
+    launchPaletteRef.current=colors;
+    if(followsLaunchColors(current,previous)&&(colors.colorA!==current.colorA||colors.colorB!==current.colorB)){
+      changeAppearance({...current,...colors},{transition:true});
+    }
+  }
   function randomizeColors(){
     if(!placedRef.current||!appearanceRef.current?.ready||settingsOpenRef.current||gestureRef.current?.active)return false;
     changeAppearance({...appearanceSettingsRef.current,...randomGradientColors()},{transition:true});
@@ -692,6 +706,7 @@ export default function ArHarness() {
   }
   const closeAppearance = useCallback(() => {
     appearanceEntryRef.current=null;
+    syncStudioLaunchColors(readSystemAppearance());
     styleTapRef.current=null;
     setAppearanceOpen(false);
     requestAnimationFrame(() => (desktopSessionRef.current?canvasRef.current:appearanceButtonRef.current)?.focus({preventScroll:true}));
@@ -944,7 +959,8 @@ export default function ArHarness() {
     setMode("starting");
     const desktop = !CAMERA_AR_ENABLED || isDesktopPreviewViewport();
     setDesktopPreview(desktop);
-    const initialAppearance = robotAppearanceDefaults(desktop);
+    launchPaletteRef.current=desktop?studioLaunchColors(readSystemAppearance()):null;
+    const initialAppearance = {...robotAppearanceDefaults(desktop),...launchPaletteRef.current};
     appearanceSettingsRef.current = initialAppearance;
     setAppearanceSettings(initialAppearance);
     setPreviewZoom(DEFAULT_PREVIEW_ZOOM);
