@@ -43,10 +43,15 @@ export function createPillGeometry(width=PILL_WIDTH,height=PILL_HEIGHT){
 // navigation, while preserving the existing character size when it fits.
 export const LARGE_STUDIO_WIDTH=1024,LARGE_STUDIO_MIN_HEIGHT=481;
 export const LARGE_STUDIO_CTA_DROP=12,LARGE_STUDIO_VAYN_SCALE=.88;
+export const COMPACT_STUDIO_CTA_GAP=80,COMPACT_STUDIO_CTA_DROP=32;
+const CTA_NAV_OFFSET=6,CTA_THUMB_CLEARANCE=28,CTA_HERO_CLEARANCE=24;
+export function isCompactStudioFrame(width,height){
+  return width<LARGE_STUDIO_WIDTH&&height>=LARGE_STUDIO_MIN_HEIGHT;
+}
 export function isLargeStudioFrame(width,height){
   return width>=LARGE_STUDIO_WIDTH&&height>=LARGE_STUDIO_MIN_HEIGHT;
 }
-export function studioContentFrame(height,top,bottom,requested,large=false){
+export function studioContentFrame(height,top,bottom,requested,large=false,compactBalance=false){
   const h=Math.max(1,height);
   const low=clamp(top,0,h),high=clamp(bottom,0,h);
   if(large){
@@ -56,6 +61,18 @@ export function studioContentFrame(height,top,bottom,requested,large=false){
     const previous=studioContentFrame(h,low,Math.max(low,high-LARGE_STUDIO_CTA_DROP),requested);
     const target=Math.max(1,previous.target*LARGE_STUDIO_VAYN_SCALE);
     const desired=previous.center+LARGE_STUDIO_CTA_DROP+(previous.target-target)/2;
+    const center=high>low?clamp(desired,low+target/2,high-target/2):h/2;
+    return {target,center};
+  }
+  if(compactBalance){
+    // The button drops by 32px while the standing size is retained from the
+    // previous frame. Equalize the two clearances measured at the wheel rim.
+    // The lower clamp still protects the 28px handle envelope + 24px buffer.
+    const previous=studioContentFrame(h,low,Math.max(low,high-COMPACT_STUDIO_CTA_DROP),requested);
+    const target=previous.target;
+    const rimGap=COMPACT_STUDIO_CTA_GAP-CTA_NAV_OFFSET;
+    const wheelTop=high+CTA_THUMB_CLEARANCE+CTA_HERO_CLEARANCE;
+    const desired=wheelTop-rimGap-target/2;
     const center=high>low?clamp(desired,low+target/2,high-target/2):h/2;
     return {target,center};
   }

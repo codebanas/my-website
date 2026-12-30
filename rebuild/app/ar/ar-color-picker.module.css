@@ -3,7 +3,7 @@
 .pill {
   position: absolute;
   left: 50%;
-  bottom: calc(100% + var(--studio-cta-gap, 112px) - 6px);
+  bottom: calc(100% + var(--studio-cta-gap, 80px) - 6px);
   transform: translateX(-50%);
   width: min(224px, calc(100vw - max(var(--studio-inline-gutter, 24px), env(safe-area-inset-left, 0px)) - max(var(--studio-inline-gutter, 24px), env(safe-area-inset-right, 0px)) - 56px));
   height: 56px;

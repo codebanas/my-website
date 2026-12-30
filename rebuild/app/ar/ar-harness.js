@@ -96,12 +96,14 @@ function StudioInteractionHints({touch,appearance,motion,music}){
     const timer=window.setInterval(()=>setIndex(current=>(current+1)%hints.length),HINT_CYCLE_MS);
     return ()=>window.clearInterval(timer);
   },[touch,appearance,motion,music,hints.length]);
-  const hint=hints[index%hints.length];
+  const activeIndex=hints.length?index%hints.length:0;
+  const hint=hints[activeIndex];
   if(!hint)return null;
   return <div className={styles.studioInteractionHints} data-touch-hints={touch}>
     <span className={styles.studioHintScreenReader}>{hints.map(([gesture,action])=>gesture+" "+action).join(". ")}</span>
-    <span key={hint.join(" ")} className={styles.studioHintFrame} aria-hidden="true" style={{animationDuration:HINT_CYCLE_MS+"ms"}}>
-      <strong>/ {hint[0]}</strong>{" "+hint[1]}
+    <span key={hints.length+":"+hint.join(" ")} className={styles.studioHintFrame} aria-hidden="true" style={{animationDuration:HINT_CYCLE_MS+"ms"}}>
+      <span className={styles.studioHintText}><strong>/ {hint[0]}</strong>{" "+hint[1]}</span>
+      <span className={styles.studioHintCount}>({activeIndex+1}/{hints.length})</span>
     </span>
   </div>;
 }

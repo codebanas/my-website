@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {createPillGeometry,PILL_TRACK_WIDTH,PILL_THUMB_SIZE,PILL_THUMB_GAP,PILL_WIDTH,PILL_HEIGHT,studioContentFrame,isLargeStudioFrame,LARGE_STUDIO_CTA_DROP,LARGE_STUDIO_VAYN_SCALE} from "../ar-studio-layout.mjs";
+import {createPillGeometry,PILL_TRACK_WIDTH,PILL_THUMB_SIZE,PILL_THUMB_GAP,PILL_WIDTH,PILL_HEIGHT,studioContentFrame,isLargeStudioFrame,isCompactStudioFrame,COMPACT_STUDIO_CTA_GAP,COMPACT_STUDIO_CTA_DROP,LARGE_STUDIO_CTA_DROP,LARGE_STUDIO_VAYN_SCALE} from "../ar-studio-layout.mjs";
 import {hueColor} from "../ar-color-picker.mjs";
 import {readFileSync} from "node:fs";
 const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
@@ -46,8 +46,8 @@ test("keeps label, both hue thumbs, full white-black lower track, preview and co
   assert.match(css,/height: 56px/);
   assert.match(harness,/data-studio-legal/);
   assert.match(harness,/data-studio-cta-reserve/);
-  assert.match(stage,/studioContentFrame\(h,layout.top,layout.bottom,sideTarget,layout.large\?\?isLargeStudioFrame\(w,h\)\)/);
-  assert.match(style,/--studio-cta-gap: 112px/);
+  assert.match(stage,/studioContentFrame\(h,layout.top,layout.bottom,sideTarget,layout.large\?\?isLargeStudioFrame\(w,h\),layout.compactBalance\?\?isCompactStudioFrame\(w,h\)\)/);
+  assert.match(style,/--studio-cta-gap: 80px/);
   assert.match(style,/var\(--studio-center-y\) - 24px/);
 });
 
@@ -75,13 +75,13 @@ test("CTA keeps exact original size, fixed raised position, and reserved thumb r
   const css=read("ar-color-picker.module.css"),studio=read("ar.module.css");
   assert.match(css,/width: min\(224px,/);assert.match(css,/height: 56px/);
   assert.match(css,/max-height: 480px[\s\S]*height: 48px/);
-  assert.match(studio,/--studio-cta-gap: 112px;\s*--studio-cta-reserve: 84px/);
+  assert.match(studio,/--studio-cta-gap: 80px;\s*--studio-cta-reserve: 84px/);
   assert.match(studio,/--studio-cta-gap: 48px; --studio-cta-reserve: 76px/);
   assert.ok(48-6-28>=12);
   assert.doesNotMatch(css,/data-color-picker-open[^}]*height/);
 });
 
-test("desktop group lifts 36px while retaining the previous smaller Vayn scale and mobile layout",()=>{
+test("desktop group lifts 36px while retaining the previous smaller Vayn scale",()=>{
   const css=read("ar.module.css"),stage=read("ar-stage-boundary.mjs"),preview=read("ar-desktop-preview.mjs");
   assert.equal(LARGE_STUDIO_CTA_DROP,12);
   assert.equal(LARGE_STUDIO_VAYN_SCALE,.88);
@@ -111,4 +111,23 @@ test("desktop group lifts 36px while retaining the previous smaller Vayn scale a
     assert.equal(isLargeStudioFrame(w,h),false);
     assert.deepEqual(studioContentFrame(h,64,h-200,304,isLargeStudioFrame(w,h)),studioContentFrame(h,64,h-200,304));
   }
+});
+
+test("compact studio balances rim gaps with 28px thumb reserve, unchanged scale and safe terms",()=>{
+  assert.equal(COMPACT_STUDIO_CTA_GAP,80);
+  assert.equal(COMPACT_STUDIO_CTA_DROP,32);
+  const rimGap=COMPACT_STUDIO_CTA_GAP-6;
+  assert.equal(rimGap-28,46);
+  for(const [w,h,top,oldBottom,requested] of [[426,792,84,522,332],[390,844,84,610,304],[375,672,84,440,292],[768,1024,64,800,540],[320,568,148,296,250],[390,510,148,220,250]]){
+    assert.ok(isCompactStudioFrame(w,h));
+    const previous=studioContentFrame(h,top,oldBottom,requested);
+    const bottom=oldBottom+COMPACT_STUDIO_CTA_DROP;
+    const result=studioContentFrame(h,top,bottom,requested,false,true);
+    assert.equal(result.target,previous.target);
+    assert.ok(result.center-result.target/2>=top-1e-8);
+    assert.ok(result.center+result.target/2<=bottom+1e-8);
+    assert.ok(Math.abs(bottom+52-(result.center+result.target/2)-rimGap)<1e-8);
+  }
+  assert.equal(isCompactStudioFrame(1024,900),false);
+  assert.equal(isCompactStudioFrame(844,390),false);
 });

@@ -13,6 +13,13 @@ Each entry records:
 
 ---
 
+## 2026-12-30 — Balance compact CTA clearances and number public interaction hints
+- **Responsible AI:** ChatGPT
+- **Affected files:** Studio layout/camera, CTA and hero CSS, AR harness, tests and shared project notes.
+- **Reference:** Base 97202f9; corresponding implementation commit.
+- **Summary:** Compact studio uses an 80px CTA gap token (74px rim clearance) and matches the neutral avatar-to-wheel clearance without resizing Vayn. Keep the 28px handle envelope, terms, desktop and short landscape. Add a synchronized current/total hint counter at the opposite hero gutter, matching the existing 500-weight treatment.
+- **Validation:** 30 focused tests passed; actual rendered/device visual acceptance pending.
+
 ## 2026-12-30 — Proportional Vayn hero word spacing
 - **Responsible AI:** ChatGPT
 - **Affected files:** Hero layout helper, harness, CSS, tests, shared project notes.

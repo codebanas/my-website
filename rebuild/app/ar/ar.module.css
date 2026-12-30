@@ -14,7 +14,7 @@
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
   --vayn-motion-inset: 0px;
   --studio-inline-gutter: 24px;
-  --studio-cta-gap: 112px;
+  --studio-cta-gap: 80px;
   --studio-cta-reserve: 84px;
   transition: --vayn-motion-inset 360ms cubic-bezier(.22, .75, .24, 1);
 }
@@ -121,7 +121,7 @@
   visibility: hidden;
 }
 /* Wider studio: lift the entire fitted group 36px from the prior frame.
-   The phone and short-landscape arrangement is unchanged. */
+   Compact portrait uses balanced gaps; short landscape remains unchanged. */
 @media (min-width: 1024px) and (min-height: 481px) {
   .shell { --studio-cta-gap: 100px; }
 }
@@ -805,11 +805,16 @@
   .studioInteractionHints { font-size: 12px; }
 }
 .studioHintFrame {
-  display: block;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
   animation: studioHintCycle 4s both;
   white-space: nowrap;
 }
 .studioHintFrame strong { font-weight: inherit; }
+.studioHintText { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.studioHintCount { flex: none; font-variant-numeric: tabular-nums; }
 .studioHintScreenReader {
   position: absolute;
   width: 1px;

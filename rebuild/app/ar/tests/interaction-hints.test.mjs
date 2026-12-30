@@ -46,3 +46,12 @@ test("hints anchor both headings, use theme text and reduced-motion support with
   assert.match(css,/\.studioHintFrame strong \{ font-weight: inherit; \}/);
   assert.match(css,/@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.studioHintFrame \{ animation: none; \}/);
 });
+
+test("hint counter follows the real active list and keeps the opposite gutter",()=>{
+  const jsx=readFileSync(new URL("../ar-harness.js",import.meta.url),"utf8");
+  const css=readFileSync(new URL("../ar.module.css",import.meta.url),"utf8");
+  assert.match(jsx,/activeIndex=hints.length\?index%hints.length:0/);
+  assert.match(jsx,/studioHintCount\}>\(\{activeIndex\+1\}\/\{hints.length\}\)/);
+  assert.match(css,/\.studioHintFrame\s*\{[^}]*justify-content: space-between;/);
+  assert.match(css,/\.studioHintCount \{ flex: none; font-variant-numeric: tabular-nums; \}/);
+});

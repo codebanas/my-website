@@ -79,7 +79,7 @@ test("GET VAYN is persistent; edit replaces only the centered group with three m
   assert.match(harness,/styleMode=\{appearanceOpen\}/);
   assert.doesNotMatch(navCss,/has\(\[data-color-picker-open="true"\]\)/);
   const pill=pickerCss.match(/\.pill \{([^}]+)\}/)[1];
-  for(const value of ["position: absolute","left: 50%","bottom: calc(100% + var(--studio-cta-gap, 112px) - 6px)","transform: translateX(-50%)","height: 56px","width: min(224px"])assert.ok(pill.includes(value),value);
+  for(const value of ["position: absolute","left: 50%","bottom: calc(100% + var(--studio-cta-gap, 80px) - 6px)","transform: translateX(-50%)","height: 56px","width: min(224px"])assert.ok(pill.includes(value),value);
 });
 test("only permission-enabled genuine motion starts customization, with desktop click fallback",()=>{
   assert.match(harness,/studioMotionReady=\(\)=>touchDeviceRef.current&&motionEnabledRef.current&&hudHiddenRef.current&&!settingsOpenRef.current/);

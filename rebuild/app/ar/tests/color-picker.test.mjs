@@ -49,7 +49,7 @@ const harness = fs.readFileSync(new URL("../ar-harness.js", import.meta.url), "u
 // The wheel and all three handles persist; the nav group alone switches.
 assert.doesNotMatch(src, /activeColors|styles\.palette|styles\.swatch|styleRow/);
 assert.match(css, /height:\s*56px/);
-assert.match(css, /--studio-cta-gap, 112px/);
+assert.match(css, /--studio-cta-gap, 80px/);
 assert.match(css, /\.iconButton\s*\{[\s\S]*width:\s*36px;[\s\S]*height:\s*36px;/);
 assert.match(css, /\.iconButton svg\s*\{[^}]*width:\s*24px;[^}]*height:\s*24px;/);
 assert.match(src,/strokeWidth="2"/);
