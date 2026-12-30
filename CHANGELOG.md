@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-30 — Shrink and shift Vayn + heading only on typebox focus
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar-desktop-preview.mjs`, `rebuild/app/ar/ar.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Local follow-up to `e321527` on `main`
+- **Summary:** Kept Vayn at full size and normal position when AI Command is open but unfocused. Switched the compact cap-matched framing to trigger only when `data-studio-composer-focused="true"` (typebox focused), and moved both the heading typography and Vayn down together by half the distance between the group bottom (`cap.bottom + 16`) and the top of the typebox (`--studio-composer-shift-y`).
+
 ## 2026-12-30 — Typography-sized composing Vayn and focus-aware interactions
 - **Responsible AI:** ChatGPT
 - **Affected files:** AR preview, harness, studio layout/composer, CSS, embedded home composer and focused tests.

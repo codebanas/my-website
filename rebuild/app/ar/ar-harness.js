@@ -819,7 +819,7 @@ export default function ArHarness() {
       window.visualViewport?.removeEventListener("scroll",scheduleFit);
       shell?.removeEventListener("vayn-studio-heading",scheduleFit);
     };
-  }, [mode, desktopPreview, previewZoom, composerOpen, composerResults]);
+  }, [mode, desktopPreview, previewZoom, composerOpen, composerState.focused, composerResults]);
 
   async function enableStudioMotion(){
     if(motionRequestPendingRef.current)return;
@@ -1823,7 +1823,7 @@ export default function ArHarness() {
     return ()=>window.clearTimeout(timer);
   },[motionAccessVisible]);
   return (
-    <main className={styles.shell} data-motion-access={motionBannerActive} data-studio-results={composerResults} data-studio-composer={composerOpen} onPointerDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}} onKeyDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}}>
+    <main className={styles.shell} data-motion-access={motionBannerActive} data-studio-results={composerResults} data-studio-composer={composerOpen} data-studio-composer-focused={composerOpen&&composerState.focused&&!composerResults} onPointerDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}} onKeyDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}}>
       {desktopPreview && !motionAccessVisible && <div className={styles.studioStatusBarSurface} aria-hidden="true" />}
       {desktopPreview && (motionAccessVisible||motionBannerRetained) && (
         <div className={styles.studioMotionAccess} inert={!motionAccessVisible} aria-hidden={!motionAccessVisible} data-vayn-cursor-solid="">

@@ -130,11 +130,17 @@ export function createDesktopPreview(canvas){
       shell?.style.setProperty("--studio-hero-shadow-y",studioLaunchShadowY(layoutCamera,h)+"px");
       shell?.dispatchEvent(new Event("vayn-studio-frame"));
     }
-    // Both headings share one measured cap baseline. The ready marker remains
-    // measurable during the text scramble and when the typing row is visible.
-    const cap=shell?.dataset.studioComposer==="true"&&shell.dataset.studioResults!=="true"
-      ?shell.querySelector('[data-composer-heading="ready"] [data-style-cap]')?.getBoundingClientRect():null;
-    const avatar=studioComposerAvatarFrame(cap,rect);
+    // Both headings share one measured cap baseline. Only shrink Vayn and shift
+    // the group (heading + Vayn) down by half the distance to the typebox when
+    // the user clicks into the typebox to type.
+    const focusedComposer=shell?.dataset.studioComposerFocused==="true"&&shell.dataset.studioResults!=="true";
+    const capEl=focusedComposer?shell.querySelector('[data-composer-heading="ready"] [data-style-cap]'):null;
+    const cap=capEl?.getBoundingClientRect()??null;
+    const rawAvatar=studioComposerAvatarFrame(cap,rect);
+    const typebox=focusedComposer?shell.querySelector('[data-studio="true"] form')?.getBoundingClientRect():null;
+    const shiftY=rawAvatar&&typebox?Math.max(0,(typebox.top-(cap.bottom+16))/2):0;
+    const avatar=rawAvatar?{target:rawAvatar.target,center:rawAvatar.center+shiftY}:null;
+    shell?.style.setProperty("--studio-composer-shift-y",avatar?`${shiftY}px`:"0px");
     if(avatar){
       if(layoutChanged||avatar.target!==avatarTarget||avatar.center!==avatarCenter){
         fitDesktopPreviewCamera(camera,w,h,zoom,{avatar});
