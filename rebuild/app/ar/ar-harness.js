@@ -24,8 +24,7 @@ import { ArAppearancePanel } from "./ar-appearance-controls.jsx";
 import {hexToHsl,hueColor,VAYN_LIGHTNESS_MIN,VAYN_LIGHTNESS_MAX} from "./ar-color-picker.mjs";
 import { ArNavbar } from "./ar-navbar.jsx";
 import HomePage from "../home-page";
-import { STUDIO_COMPOSER_MS, composerPresentation, studioComposerFont } from "./ar-studio-composer.mjs";
-import { createFurPop } from "./ar-fur-pop.mjs";
+import { STUDIO_COMPOSER_MS, studioComposerFont, studioResultsVisible } from "./ar-studio-composer.mjs";
 import { createMobileRobotLook } from "./ar-mobile-realism.mjs";
 import {createRobotHorizontalBounds,stageCorrection,limitStageStride,depthCorrection,limitDepthStride} from "./ar-stage-boundary.mjs";
 import { createDesktopPreview, isDesktopPreviewViewport, DEFAULT_PREVIEW_ZOOM } from "./ar-desktop-preview.mjs";
@@ -142,7 +141,7 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermissio
       title.dataset.heroMode=mode;
       title.parentElement.dataset.hintStyle=String(mode==="style");
     };
-    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){clear();show(heroMode);return;}
+    if(composerResults||window.matchMedia("(prefers-reduced-motion: reduce)").matches){clear();show(heroMode);return;}
     const frames=studioHeadingFrames(headings[startMode],headings[heroMode]);
     const shared= (heroMode==="ready"&&startMode==="normal")||(heroMode==="normal"&&(startMode==="ready"||startMode==="typing"))?composerClock?.current:0;
     const start=shared&&performance.now()-shared<STUDIO_COMPOSER_MS?shared:performance.now();
@@ -165,7 +164,7 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermissio
     };
     tick(performance.now());
     return ()=>{cancelAnimationFrame(raf);clear();};
-  },[heroMode]);
+  },[heroMode,composerResults]);
 
   useLayoutEffect(()=>{
     const title=titleRef.current;
@@ -299,7 +298,7 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermissio
     <>
     <div className={styles.studioHero}>
       {interactionReady&&!composerOpen&&<StudioInteractionHints touch={touchHints} appearance={styleMode} motion={motionPermission==="enabled"} music={musicActive}/>}
-      <h1 ref={titleRef} className={styles.studioHeroTitle} data-composer-results={composerResults} aria-label={headings[heroMode]}>
+      <h1 ref={titleRef} className={styles.studioHeroTitle} data-composer-results={composerResults} aria-hidden={composerResults} aria-label={headings[heroMode]}>
         <span className={styles.studioHeroTop} data-hero-top><span ref={greetingRef} className={styles.studioHeroGreeting}><StudioHello capRef={topCapRef} />{" "}<span data-hero-word>I&apos;M</span></span><span className={styles.studioHeroArrow} aria-hidden="true" data-node-id="6325:11">
           <svg className={styles.studioHeroArrowHead} viewBox="-12 0 82 128" aria-hidden="true" fill="none">
             <path d="M6 0C6 16.9739 12.7428 33.2525 24.7452 45.2548C36.7475 57.2572 53.0261 64 70 64C53.0261 64 36.7475 70.7428 24.7452 82.7452C12.7428 94.7475 6 111.026 6 128" stroke="currentColor" />
@@ -538,21 +537,29 @@ export default function ArHarness() {
   const [composerState,setComposerState]=useState({typing:false,results:false});
   const composerGateRef=useRef(false);
   const composerClock=useRef(0);
-  const composerMotionRef=useRef({from:0,to:0,start:0});
-  const composerVisualRef=useRef(null);
-  const composerFurPopRef=useRef(null);
+  const composerResults=studioResultsVisible(composerOpen,composerState.results);
+  const composerResultsRef=useRef(false);
+  composerResultsRef.current=composerResults;
+  const studioLegalRef=useRef(null);
+  useLayoutEffect(()=>{
+    const legal=studioLegalRef.current,shell=legal?.closest("main");
+    if(!legal||!shell)return;
+    const measure=()=>shell.style.setProperty("--studio-legal-height",Math.ceil(legal.getBoundingClientRect().height)+"px");
+    measure();
+    const observer=typeof ResizeObserver==="function"?new ResizeObserver(measure):null;
+    observer?.observe(legal);
+    window.addEventListener("resize",measure);
+    return ()=>{observer?.disconnect();window.removeEventListener("resize",measure);shell.style.removeProperty("--studio-legal-height");};
+  },[desktopPreview]);
   const onStudioState=useCallback(next=>setComposerState(old=>old.typing===next.typing&&old.results===next.results?old:next),[]);
   function toggleComposer(event){
     // Owner animation controls remain available through the private Alt-click.
     if(event?.altKey&&!composerGateRef.current){setHudHidden(hidden=>!hidden);return;}
     if(!desktopSessionRef.current||musicActiveRef.current||appearanceOpen)return;
-    const now=performance.now(), current=composerPresentation(composerMotionRef.current,now);
     const next=!composerOpen;
-    if(next&&current.progress===0)composerFurPopRef.current?.capture(appearanceSettingsRef.current);
-    composerClock.current=now;
-    composerMotionRef.current={from:current.progress,to:next?1:0,start:now,reduced:window.matchMedia("(prefers-reduced-motion: reduce)").matches};
-    composerGateRef.current=true;
-    settingsOpenRef.current=true;
+    composerClock.current=performance.now();
+    composerGateRef.current=next;
+    settingsOpenRef.current=next||appearanceOpen;
     setHudHidden(true);
     keyboardRef.current?.clear();
     wheelRef.current?.clear();
@@ -563,7 +570,7 @@ export default function ArHarness() {
     personalityRef.current?.setPointerAim(null);
     desktopPressRef.current=null;desktopPointerAimRef.current=null;touchAimRef.current=null;motionAimRef.current=null;
     styleTapRef.current=null;
-    if(next){setComposerMounted(true);setComposerState({typing:false,results:false});}
+    if(next)setComposerMounted(true);
     else if(document.activeElement?.matches("textarea, input"))document.activeElement.blur();
     setComposerOpen(next);
   }
@@ -693,7 +700,7 @@ export default function ArHarness() {
     if(appearanceOpen||!hudHidden){gestureRef.current.clear();touchAimRef.current=null;motionAimRef.current=null;motionRef.current.reset();}
     if(appearanceOpen){keyboardRef.current.clear();wheelRef.current.clear();tapBurstRef.current?.cancel();desktopPointerAimRef.current=null;desktopPressRef.current=null;}
     personalityRef.current?.setSettingsOpen(!!(desktopPreview&&settingsOpenRef.current));
-  },[desktopPreview,mode,placed,hudHidden,appearanceOpen]);
+  },[desktopPreview,mode,placed,hudHidden,appearanceOpen,composerOpen]);
 
   headSelectedRef.current = headControls.selected;
 
@@ -850,7 +857,6 @@ export default function ArHarness() {
       personalityRef.current = null;
       headControls.detach();
       desktopSessionIdRef.current++;
-      composerFurPopRef.current?.dispose();composerFurPopRef.current=null;
       desktopSessionRef.current?.dispose();
       desktopSessionRef.current = null;
       try {
@@ -899,7 +905,6 @@ export default function ArHarness() {
     fartEffectRef.current?.dispose?.();fartEffectRef.current=null;
     personalityRef.current?.dispose?.();personalityRef.current=null;
     headControls.detach();
-    composerFurPopRef.current?.dispose();composerFurPopRef.current=null;
     desktopSessionRef.current?.dispose();desktopSessionRef.current=null;
     xrContextRef.current=null;botRootRef.current=null;placedRef.current=false;
     setPlaced(false);setModelReady(false);setAppearanceReady(false);
@@ -1045,19 +1050,10 @@ export default function ArHarness() {
 
               const heading = new THREE.Group();
               botAnchor.clear();
-              if(desktop){
-                const presentation=new THREE.Group();
-                botAnchor.add(presentation);
-                presentation.add(heading);
-                composerVisualRef.current=presentation;
-              }else botAnchor.add(heading);
+              botAnchor.add(heading);
               heading.add(model);
               botAnchor.userData.baseScale = normalizedScale;
               botAnchor.scale.setScalar(normalizedScale);
-              if(desktop){
-                composerFurPopRef.current?.dispose();
-                composerFurPopRef.current=createFurPop({model,anchor:botAnchor,maxDim,renderer});
-              }
 
               // Cache Head & Eye meshes for tap-to-knock-down + dizzy spinning eyes
               let hMesh = null, bMesh = null, hBone = null, eyeL = null, eyeR = null, sArmL = null, sArmR = null;
@@ -1177,22 +1173,11 @@ export default function ArHarness() {
           const reticle = reticleRef.current;
           if (!ctx || !reticle) return;
 
-          if(desktop&&composerGateRef.current){
-            const visual=composerVisualRef.current;
-            const presentation=composerPresentation(composerMotionRef.current,now);
-            if(visual){
-              visual.rotation.y=0;
-              visual.scale.setScalar(presentation.swell);
-              visual.visible=presentation.visible;
-            }
-            composerFurPopRef.current?.update(presentation);
-            if(presentation.done&&composerMotionRef.current.to===0){
-              composerGateRef.current=false;
-              settingsOpenRef.current=false;
-              personalityRef.current?.setSettingsOpen(false);
-              personalityRef.current?.noteActivity();
-              canvasRef.current?.focus({preventScroll:true});
-            }else{
+          // The canvas is hidden in the same React commit as results. Keep
+          // the 3D pose/anchor intact and suspend only while results are visible.
+          if(desktop&&placedRef.current&&botRootRef.current){
+            botRootRef.current.visible=!composerResultsRef.current;
+            if(composerResultsRef.current){
               mobileLookRef.current?.update(dt,{placed:false,propShadow:null});
               fartEffectRef.current?.update(dt,{placed:false,settingsOpen:true});
               return;
@@ -1809,7 +1794,7 @@ export default function ArHarness() {
     return ()=>window.clearTimeout(timer);
   },[motionAccessVisible]);
   return (
-    <main className={styles.shell} data-motion-access={motionBannerActive} onPointerDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}} onKeyDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}}>
+    <main className={styles.shell} data-motion-access={motionBannerActive} data-studio-results={composerResults} onPointerDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}} onKeyDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}}>
       {desktopPreview && !motionAccessVisible && <div className={styles.studioStatusBarSurface} aria-hidden="true" />}
       {desktopPreview && (motionAccessVisible||motionBannerRetained) && (
         <div className={styles.studioMotionAccess} inert={!motionAccessVisible} aria-hidden={!motionAccessVisible} data-vayn-cursor-solid="">
@@ -1819,7 +1804,7 @@ export default function ArHarness() {
         </div>
       )}
       {desktopPreview && (
-        <p className={styles.studioLegalNote} data-studio-legal="">
+        <p ref={studioLegalRef} className={styles.studioLegalNote} data-studio-legal="">
           By continuing, you agree to Codebanas’s <strong>Terms of Use</strong>.
           {" "}Our <strong>Privacy Policy</strong> explains how we handle your information.
         </p>
@@ -1837,7 +1822,7 @@ export default function ArHarness() {
           styleRevision,value:appearanceSettings,onChange:changeAppearance,onPreview:value=>changeAppearance(value,{preview:true}),onClose:closeAppearance,onCancel:cancelAppearance
         } : null}
       />
-      {desktopPreview && <StudioHero musicState={musicState} overlayBoundsRef={overlayBoundsRef} styleMode={appearanceOpen} motionPermission={motionPermission} interactionReady={hudHidden&&placed&&modelReady} musicActive={musicActive} composerOpen={composerOpen} composerTyping={composerState.typing} composerResults={composerOpen&&composerState.results} composerClock={composerClock} />}
+      {desktopPreview && <StudioHero musicState={musicState} overlayBoundsRef={overlayBoundsRef} styleMode={appearanceOpen} motionPermission={motionPermission} interactionReady={hudHidden&&placed&&modelReady} musicActive={musicActive} composerOpen={composerOpen} composerTyping={composerState.typing} composerResults={composerResults} composerClock={composerClock} />}
       {desktopPreview&&composerMounted&&<HomePage studio studioActive={composerOpen} onStudioState={onStudioState} />}
       <img ref={fartImgRef} className={styles.studioFartOverlay} hidden alt="" aria-hidden="true" />
       <canvas

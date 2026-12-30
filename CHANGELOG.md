@@ -13,6 +13,13 @@ Each entry records:
 
 ---
 
+## 2026-12-30 — Keep Vayn visible until results; fade beneath the terms
+- **Responsible AI:** ChatGPT
+- **Affected files:** AR harness and CSS, studio composer helper and tests, shared home composer and results CSS; remove obsolete fur-pop module.
+- **Reference:** Base 7a51100; corresponding implementation commit.
+- **Summary:** Remove avatar spin/pop/scale effects. Keep Vayn in normal pose and the existing READY/TYPING headline while composing, conceal both immediately when the actual results view appears, restore on exit without changing the camera or rails. Preserve drafts/results. Give fixed terms an opaque theme surface plus a 32px downward gradient; measure wrapped terms so the first result begins below it and scrolls underneath.
+- **Validation:** 36 focused checks passed; physical-device scrolling and visual acceptance pending.
+
 ## 2026-12-30 — Furry Vayn pop
 - **Responsible AI:** ChatGPT
 - **Affected files:** AR harness, composer presentation, new fur-pop effect and composer tests.

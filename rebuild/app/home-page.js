@@ -1966,8 +1966,10 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false,
   const showResults = hasSubmitted || hasCommandOutput || running;
   // Inventory is an overlay, not a change to the welcome/avatar state.
   const showVayn = !studio && !menuOpen && !showResults;
-  useEffect(() => {
-    if (studio) onStudioState?.({ typing: studioActive && commandFocused && commandTyping, results: studioActive && showResults });
+  // Report the committed result state before the browser paints, so Vayn
+  // and the status heading never overlap the first visible result frame.
+  useLayoutEffect(() => {
+    if (studio) onStudioState?.({ typing: studioActive && commandFocused && commandTyping, results: showResults });
   }, [studio, studioActive, commandFocused, commandTyping, showResults, onStudioState]);
   useEffect(() => {
     if (studio && !studioActive) {

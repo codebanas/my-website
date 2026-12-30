@@ -1,48 +1,40 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {STUDIO_COMPOSER_MS,FUR_POP_AT,FUR_POP_COUNT,composerPresentation,furPopParticle,studioComposerFont} from "../ar-studio-composer.mjs";
+import {STUDIO_COMPOSER_MS,studioResultsVisible,studioComposerFont} from "../ar-studio-composer.mjs";
 const read=(path)=>readFileSync(new URL(path,import.meta.url),"utf8");
-test("avatar swells slightly then pops instantly and the fur ends on the heading deadline",()=>{
- const state={from:0,to:1,start:100};
- const start=composerPresentation(state,100);
- assert.equal(start.visible,true);assert.equal(start.swell,1);assert.equal(start.particles,false);
- const before=composerPresentation(state,100+STUDIO_COMPOSER_MS*FUR_POP_AT*.9);
- assert.equal(before.visible,true);assert.ok(before.swell>1&&before.swell<1.09);
- const pop=composerPresentation(state,100+STUDIO_COMPOSER_MS*(FUR_POP_AT+.001));
- assert.equal(pop.visible,false);assert.equal(pop.particles,true);assert.equal(pop.swell,1);
- const end=composerPresentation(state,100+STUDIO_COMPOSER_MS);
- assert.equal(end.visible,false);assert.equal(end.particles,false);assert.equal(end.done,true);
+test("Vayn stays visible for normal, ready and typing; only open results hide him",()=>{
+ assert.equal(STUDIO_COMPOSER_MS,280);
+ assert.equal(studioResultsVisible(false,false),false);
+ assert.equal(studioResultsVisible(true,false),false);
+ assert.equal(studioResultsVisible(true,true),true);
+ // Prior conversation remains intact but must not hide Vayn when closed.
+ assert.equal(studioResultsVisible(false,true),false);
 });
-test("reverse gathers the same fur then restores avatar and reduced motion skips the burst",()=>{
- const midway=composerPresentation({from:0,to:1,start:0},140);
- assert.equal(composerPresentation({from:midway.progress,to:0,start:140},140).burst,midway.burst);
- const end=composerPresentation({from:1,to:0,start:140},420);
- assert.equal(end.visible,true);assert.equal(end.swell,1);assert.equal(end.particles,false);
- const reduced=composerPresentation({from:0,to:1,start:140,reduced:true},140);
- assert.equal(reduced.visible,false);assert.equal(reduced.particles,false);
+test("no pop, spin, shrink or animation gate remains; original rig is restored",()=>{
+ const harness=read("../ar-harness.js"),css=read("../ar.module.css");
+ assert.match(harness,/botAnchor.add\(heading\)/);
+ assert.match(harness,/botRootRef.current.visible=!composerResultsRef.current/);
+ assert.match(harness,/if\(composerResultsRef.current\)\{/);
+ assert.doesNotMatch(harness,/composerPresentation|composerFurPopRef|composerMotionRef|composerVisualRef/);
+ assert.match(css,/\.shell\[data-studio-results="true"\] \.arCanvas,[\s\S]*?opacity: 0;/);
+ assert.match(css,/\.studioHeroTitle\[data-composer-results="true"\] \{ opacity: 0; \}/);
 });
-test("tufts spread quickly with bounded sizes and independently fade to zero",()=>{
- assert.equal(FUR_POP_COUNT,96);
- for(const seed of [0,.2,.6,1]){
-  const start=furPopParticle(0,seed),mid=furPopParticle(.5,seed),end=furPopParticle(1,seed);
-  assert.equal(start.spread,0);assert.equal(start.opacity,1);
-  assert.ok(mid.spread>.5&&mid.spread<1);assert.ok(mid.opacity<=1);
-  assert.equal(end.opacity,0);assert.equal(end.spread,1);
-  assert.ok(start.size>0&&mid.size>0&&end.size>0);
- }
+test("real results notify before paint and keep prior results on reopen",()=>{
+ const home=read("../../home-page.js"),harness=read("../ar-harness.js");
+ assert.match(home,/useLayoutEffect\(\(\) => \{\s*if \(studio\) onStudioState\?\.\(\{ typing: studioActive && commandFocused && commandTyping, results: showResults \}\)/);
+ assert.match(harness,/data-studio-results=\{composerResults\}/);
+ assert.match(harness,/composerResults=\{composerResults\}/);
+ assert.match(harness,/aria-hidden=\{composerResults\}/);
 });
-test("fur uses one lightweight cloud on the anchor, samples the posed skin, and releases resources",()=>{
- const effect=read("../ar-fur-pop.mjs"),harness=read("../ar-harness.js");
- assert.match(effect,/new THREE.Points\(geometry,material\)/);
- assert.match(effect,/mesh.getVertexPosition\(index,point\)/);
- assert.match(effect,/anchor.add\(cloud\)/);
- assert.match(effect,/colorA\|\|/);assert.match(effect,/colorB\|\|/);
- assert.match(effect,/depthWrite:false/);
- assert.match(effect,/texture.dispose\(\)/);
- assert.match(harness,/composerFurPopRef.current\?\.capture\(appearanceSettingsRef.current\)/);
- assert.match(harness,/visual.visible=presentation.visible/);
- assert.doesNotMatch(harness,/visual.rotation.y=presentation.rotation/);
+test("legal text has an opaque theme surface and a separate 32px gradient; results scroll underneath it",()=>{
+ const harness=read("../ar-harness.js"),ar=read("../ar.module.css"),css=read("../../command.module.css");
+ assert.match(harness,/--studio-legal-height",Math.ceil\(legal.getBoundingClientRect\(\).height\)/);
+ assert.match(harness,/observer\?\.observe\(legal\)/);
+ assert.match(ar,/\.shell\[data-studio-results="true"\] \.studioLegalNote \{\s*background: var\(--theme-background\);/);
+ assert.match(ar,/\.studioLegalNote::after \{[\s\S]*?inset: 100% 0 auto;[\s\S]*?height: 32px;[\s\S]*?transparent 100%\)/);
+ assert.match(css,/--dock-top: var\(--vayn-motion-inset, 0px\);\s*--command-results-top: calc\(var\(--studio-legal-height, 64px\) \+ 32px\)/);
+ assert.match(css,/\.dock\[data-studio="true"\]\[data-results="true"\] \.results \{[^}]*overflow-y: auto; padding-block: var\(--command-results-top\)/);
 });
 test("single-row headings share a four-grid size and fit phone widths",()=>{
  const measure=(t,n)=>t.length*n*.6;
@@ -56,8 +48,6 @@ test("single-row headings share a four-grid size and fit phone widths",()=>{
 test("original composer is embedded with no duplicate nav and matched mobile gutters",()=>{
  const harness=read("../ar-harness.js"),home=read("../../home-page.js"),css=read("../../command.module.css");
  assert.match(harness,/<HomePage studio studioActive=\{composerOpen\}/);
- assert.match(harness,/composerPresentation\(composerMotionRef.current,now\)/);
- assert.match(harness,/presentation.add\(heading\)/);
  assert.match(harness,/if\(composerGateRef.current\)return/);
  assert.match(home,/\{!studio && <Navigation/);
  assert.match(home,/onStudioState\?\.\(\{ typing: studioActive && commandFocused && commandTyping/);

@@ -850,3 +850,30 @@
 .studioHeroTitle[data-hero-mode="ready"] > [data-composer-heading="ready"],
 .studioHeroTitle[data-hero-mode="typing"] > [data-composer-heading="typing"] { visibility: visible; }
 .studioHeroTitle[data-composer-results="true"] { opacity: 0; }
+
+/* In results, the legal note sits over the scrolling column. The text itself
+   stays opaque against the theme surface; only the space below it fades. */
+.shell[data-studio-results="true"] .studioLegalNote {
+  background: var(--theme-background);
+}
+.shell[data-studio-results="true"] .studioLegalNote::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 32px;
+  background: linear-gradient(to bottom,
+    var(--theme-background) 0%,
+    color-mix(in srgb, var(--theme-background) 92%, transparent) 20%,
+    color-mix(in srgb, var(--theme-background) 72%, transparent) 40%,
+    color-mix(in srgb, var(--theme-background) 38%, transparent) 65%,
+    color-mix(in srgb, var(--theme-background) 10%, transparent) 85%,
+    transparent 100%);
+  pointer-events: none;
+}
+/* Hide the entire rendered avatar immediately, without changing the canvas
+   bounds, camera projection, pose, or the position of the hero baseline. */
+.shell[data-studio-results="true"] .arCanvas,
+.shell[data-studio-results="true"] .studioFartOverlay {
+  opacity: 0;
+  pointer-events: none;
+}
