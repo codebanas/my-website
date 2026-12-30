@@ -42,7 +42,7 @@ export function createPillGeometry(width=PILL_WIDTH,height=PILL_HEIGHT){
 // Reserve real space between terms and the *largest* CTA variant, including
 // navigation, while preserving the existing character size when it fits.
 export const LARGE_STUDIO_WIDTH=1024,LARGE_STUDIO_MIN_HEIGHT=481;
-export const LARGE_STUDIO_CTA_DROP=48,LARGE_STUDIO_VAYN_SCALE=.88;
+export const LARGE_STUDIO_CTA_DROP=12,LARGE_STUDIO_VAYN_SCALE=.88;
 export function isLargeStudioFrame(width,height){
   return width>=LARGE_STUDIO_WIDTH&&height>=LARGE_STUDIO_MIN_HEIGHT;
 }
@@ -50,9 +50,9 @@ export function studioContentFrame(height,top,bottom,requested,large=false){
   const h=Math.max(1,height);
   const low=clamp(top,0,h),high=clamp(bottom,0,h);
   if(large){
-    // Preserve the old bottom relationship: the wheel moves down 48px;
-    // the standing/contact reference follows by the same amount. Shrink
-    // the previous actual fitted size, not just the unconstrained request.
+    // Keep the 12% reduced fit anchored to the original raised frame.
+    // Net wheel drop is now 12px (36px higher than the preceding layout);
+    // the contact reference follows without resizing the group.
     const previous=studioContentFrame(h,low,Math.max(low,high-LARGE_STUDIO_CTA_DROP),requested);
     const target=Math.max(1,previous.target*LARGE_STUDIO_VAYN_SCALE);
     const desired=previous.center+LARGE_STUDIO_CTA_DROP+(previous.target-target)/2;

@@ -13,6 +13,14 @@ Each entry records:
 
 ---
 
+## 2026-12-30 — Lift desktop Vayn group to reference line
+- **Responsible AI:** ChatGPT
+- **Affected files:** Studio layout geometry/CSS, regression tests and shared notes.
+- **Reference:** Base 13e442a; corresponding implementation commit.
+- **Summary:** Raise the entire large-screen typography/Vayn/color-wheel group 36px to the annotated crown line. Keep the previously reduced scale, group spacing, screen boundaries and mobile layout.
+- **Validation:** Sixteen focused tests passed; visual acceptance pending.
+
+
 ## 2026-12-30 — Larger-screen Vayn framing
 - **Responsible AI:** ChatGPT
 - **Affected files:** Studio layout and orthographic fit, studio CSS, geometry regression tests and project notes.

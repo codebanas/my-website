@@ -81,11 +81,11 @@ test("CTA keeps exact original size, fixed raised position, and reserved thumb r
   assert.doesNotMatch(css,/data-color-picker-open[^}]*height/);
 });
 
-test("desktop wheel and ground reference move down 48px, standing Vayn is 12% smaller, and mobile stays unchanged",()=>{
+test("desktop group lifts 36px while retaining the previous smaller Vayn scale and mobile layout",()=>{
   const css=read("ar.module.css"),stage=read("ar-stage-boundary.mjs"),preview=read("ar-desktop-preview.mjs");
-  assert.equal(LARGE_STUDIO_CTA_DROP,48);
+  assert.equal(LARGE_STUDIO_CTA_DROP,12);
   assert.equal(LARGE_STUDIO_VAYN_SCALE,.88);
-  assert.match(css, /@media \(min-width: 1024px\) and \(min-height: 481px\) \{\s*\.shell \{ --studio-cta-gap: 64px;/);
+  assert.match(css, /@media \(min-width: 1024px\) and \(min-height: 481px\) \{\s*\.shell \{ --studio-cta-gap: 100px;/);
   assert.match(stage,/VAYN_SIDE_PADDING=24/);
   assert.match(stage,/HERO_WALK_GAP=16,HERO_WALK_DEPTH=32/);
   assert.match(preview,/heroWalkDepthRails\(camera,height,bottom\)/);
@@ -96,12 +96,16 @@ test("desktop wheel and ground reference move down 48px, standing Vayn is 12% sm
   ]){
     assert.ok(isLargeStudioFrame(w,h));
     const old=studioContentFrame(h,top,oldBottom,requested);
-    const next=studioContentFrame(h,top,oldBottom+48,requested,true);
+    const previousTarget=old.target*.88;
+    const previousCenter=old.center+48+(old.target-previousTarget)/2;
+    const next=studioContentFrame(h,top,oldBottom+12,requested,true);
+    assert.ok(Math.abs(next.target-previousTarget)<1e-8);
+    assert.ok(Math.abs(next.center-(previousCenter-36))<1e-8);
     assert.ok(Math.abs(next.target-old.target*.88)<1e-8);
-    assert.ok(Math.abs((next.center+next.target/2)-(old.center+old.target/2)-48)<1e-8);
+    assert.ok(Math.abs((next.center+next.target/2)-(old.center+old.target/2)-12)<1e-8);
     assert.ok(next.center>old.center);
     assert.ok(next.center-next.target/2>old.center-old.target/2);
-    assert.ok(next.center+next.target/2<=oldBottom+48+1e-8);
+    assert.ok(next.center+next.target/2<=oldBottom+12+1e-8);
   }
   for(const [w,h] of [[390,844],[768,1024],[1023,900],[1280,480]]){
     assert.equal(isLargeStudioFrame(w,h),false);
