@@ -850,12 +850,6 @@
 .studioHeroTitle[data-hero-mode="ready"] > [data-composer-heading="ready"],
 .studioHeroTitle[data-hero-mode="typing"] > [data-composer-heading="typing"] { visibility: visible; }
 .studioHeroTitle[data-composer-results="true"] { opacity: 0; }
-.shell[data-studio-composer-focused="true"] .studioHeroTitle {
-  transform: translateY(var(--studio-composer-shift-y, 0px));
-}
-@media (prefers-reduced-motion: no-preference) {
-  .studioHeroTitle { transition: transform 280ms cubic-bezier(.22, .75, .24, 1); }
-}
 
 /* In results, the legal note sits over the scrolling column. The text itself
    stays opaque against the theme surface; only the space below it fades. */

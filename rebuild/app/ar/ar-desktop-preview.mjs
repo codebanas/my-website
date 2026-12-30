@@ -130,17 +130,16 @@ export function createDesktopPreview(canvas){
       shell?.style.setProperty("--studio-hero-shadow-y",studioLaunchShadowY(layoutCamera,h)+"px");
       shell?.dispatchEvent(new Event("vayn-studio-frame"));
     }
-    // On larger screens (>= 1024px), shrink Vayn to cap height and shift the
-    // group (heading + Vayn) down halfway to the typebox when focused.
-    // On smaller screens (< 1024px), Vayn instantly lies on his back instead.
-    const focusedComposer=!large&&!compactBalance?false:shell?.dataset.studioComposerFocused==="true"&&shell.dataset.studioResults!=="true"&&window.innerWidth>=1024;
-    const capEl=focusedComposer?shell.querySelector('[data-composer-heading="ready"] [data-style-cap]'):null;
-    const cap=capEl?.getBoundingClientRect()??null;
-    const rawAvatar=studioComposerAvatarFrame(cap,rect);
+    // When the typebox is focused on any screen, Vayn lies flat on his back
+    // (head left) with half of his body tucked behind the top edge of the typebox.
+    const focusedComposer=shell?.dataset.studioComposerFocused==="true"&&shell.dataset.studioResults!=="true";
     const typebox=focusedComposer?shell.querySelector('[data-studio="true"] form')?.getBoundingClientRect():null;
-    const shiftY=rawAvatar&&typebox?Math.max(0,(typebox.top-(cap.bottom+16))/2):0;
-    const avatar=rawAvatar?{target:rawAvatar.target,center:rawAvatar.center+shiftY}:null;
-    shell?.style.setProperty("--studio-composer-shift-y",avatar?`${shiftY}px`:"0px");
+    const avatar=typebox?(()=>{
+      const normal=desktopPreviewFrame(w,h,zoom,{top,bottom,large,compactBalance});
+      const target=normal.targetPixels;
+      // The camera looks at y=0.125m; lying torso center is ~y=0.045m (0.08m / 0.25m = 0.32 * target below).
+      return {target,center:(typebox.top-rect.top)-.32*target};
+    })():null;
     if(avatar){
       if(layoutChanged||avatar.target!==avatarTarget||avatar.center!==avatarCenter){
         fitDesktopPreviewCamera(camera,w,h,zoom,{avatar});

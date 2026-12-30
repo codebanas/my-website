@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-30 — All screens: Vayn lies on his back half behind typebox; revert group shift
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar-desktop-preview.mjs`, `rebuild/app/ar/ar.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `ed9e40e` on `main` (auto-deploy via Vercel)
+- **Summary:** Removed the `< 1024px` gate so Vayn instantly lies on his back (head left) on all screen sizes when the Ask Vayn typebox is focused. Reverted the `--studio-composer-shift-y` downward shift of the heading+Vayn group, and positioned the camera so half of Vayn's lying body sits behind the top edge of the typebox (`center = (typebox.top - rect.top) - 0.32 * target`).
+
 ## 2026-12-30 — Fix composerResults TDZ ReferenceError in ar-harness.js
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-harness.js`, `CHANGELOG.md`
