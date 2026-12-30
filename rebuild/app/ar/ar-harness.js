@@ -544,14 +544,14 @@ export default function ArHarness() {
     window.addEventListener("resize",update,{passive:true});
     return()=>window.removeEventListener("resize",update);
   },[]);
-  const composerLying=desktopPreview&&mode==="slam"&&placed&&compactViewport&&composerOpen&&composerState.focused&&!composerResults;
-  useEffect(()=>{
-    personalityRef.current?.setComposerLying?.(composerLying);
-  },[composerLying]);
   const composerGateRef=useRef(false);
   const composerClock=useRef(0);
   const composerResults=studioResultsVisible(composerOpen,composerState.results);
   const composerBlocked=studioComposerBlocked(composerOpen,composerState.focused,composerState.results);
+  const composerLying=desktopPreview&&mode==="slam"&&placed&&compactViewport&&composerOpen&&composerState.focused&&!composerResults;
+  useEffect(()=>{
+    personalityRef.current?.setComposerLying?.(composerLying);
+  },[composerLying]);
   composerGateRef.current=composerBlocked;
   const composerResultsRef=useRef(false);
   composerResultsRef.current=composerResults;

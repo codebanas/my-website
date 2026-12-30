@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-30 — Fix composerResults TDZ ReferenceError in ar-harness.js
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `1b94ccc` on `main` (auto-deploy via Vercel)
+- **Summary:** Moved `composerLying` and its effect below `const composerResults` to resolve the initialization-order `ReferenceError` introduced in `1b94ccc`.
+
 ## 2026-12-30 — Smaller devices: Vayn lies on his back (head left) on typebox focus
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-personality-controller.mjs`, `rebuild/app/ar/ar-desktop-preview.mjs`, `rebuild/app/ar/ar-harness.js`, `TASKS.md`, `CHANGELOG.md`
