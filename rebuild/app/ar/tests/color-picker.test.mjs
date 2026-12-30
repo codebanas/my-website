@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { VAYN_LIGHTNESS_MAX, VAYN_LIGHTNESS_MIN, VAYN_PALETTE, VAYN_SATURATION, hexToHsl, lockSaturation, hueColor, hueTrack, lightnessTrack, shadeColor, shadeTrack, swapVaynColors, setVaynColor, isNeutralColor, neutralSlider, neutralColorAt } from "../ar-color-picker.mjs";
+import { VAYN_LIGHTNESS_MAX, VAYN_LIGHTNESS_MIN, VAYN_PALETTE, VAYN_SATURATION, hexToHsl, lockSaturation, hueColor, hueTrack, lightnessTrack, shadeColor, shadeTrack, swapVaynColors, setVaynColor, isNeutralColor, neutralSlider, neutralColorAt, createPickerIdleTimer, PICKER_IDLE_MS } from "../ar-color-picker.mjs";
 
 assert.equal(VAYN_SATURATION, 75);
 assert.equal(VAYN_LIGHTNESS_MIN, 20);
@@ -46,17 +46,20 @@ const src = fs.readFileSync(new URL("../ar-color-picker.jsx", import.meta.url), 
 const css = fs.readFileSync(new URL("../ar-color-picker.module.css", import.meta.url), "utf8");
 const harness = fs.readFileSync(new URL("../ar-harness.js", import.meta.url), "utf8");
 
-// The wheel and its geometry persist, while controls and handles appear
-// only in edit mode. Navigation owns each of the three action slots.
+// The wheel and all three handles persist; the nav group alone switches.
 assert.doesNotMatch(src, /activeColors|styles\.palette|styles\.swatch|styleRow/);
 assert.match(css, /height:\s*56px/);
 assert.match(css, /--studio-cta-gap, 112px/);
 assert.match(css, /\.iconButton\s*\{[\s\S]*width:\s*36px;[\s\S]*height:\s*36px;/);
-assert.match(css, /\.iconButton img\s*\{[^}]*width:\s*24px;[^}]*height:\s*24px;/);
+assert.match(css, /\.iconButton svg\s*\{[^}]*width:\s*24px;[^}]*height:\s*24px;/);
+assert.match(src,/strokeWidth="2"/);
+assert.match(src,/vectorEffect="non-scaling-stroke"/);
 assert.match(harness, /data-studio-legal=""/);
 assert.doesNotMatch(harness, /data-editing=\{appearanceOpen\}/);
 assert.match(src, /role="slider"/);
-assert.match(src, /open&&\["colorA","colorB"\]\.map/);
+assert.match(src, /\{\["colorA","colorB"\]\.map/);
+assert.match(src,/<Thumb enabled=\{enabled\} geometry=\{geometry\} half="light"/);
+assert.doesNotMatch(src,/open&&(?:\["colorA","colorB"\]|<Thumb)/);
 assert.match(src, /<Track geometry=\{geometry\} half="light" hue=\{activeDraft.h\}/);
 assert.match(src, />GET VAYN<\/button>/);
 assert.match(src, /data-vayn-cursor-solid/);
@@ -74,4 +77,36 @@ for (const name of ["swap", "done", "close"]) {
   assert.ok(src.includes(`icon("${name}")`));
 }
 
+// Fake clock: no real waiting, including a drag lasting beyond 5 seconds.
+let now=0,seq=0,expired=0;
+const jobs=new Map();
+const timer=createPickerIdleTimer(()=>expired++,{
+  setTimer:(fn,delay)=>{const id=++seq;jobs.set(id,{at:now+delay,fn});return id;},
+  clearTimer:id=>jobs.delete(id),
+});
+function advance(ms){
+  const end=now+ms;
+  while(true){
+    const next=[...jobs].filter(([,job])=>job.at<=end).sort((a,b)=>a[1].at-b[1].at)[0];
+    if(!next)break;
+    jobs.delete(next[0]);now=next[1].at;next[1].fn();
+  }
+  now=end;
+}
+assert.equal(PICKER_IDLE_MS,5000);
+timer.open();advance(4999);assert.equal(expired,0);
+advance(1);assert.equal(expired,1);assert.equal(jobs.size,0);
+timer.open();advance(4000);timer.activity();advance(4999);assert.equal(expired,1);
+advance(1);assert.equal(expired,2);
+timer.hold();timer.open();advance(12000);assert.equal(expired,2);
+timer.activity();advance(6000);assert.equal(expired,2);
+timer.release();advance(4999);assert.equal(expired,2);
+advance(1);assert.equal(expired,3);
+timer.open();advance(2000);timer.close();advance(10000);assert.equal(expired,3);
+timer.open();timer.hold();timer.close();timer.open();advance(5000);assert.equal(expired,4);
+assert.match(src,/createPickerIdleTimer\(\(\)=>saveRef.current\?\.\(\)\)/);
+assert.match(src,/idle.hold\(\)/);
+assert.match(src,/dragRef.current=null;idle.release\(\)/);
+assert.match(src,/if\(dirtyRef.current\)onChange/);
+console.log("PASS five-second idle timeout, activity reset, no timeout during drag, and cancel cleanup");
 console.log("PASS outer-edge dual-thumb hue + lightness pill, 75% locked saturation, nav-matched 36px/24px icons, in-place X/swap/tick, and persistent wheel");

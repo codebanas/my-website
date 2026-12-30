@@ -460,3 +460,8 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [x] ChatGPT — main (base 056d72e): raise current-size color-wheel CTA, activate via tap/drag/icon or permitted mobile shake, replace bottom nav with X/swap/tick and preserve the terms, baseline and style cycling.
 - [x] Fifteen focused picker, geometry, navigation and mobile motion regression tests passed.
 - [ ] Vercel build and physical iPhone acceptance; full Three.js tests require dependencies not present in the source snapshot.
+
+### Persistent handles and timed centered icon groups (2026-12-29)
+- [x] ChatGPT — main (base 35d9c17): show all three handles in normal view; keep X/swap/tick centered in the original tool group, match icon weight, smoothly restore tools after 5s idle without interrupting drag.
+- [x] Fifteen focused tests passed, including fake-clock timer and responsive handle geometry.
+- [ ] Vercel production and mobile visual acceptance.

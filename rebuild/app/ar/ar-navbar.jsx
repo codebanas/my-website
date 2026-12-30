@@ -54,10 +54,13 @@ export function ArNavbar({ drawerOpen, drawerReady, onDrawerToggle, colorPickerO
   );
   // The same wheel stays mounted across edit mode; a drag can open it and
   // retain pointer capture as the navigation changes around it.
+  const editing=!!(colorPickerOpen&&pickerProps);
   const navigation=({pill,cancel,swap,save}={})=>
     <Navigation placement="bottom" menuOpen={false} onMenuToggle={() => { window.location.href = "/"; }}
-      brandSlot={cancel||undefined} menuSlot={save||undefined}
-      centerSlot={<>{pill}{colorPickerOpen&&pickerProps?swap:normalTools}</>}
+      centerSlot={<>{pill}{pickerProps?<div className={styles.studioToolGroups}>
+        <div className={styles.studioToolGroup} data-visible={!editing} inert={editing} aria-hidden={editing}>{normalTools}</div>
+        <div className={styles.studioToolGroup} data-visible={editing} inert={!editing} aria-hidden={!editing}>{cancel}{swap}{save}</div>
+      </div>:normalTools}</>}
     />;
   return pickerProps?<ArColorPicker {...pickerProps} open={colorPickerOpen} enabled={colorPickerReady} showPill={showGetVayn} onOpen={onColorPickerOpen}>{navigation}</ArColorPicker>:navigation();
 }

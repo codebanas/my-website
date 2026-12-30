@@ -63,10 +63,16 @@ test("bottom menu restores the two original line assets; world is the final cent
   assert.match(world,/stroke-width="2"/);
 });
 
-test("GET VAYN is a persistent same-size wheel; edit replaces the existing three nav positions",()=>{
+test("GET VAYN is persistent; edit replaces only the centered group with three matching icons",()=>{
   assert.match(studioNav,/pickerProps\?<ArColorPicker/);
-  assert.match(studioNav,/brandSlot=\{cancel\|\|undefined\} menuSlot=\{save\|\|undefined\}/);
-  assert.match(studioNav,/centerSlot=\{<>{pill}\{colorPickerOpen&&pickerProps\?swap:normalTools\}/);
+  assert.doesNotMatch(studioNav,/brandSlot=|menuSlot=/);
+  assert.match(studioNav,/centerSlot=\{<>{pill}\{pickerProps\?/);
+  assert.match(studioNav,/data-visible=\{!editing\} inert=\{editing\} aria-hidden=\{editing\}\{?[^>]*>\{normalTools\}/);
+  assert.match(studioNav,/data-visible=\{editing\} inert=\{!editing\} aria-hidden=\{!editing\}>\{cancel\}\{swap\}\{save\}/);
+  assert.match(navCss,/\.studioToolGroups \{ display: grid; place-items: center; \}/);
+  assert.match(navCss,/\.studioToolGroup > button \{[^}]*transition: opacity/);
+  assert.match(navCss,/\.studioToolGroup\[data-visible="true"\] > button:nth-child\(3\)/);
+  assert.match(navCss,/prefers-reduced-motion: reduce[\s\S]*\.studioToolGroup, \.studioToolGroup > button/);
   assert.match(nav,/brandSlot \?\? <a/);
   assert.match(nav,/menuSlot \?\? <button/);
   assert.match(harness,/showGetVayn=\{desktopPreview && hudHidden && mode === "slam"\}/);

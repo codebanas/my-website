@@ -259,8 +259,37 @@
   justify-content: center;
   gap: 8px;
 }
-/* In edit mode the same three-column navigation stays in place. */
-.header[data-placement="bottom"] .nav[data-centered="true"] > button { justify-self: start; }
+/* Layer two centered tool groups in the exact same footprint.  The brand
+   and menu stay outside the group; inactive tools cannot receive input. */
+.studioToolGroups { display: grid; place-items: center; }
+.studioToolGroup {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 220ms;
+}
+.studioToolGroup > button {
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 140ms ease, transform 180ms cubic-bezier(.22,.75,.24,1);
+}
+.studioToolGroup[data-visible="true"] { visibility: visible; pointer-events: auto; transition: none; }
+.studioToolGroup[data-visible="true"] > button {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 60ms;
+}
+.studioToolGroup[data-visible="true"] > button:nth-child(2) { transition-delay: 80ms; }
+.studioToolGroup[data-visible="true"] > button:nth-child(3) { transition-delay: 100ms; }
+.studioToolGroup[data-visible="true"] > button:nth-child(4) { transition-delay: 120ms; }
+@media (max-width: 320px) { .studioToolGroup { gap: 4px; } }
+@media (prefers-reduced-motion: reduce) {
+  .studioToolGroup, .studioToolGroup > button { transition: none !important; transform: none; }
+}
 .controlToggle {
   display: grid;
   place-items: center;

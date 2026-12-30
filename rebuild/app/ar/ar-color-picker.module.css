@@ -36,6 +36,7 @@
   cursor: var(--cursor-clickable);
   touch-action: none;
 }
+.thumbButton:disabled { opacity: 1; cursor: default; }
 .thumbButton[data-active="true"] { z-index: 3; }
 .thumbButton:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 /* Match nav icon buttons exactly: 24px icon inside 36px pill wrapper. */
@@ -55,7 +56,7 @@
   transition: background-color 160ms ease;
   -webkit-tap-highlight-color: transparent;
 }
-.iconButton img { display: block; width: 24px; height: 24px; flex: none; }
+.iconButton svg { display: block; width: 24px; height: 24px; flex: none; }
 .swap:not(:disabled):is(:hover, :focus-visible) { background: var(--typebox-tint); }
 .close { background: transparent; }
 .close:not(:disabled):is(:hover, :focus-visible) { background: var(--typebox-tint); }
@@ -66,9 +67,5 @@
   outline-offset: 2px;
 }
 @media (prefers-reduced-motion: reduce) { .iconButton { transition: none; } }
-@media (prefers-color-scheme: light) {
-  .swap img, .close img { filter: brightness(0); }
-
-}
 
 @media (max-height: 480px) { .pill { height: 48px; } .title { inset: 12px 24px; } }

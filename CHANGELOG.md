@@ -13,6 +13,14 @@ Each entry records:
 
 ---
 
+## 2026-12-29 — Always-visible Vayn handles and timed tool group
+- **Responsible AI:** ChatGPT
+- **Affected files:** AR color picker logic/JSX/CSS, studio navbar, navigation CSS, focused regression tests and shared notes.
+- **Reference:** Base 35d9c17; corresponding implementation commit.
+- **Summary:** Always render all three color handles outside the wheel. Keep logo/menu unchanged, place cancel/swap/save in the existing central tool group, match 24px icons and 2px outline strokes, stagger group transitions. Commit and restore normal tools/heading after five idle seconds, reset for color/style interaction and pause during dragging.
+- **Validation:** Fifteen focused tests passed, including simulated clock timeout/reset/hold/cancel, curve geometry, navigation and mobile motion. Device verification remains pending.
+
+
 ## 2026-12-29 — Persistent inline Vayn color wheel
 - **Responsible AI:** ChatGPT
 - **Affected files:** AR picker, studio geometry, harness, nav/CTA, shared navigation slots, regression tests and project notes.
