@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] **Furry Vayn pop (2026-12-30)** — ChatGPT, isolated work, base `3b6cd08`: replace composer spin with a colored fur-tuft burst and reverse materialization, retaining synchronized 280ms timing and motion limits. 36 focused checks passed; rendered WebGL/physical-device acceptance pending.
+
 - [x] **Inline Ask Vayn studio composer (2026-12-30)** — ChatGPT, isolated work, base `cf8c030`: reuse original composer and command flow above bottom nav, 16px mobile gutters; shared 280ms ready/typing hero and 3D spin/shrink presentation, preserve rail and private controls (Alt-click). 34 focused tests passed; full Three.js suite unavailable in this partial workspace; Vercel build and real device visual/keyboard acceptance pending.
 
 - [x] **Balanced mobile CTA spacing and hint counter (2026-12-30)** — ChatGPT, isolated work, base `97202f9`: tighten both color-button gaps on smaller portrait layouts without changing desktop/short landscape, and show the actual hint index at the opposite edge. 30 focused tests passed; real browser/physical-device visual acceptance and Three.js projection suite pending.

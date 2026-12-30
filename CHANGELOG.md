@@ -13,6 +13,13 @@ Each entry records:
 
 ---
 
+## 2026-12-30 — Furry Vayn pop
+- **Responsible AI:** ChatGPT
+- **Affected files:** AR harness, composer presentation, new fur-pop effect and composer tests.
+- **Reference:** Base 3b6cd08; corresponding implementation commit.
+- **Summary:** Replace the spin/shrink with a small balloon-like swell and instant pop into 96 soft, colored tufts sampled from the current posed fur meshes. Reverse the same effect on close; keep the 280ms shared heading transition, reduced motion behavior, original pose and walking rails. One reusable particle draw call with explicit GPU cleanup; no new audio.
+- **Validation:** 36 focused checks passed; WebGL/device visual acceptance pending.
+
 ## 2026-12-30 — Inline Ask Vayn studio composer
 - **Responsible AI:** ChatGPT
 - **Affected files:** AR harness, navigation, hero/composer presentation, original home composer, shared CSS and tests.

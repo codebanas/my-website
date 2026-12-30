@@ -25,6 +25,7 @@ import {hexToHsl,hueColor,VAYN_LIGHTNESS_MIN,VAYN_LIGHTNESS_MAX} from "./ar-colo
 import { ArNavbar } from "./ar-navbar.jsx";
 import HomePage from "../home-page";
 import { STUDIO_COMPOSER_MS, composerPresentation, studioComposerFont } from "./ar-studio-composer.mjs";
+import { createFurPop } from "./ar-fur-pop.mjs";
 import { createMobileRobotLook } from "./ar-mobile-realism.mjs";
 import {createRobotHorizontalBounds,stageCorrection,limitStageStride,depthCorrection,limitDepthStride} from "./ar-stage-boundary.mjs";
 import { createDesktopPreview, isDesktopPreviewViewport, DEFAULT_PREVIEW_ZOOM } from "./ar-desktop-preview.mjs";
@@ -539,6 +540,7 @@ export default function ArHarness() {
   const composerClock=useRef(0);
   const composerMotionRef=useRef({from:0,to:0,start:0});
   const composerVisualRef=useRef(null);
+  const composerFurPopRef=useRef(null);
   const onStudioState=useCallback(next=>setComposerState(old=>old.typing===next.typing&&old.results===next.results?old:next),[]);
   function toggleComposer(event){
     // Owner animation controls remain available through the private Alt-click.
@@ -546,6 +548,7 @@ export default function ArHarness() {
     if(!desktopSessionRef.current||musicActiveRef.current||appearanceOpen)return;
     const now=performance.now(), current=composerPresentation(composerMotionRef.current,now);
     const next=!composerOpen;
+    if(next&&current.progress===0)composerFurPopRef.current?.capture(appearanceSettingsRef.current);
     composerClock.current=now;
     composerMotionRef.current={from:current.progress,to:next?1:0,start:now,reduced:window.matchMedia("(prefers-reduced-motion: reduce)").matches};
     composerGateRef.current=true;
@@ -847,6 +850,7 @@ export default function ArHarness() {
       personalityRef.current = null;
       headControls.detach();
       desktopSessionIdRef.current++;
+      composerFurPopRef.current?.dispose();composerFurPopRef.current=null;
       desktopSessionRef.current?.dispose();
       desktopSessionRef.current = null;
       try {
@@ -895,6 +899,7 @@ export default function ArHarness() {
     fartEffectRef.current?.dispose?.();fartEffectRef.current=null;
     personalityRef.current?.dispose?.();personalityRef.current=null;
     headControls.detach();
+    composerFurPopRef.current?.dispose();composerFurPopRef.current=null;
     desktopSessionRef.current?.dispose();desktopSessionRef.current=null;
     xrContextRef.current=null;botRootRef.current=null;placedRef.current=false;
     setPlaced(false);setModelReady(false);setAppearanceReady(false);
@@ -1049,6 +1054,10 @@ export default function ArHarness() {
               heading.add(model);
               botAnchor.userData.baseScale = normalizedScale;
               botAnchor.scale.setScalar(normalizedScale);
+              if(desktop){
+                composerFurPopRef.current?.dispose();
+                composerFurPopRef.current=createFurPop({model,anchor:botAnchor,maxDim,renderer});
+              }
 
               // Cache Head & Eye meshes for tap-to-knock-down + dizzy spinning eyes
               let hMesh = null, bMesh = null, hBone = null, eyeL = null, eyeR = null, sArmL = null, sArmR = null;
@@ -1172,10 +1181,11 @@ export default function ArHarness() {
             const visual=composerVisualRef.current;
             const presentation=composerPresentation(composerMotionRef.current,now);
             if(visual){
-              visual.rotation.y=presentation.rotation;
-              visual.scale.setScalar(Math.max(.0001,presentation.scale));
-              visual.visible=presentation.scale>0;
+              visual.rotation.y=0;
+              visual.scale.setScalar(presentation.swell);
+              visual.visible=presentation.visible;
             }
+            composerFurPopRef.current?.update(presentation);
             if(presentation.done&&composerMotionRef.current.to===0){
               composerGateRef.current=false;
               settingsOpenRef.current=false;
