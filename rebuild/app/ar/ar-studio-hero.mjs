@@ -129,11 +129,28 @@ export function layoutGridHero(width,font,parts,measure,cap=.73,compact=false,fi
   return {rows,font,arrowWidth:compact?remaining:Math.min(remaining,Math.max(arrowMin,greeting)),
     height:rows.length*font*cap+firstGap+Math.max(0,rows.length-2)*nextGap};
 }
+// Appearance can borrow spare greeting/arrow-row width before adding another
+// row. Prefer the original TAP ME break, then the smallest whole-word move that
+// actually saves a row. Never wrap or hyphenate a promoted first-row word.
+export function layoutAppearanceGridHero(width,font,measure,cap=.73,compact=false,firstGap=16,nextGap=16){
+  const words=["TAP","ME","TO","SEE","DIFFERENT","STYLES"];
+  const fit=count=>layoutGridHero(width,font,[words.slice(0,count).join(" "),words.slice(count).join(" ")],measure,cap,compact,firstGap,nextGap);
+  let best=fit(2);
+  if(best?.rows.length===2)return best;
+  for(let count=3;count<words.length;count++){
+    const candidate=fit(count);
+    if(!candidate||candidate.rows[0].map(token=>token.text).join(" ")!==words.slice(0,count).join(" "))continue;
+    if(!best||candidate.rows.length<best.rows.length)best=candidate;
+    if(best.rows.length===2)break;
+  }
+  return best;
+}
+
 export function fitGridHeroPair(width,viewportWidth,available,measure,cap,comma,firstGap,nextGap){
   for(let font=gridHeroFontSize(viewportWidth);font>=16;font-=4){
     const gap=Math.max(firstGap,heroFirstGap(comma*font));
     const normal=layoutGridHero(width,font,["HELLO, I'M","VAYN NICE TO MEET YOU"],measure,cap,viewportWidth<=1024,gap,nextGap);
-    const style=layoutGridHero(width,font,["TAP ME","TO SEE DIFFERENT STYLES"],measure,cap,viewportWidth<=1024,gap,nextGap);
+    const style=layoutAppearanceGridHero(width,font,measure,cap,viewportWidth<=1024,gap,nextGap);
     if(normal&&style&&(Math.max(normal.height,style.height)<=available||font===16))return {normal,style,gap,nextGap};
   }
   return null;

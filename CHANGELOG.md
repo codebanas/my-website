@@ -13,6 +13,13 @@ Each entry records:
 
 ---
 
+## 2026-12-30 — Fit the appearance heading in two rows when space permits
+- **Responsible AI:** ChatGPT
+- **Affected files:** Hero layout helper, regression tests, shared project notes.
+- **Reference:** Base f839cb8; corresponding implementation commit.
+- **Summary:** Promote whole words into spare first-row capacity only when it saves a row. Keep the standard greeting, shared 160-to-64px type scale, actual cap baseline, arrow width and head rules, and walking rail unchanged. The 1919px reference fits TAP ME TO / SEE DIFFERENT STYLES at 160px under representative cap metrics.
+- **Validation:** 26 focused tests passed; actual browser and physical-device visual acceptance pending.
+
 ## 2026-12-30 — Keep Vayn controls-opening hints private
 - **Responsible AI:** ChatGPT
 - **Affected files:** Interaction hint data, hero CSS, regression tests, shared project notes.

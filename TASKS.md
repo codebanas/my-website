@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] **Compact appearance heading (2026-12-30)** — ChatGPT, isolated work, base `f839cb8`: use spare first-row width to avoid unnecessary appearance headline wrapping while preserving shared font, arrow, baseline and rail. 26 focused tests passed, including the 1919px reference layout. Actual browser/physical visual verification pending.
+
 - [x] **Private Vayn control hints (2026-12-30)** — ChatGPT, isolated work, base `c93d7e4`: remove owner-only controls-opening instructions from the public hint rotation without altering access or gestures; use 500 medium weight throughout all hints. 23 focused tests passed; deployment and physical-device visual acceptance pending.
 
 - [x] **Vayn interaction hints (2026-12-30)** — ChatGPT, isolated work, base `b38ce0c`: cycle device-specific controls above the measured hero cap tops and switch to editor-only hints in Appearance. 16px desktop / 12px touch, 75% theme ink, four-second subtle fade/slide, reduced motion; real motion permission gates tilt/shake. Keep walk-rail reference unchanged. Play hint pending actual separate control. 22 focused tests passed; full build and rendered physical-device acceptance pending.
