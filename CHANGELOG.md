@@ -13,7 +13,14 @@ Each entry records:
 
 ---
 
-## 2026-12-30 — Keep Vayn above the mobile keyboard composer
+## 2026-12-30 — Typography-sized composing Vayn and focus-aware interactions
+- **Responsible AI:** ChatGPT
+- **Affected files:** AR preview, harness, studio layout/composer, CSS, embedded home composer and focused tests.
+- **Reference:** Base b30050b; corresponding implementation commit.
+- **Summary:** Revert the keyboard-specific fitting and heading placement. On every screen, center the visible composing avatar on the measured READY/TYPING cap with a nominal 16px extension above and below. Restore the normal camera on closing; keep the original world walking bounds. Only gate movement, gestures and idle behavior while the input is focused or results hide Vayn. Keep actual results instant and leave the typebox, terms and normal hero design unchanged.
+- **Validation:** 39 focused tests passed. Physical Safari and WebGL visual acceptance pending.
+
+## 2026-12-30 — Keep Vayn above the mobile keyboard composer (superseded)
 - **Responsible AI:** ChatGPT
 - **Affected files:** AR preview camera, harness, studio layout and CSS, embedded home composer, mobile composer frame tests.
 - **Reference:** Base 13e565c; corresponding implementation commit.

@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import {isLargeStudioFrame,isCompactStudioFrame,studioContentFrame,studioComposerZone,studioComposerFrame} from "./ar-studio-layout.mjs";
+import {isLargeStudioFrame,isCompactStudioFrame,studioContentFrame} from "./ar-studio-layout.mjs";
+import {studioComposerAvatarFrame} from "./ar-studio-composer.mjs";
 import {createDesktopQuality,desktopRenderRatio,lowEndDesktop} from "./ar-desktop-quality.mjs";
 import {COMPACT_POSE_WIDTH,stageRails,heroWalkDepthRails,VAYN_SIDE_PADDING} from "./ar-stage-boundary.mjs";
 export const DESKTOP_PREVIEW_QUERY="(min-width: 1024px) and (hover: hover) and (pointer: fine)";
@@ -26,7 +27,7 @@ export function desktopPreviewFrame(width,height,zoom=DEFAULT_PREVIEW_ZOOM,layou
     : Math.min(h*.78,w*.77)*FIXED_PREVIEW_SCALE;
   const requested=base*THREE.MathUtils.clamp(zoom,75,120)/100;
   const sideTarget=Math.min(requested,.25*Math.max(1,w-2*(VAYN_SIDE_PADDING+1))/COMPACT_POSE_WIDTH);
-  const {target,center}=layout?.composer?studioComposerFrame(h,layout.top,layout.bottom,sideTarget):layout?studioContentFrame(h,layout.top,layout.bottom,sideTarget,layout.large??isLargeStudioFrame(w,h),layout.compactBalance??isCompactStudioFrame(w,h)):{target:sideTarget,center:h/2};
+  const {target,center}=layout?.avatar??(layout?studioContentFrame(h,layout.top,layout.bottom,sideTarget,layout.large??isLargeStudioFrame(w,h),layout.compactBalance??isCompactStudioFrame(w,h)):{target:sideTarget,center:h/2});
   const viewHeight=.25*h/Math.max(1,target),viewWidth=viewHeight*w/h;
   const shift=(center-h/2)*viewHeight/h;
   return {left:-viewWidth/2,right:viewWidth/2,top:viewHeight/2+shift,bottom:-viewHeight/2+shift,targetPixels:target,centerPixels:center};
@@ -106,8 +107,10 @@ export function createDesktopPreview(canvas){
   function setTheme({background}) { if(!disposed){scene.background?.set(background);floor.material.color.set(background);} }
   const trackingCamera=createDesktopInteractionCamera();
   const camera=trackingCamera.clone();
+  // Keep the original layout/walk rails independent of the compact presentation.
+  const layoutCamera=trackingCamera.clone();
   const drawingBuffer=createStudioDrawingBuffer(renderer);
-  let disposed=false,frame=0,zoom=DEFAULT_PREVIEW_ZOOM,width=0,height=0,layoutTop=NaN,layoutBottom=NaN,layoutLarge=false,layoutCompactBalance=false,composerFit=false,heroCenter=NaN,heroHeight=NaN,launchCenter=0;
+  let disposed=false,frame=0,zoom=DEFAULT_PREVIEW_ZOOM,width=0,height=0,layoutTop=NaN,layoutBottom=NaN,layoutLarge=false,layoutCompactBalance=false,launchCenter=0,avatarTarget=NaN,avatarCenter=NaN;
   function fit({zoom:nextZoom=zoom}={}){
     if(disposed)return;
     const rect=canvas.getBoundingClientRect(),w=Math.max(1,rect.width||window.innerWidth),h=Math.max(1,rect.height||window.innerHeight);
@@ -115,42 +118,41 @@ export function createDesktopPreview(canvas){
     const shell=canvas.parentElement;
     const legal=shell?.querySelector("[data-studio-legal]")?.getBoundingClientRect();
     const cta=shell?.querySelector("[data-studio-cta-reserve]")?.getBoundingClientRect();
-    let top=legal?Math.max(0,legal.bottom-rect.top+8):24;
-    let bottom=cta?Math.max(top,cta.top-rect.top-24):h-128;
-    const panelNode=shell?.querySelector("[data-studio-composer-panel]");
-    const panel=panelNode?.getBoundingClientRect();
-    const composer=!!(shell?.dataset.studioComposer==="true"&&shell.dataset.studioResults!=="true"&&panel?.height&&window.matchMedia("(max-width: 767px), (any-pointer: coarse) and (max-width: 1023px)").matches);
-    const visual=window.visualViewport;
-    const viewport={top:visual?.offsetTop??0,height:visual?.height??window.innerHeight};
-    const hero=shell?.querySelector("[data-studio-hero]")?.getBoundingClientRect();
-    if(composer)({top,bottom}=studioComposerZone(rect,viewport,panel,legal));
-    const nextHeroCenter=composer&&hero?rect.top-hero.top:0;
-    const nextHeroHeight=composer&&hero?hero.height:0;
+    const top=legal?Math.max(0,legal.bottom-rect.top+8):24;
+    const bottom=cta?Math.max(top,cta.top-rect.top-24):h-128;
     const large=isLargeStudioFrame(window.innerWidth,window.innerHeight);
     const compactBalance=isCompactStudioFrame(window.innerWidth,window.innerHeight);
-    if(w===width&&h===height&&nextZoom===zoom&&top===layoutTop&&bottom===layoutBottom&&large===layoutLarge&&compactBalance===layoutCompactBalance&&composer===composerFit&&nextHeroCenter===heroCenter&&nextHeroHeight===heroHeight)return;
-    zoom=nextZoom;width=w;height=h;layoutTop=top;layoutBottom=bottom;layoutLarge=large;layoutCompactBalance=compactBalance;composerFit=composer;heroCenter=nextHeroCenter;heroHeight=nextHeroHeight;
-    launchCenter=fitDesktopPreviewCamera(camera,w,h,zoom,{top,bottom,large,compactBalance,composer});
-    shell?.style.setProperty("--studio-launch-center-y",launchCenter+"px");
-    shell?.style.setProperty("--studio-hero-shadow-y",studioLaunchShadowY(camera,h)+"px");
-    if(shell){
-      shell.dataset.studioComposerFit=String(composer);
-      if(composer){
-        shell.style.setProperty("--studio-composer-center-y",(launchCenter+heroCenter)+"px");
-        shell.style.setProperty("--studio-composer-hero-half",heroHeight/2+"px");
-        shell.style.setProperty("--studio-composer-font",Math.max(4,Math.min(64,Math.floor((bottom-top)/8)*4))+"px");
-      }
+    const layoutChanged=w!==width||h!==height||nextZoom!==zoom||top!==layoutTop||bottom!==layoutBottom||large!==layoutLarge||compactBalance!==layoutCompactBalance;
+    if(layoutChanged){
+      zoom=nextZoom;width=w;height=h;layoutTop=top;layoutBottom=bottom;layoutLarge=large;layoutCompactBalance=compactBalance;
+      launchCenter=fitDesktopPreviewCamera(layoutCamera,w,h,zoom,{top,bottom,large,compactBalance});
+      shell?.style.setProperty("--studio-launch-center-y",launchCenter+"px");
+      shell?.style.setProperty("--studio-hero-shadow-y",studioLaunchShadowY(layoutCamera,h)+"px");
+      shell?.dispatchEvent(new Event("vayn-studio-frame"));
     }
-    shell?.dispatchEvent(new Event("vayn-studio-frame"));
+    // Both headings share one measured cap baseline. The ready marker remains
+    // measurable during the text scramble and when the typing row is visible.
+    const cap=shell?.dataset.studioComposer==="true"&&shell.dataset.studioResults!=="true"
+      ?shell.querySelector('[data-composer-heading="ready"] [data-style-cap]')?.getBoundingClientRect():null;
+    const avatar=studioComposerAvatarFrame(cap,rect);
+    if(avatar){
+      if(layoutChanged||avatar.target!==avatarTarget||avatar.center!==avatarCenter){
+        fitDesktopPreviewCamera(camera,w,h,zoom,{avatar});
+        avatarTarget=avatar.target;avatarCenter=avatar.center;
+      }
+    }else if(layoutChanged||Number.isFinite(avatarTarget)){
+      camera.copy(layoutCamera);camera.updateMatrixWorld(true);
+      avatarTarget=avatarCenter=NaN;
+    }
   }
   let depthBottom=NaN,depthHeight=0,depthTop=NaN,depthRails=null;
   function walkingDepth(heroBottom){
     // Fall back to the identical centered title-box calculation until its
     // first DOM measurement arrives (including resize/initial mount).
-    const bottom=Number.isFinite(heroBottom)?heroBottom-canvas.getBoundingClientRect().top:launchCenter+Math.max(36,2*(studioLaunchShadowY(camera,height)-launchCenter-24))/2;
-    if(bottom!==depthBottom||height!==depthHeight||camera.top!==depthTop){
-      depthBottom=bottom;depthHeight=height;depthTop=camera.top;
-      depthRails=heroWalkDepthRails(camera,height,bottom);
+    const bottom=Number.isFinite(heroBottom)?heroBottom-canvas.getBoundingClientRect().top:launchCenter+Math.max(36,2*(studioLaunchShadowY(layoutCamera,height)-launchCenter-24))/2;
+    if(bottom!==depthBottom||height!==depthHeight||layoutCamera.top!==depthTop){
+      depthBottom=bottom;depthHeight=height;depthTop=layoutCamera.top;
+      depthRails=heroWalkDepthRails(layoutCamera,height,bottom);
     }
     return depthRails;
   }
@@ -183,5 +185,5 @@ export function createDesktopPreview(canvas){
     for(const g of geometries)g.dispose();for(const m of materials)m.dispose();for(const t of textures)t.dispose();
     scene.environment?.dispose();renderer.dispose();
   }
-  return {scene,camera,trackingCamera,renderer,fit,resetView,start,dispose,setTheme,walkingDepth,get composerFit(){return composerFit;},get rails(){return stageRails(camera,width);},get speakerRails(){return stageRails(camera,width);},get quality(){return quality.tier;},get disposed(){return disposed;}};
+  return {scene,camera,trackingCamera,renderer,fit,resetView,start,dispose,setTheme,walkingDepth,get rails(){return stageRails(layoutCamera,width);},get speakerRails(){return stageRails(layoutCamera,width);},get quality(){return quality.tier;},get disposed(){return disposed;}};
 }

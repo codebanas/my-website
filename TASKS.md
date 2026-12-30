@@ -498,5 +498,9 @@ All 11 automated AR test suites (decoded actual robot rig) and JSX parse passed.
 - [ ] Vercel production and visual acceptance.
 
 ### Mobile composer keyboard framing (2026-12-30)
-- [x] ChatGPT — main (base 13e565c): fit the visible Vayn and ready/typing heading above the real composer on small screens; preserve normal studio framing, results visibility and navigation. 39 focused tests passed.
+- [x] ChatGPT — main (base 13e565c): fit the visible Vayn and ready/typing heading above the real composer on small screens; preserve normal studio framing, results visibility and navigation. 39 focused tests passed. Superseded by typography-sized composer framing at user request.
 - [ ] Physical iOS keyboard and rendered WebGL acceptance; production build verification.
+
+### Typography-sized composer Vayn (2026-12-30)
+- [x] ChatGPT — main (base b30050b): replace mobile keyboard projection with cap-height + 32px avatar on all composer screens, restore interaction whenever input is not focused and results are absent. 39 focused checks passed.
+- [ ] Physical-device/webGL acceptance pending.

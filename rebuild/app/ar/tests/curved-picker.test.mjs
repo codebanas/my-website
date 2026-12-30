@@ -88,7 +88,7 @@ test("desktop group lifts 36px while retaining the previous smaller Vayn scale",
   assert.match(css, /@media \(min-width: 1024px\) and \(min-height: 481px\) \{\s*\.shell \{ --studio-cta-gap: 100px;/);
   assert.match(stage,/VAYN_SIDE_PADDING=24/);
   assert.match(stage,/HERO_WALK_GAP=16,HERO_WALK_DEPTH=32/);
-  assert.match(preview,/heroWalkDepthRails\(camera,height,bottom\)/);
+  assert.match(preview,/heroWalkDepthRails\(layoutCamera,height,bottom\)/);
   for(const [w,h,top,oldBottom,requested] of [
     [1024,600,64,326,318],[1280,720,64,446,382],[1440,900,64,626,477],
     [1920,936,64,662,496],[2560,1440,64,1166,764],[1024,1600,64,1326,540],

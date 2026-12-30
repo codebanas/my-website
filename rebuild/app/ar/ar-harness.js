@@ -24,7 +24,7 @@ import { ArAppearancePanel } from "./ar-appearance-controls.jsx";
 import {hexToHsl,hueColor,VAYN_LIGHTNESS_MIN,VAYN_LIGHTNESS_MAX} from "./ar-color-picker.mjs";
 import { ArNavbar } from "./ar-navbar.jsx";
 import HomePage from "../home-page";
-import { STUDIO_COMPOSER_MS, studioComposerFont, studioResultsVisible } from "./ar-studio-composer.mjs";
+import { STUDIO_COMPOSER_MS, studioComposerFont, studioResultsVisible, studioComposerBlocked } from "./ar-studio-composer.mjs";
 import { createMobileRobotLook } from "./ar-mobile-realism.mjs";
 import {createRobotHorizontalBounds,stageCorrection,limitStageStride,depthCorrection,limitDepthStride} from "./ar-stage-boundary.mjs";
 import { createDesktopPreview, isDesktopPreviewViewport, DEFAULT_PREVIEW_ZOOM } from "./ar-desktop-preview.mjs";
@@ -173,21 +173,6 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermissio
     const fit=()=>{
       if(disposed)return;
       const {width,height}=title.getBoundingClientRect();
-      // The hidden multi-row greeting may be much smaller when the keyboard
-      // is up. Fit the visible single-row heading independently to its zone.
-      const shell=title.closest("main");
-      if(shell?.dataset.studioComposerFit==="true"){
-        const computed=getComputedStyle(title);
-        const preferred=parseFloat(computed.getPropertyValue("--studio-composer-font"))||64;
-        const ctx=document.createElement("canvas").getContext("2d");
-        if(ctx){
-          const font=studioComposerFont(width,preferred,(word,size)=>{
-            ctx.font=computed.fontWeight+" "+size+"px "+computed.fontFamily;
-            return ctx.measureText(word).width-.045*size*word.length+1;
-          });
-          title.style.setProperty("--studio-composer-visible-font",font+"px");
-        }
-      }
       const topAt100=topMeasureRef.current?.getBoundingClientRect().width;
       const compact=window.matchMedia("(max-width: 767px)").matches;
       const bottomAt100=compact
@@ -286,6 +271,7 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermissio
                     node.style.setProperty("--studio-style-bottom",heroBaselineInset(inset,cap.bottom,originalLast.bottom)+"px");
                   }
                 }
+                title.closest("main")?.dispatchEvent(new Event("vayn-studio-heading"));
               }
             }
           }
@@ -311,7 +297,7 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermissio
   },[gridLayout,touchHints]);
   return (
     <>
-    <div className={styles.studioHero} data-studio-hero="">
+    <div className={styles.studioHero}>
       {interactionReady&&!composerOpen&&<StudioInteractionHints touch={touchHints} appearance={styleMode} motion={motionPermission==="enabled"} music={musicActive}/>}
       <h1 ref={titleRef} className={styles.studioHeroTitle} data-composer-results={composerResults} aria-hidden={composerResults} aria-label={headings[heroMode]}>
         <span className={styles.studioHeroTop} data-hero-top><span ref={greetingRef} className={styles.studioHeroGreeting}><StudioHello capRef={topCapRef} />{" "}<span data-hero-word>I&apos;M</span></span><span className={styles.studioHeroArrow} aria-hidden="true" data-node-id="6325:11">
@@ -549,10 +535,12 @@ export default function ArHarness() {
   const [appearanceOpen, setAppearanceOpen] = useState(false);
   const [composerOpen,setComposerOpen]=useState(false);
   const [composerMounted,setComposerMounted]=useState(false);
-  const [composerState,setComposerState]=useState({typing:false,results:false});
+  const [composerState,setComposerState]=useState({typing:false,results:false,focused:false});
   const composerGateRef=useRef(false);
   const composerClock=useRef(0);
   const composerResults=studioResultsVisible(composerOpen,composerState.results);
+  const composerBlocked=studioComposerBlocked(composerOpen,composerState.focused,composerState.results);
+  composerGateRef.current=composerBlocked;
   const composerResultsRef=useRef(false);
   composerResultsRef.current=composerResults;
   const studioLegalRef=useRef(null);
@@ -566,15 +554,15 @@ export default function ArHarness() {
     window.addEventListener("resize",measure);
     return ()=>{observer?.disconnect();window.removeEventListener("resize",measure);shell.style.removeProperty("--studio-legal-height");};
   },[desktopPreview]);
-  const onStudioState=useCallback(next=>setComposerState(old=>old.typing===next.typing&&old.results===next.results?old:next),[]);
+  const onStudioState=useCallback(next=>setComposerState(old=>old.typing===next.typing&&old.results===next.results&&old.focused===next.focused?old:next),[]);
   function toggleComposer(event){
     // Owner animation controls remain available through the private Alt-click.
-    if(event?.altKey&&!composerGateRef.current){setHudHidden(hidden=>!hidden);return;}
+    if(event?.altKey&&!composerOpen){setHudHidden(hidden=>!hidden);return;}
     if(!desktopSessionRef.current||musicActiveRef.current||appearanceOpen)return;
     const next=!composerOpen;
     composerClock.current=performance.now();
-    composerGateRef.current=next;
-    settingsOpenRef.current=next||appearanceOpen;
+    composerGateRef.current=studioComposerBlocked(next,composerState.focused,composerState.results);
+    settingsOpenRef.current=composerGateRef.current||appearanceOpen;
     setHudHidden(true);
     keyboardRef.current?.clear();
     wheelRef.current?.clear();
@@ -711,11 +699,15 @@ export default function ArHarness() {
   // Include any future dedicated Vayn settings panels in this shared flag.
   settingsOpenRef.current=appearanceOpen||composerGateRef.current;
   useEffect(()=>{
-    if(desktopPreview&&mode==="slam"&&placed&&!appearanceOpen&&!composerGateRef.current)canvasRef.current?.focus({preventScroll:true});
+    if(desktopPreview&&mode==="slam"&&placed&&!appearanceOpen&&!composerOpen)canvasRef.current?.focus({preventScroll:true});
     if(appearanceOpen||!hudHidden){gestureRef.current.clear();touchAimRef.current=null;motionAimRef.current=null;motionRef.current.reset();}
-    if(appearanceOpen){keyboardRef.current.clear();wheelRef.current.clear();tapBurstRef.current?.cancel();desktopPointerAimRef.current=null;desktopPressRef.current=null;}
+    if(appearanceOpen||composerBlocked){
+      keyboardRef.current.clear();wheelRef.current.clear();gestureRef.current.clear();tapBurstRef.current?.cancel();pinchRef.current?.cancel();
+      personalityRef.current?.setWalkIntent(0);personalityRef.current?.setPointerAim(null);
+      desktopPointerAimRef.current=null;desktopPressRef.current=null;touchAimRef.current=null;motionAimRef.current=null;
+    }
     personalityRef.current?.setSettingsOpen(!!(desktopPreview&&settingsOpenRef.current));
-  },[desktopPreview,mode,placed,hudHidden,appearanceOpen,composerOpen]);
+  },[desktopPreview,mode,placed,hudHidden,appearanceOpen,composerOpen,composerBlocked]);
 
   headSelectedRef.current = headControls.selected;
 
@@ -800,33 +792,32 @@ export default function ArHarness() {
     return ()=>cancelAnimationFrame(frame);
   },[mode]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const session = desktopSessionRef.current;
     if (!session || mode !== "slam") return;
     const fit = () => session.fit({zoom: previewZoom});
     fit();
-    let raf=0;
-    const scheduleFit=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;fit();});};
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(fit) : null;
-    const shell=canvasRef.current?.parentElement;
-    const panel=shell?.querySelector("[data-studio-composer-panel]");
     if (observer && canvasRef.current) {
       observer.observe(canvasRef.current);
+      const shell=canvasRef.current.parentElement;
       for(const node of shell?.querySelectorAll("[data-studio-legal],[data-studio-cta-reserve]")??[])observer.observe(node);
-      if(panel)observer?.observe(panel);
     }
-    window.addEventListener("resize", scheduleFit);
+    let raf=0;
+    const scheduleFit=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;fit();});};
+    const shell=canvasRef.current?.parentElement;
+    // iOS can pan the fixed canvas relative to the measured heading. Re-read
+    // only those two rectangles; never fit against the typebox or keyboard.
+    window.addEventListener("resize",scheduleFit);
     window.visualViewport?.addEventListener("resize",scheduleFit);
     window.visualViewport?.addEventListener("scroll",scheduleFit);
-    shell?.addEventListener("vayn-composer-viewport",scheduleFit);
-    panel?.addEventListener("animationend",scheduleFit);
+    shell?.addEventListener("vayn-studio-heading",scheduleFit);
     return () => {
       observer?.disconnect();cancelAnimationFrame(raf);
       window.removeEventListener("resize",scheduleFit);
       window.visualViewport?.removeEventListener("resize",scheduleFit);
       window.visualViewport?.removeEventListener("scroll",scheduleFit);
-      shell?.removeEventListener("vayn-composer-viewport",scheduleFit);
-      panel?.removeEventListener("animationend",scheduleFit);
+      shell?.removeEventListener("vayn-studio-heading",scheduleFit);
     };
   }, [mode, desktopPreview, previewZoom, composerOpen, composerResults]);
 
@@ -1383,7 +1374,7 @@ export default function ArHarness() {
           // Every studio viewport shares the typography-relative ground lane.
           // Correct the anchor AND planted-foot targets after all animation
           // layers so the stride can settle at a rail without foot snapping.
-          if(desktop&&placedRef.current&&botRootRef.current&&!studio.composerFit){
+          if(desktop&&placedRef.current&&botRootRef.current){
             const bot=botRootRef.current;
             const dz=depthCorrection(bot.position.z,studio.walkingDepth(overlayBoundsRef.current.heroBottom));
             if(Math.abs(dz)>1e-8){
@@ -1545,7 +1536,15 @@ export default function ArHarness() {
     refreshDesktopCursor(performance.now(),true);
   }
   function handleDesktopPointerDown(event) {
-    if(composerGateRef.current)return;
+    if(composerGateRef.current){
+      // On touch browsers the keyboard can remain focused after a tap
+      // outside the textarea. Dismiss it without triggering a robot action.
+      if(!composerResultsRef.current&&document.activeElement?.matches("textarea, input, [contenteditable=true]")){
+        document.activeElement.blur();
+        suppressClickUntilRef.current=performance.now()+600;
+      }
+      return;
+    }
     if(desktopSessionRef.current&&placedRef.current&&settingsOpenRef.current&&!musicActiveRef.current){
       if(event.button!==0||!event.isPrimary){styleTapRef.current=null;return;}
       const region=getRobotRegionAt(event.currentTarget,event.clientX,event.clientY);

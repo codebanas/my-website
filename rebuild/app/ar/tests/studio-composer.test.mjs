@@ -22,7 +22,7 @@ test("no pop, spin, shrink or animation gate remains; original rig is restored",
 });
 test("real results notify before paint and keep prior results on reopen",()=>{
  const home=read("../../home-page.js"),harness=read("../ar-harness.js");
- assert.match(home,/useLayoutEffect\(\(\) => \{\s*if \(studio\) onStudioState\?\.\(\{ typing: studioActive && commandFocused && commandTyping, results: showResults \}\)/);
+ assert.match(home,/useLayoutEffect\(\(\) => \{\s*if \(studio\) onStudioState\?\.\(\{ typing: studioActive && commandFocused && commandTyping, results: showResults, focused: studioActive && commandFocused \}\)/);
  assert.match(harness,/data-studio-results=\{composerResults\}/);
  assert.match(harness,/composerResults=\{composerResults\}/);
  assert.match(harness,/aria-hidden=\{composerResults\}/);
