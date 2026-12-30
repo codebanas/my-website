@@ -770,3 +770,59 @@
 .studioStyleHeading .studioHeroArrow { flex: 0 0 auto; width: var(--studio-greeting-width); }
 .studioGridWords { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
 .studioStyleRow .studioGridWords { width: 100%; justify-content: space-between; }
+
+
+/* One quiet instruction above the actual visible capital tops. Absolute
+   positioning keeps it out of the title, camera and walk-rail layout. */
+.studioInteractionHints {
+  position: absolute;
+  top: var(--studio-hint-normal-top, 0px);
+  left: max(var(--studio-inline-gutter), env(safe-area-inset-left, 0px));
+  right: max(var(--studio-inline-gutter), env(safe-area-inset-right, 0px));
+  height: 24px;
+  color: var(--color-text);
+  opacity: .75;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: var(--weight-regular);
+  line-height: 24px;
+  pointer-events: none;
+  visibility: hidden;
+}
+.studioHero[data-normal-hint-fit="true"]:not([data-hint-style="true"]) > .studioInteractionHints,
+.studioHero[data-style-hint-fit="true"][data-hint-style="true"] > .studioInteractionHints {
+  visibility: visible;
+}
+.studioHero[data-hint-style="true"] > .studioInteractionHints {
+  top: var(--studio-hint-style-top, 0px);
+}
+.studioInteractionHints[data-touch-hints="true"] {
+  height: 20px;
+  font-size: 12px;
+  line-height: 20px;
+}
+@media (max-width: 480px) {
+  .studioInteractionHints { font-size: 12px; }
+}
+.studioHintFrame {
+  display: block;
+  animation: studioHintCycle 4s both;
+  white-space: nowrap;
+}
+.studioHintFrame strong { font-weight: var(--weight-medium); }
+.studioHintScreenReader {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@keyframes studioHintCycle {
+  0% { opacity: 0; transform: translateY(4px); }
+  7%, 93% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studioHintFrame { animation: none; }
+}

@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] **Vayn interaction hints (2026-12-30)** — ChatGPT, isolated work, base `b38ce0c`: cycle device-specific controls above the measured hero cap tops and switch to editor-only hints in Appearance. 16px desktop / 12px touch, 75% theme ink, four-second subtle fade/slide, reduced motion; real motion permission gates tilt/shake. Keep walk-rail reference unchanged. Play hint pending actual separate control. 22 focused tests passed; full build and rendered physical-device acceptance pending.
+
 - [x] **Vayn mobile nav gutters (2026-12-29)** — ChatGPT, isolated work, base `c54d404`: share the hero’s 24px/safe-area inline gutter with the studio nav on widths up to 767px, including both full-width color-picker end controls. Keep desktop and main-site navigation unchanged. Ten targeted regression tests and component/CSS bundle passed; rendered and physical-device acceptance pending (local browser unavailable, live browser timed out).
 
 - [x] **Animated Vayn color style (2026-12-29)** — ChatGPT: use the user-provided grayscale loop as a fourth non-repeating avatar tap style. All 120 frames, 30ms original timing, 128px tiles in a single 1536×1280 grayscale atlas, lazy loaded and shared across fur shells. Color edits do not reset playback or upload textures; retain existing gesture and picker behavior. 21 targeted checks plus decoded-rig pattern tests passed. Production pending Vercel daily free deployment limit; physical-device visual acceptance pending.

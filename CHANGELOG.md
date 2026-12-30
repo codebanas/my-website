@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-30 — Rotating Vayn interaction hints
+- **Responsible AI:** ChatGPT
+- **Affected files:** AR harness, hero CSS, interaction-hint data and tests, shared project notes.
+- **Reference:** Base b38ce0c; corresponding implementation commit.
+- **Summary:** Separate touch and desktop guidance by input capability; rotate real controls above measured heading caps with theme-aware typography and reduced motion. Appearance mode describes color/style controls. Reserve legal clearance without moving the bottom cap or walking reference. No new playback button.
+
 ## 2026-12-30 — Restore GET VAYN hover arrow
 - **Responsible AI:** ChatGPT
 - **Affected files:** Color wheel CSS, navigation regression test, shared project notes.
