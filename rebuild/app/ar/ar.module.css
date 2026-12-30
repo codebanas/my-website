@@ -831,3 +831,22 @@
 @media (prefers-reduced-motion: reduce) {
   .studioHintFrame { animation: none; }
 }
+
+/* Composer states share the original measured hero baseline, without an arrow. */
+.studioComposerHeading {
+  position: absolute;
+  inset: auto 0 var(--studio-style-bottom, 0px);
+  display: flex;
+  justify-content: center;
+  visibility: hidden;
+  font-size: var(--studio-hero-font);
+  letter-spacing: -.045em;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.studioHeroTitle:is([data-hero-mode="ready"],[data-hero-mode="typing"]) > [data-fixed-heading],
+.studioHeroTitle:is([data-hero-mode="ready"],[data-hero-mode="typing"]) > [data-style-heading] { visibility: hidden; }
+.studioHeroTitle[data-hero-mode="ready"] > [data-composer-heading="ready"],
+.studioHeroTitle[data-hero-mode="typing"] > [data-composer-heading="typing"] { visibility: visible; }
+.studioHeroTitle[data-composer-results="true"] { opacity: 0; }

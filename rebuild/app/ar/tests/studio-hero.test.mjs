@@ -18,7 +18,7 @@ assert.match(hero,/\{token.text\}/);
 assert.doesNotMatch(jsx,/musicButtonRef|musicOverlapRef|studioMusicGlyph|data-replaced|studioMusicButton/);
 assert.doesNotMatch(css,/studioMusicButton|studioMusicGlyph/);
 assert.match(jsx,/function toggleStudioMusic\(event\)/,"music logic retained for future control");
-assert.match(hero,/aria-label=\{styleMode\?"TAP ME TO SEE DIFFERENT STYLES":"HELLO, I'M VAYN NICE TO MEET YOU"\}/);
+assert.match(hero,/aria-label=\{headings\[heroMode\]\}/);
 assert.match(hero,/fitStudioHeroTypography\(width,height,topAt100,bottomAt100,compact\?2:1,capRatio,metrics.stem\)/);
 assert.match(hero,/matchMedia\("\(max-width: 767px\)"\)/);
 assert.match(hero,/document.fonts\?\.ready\?\.then\(fit\)/);

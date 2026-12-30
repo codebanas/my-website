@@ -13,6 +13,13 @@ Each entry records:
 
 ---
 
+## 2026-12-30 — Inline Ask Vayn studio composer
+- **Responsible AI:** ChatGPT
+- **Affected files:** AR harness, navigation, hero/composer presentation, original home composer, shared CSS and tests.
+- **Reference:** Base cf8c030; corresponding implementation commit.
+- **Summary:** The bottom drawer icon opens the existing Ask Vayn composer in the AR studio, replaces the color wheel, and switches the fixed typography baseline to I'M READY / TYPING... while the avatar performs a synchronized 280ms anticlockwise spin and shrink. Toggle closes and restores the avatar; preserve appearance/style, movement limits, command guards, draft and results. Private controls retain Alt-click and existing gesture.
+- **Validation:** 34 focused tests passed; full Three.js suite, Vercel build and physical-device rendering pending.
+
 ## 2026-12-30 — Balance compact CTA clearances and number public interaction hints
 - **Responsible AI:** ChatGPT
 - **Affected files:** Studio layout/camera, CTA and hero CSS, AR harness, tests and shared project notes.

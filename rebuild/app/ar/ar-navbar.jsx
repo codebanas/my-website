@@ -42,9 +42,9 @@ export function ArNavbar({ drawerOpen, drawerReady, onDrawerToggle, colorPickerO
         <ToolIcon name="scan" />
       </button>
       <button type="button" className={styles.controlToggle} onClick={onDrawerToggle} disabled={!drawerReady}
-        aria-label={drawerOpen ? "Close Vayn controls" : "Open Vayn controls"}
-        aria-expanded={drawerOpen} aria-controls={drawerReady ? "vayn-controls-drawer" : undefined}
-        title={drawerOpen ? "Close controls" : "Open controls"}>
+        aria-label={drawerOpen ? "Close Ask Vayn" : "Open Ask Vayn"}
+        aria-expanded={drawerOpen} 
+        title={drawerOpen ? "Close Ask Vayn" : "Open Ask Vayn"}>
         <ToolIcon name="drawer" drawerOpen={drawerOpen} />
       </button>
       <button type="button" className={styles.controlToggle} disabled aria-label="World — coming later" title="World — coming later">

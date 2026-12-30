@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] **Inline Ask Vayn studio composer (2026-12-30)** — ChatGPT, isolated work, base `cf8c030`: reuse original composer and command flow above bottom nav, 16px mobile gutters; shared 280ms ready/typing hero and 3D spin/shrink presentation, preserve rail and private controls (Alt-click). 34 focused tests passed; full Three.js suite unavailable in this partial workspace; Vercel build and real device visual/keyboard acceptance pending.
+
 - [x] **Balanced mobile CTA spacing and hint counter (2026-12-30)** — ChatGPT, isolated work, base `97202f9`: tighten both color-button gaps on smaller portrait layouts without changing desktop/short landscape, and show the actual hint index at the opposite edge. 30 focused tests passed; real browser/physical-device visual acceptance and Three.js projection suite pending.
 
 - [x] **Proportional Vayn hero word spacing (2026-12-30)** — ChatGPT, isolated work, base `5947a5f`: scale minimum word gap to 20% of font size in 4px increments for both headings; use the identical value for layout, arrows and CSS. 28 focused tests passed, including the 160px two-row reference. Full rig-dependent suite unavailable locally; actual visual confirmation pending.

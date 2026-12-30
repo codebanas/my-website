@@ -1271,7 +1271,8 @@ function HighlightChip({ text }) {
   return text ? <span className={styles.commandChip}>{text}</span> : null;
 }
 
-export default function HomePage({ startInSignIn = false, startInSignUp = false }) {
+export default function HomePage({ startInSignIn = false, startInSignUp = false, studio = false, studioActive = true, onStudioState }) {
+  const DockTag = studio ? "div" : "main";
   const [copy, setCopy] = useState({});
   async function refreshCliCopy() {
     const res = await fetch("/api/cli-command?copy=1", { cache: "no-store" });
@@ -1391,7 +1392,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
 
   // Embedded browsers may not provide their own pull-to-refresh.
   useEffect(() => {
-    if (!window.matchMedia("(any-pointer: coarse)").matches && !navigator.maxTouchPoints) return;
+    if (studio || (!window.matchMedia("(any-pointer: coarse)").matches && !navigator.maxTouchPoints)) return;
     const indicator = refreshIndicatorRef.current;
     if (!indicator) return;
     const label = indicator.querySelector("span");
@@ -1964,7 +1965,18 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
   const hasCommandOutput = results.length > 0;
   const showResults = hasSubmitted || hasCommandOutput || running;
   // Inventory is an overlay, not a change to the welcome/avatar state.
-  const showVayn = !menuOpen && !showResults;
+  const showVayn = !studio && !menuOpen && !showResults;
+  useEffect(() => {
+    if (studio) onStudioState?.({ typing: studioActive && commandFocused && commandTyping, results: studioActive && showResults });
+  }, [studio, studioActive, commandFocused, commandTyping, showResults, onStudioState]);
+  useEffect(() => {
+    if (studio && !studioActive) {
+      if (dockRef.current?.contains(document.activeElement)) document.activeElement.blur();
+      setCommandFocused(false);
+      stopTyping();
+      setInventoryOpen(false);
+    }
+  }, [studio, studioActive]);
 
    useEffect(() => {
     if (showVayn) setVaynInitialized(true);
@@ -1978,7 +1990,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
 
   return (
     <CliCopyContext.Provider value={copy}>
-      <Navigation
+      {!studio && <Navigation
         menuOpen={inventoryOpen}
         menuButtonRef={inventoryButtonRef}
         onMenuToggle={inventoryOpen ? closeInventory : () => setInventoryOpen(true)}
@@ -1999,16 +2011,16 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
             }}
           >{signedIn && profileCode ? <ProfileCodeBadge code={profileCode} compact /> : signedIn ? "Profile" : "Sign in"}</button>
         }
-      />
-      <div ref={refreshIndicatorRef} className={styles.refreshIndicator} data-state="idle" role="status" aria-live="polite">
+      />}
+      {!studio && <div ref={refreshIndicatorRef} className={styles.refreshIndicator} data-state="idle" role="status" aria-live="polite">
         <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M16.5 10a6.5 6.5 0 1 1-1.8-4.5L17 8M17 3.5V8h-4.5"/>
         </svg>
         <span />
-      </div>
-      <main ref={dockRef} className={styles.dock} data-welcome={!showResults && !menuOpen} data-vayn={showVayn}
+      </div>}
+      <DockTag ref={dockRef} className={styles.dock} data-studio={studio ? "true" : undefined} hidden={studio && !studioActive} inert={studio && !studioActive} data-welcome={!studio && !showResults && !menuOpen} data-vayn={showVayn}
         data-focused={commandFocused && !showResults && !menuOpen && !inventoryOpen}
-        data-menu-open={menuOpen} data-results={showResults && !menuOpen} data-inventory={inventoryOpen}
+        data-menu-open={menuOpen} data-results={showResults && !menuOpen && (!studio || studioActive)} data-inventory={inventoryOpen}
         data-command-screen={results.some(result => Boolean(result.definition)) || Boolean(pendingCommand)}>
         <section id="cli-menu" className={styles.menu} aria-labelledby="cli-menu-heading" hidden={!menuOpen}>
             <h2 id="cli-menu-heading">Menu</h2>
@@ -2081,7 +2093,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
             )}
             </div>
           </div>
-        ) : (
+        ) : !studio ? (
           <div className={styles.welcomeSmileWrap}>
             <svg
               className={styles.welcomeSmile}
@@ -2102,7 +2114,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
             </svg>
             <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} />
           </div>
-        )}
+        ) : null}
           <section ref={commandPanelRef} className={styles.composer} aria-label="Codebanas Vayn">
             <div className={styles.panelAnchor}>
               <form className={styles.panel} data-inventory-open={inventoryOpen} onSubmit={runCommand}
@@ -2166,9 +2178,9 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
               </form>
             </div>
           </section>
-      </main>
-      {verificationNotice && <p className={styles.verificationNotice} role="status">{verificationNotice}</p>}
-      {previewTools && <AccountPreviewControls screen={previewScreen} onScreenChange={setPreviewScreen} popupTheme={popupTheme}
+      </DockTag>
+      {(!studio || studioActive) && verificationNotice && <p className={styles.verificationNotice} role="status">{verificationNotice}</p>}
+      {(!studio || studioActive) && previewTools && <AccountPreviewControls screen={previewScreen} onScreenChange={setPreviewScreen} popupTheme={popupTheme}
         onShow={() => setPreviewOpen(true)}
         onLighting={() => {
           setLightingOpen(true);
@@ -2178,9 +2190,9 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false 
           onChange={(key, value) => setLightingOverride(current => ({ ...(current ?? popupTheme.lighting), [key]: value }))}
           onReset={() => setLightingOverride(lightingDefaults)}
           onClose={() => setLightingOpen(false)} /> : null} />}
-      {previewOpen && popupTheme.loaded && <AccountSheet popupTheme={popupTheme} previewScreen={previewScreen}
+      {(!studio || studioActive) && previewOpen && popupTheme.loaded && <AccountSheet popupTheme={popupTheme} previewScreen={previewScreen}
         onPreviewScreenChange={setPreviewScreen} onClose={() => setPreviewOpen(false)} />}
-      {popupTheme.loaded && !previewOpen && (verifiedWelcome || (!signedIn && (recoverySession || accountOpen || ((authError || verificationLinkUnavailable || resetLinkUnavailable) && !dismissedAuthError)))) && (
+      {(!studio || studioActive) && popupTheme.loaded && !previewOpen && (verifiedWelcome || (!signedIn && (recoverySession || accountOpen || ((authError || verificationLinkUnavailable || resetLinkUnavailable) && !dismissedAuthError)))) && (
         <AccountSheet popupTheme={popupTheme} initialSignIn={accountMode === "login"} onModeChange={openAccountMode} recoverySession={recoverySession} resetLinkUnavailable={resetLinkUnavailable && !dismissedAuthError} unavailableLink={verificationLinkUnavailable && !dismissedAuthError} serverError={dismissedAuthError ? "" : authError}
           verifiedWelcome={verifiedWelcome} profileCode={profileCode} profileCodeError={profileCodeError} profileCodeLoading={profileCodeLoading} onRetryProfileCode={retryProfileCode} onSignupComplete={completeSignup} onClose={closeAccount} />
       )}

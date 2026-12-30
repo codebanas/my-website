@@ -2228,3 +2228,43 @@
 @media (prefers-color-scheme: light) {
   .commandSpinner { filter: brightness(0); }
 }
+
+/* Studio embeds the same composer, but keeps its own bottom navigation. */
+.dock[data-studio="true"] {
+  --dock-bottom: calc(var(--screen-edge-y, 24px) + env(safe-area-inset-bottom, 0px) + var(--nav-padding-bottom, 32px) + 36px + 16px + var(--visual-viewport-bottom, 0px));
+  --dock-top: calc(var(--vayn-motion-inset, 0px) + 64px);
+  --command-results-top: 24px;
+  position: fixed;
+  inset: var(--dock-top) 0 var(--dock-bottom);
+  width: calc(100% - 32px);
+  max-width: var(--command-content-width);
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.dock[data-studio="true"][hidden] { display: none; }
+.dock[data-studio="true"] { padding-inline: 0; }
+.dock[data-studio="true"] .panelAnchor { --panel-inline-offset: 0px; }
+.dock[data-studio="true"] .composer { pointer-events: auto; position: relative; width: 100%; inset: auto; animation: studioComposerIn 280ms cubic-bezier(.22,.75,.24,1) both; }
+.dock[data-studio="true"][data-results="true"] { display: grid; grid-template-rows: minmax(0,1fr) auto; overflow: hidden; }
+.dock[data-studio="true"][data-results="true"] .results { pointer-events: auto; overflow-y: auto; padding-block: 24px calc(var(--composer-overlap-height, 116px) + var(--results-rest-gap, 32px) + var(--results-anchor-space, 0px)); }
+.dock[data-studio="true"][data-results="true"]::after { content: none; }
+@keyframes studioComposerIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+@media (any-pointer: coarse) {
+  :global(html[data-mobile-keyboard="true"]) .dock[data-studio="true"][data-menu-open="false"] {
+    position: absolute;
+    inset: var(--keyboard-viewport-page-top, 0px) 0 auto;
+    height: max(0px, calc(var(--keyboard-viewport-height, 100dvh) - 16px));
+    max-height: none;
+    overflow: visible;
+  }
+  :global(html[data-mobile-keyboard="true"]) .dock[data-studio="true"][data-results="true"] { overflow: hidden; }
+}
+@media (prefers-reduced-motion: reduce) { .dock[data-studio="true"] .composer { animation: none; } }

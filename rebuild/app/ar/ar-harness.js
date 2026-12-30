@@ -23,6 +23,8 @@ import { createArAppearance, DEFAULT_APPEARANCE, robotAppearanceDefaults, normal
 import { ArAppearancePanel } from "./ar-appearance-controls.jsx";
 import {hexToHsl,hueColor,VAYN_LIGHTNESS_MIN,VAYN_LIGHTNESS_MAX} from "./ar-color-picker.mjs";
 import { ArNavbar } from "./ar-navbar.jsx";
+import HomePage from "../home-page";
+import { STUDIO_COMPOSER_MS, composerPresentation, studioComposerFont } from "./ar-studio-composer.mjs";
 import { createMobileRobotLook } from "./ar-mobile-realism.mjs";
 import {createRobotHorizontalBounds,stageCorrection,limitStageStride,depthCorrection,limitDepthStride} from "./ar-stage-boundary.mjs";
 import { createDesktopPreview, isDesktopPreviewViewport, DEFAULT_PREVIEW_ZOOM } from "./ar-desktop-preview.mjs";
@@ -108,14 +110,17 @@ function StudioInteractionHints({touch,appearance,motion,music}){
   </div>;
 }
 
-function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermission,interactionReady=true,musicActive=false}){
+function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermission,interactionReady=true,musicActive=false,composerOpen=false,composerTyping=false,composerResults=false,composerClock}){
   const titleRef=useRef(null),topMeasureRef=useRef(null),bottomMeasureRef=useRef(null);
   const greetingRef=useRef(null),measureCapRef=useRef(null),firstCapRef=useRef(null);
   const firstMeasureRef=useRef(null),secondMeasureRef=useRef(null);
   const musicCapRef=useRef(null),topCapRef=useRef(null);
   const styleRef=useRef(null),gridRef=useRef(null),gridSignatureRef=useRef("");
   const [gridLayout,setGridLayout]=useState(null);
-  const visibleStyleRef=useRef(false);
+  const visibleModeRef=useRef("normal");
+  const composerRefs=useRef({});
+  const heroMode=composerOpen?(composerTyping?"typing":"ready"):(styleMode?"style":"normal");
+  const headings={normal:"HELLO, I'M VAYN NICE TO MEET YOU",style:"TAP ME TO SEE DIFFERENT STYLES",ready:"I'M READY",typing:"TYPING..."};
   const [touchHints,setTouchHints]=useState(false);
   useEffect(()=>{
     const query=window.matchMedia(TOUCH_HINT_QUERY);
@@ -125,25 +130,29 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermissio
     else query.addListener?.(update);
     return ()=>{if(query.removeEventListener)query.removeEventListener("change",update);else query.removeListener?.(update);};
   },[]);
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     const title=titleRef.current;
-    if(!title)return;
-    if(visibleStyleRef.current===styleMode)return;
-    const normal="HELLO, I'M VAYN NICE TO MEET YOU",alternate="TAP ME TO SEE DIFFERENT STYLES";
-    const startStyle=visibleStyleRef.current;
+    if(!title||visibleModeRef.current===heroMode)return;
+    const startMode=visibleModeRef.current;
     const clear=()=>title.querySelectorAll("[data-hero-transition-text]").forEach(node=>node.removeAttribute("data-hero-transition-text"));
-    const show=nextStyle=>{visibleStyleRef.current=nextStyle;title.dataset.styleVisible=String(nextStyle);title.parentElement.dataset.hintStyle=String(nextStyle);};
-    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){clear();show(styleMode);return;}
-    const frames=studioHeadingFrames(startStyle?alternate:normal,styleMode?alternate:normal);
-    let raf=0,start=null,last=-1;
+    const show=mode=>{
+      visibleModeRef.current=mode;
+      title.dataset.styleVisible=String(mode==="style");
+      title.dataset.heroMode=mode;
+      title.parentElement.dataset.hintStyle=String(mode==="style");
+    };
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){clear();show(heroMode);return;}
+    const frames=studioHeadingFrames(headings[startMode],headings[heroMode]);
+    const shared= (heroMode==="ready"&&startMode==="normal")||(heroMode==="normal"&&(startMode==="ready"||startMode==="typing"))?composerClock?.current:0;
+    const start=shared&&performance.now()-shared<STUDIO_COMPOSER_MS?shared:performance.now();
+    let raf=0,last=-1;
     const tick=now=>{
-      if(start===null)start=now;
-      const progress=Math.min(1,(now-start)/280),index=Math.round(progress*(frames.length-1));
+      const progress=Math.min(1,Math.max(0,(now-start)/STUDIO_COMPOSER_MS)),index=Math.round(progress*(frames.length-1));
       if(index!==last){
         last=index;
-        const frame=frames[index],nextStyle=frame.next?styleMode:startStyle;
-        clear();show(nextStyle);
-        const selector=nextStyle?"[data-style-heading] [data-hero-from]":"[data-fixed-heading] [data-hero-from]";
+        const frame=frames[index],mode=frame.next?heroMode:startMode;
+        clear();show(mode);
+        const selector=mode==="normal"?"[data-fixed-heading] [data-hero-from]":mode==="style"?"[data-style-heading] [data-hero-from]":'[data-composer-heading="'+mode+'"] [data-hero-from]';
         title.querySelectorAll(selector).forEach(node=>{
           const from=Number(node.dataset.heroFrom),length=Number(node.dataset.heroLength);
           const chunk=frame.text.slice(from,from+length);
@@ -151,11 +160,11 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermissio
         });
       }
       if(progress<1)raf=requestAnimationFrame(tick);
-      else{clear();show(styleMode);}
+      else{clear();show(heroMode);}
     };
-    raf=requestAnimationFrame(tick);
+    tick(performance.now());
     return ()=>{cancelAnimationFrame(raf);clear();};
-  },[styleMode]);
+  },[heroMode]);
 
   useLayoutEffect(()=>{
     const title=titleRef.current;
@@ -251,6 +260,18 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermissio
                 title.parentElement.style.setProperty("--studio-hint-"+key+"-top",hintTop===null?"0px":hintTop+"px");
                 title.parentElement.dataset[key+"HintFit"]=String(hintTop!==null);
               }
+              if(pair){
+                const font=studioComposerFont(width,pair.normal.font,measure);
+                for(const node of Object.values(composerRefs.current)){
+                  if(!node)continue;
+                  node.style.setProperty("--studio-hero-font",font+"px");
+                  const cap=node.querySelector("[data-style-cap]")?.getBoundingClientRect();
+                  if(cap){
+                    const inset=parseFloat(getComputedStyle(node).bottom)||0;
+                    node.style.setProperty("--studio-style-bottom",heroBaselineInset(inset,cap.bottom,originalLast.bottom)+"px");
+                  }
+                }
+              }
             }
           }
 
@@ -276,8 +297,8 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermissio
   return (
     <>
     <div className={styles.studioHero}>
-      {interactionReady&&<StudioInteractionHints touch={touchHints} appearance={styleMode} motion={motionPermission==="enabled"} music={musicActive}/>}
-      <h1 ref={titleRef} className={styles.studioHeroTitle} aria-label={styleMode?"TAP ME TO SEE DIFFERENT STYLES":"HELLO, I'M VAYN NICE TO MEET YOU"}>
+      {interactionReady&&!composerOpen&&<StudioInteractionHints touch={touchHints} appearance={styleMode} motion={motionPermission==="enabled"} music={musicActive}/>}
+      <h1 ref={titleRef} className={styles.studioHeroTitle} data-composer-results={composerResults} aria-label={headings[heroMode]}>
         <span className={styles.studioHeroTop} data-hero-top><span ref={greetingRef} className={styles.studioHeroGreeting}><StudioHello capRef={topCapRef} />{" "}<span data-hero-word>I&apos;M</span></span><span className={styles.studioHeroArrow} aria-hidden="true" data-node-id="6325:11">
           <svg className={styles.studioHeroArrowHead} viewBox="-12 0 82 128" aria-hidden="true" fill="none">
             <path d="M6 0C6 16.9739 12.7428 33.2525 24.7452 45.2548C36.7475 57.2572 53.0261 64 70 64C53.0261 64 36.7475 70.7428 24.7452 82.7452C12.7428 94.7475 6 111.026 6 128" stroke="currentColor" />
@@ -301,6 +322,9 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermissio
               {i===0&&<span className={styles.studioHeroArrow} aria-hidden="true" data-node-id="6325:11"><svg className={styles.studioHeroArrowHead} viewBox="-12 0 82 128" aria-hidden="true" fill="none"><path d="M6 0C6 16.9739 12.7428 33.2525 24.7452 45.2548C36.7475 57.2572 53.0261 64 70 64C53.0261 64 36.7475 70.7428 24.7452 82.7452C12.7428 94.7475 6 111.026 6 128" stroke="currentColor" /></svg></span>}
             </span>)}
           </span>)}
+        {["ready","typing"].map(mode=><span key={mode} ref={node=>{composerRefs.current[mode]=node;}} className={styles.studioComposerHeading} data-composer-heading={mode} aria-hidden="true">
+          <span data-hero-word data-hero-from={0} data-hero-length={headings[mode].length}>{headings[mode]}<span className={styles.studioMusicCap} data-style-cap aria-hidden="true" /></span>
+        </span>)}
         <span className={styles.studioHeroMeasure} aria-hidden="true">
           <span ref={topMeasureRef}><StudioHello capRef={measureCapRef} />{" "}I&apos;M</span>
           <span ref={bottomMeasureRef}>VAYN NICE TO MEET YOU<span className={styles.studioMusicCap} /></span>
@@ -508,6 +532,38 @@ export default function ArHarness() {
   const darkCountRef = useRef(0);
   const brightCountRef = useRef(0);
   const [appearanceOpen, setAppearanceOpen] = useState(false);
+  const [composerOpen,setComposerOpen]=useState(false);
+  const [composerMounted,setComposerMounted]=useState(false);
+  const [composerState,setComposerState]=useState({typing:false,results:false});
+  const composerGateRef=useRef(false);
+  const composerClock=useRef(0);
+  const composerMotionRef=useRef({from:0,to:0,start:0});
+  const composerVisualRef=useRef(null);
+  const onStudioState=useCallback(next=>setComposerState(old=>old.typing===next.typing&&old.results===next.results?old:next),[]);
+  function toggleComposer(event){
+    // Owner animation controls remain available through the private Alt-click.
+    if(event?.altKey&&!composerGateRef.current){setHudHidden(hidden=>!hidden);return;}
+    if(!desktopSessionRef.current||musicActiveRef.current||appearanceOpen)return;
+    const now=performance.now(), current=composerPresentation(composerMotionRef.current,now);
+    const next=!composerOpen;
+    composerClock.current=now;
+    composerMotionRef.current={from:current.progress,to:next?1:0,start:now,reduced:window.matchMedia("(prefers-reduced-motion: reduce)").matches};
+    composerGateRef.current=true;
+    settingsOpenRef.current=true;
+    setHudHidden(true);
+    keyboardRef.current?.clear();
+    wheelRef.current?.clear();
+    gestureRef.current?.clear();
+    tapBurstRef.current?.cancel();
+    pinchRef.current?.cancel();
+    personalityRef.current?.setWalkIntent(0);
+    personalityRef.current?.setPointerAim(null);
+    desktopPressRef.current=null;desktopPointerAimRef.current=null;touchAimRef.current=null;motionAimRef.current=null;
+    styleTapRef.current=null;
+    if(next){setComposerMounted(true);setComposerState({typing:false,results:false});}
+    else if(document.activeElement?.matches("textarea, input"))document.activeElement.blur();
+    setComposerOpen(next);
+  }
   const styleTapRef=useRef(null);
   const appearanceEntryRef=useRef(null);
   const [styleRevision,setStyleRevision]=useState(0);
@@ -628,9 +684,9 @@ export default function ArHarness() {
     requestAnimationFrame(() => (desktopSessionRef.current?canvasRef.current:appearanceButtonRef.current)?.focus({preventScroll:true}));
   }, []);
   // Include any future dedicated Vayn settings panels in this shared flag.
-  settingsOpenRef.current=appearanceOpen;
+  settingsOpenRef.current=appearanceOpen||composerGateRef.current;
   useEffect(()=>{
-    if(desktopPreview&&mode==="slam"&&placed&&!appearanceOpen)canvasRef.current?.focus({preventScroll:true});
+    if(desktopPreview&&mode==="slam"&&placed&&!appearanceOpen&&!composerGateRef.current)canvasRef.current?.focus({preventScroll:true});
     if(appearanceOpen||!hudHidden){gestureRef.current.clear();touchAimRef.current=null;motionAimRef.current=null;motionRef.current.reset();}
     if(appearanceOpen){keyboardRef.current.clear();wheelRef.current.clear();tapBurstRef.current?.cancel();desktopPointerAimRef.current=null;desktopPressRef.current=null;}
     personalityRef.current?.setSettingsOpen(!!(desktopPreview&&settingsOpenRef.current));
@@ -984,7 +1040,12 @@ export default function ArHarness() {
 
               const heading = new THREE.Group();
               botAnchor.clear();
-              botAnchor.add(heading);
+              if(desktop){
+                const presentation=new THREE.Group();
+                botAnchor.add(presentation);
+                presentation.add(heading);
+                composerVisualRef.current=presentation;
+              }else botAnchor.add(heading);
               heading.add(model);
               botAnchor.userData.baseScale = normalizedScale;
               botAnchor.scale.setScalar(normalizedScale);
@@ -1106,6 +1167,27 @@ export default function ArHarness() {
           const ctx = xrContextRef.current;
           const reticle = reticleRef.current;
           if (!ctx || !reticle) return;
+
+          if(desktop&&composerGateRef.current){
+            const visual=composerVisualRef.current;
+            const presentation=composerPresentation(composerMotionRef.current,now);
+            if(visual){
+              visual.rotation.y=presentation.rotation;
+              visual.scale.setScalar(Math.max(.0001,presentation.scale));
+              visual.visible=presentation.scale>0;
+            }
+            if(presentation.done&&composerMotionRef.current.to===0){
+              composerGateRef.current=false;
+              settingsOpenRef.current=false;
+              personalityRef.current?.setSettingsOpen(false);
+              personalityRef.current?.noteActivity();
+              canvasRef.current?.focus({preventScroll:true});
+            }else{
+              mobileLookRef.current?.update(dt,{placed:false,propShadow:null});
+              fartEffectRef.current?.update(dt,{placed:false,settingsOpen:true});
+              return;
+            }
+          }
 
           // Undo previous frame's seated arm-spread overlay so rotations never accumulate
           if (sitArmAppliedRef.current) {
@@ -1438,6 +1520,7 @@ export default function ArHarness() {
     refreshDesktopCursor(performance.now(),true);
   }
   function handleDesktopPointerDown(event) {
+    if(composerGateRef.current)return;
     if(desktopSessionRef.current&&placedRef.current&&settingsOpenRef.current&&!musicActiveRef.current){
       if(event.button!==0||!event.isPrimary){styleTapRef.current=null;return;}
       const region=getRobotRegionAt(event.currentTarget,event.clientX,event.clientY);
@@ -1464,6 +1547,7 @@ export default function ArHarness() {
     if(gestureRef.current.active)gestureRef.current.move(event.pointerId,event.clientX,event.clientY,performance.now());
   }
   function handleDesktopPointerMove(event) {
+    if(composerGateRef.current)return;
     if(!desktopSessionRef.current)return;
     if(settingsOpenRef.current){
       const press=styleTapRef.current;
@@ -1481,6 +1565,7 @@ export default function ArHarness() {
     desktopPointerAimRef.current=desktopHotRef.current||press?null:desktopHoverRef.current;
   }
   function handleDesktopPointerEnd(event) {
+    if(composerGateRef.current)return;
     if(desktopSessionRef.current&&settingsOpenRef.current){
       const press=styleTapRef.current;styleTapRef.current=null;
       if(press&&press.id===event.pointerId&&event.type==="pointerup"&&Math.hypot(event.clientX-press.x,event.clientY-press.y)<12&&getRobotRegionAt(event.currentTarget,event.clientX,event.clientY))randomizeStyle();
@@ -1731,18 +1816,19 @@ export default function ArHarness() {
       )}
       {desktopPreview && <div className={styles.studioCtaReserve} data-studio-cta-reserve="" aria-hidden="true" />}
       <ArNavbar
-        showGetVayn={desktopPreview && hudHidden && mode === "slam"}
-        drawerOpen={!hudHidden && !appearanceOpen && mode === "slam"}
-        drawerReady={mode === "slam" && !appearanceOpen && !musicActive}
-        onDrawerToggle={() => { if (!musicActiveRef.current) setHudHidden(hidden => !hidden); }}
+        showGetVayn={desktopPreview && hudHidden && mode === "slam" && !composerOpen}
+        drawerOpen={composerOpen||(!hudHidden && !appearanceOpen && mode === "slam")}
+        drawerReady={mode === "slam" && modelReady && !appearanceOpen && !musicActive}
+        onDrawerToggle={desktopPreview?toggleComposer:()=>{if(!musicActiveRef.current)setHudHidden(hidden=>!hidden);}}
         colorPickerOpen={appearanceOpen}
-        colorPickerReady={mode === "slam" && modelReady && appearanceReady && !musicActive}
+        colorPickerReady={mode === "slam" && modelReady && appearanceReady && !musicActive && !composerOpen}
         onColorPickerOpen={desktopPreview?openAppearance:()=>{setHudHidden(true);setAppearanceOpen(true);}}
         pickerProps={desktopPreview && mode === "slam" ? {
           styleRevision,value:appearanceSettings,onChange:changeAppearance,onPreview:value=>changeAppearance(value,{preview:true}),onClose:closeAppearance,onCancel:cancelAppearance
         } : null}
       />
-      {desktopPreview && <StudioHero musicState={musicState} overlayBoundsRef={overlayBoundsRef} styleMode={appearanceOpen} motionPermission={motionPermission} interactionReady={hudHidden&&placed&&modelReady} musicActive={musicActive} />}
+      {desktopPreview && <StudioHero musicState={musicState} overlayBoundsRef={overlayBoundsRef} styleMode={appearanceOpen} motionPermission={motionPermission} interactionReady={hudHidden&&placed&&modelReady} musicActive={musicActive} composerOpen={composerOpen} composerTyping={composerState.typing} composerResults={composerOpen&&composerState.results} composerClock={composerClock} />}
+      {desktopPreview&&composerMounted&&<HomePage studio studioActive={composerOpen} onStudioState={onStudioState} />}
       <img ref={fartImgRef} className={styles.studioFartOverlay} hidden alt="" aria-hidden="true" />
       <canvas
         ref={canvasRef}

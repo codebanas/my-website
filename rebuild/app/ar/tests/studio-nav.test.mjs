@@ -25,7 +25,7 @@ test("studio tools are centered without changing the top navigation or right men
 test("drawer toggles one icon, transitions the existing panel, and reserves nav clearance", () => {
   assert.match(studioNav, /drawerOpen \? "M8 5L12 9L16 5" : "M8 9L12 5L16 9"/);
   assert.match(studioNav, /aria-expanded=\{drawerOpen\}/);
-  assert.match(harness, /onDrawerToggle=\{\(\) => \{ if \(!musicActiveRef\.current\) setHudHidden\(hidden => !hidden\); \}\}/);
+  assert.match(harness, /onDrawerToggle=\{desktopPreview\?toggleComposer:/);
   assert.match(harness, /id="vayn-controls-drawer"/);
   assert.match(harness, /inert=\{hudHidden && mode !== "error"/);
   assert.match(studioCss, /data-drawer-hidden="true"\] \.bottomBar\s*\{[^}]*transform: translateY/);
@@ -75,7 +75,7 @@ test("GET VAYN is persistent; edit replaces only the centered group with three m
   assert.match(navCss,/prefers-reduced-motion: reduce[\s\S]*\.studioToolGroup, \.studioToolGroup > button/);
   assert.match(nav,/brandSlot \?\? <a/);
   assert.match(nav,/menuSlot \?\? <button/);
-  assert.match(harness,/showGetVayn=\{desktopPreview && hudHidden && mode === "slam"\}/);
+  assert.match(harness,/showGetVayn=\{desktopPreview && hudHidden && mode === "slam" && !composerOpen\}/);
   assert.match(harness,/styleMode=\{appearanceOpen\}/);
   assert.doesNotMatch(navCss,/has\(\[data-color-picker-open="true"\]\)/);
   const pill=pickerCss.match(/\.pill \{([^}]+)\}/)[1];
