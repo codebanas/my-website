@@ -3,11 +3,13 @@ const newStyles=[
   ["animated2","Fractal motion"],["animated3","Processing pattern"],
   ["animated4","Miguel pattern"],["animated5","Graphic pattern"],
   ["animated6","Reblog pattern"],["animated7","Motion pattern"],
-  ["animated8","Hexeosis motion"],["polka","Polka dots"],["cow","Cow print"],
-  ["camouflage","Camouflage"],["animated9","Checkerboard tunnel"],
+  ["polka","Polka dots"],["cow","Cow print"],
+  ["camouflage","Camouflage"],
 ];
 export const COLOR_STYLE_IDS=Object.freeze({linear:0,radial:1,diamond:2,stripes:3,plaid:4,animated:5,
-  ...Object.fromEntries(newStyles.map(([id],i)=>[id,i+6]))});
+  // Preserve numeric IDs for the remaining prints. 12 and 16 are retired.
+  animated2:6,animated3:7,animated4:8,animated5:9,animated6:10,animated7:11,
+  polka:13,cow:14,camouflage:15});
 export const STUDIO_COLOR_STYLES=Object.freeze([
   ["linear","Gradient"],["stripes","Stripes"],["plaid","Plaid"],["animated","Animated"],...newStyles,
 ]);
@@ -33,11 +35,9 @@ export const MOTION_STYLES=Object.freeze({
   animated5:atlas("/vayn/motion-atlas-5-v2.png",120,0.03,12,10,128),
   animated6:atlas("/vayn/motion-atlas-6-v2.png",91,0.03,10,10,128),
   animated7:atlas("/vayn/motion-atlas-7.png",30,.04,6,5),
-  animated8:atlas("/vayn/motion-atlas-8.png",24,.04,5,5),
   polka:atlas("/vayn/pattern-polka.png",1,1,1,1,256,true),
   cow:atlas("/vayn/pattern-cow.png",1,1,1,1,256,true),
   camouflage:atlas("/vayn/pattern-camouflage.png",1,1,1,1,256,true),
-  animated9:atlas("/vayn/motion-atlas-9-v2.png",180,.03,14,13,96),
 });
 export function motionFrameAt(seconds,style="animated"){
   const a=MOTION_STYLES[style];

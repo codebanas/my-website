@@ -13,6 +13,10 @@ Each entry records:
 
 ---
 
+## 2026-12-31 — Retire two Vayn patterns
+- ChatGPT updated ar-color-patterns.mjs, the color-patterns and motion-style tests, and shared notes from d2612a1. Removed animated8 and animated9 from selection and atlas loading. Retained static assets for cached clients and preserved numeric IDs.
+- Verified 13 styles, 156 tap transitions, remaining atlas dimensions and timing, and four launch checks. Full Three.js and device checks pending.
+
 ## 2026-12-30 — Consistent Vayn launch colors
 - ChatGPT updated ar-launch-colors.mjs, launch-colors.test.mjs and the project notes based on 149538e. Both modes now start with Vayn green above pure black. Four focused tests passed.
 

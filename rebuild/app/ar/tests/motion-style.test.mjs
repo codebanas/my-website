@@ -67,8 +67,8 @@ test("one lazily loaded atlas is shared by skin and shells and frame advances wi
   a.dispose();assert.equal(disposed,1);assert.equal(body.material,original);
 });
 
-test("all twelve grayscale atlas variants have correct geometry, timing and preserve colors",()=>{
-  assert.equal(STUDIO_COLOR_STYLES.length,15);
+test("all ten grayscale atlas variants have correct geometry, timing and preserve colors",()=>{
+  assert.equal(STUDIO_COLOR_STYLES.length,13);
   for(const [style,desc] of Object.entries(MOTION_STYLES)){
     const bytes=readFileSync(new URL("../../.."+"/public"+desc.url,import.meta.url));
     assert.equal(bytes.readUInt32BE(16),desc.cols*desc.tile);
@@ -96,15 +96,15 @@ test("rapid switches discard stale texture requests and keep only one active tex
   const active=new THREE.Texture();let activeDisposed=0;active.addEventListener("dispose",()=>activeDisposed++);
   queue[1].resolve(active);assert.equal(u.cgMotionAtlas.value,active);assert.equal(u.cgMotionPhysical.value,1);
   a.update(.1);assert.equal(u.cgMotionFrame.value,0);
-  a.set({...initial,gradientStyle:"animated8"});assert.equal(activeDisposed,1);
+  a.set({...initial,gradientStyle:"animated7"});assert.equal(activeDisposed,1);
   assert.equal(u.cgMotionReady.value,0);assert.equal(u.cgMotionPhysical.value,0);
-  assert.deepEqual(u.cgMotionGrid.value.toArray(),[5,5]);
+  assert.deepEqual(u.cgMotionGrid.value.toArray(),[6,5]);
   a.dispose();const late=new THREE.Texture();let lateDisposed=0;late.addEventListener("dispose",()=>lateDisposed++);
   queue[2].resolve(late);assert.equal(lateDisposed,1);
 });
 
-test("all four replacement GIFs and new tunnel preserve original frame timing",()=>{
-  const expected={animated3:[180,.05],animated4:[119,.03],animated5:[120,.03],animated6:[91,.03],animated9:[180,.03]};
+test("all four replacement GIFs preserve original frame timing",()=>{
+  const expected={animated3:[180,.05],animated4:[119,.03],animated5:[120,.03],animated6:[91,.03]};
   for(const [style,[count,seconds]] of Object.entries(expected)){
     const desc=MOTION_STYLES[style];
     assert.equal(desc.count,count);assert.equal(desc.seconds,seconds);
@@ -112,5 +112,13 @@ test("all four replacement GIFs and new tunnel preserve original frame timing",(
     assert.equal(motionFrameAt(seconds*count,style),0);
     assert.equal(motionFrameAt(seconds*(count-1)+.001,style),count-1);
   }
-  assert.equal(Object.values(MOTION_STYLES).filter(d=>d.count>1).length,9);
+  assert.equal(Object.values(MOTION_STYLES).filter(d=>d.count>1).length,7);
+});
+
+test("retired patterns fall back to the linear gradient without loading an atlas",()=>{
+  for(const gradientStyle of ["animated8","animated9"]){
+    assert.equal(MOTION_STYLES[gradientStyle],undefined);
+    const value=normalizeRobotGradient({...robotAppearanceDefaults(true),gradientStyle});
+    assert.equal(value.gradientStyle,"linear");
+  }
 });
