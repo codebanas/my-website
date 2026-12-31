@@ -2,12 +2,13 @@
 // Fit once in the neutral head's local space; the existing joint does all animation.
 import { Box3, BufferGeometry, Float32BufferAttribute, Group, Mesh,
   MeshStandardMaterial, TorusGeometry, Vector3, MathUtils } from "three";
-import { makeBackpack } from "./ar-backpack.mjs";
+import { makeBackpack, makeWaistBag } from "./ar-backpack.mjs";
 
 export const OBJECT_OPTIONS = Object.freeze([
   Object.freeze({id:"off", label:"Off"}),
   Object.freeze({id:"crown", label:"Crown"}),
   Object.freeze({id:"backpack", label:"Backpack"}),
+  Object.freeze({id:"waistbag", label:"Waist bag"}),
 ]);
 export const DEFAULT_OBJECT = "crown";
 export const OBJECT_STORAGE_KEY = "vayn-studio-object";
@@ -99,7 +100,12 @@ export function createVaynObjects(head,headMesh,chest=null) {
       const crown=makeCrown(head,bounds);
       objects.set("crown",{mount:crown,scale:0,target:0});
       if(chest){
-        const bag=makeBackpack(chest,bounds.getSize(new Vector3()).x);
+        const width=bounds.getSize(new Vector3()).x;
+        if(chest.parent?.name==="Spine"){
+          const waist=makeWaistBag(chest.parent,width);
+          objects.set("waistbag",{mount:waist.mount,scale:0,target:0,setTheme:waist.setTheme});
+        }
+        const bag=makeBackpack(chest,width);
         objects.set("backpack",{mount:bag.mount,scale:0,target:0,setTheme:bag.setTheme});
       }
     }
@@ -124,7 +130,7 @@ export function createVaynObjects(head,headMesh,chest=null) {
       if(immediate){entry.scale=entry.target;apply(entry);}
     }
   }
-  function setTheme(appearance){objects.get("backpack")?.setTheme(appearance);}
+  function setTheme(appearance){for(const entry of objects.values())entry.setTheme?.(appearance);}
   function update(dt) {
     if(disposed)return;
     for(const entry of objects.values()){

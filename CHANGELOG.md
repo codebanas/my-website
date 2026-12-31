@@ -13,6 +13,9 @@ Each entry records:
 
 ---
 
+## 2026-12-31 — Front waist bag
+- ChatGPT updated ar-backpack.mjs, ar-objects.mjs and objects.test.mjs from 13fce1c. Added an optional spine-mounted waist bag with a wraparound belt, front pocket and matching theme hardware. Preserved previous saved selections. All 11 rig clips and 17 additional checks passed. Device visuals pending.
+
 ## 2026-12-31 — Chrome cheek pin
 - ChatGPT updated AR harness, appearance, verified badge module, texture and tests from b57a93f. Added an embossed silver badge below the visor on the viewer’s right with a local control-panel switch. Cosmetic preview defaults on independently of account verification. 17 focused checks passed.
 

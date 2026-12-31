@@ -6,7 +6,7 @@ import {createVaynObjects,DEFAULT_OBJECT,normalizeObject,OBJECT_OPTIONS,objectOp
 import {createRobotHorizontalBounds,stageCorrection} from "../ar-stage-boundary.mjs";
 import {classifyRobotHit} from "../ar-limb-poke.mjs";
 
-assert.deepEqual(OBJECT_OPTIONS.map(x=>x.id),["off","crown","backpack"]);
+assert.deepEqual(OBJECT_OPTIONS.map(x=>x.id),["off","crown","backpack","waistbag"]);
 assert.deepEqual(normalizeObject(null),[DEFAULT_OBJECT]);
 assert.deepEqual(normalizeObject("invalid"),[DEFAULT_OBJECT]);
 assert.deepEqual(normalizeObject("off"),[]);
@@ -101,23 +101,42 @@ for(const y of [.035,-.15]){
   const bare=bag.worldToLocal(hit.point.clone()).z/k;
   assert.ok(outer-bare>.065&&outer-bare<.15,"small visible clearance over fur");
 }
+const waist=model.getObjectByName("VaynObject_WaistBag");
+assert.equal(waist.parent.name,"Spine");assert.ok(!waist.visible);
+const all=toggleObjectSelection(["crown","backpack"],"waistbag");
+assert.deepEqual(normalizeObject(JSON.stringify(all)),["crown","backpack","waistbag"]);
+objects.select(all,{immediate:true});anchor.updateMatrixWorld(true);
+assert.ok(waist.visible&&bag.visible&&crown.visible);
+const waistFabric=waist.getObjectByName("WaistBag_FabricAndStraps");
+const zip=waist.getObjectByName("WaistBag_ZippersAndHardware");
+assert.equal(classifyRobotHit({object:waistFabric}),"body");
+assert.equal(waistFabric.material.color.getHexString(),"fafafa");
+assert.equal(zip.material.color.getHexString(),"000000");
+waistFabric.geometry.computeBoundingBox();
+const wb=waistFabric.geometry.boundingBox;
+assert.ok(wb.max.z>.32*k&&wb.min.z<-.23*k,"front pocket and full belt");
+assert.ok(wb.max.y-wb.min.y<.17*k,"smaller than backpack");
+assert.ok(waist.position.y>0&&waist.position.y<chest.position.y);
 const bagLocal=bag.position.clone();
 for(const clip of animations){
   const action=mixer.clipAction(clip);action.reset().play();
   for(let i=0;i<=8;i++){
     action.time=clip.duration*i/9;mixer.update(0);anchor.updateMatrixWorld(true);
+    const waistBox=new T.Box3().setFromObject(waist,true),rails=stage.sample();
+    assert.ok(rails.min<=waistBox.min.x&&rails.max>=waistBox.max.x,clip.name+" waist rails");
     assert.ok(bag.position.distanceTo(bagLocal)<1e-9);
     const b=new T.Box3().setFromObject(bag,true),s=stage.sample();
     assert.ok(s.min<=b.min.x&&s.max>=b.max.x,clip.name+" backpack rails");
   }
   action.stop();
 }
-objects.select(["backpack"]);settle();assert.ok(bag.visible&&!crown.visible);
+objects.select(["waistbag"]);settle();assert.ok(waist.visible&&!bag.visible&&!crown.visible);
+objects.select(["backpack"]);settle();assert.ok(bag.visible&&!crown.visible&&!waist.visible);
 objects.select("off");settle();assert.ok(!bag.visible&&!crown.visible);
 objects.select("crown",{immediate:true});
 let bagDisposed=0;for(const child of bag.children){child.geometry.addEventListener("dispose",()=>bagDisposed++);child.material.addEventListener("dispose",()=>bagDisposed++);}
 let disposed=0;for(const child of crown.children){child.geometry.addEventListener("dispose",()=>disposed++);child.material.addEventListener("dispose",()=>disposed++);}
-objects.dispose();objects.dispose();assert.equal(disposed,4);assert.equal(crown.parent,null);assert.equal(bagDisposed,4);assert.equal(bag.parent,null);
+objects.dispose();objects.dispose();assert.equal(disposed,4);assert.equal(crown.parent,null);assert.equal(bagDisposed,4);assert.equal(bag.parent,null);assert.equal(waist.parent,null);
 assert.equal(headMesh.material,material);assert.equal(body.material,bodyMaterial);
 const harness=fs.readFileSync(new URL("../ar-harness.js",import.meta.url),"utf8");
 assert.match(harness,/aria-label="Objects"/);
@@ -126,4 +145,4 @@ assert.match(harness,/aria-pressed=\{objectOptionActive\(objectSelection,id\)\}/
 assert.match(harness,/createArAppearance\(model,[\s\S]*?createVaynObjects\(hBone,hMesh,model.getObjectByName\("Chest"\)\)/);
 assert.ok(harness.indexOf("objectsRef.current?.update(dt)")<harness.indexOf("stageBounds=stageBoundary.sample()"));
 assert.doesNotMatch(harness,/musicHeadset|setMusicPlaying/);
-console.log("Crown and backpack: neutral fit, all actual rig clips, compact stage bounds, toggle reversal, hit routing and disposal passed");
+console.log("Crown, backpack and waist bag: neutral fit, all actual rig clips, compact stage bounds, toggle reversal, hit routing and disposal passed");

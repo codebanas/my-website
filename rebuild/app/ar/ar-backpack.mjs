@@ -1,7 +1,7 @@
 // Compact, rounded backpack with matching shoulder straps and reversed
 // theme hardware. All geometry is torso-local and batched into two meshes.
 import { CatmullRomCurve3, Group, Mesh, MeshStandardMaterial, TorusGeometry,
-  TubeGeometry, Vector3, BufferGeometry, Float32BufferAttribute } from "three";
+  TubeGeometry, LatheGeometry, Vector2, Vector3, BufferGeometry, Float32BufferAttribute } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
@@ -11,20 +11,7 @@ export function makeBackpack(chest,headWidth){
   const k=headWidth/.64;
   const mount=new Group();mount.name="VaynObject_Backpack";
   mount.position.set(0,-.042*k,-.25*k);
-  const bodyParts=[],detailParts=[];
-  function add(parts,geometry,x=0,y=0,z=0){
-    geometry.scale(k,k,k);geometry.translate(x*k,y*k,z*k);
-    if(geometry.index){const converted=geometry.toNonIndexed();geometry.dispose();geometry=converted;}
-    // All parts have only position/normal/uv, allowing a single batch.
-    parts.push(geometry);
-  }
-  function box(parts,w,h,d,r,x,y,z){
-    add(parts,new RoundedBoxGeometry(w,h,d,2,r),x,y,z);
-  }
-  function pipe(parts,points,r,segments=12){
-    const curve=new CatmullRomCurve3(points.map(p=>new Vector3(...p)));
-    add(parts,new TubeGeometry(curve,segments,r,6,false));
-  }
+  const {bodyParts,detailParts,box,pipe,add}=partsForBag(k);
   // Rounded roomy main compartment; rear-facing rounded flap and front
   // pocket stand proud enough for the black material's edge highlights.
   box(bodyParts,.376,.405,.212,.075,0,0,-.052);
@@ -76,15 +63,69 @@ export function makeBackpack(chest,headWidth){
     ribbon.setAttribute("uv",new Float32BufferAttribute(uv,2));ribbon.setIndex(idx);ribbon.computeVertexNormals();
     add(bodyParts,ribbon);
   }
+  return finishBag(chest,mount,"Backpack",bodyParts,detailParts);
+}
+
+export function makeWaistBag(spine,headWidth){
+  const k=headWidth/.64;
+  const mount=new Group();mount.name="VaynObject_WaistBag";
+  mount.position.set(0,.11*k,0);
+  const {bodyParts,detailParts,box,pipe,add}=partsForBag(k);
+  // A continuous webbing loop with rolled edges around the lower torso.
+  const profile=[[.224,-.023],[.228,-.027],[.239,-.027],[.243,-.023],
+    [.243,.023],[.239,.027],[.228,.027],[.224,.023],[.224,-.023]];
+  const belt=new LatheGeometry(profile.map(([r,y])=>new Vector2(r,y)),48);
+  belt.scale(1,1,.97);
+  add(bodyParts,belt);
+  // Front is +Z. The padded wings join the strap on either side of the pouch.
+  for(const side of [-1,1]){
+    const tab=new RoundedBoxGeometry(.115,.075,.042,2,.017);
+    tab.rotateY(side*.76);
+    add(bodyParts,tab,side*.154,.001,.189);
+    const keeper=new RoundedBoxGeometry(.015,.08,.046,2,.006);
+    keeper.rotateY(side*.76);
+    add(detailParts,keeper,side*.178,.001,.167);
+  }
+  box(bodyParts,.306,.155,.118,.046,0,0,.257);
+  box(bodyParts,.251,.095,.047,.023,0,-.011,.315);
+  pipe(detailParts,[[-.135,.02,.29],[-.117,.056,.302],[0,.066,.305],
+    [.117,.056,.302],[.135,.02,.29]],.0043,18);
+  box(detailParts,.196,.009,.009,.004,0,.009,.34);
+  add(detailParts,new TorusGeometry(.009,.0027,6,12),.088,-.004,.346);
+  // The rear clasp sits under the backpack when both are worn.
+  box(bodyParts,.094,.065,.031,.01,0,0,-.232);
+  box(detailParts,.049,.038,.008,.004,0,0,-.249);
+  return finishBag(spine,mount,"WaistBag",bodyParts,detailParts);
+}
+
+function partsForBag(k){
+  const bodyParts=[],detailParts=[];
+  function add(parts,geometry,x=0,y=0,z=0){
+    geometry.scale(k,k,k);geometry.translate(x*k,y*k,z*k);
+    if(geometry.index){const converted=geometry.toNonIndexed();geometry.dispose();geometry=converted;}
+    // All parts have only position/normal/uv, allowing a single batch.
+    parts.push(geometry);
+  }
+  function box(parts,w,h,d,r,x,y,z){
+    add(parts,new RoundedBoxGeometry(w,h,d,2,r),x,y,z);
+  }
+  function pipe(parts,points,r,segments=12){
+    const curve=new CatmullRomCurve3(points.map(p=>new Vector3(...p)));
+    add(parts,new TubeGeometry(curve,segments,r,6,false));
+  }
+  return {bodyParts,detailParts,box,pipe,add};
+}
+
+function finishBag(parent,mount,name,bodyParts,detailParts){
   const fabric=new MeshStandardMaterial({color:0x000000,roughness:.62,metalness:0});
   const hardware=new MeshStandardMaterial({color:0xfafafa,roughness:.35,metalness:.05});
   function batch(parts,material,name){
     const geometry=mergeGeometries(parts);for(const part of parts)part.dispose();
     const mesh=new Mesh(geometry,material);mesh.name=name;mount.add(mesh);
   }
-  batch(bodyParts,fabric,"Backpack_FabricAndStraps");
-  batch(detailParts,hardware,"Backpack_ZippersAndHardware");
-  chest.add(mount);
+  batch(bodyParts,fabric,name+"_FabricAndStraps");
+  batch(detailParts,hardware,name+"_ZippersAndHardware");
+  parent.add(mount);
   function setTheme({foreground,background}){
     fabric.color.set(foreground);hardware.color.set(background);
   }
