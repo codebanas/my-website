@@ -1,14 +1,14 @@
 // Shared appearance style values: keep the original numeric shader modes.
 const newStyles=[
-  ["animated2","Fractal motion"],["animated3","Processing pattern"],
+  ["animated2","Fractal motion"],
   ["animated4","Miguel pattern"],["animated5","Graphic pattern"],
   ["animated6","Reblog pattern"],["animated7","Motion pattern"],
   ["polka","Polka dots"],["cow","Cow print"],
   ["camouflage","Camouflage"],
 ];
 export const COLOR_STYLE_IDS=Object.freeze({linear:0,radial:1,diamond:2,stripes:3,plaid:4,animated:5,
-  // Preserve numeric IDs for the remaining prints. 12 and 16 are retired.
-  animated2:6,animated3:7,animated4:8,animated5:9,animated6:10,animated7:11,
+  // Preserve numeric IDs for the remaining prints. 7, 12 and 16 are retired.
+  animated2:6,animated4:8,animated5:9,animated6:10,animated7:11,
   polka:13,cow:14,camouflage:15});
 export const STUDIO_COLOR_STYLES=Object.freeze([
   ["linear","Gradient"],["stripes","Stripes"],["plaid","Plaid"],["animated","Animated"],...newStyles,
@@ -30,7 +30,6 @@ const atlas=(url,count,seconds,cols,rows,tile=128,physical=false)=>Object.freeze
 export const MOTION_STYLES=Object.freeze({
   animated:atlas(MOTION_ATLAS_URL,120,.03,12,10),
   animated2:atlas("/vayn/motion-atlas-2.png",67,.03,9,8),
-  animated3:atlas("/vayn/motion-atlas-3-v2.png",180,0.05,14,13,96),
   animated4:atlas("/vayn/motion-atlas-4-v2.png",119,0.03,11,11,128),
   animated5:atlas("/vayn/motion-atlas-5-v2.png",120,0.03,12,10,128),
   animated6:atlas("/vayn/motion-atlas-6-v2.png",91,0.03,10,10,128),

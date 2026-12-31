@@ -67,8 +67,8 @@ test("one lazily loaded atlas is shared by skin and shells and frame advances wi
   a.dispose();assert.equal(disposed,1);assert.equal(body.material,original);
 });
 
-test("all ten grayscale atlas variants have correct geometry, timing and preserve colors",()=>{
-  assert.equal(STUDIO_COLOR_STYLES.length,13);
+test("all nine grayscale atlas variants have correct geometry, timing and preserve colors",()=>{
+  assert.equal(STUDIO_COLOR_STYLES.length,12);
   for(const [style,desc] of Object.entries(MOTION_STYLES)){
     const bytes=readFileSync(new URL("../../.."+"/public"+desc.url,import.meta.url));
     assert.equal(bytes.readUInt32BE(16),desc.cols*desc.tile);
@@ -103,8 +103,8 @@ test("rapid switches discard stale texture requests and keep only one active tex
   queue[2].resolve(late);assert.equal(lateDisposed,1);
 });
 
-test("all four replacement GIFs preserve original frame timing",()=>{
-  const expected={animated3:[180,.05],animated4:[119,.03],animated5:[120,.03],animated6:[91,.03]};
+test("three remaining replacement GIFs preserve original frame timing",()=>{
+  const expected={animated4:[119,.03],animated5:[120,.03],animated6:[91,.03]};
   for(const [style,[count,seconds]] of Object.entries(expected)){
     const desc=MOTION_STYLES[style];
     assert.equal(desc.count,count);assert.equal(desc.seconds,seconds);
@@ -112,11 +112,11 @@ test("all four replacement GIFs preserve original frame timing",()=>{
     assert.equal(motionFrameAt(seconds*count,style),0);
     assert.equal(motionFrameAt(seconds*(count-1)+.001,style),count-1);
   }
-  assert.equal(Object.values(MOTION_STYLES).filter(d=>d.count>1).length,7);
+  assert.equal(Object.values(MOTION_STYLES).filter(d=>d.count>1).length,6);
 });
 
 test("retired patterns fall back to the linear gradient without loading an atlas",()=>{
-  for(const gradientStyle of ["animated8","animated9"]){
+  for(const gradientStyle of ["animated3","animated8","animated9"]){
     assert.equal(MOTION_STYLES[gradientStyle],undefined);
     const value=normalizeRobotGradient({...robotAppearanceDefaults(true),gradientStyle});
     assert.equal(value.gradientStyle,"linear");

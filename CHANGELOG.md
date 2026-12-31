@@ -13,6 +13,9 @@ Each entry records:
 
 ---
 
+## 2026-12-31 — Remove Processing pattern
+- ChatGPT updated ar-color-patterns.mjs, color-patterns and motion-style tests, and shared notes from 6072255. Removed the moving rings (animated3) from selection and loading. Checked all 132 transitions and remaining atlas dimensions and timing. Device visual testing pending.
+
 ## 2026-12-31 — Retire two Vayn patterns
 - ChatGPT updated ar-color-patterns.mjs, the color-patterns and motion-style tests, and shared notes from d2612a1. Removed animated8 and animated9 from selection and atlas loading. Retained static assets for cached clients and preserved numeric IDs.
 - Verified 13 styles, 156 tap transitions, remaining atlas dimensions and timing, and four launch checks. Full Three.js and device checks pending.

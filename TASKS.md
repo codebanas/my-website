@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] ChatGPT on `main` (2026-12-31) — Remove Processing pattern and identify the three source GIFs. All 132 tap transitions passed. Device visuals pending.
+
 - [x] ChatGPT on `main` (2026-12-31) — Remove Hexeosis motion and Checkerboard tunnel from Vayn’s selectable styles. All 156 tap transitions checked. Device rendering needs testing.
 
 - [x] ChatGPT on `main` (2026-12-30) — Set Vayn’s launch gradient to green over black in both modes. Four launch and picker tests passed. Visual device checks pending.
