@@ -1,13 +1,16 @@
+import {createPhotoVisor} from "./ar-photo-visor.mjs";
+import * as THREE from "three";
 import {ExtrudeGeometry,Shape} from "three";
-export const EYE_OPTIONS=[{id:"square",label:"Original"},{id:"asterisk",label:"Asterisk"}];
-export const EYE_STORAGE_KEY="vayn-eye-style";
+export const EYE_OPTIONS=[{id:"photo",label:"Photo"},{id:"square",label:"Original"},{id:"asterisk",label:"Asterisk"}];
+export const EYE_STORAGE_KEY="vayn-eye-style-with-photo";
 export const ASTERISK_EYE_SCALE=1.5;
-export const normalizeEyeStyle=value=>value==="asterisk"?"asterisk":"square";
+export const normalizeEyeStyle=value=>value==="photo"?"photo":value==="asterisk"?"asterisk":"square";
 // Exact outline from the site's 64x64 signature-asterisk.svg. Use a
 // shallow beveled solid rather than a texture; enlarge its face silhouette
 // while preserving the original depth, local pivot, material and transforms.
 const outline=[[55.7589,8.91803],[64,22.9071],[44.3616,32],[64,40.918],[55.7589,55.082],[38.0493,42.6667],[40.1534,64],[23.8466,64],[25.9507,42.6667],[8.24109,55.082],[0,40.918],[19.6384,32],[0,22.9071],[8.24109,8.91803],[25.9507,21.3333],[23.8466,0],[40.1534,0],[38.0493,21.1585]];
-export function createVaynEyes(left,right){
+export function createVaynEyes(left,right,visor){
+  const photo=visor&&left&&right?createPhotoVisor(THREE,visor,[left,right]):null;
   const entries=[left,right].filter(Boolean).map(node=>{
     const original=node.geometry;original.computeBoundingBox();
     const box=original.boundingBox, width=box.max.x-box.min.x,height=box.max.y-box.min.y,depth=box.max.z-box.min.z;
@@ -22,8 +25,8 @@ export function createVaynEyes(left,right){
     return {node,original,asterisk};
   });
   let style="square";
-  function select(value){style=normalizeEyeStyle(value);for(const {node,original,asterisk} of entries){node.geometry=style==="asterisk"?asterisk:original;node.userData.vaynEyeStyle=style;node.rotation.x=0;}}
-  function dispose(){select("square");for(const entry of entries)entry.asterisk.dispose();}
+  function select(value){style=normalizeEyeStyle(value);photo?.show(style==="photo");for(const {node,original,asterisk} of entries){node.geometry=style==="asterisk"?asterisk:original;node.userData.vaynEyeStyle=style;node.rotation.x=0;}}
+  function dispose(){select("square");photo?.dispose();for(const entry of entries)entry.asterisk.dispose();}
   return {ready:entries.length===2,select,dispose,get style(){return style;}};
 }
 // Flip about the horizontal axis on close and reopen. Square eyes retain

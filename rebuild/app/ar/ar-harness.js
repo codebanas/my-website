@@ -388,10 +388,10 @@ export default function ArHarness() {
   }), []);
   const appearanceRef = useRef(null);
   const objectsRef = useRef(null);
-  const eyesRef=useRef(null),eyeSelectionRef=useRef("square");
-  const [eyeSelection,setEyeSelection]=useState("square");
+  const eyesRef=useRef(null),eyeSelectionRef=useRef("photo");
+  const [eyeSelection,setEyeSelection]=useState("photo");
   useEffect(()=>{
-    try{const saved=normalizeEyeStyle(localStorage.getItem(EYE_STORAGE_KEY));eyeSelectionRef.current=saved;setEyeSelection(saved);eyesRef.current?.select(saved);}catch{}
+    try{const saved=normalizeEyeStyle(localStorage.getItem(EYE_STORAGE_KEY)??"photo");eyeSelectionRef.current=saved;setEyeSelection(saved);eyesRef.current?.select(saved);}catch{}
   },[]);
   function selectEyes(id){
     const next=normalizeEyeStyle(id);eyeSelectionRef.current=next;setEyeSelection(next);
@@ -1173,7 +1173,7 @@ export default function ArHarness() {
               // Add after appearance binding so accessories never receive fur or gradients.
               eyesRef.current?.dispose();eyesRef.current=null;
               objectsRef.current?.dispose();
-              eyesRef.current=createVaynEyes(eyeL,eyeR);
+              eyesRef.current=createVaynEyes(eyeL,eyeR,desktop?model.getObjectByName("Visor_Frame"):null);
               eyesRef.current.select(eyeSelectionRef.current);
               objectsRef.current = createVaynObjects(hBone,hMesh,model.getObjectByName("Chest"));
               objectsRef.current.setTheme(readSystemAppearance());

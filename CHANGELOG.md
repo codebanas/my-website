@@ -13,6 +13,9 @@ Each entry records:
 
 ---
 
+## 2026-12-31 — Photo visor trial
+- ChatGPT updated the AR harness and eye controls, added ar-photo-visor.mjs, visor-eyes.webp and photo-visor tests from dc43244. Studio defaults to Photo using a separate preference key. Original and Asterisk remain selectable. Six checks passed. Visual testing pending.
+
 ## 2026-12-31 — Remove Processing pattern
 - ChatGPT updated ar-color-patterns.mjs, color-patterns and motion-style tests, and shared notes from 6072255. Removed the moving rings (animated3) from selection and loading. Checked all 132 transitions and remaining atlas dimensions and timing. Device visual testing pending.
 
