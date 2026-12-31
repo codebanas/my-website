@@ -688,6 +688,7 @@
   font: inherit;
   text-decoration: underline;
   text-underline-offset: 3px;
+  touch-action: manipulation;
   cursor: pointer;
   pointer-events: auto;
 }
@@ -696,8 +697,8 @@
   position: absolute;
   inset: -12px -4px;
 }
-.studioHintFrame:focus-within,
-.studioHintFrame:has(.studioMotionLink:active) { animation: none; }
+.studioHintFrame:has(.studioMotionLink:active) { animation-play-state: paused; }
+.studioHintFrame:has(.studioMotionLink:focus-visible) { animation: none; }
 .studioInteractionHints {
   position: absolute;
   top: var(--studio-hint-normal-top, 0px);

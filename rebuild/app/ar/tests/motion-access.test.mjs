@@ -199,3 +199,22 @@ test("explicit denial stops the next request and stays distinct from a browser e
   assert.equal(await requestStudioMotionAccess(win),"denied");
   assert.equal(calls,0);
 });
+
+test("Chrome on iPhone requests shared motion access once during the first tap",async()=>{
+  const navigator={userAgent:"Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 CriOS/131.0 Mobile/15E148 Safari/604.1",maxTouchPoints:5};
+  const calls=[];
+  const win=phone({navigator,
+    DeviceOrientationEvent:class {static requestPermission(){calls.push("orientation");return "granted";}},
+    DeviceMotionEvent:class {static requestPermission(){calls.push("motion");return "granted";}},
+  });
+  const pending=requestStudioMotionAccess(win);
+  assert.deepEqual(calls,["motion"]);
+  assert.equal(await pending,"enabled");
+  assert.deepEqual(calls,["motion"]);
+  win.DeviceMotionEvent=class {static requestPermission(){return "denied";}};
+  assert.equal(await requestStudioMotionAccess(win),"denied");
+  assert.deepEqual(calls,["motion"]);
+  win.DeviceMotionEvent=undefined;
+  assert.equal(await requestStudioMotionAccess(win),"enabled");
+  assert.deepEqual(calls,["motion","orientation"]);
+});

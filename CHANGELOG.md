@@ -13,6 +13,11 @@ Each entry records:
 
 ---
 
+## 2026-12-31 — ChatGPT — Single iOS WebKit motion request
+- Based on 73cef5f. Updated rebuild/app/ar/ar-harness.js, rebuild/app/ar/ar-motion-access.mjs, rebuild/app/ar/ar.module.css, rebuild/app/ar/tests/motion-access.test.mjs, TASKS.md.
+- Call the shared motion permission directly before changing the button state, pause animation during touch, and preserve the separate request path on other platforms.
+- 34 focused checks passed including mocked Chrome on iPhone. Physical phone verification pending.
+
 ## 2026-12-31 — ChatGPT — Inline TURN ON action
 - Based on d49f1ef. Updated rebuild/app/ar/ar-harness.js, rebuild/app/ar/ar-interaction-hints.mjs, rebuild/app/ar/ar.module.css, rebuild/app/ar/tests/interaction-hints.test.mjs, TASKS.md, AGENTS.md.
 - Replaced the counter on the motion permission hint with an underlined action. Only the button receives touches above the canvas. Preserved other counters and the two-finger gesture.

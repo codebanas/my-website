@@ -1,6 +1,15 @@
 // A narrow desktop window is not a handheld with physical motion sensors.
 // iPadOS can present a Mac desktop UA; multitouch distinguishes that case.
 function permissionTypes(win) {
+  // iOS WebKit uses one device orientation and motion permission. Invoke it
+  // directly on the gesture stack, before awaiting any other permission.
+  const nav=win.navigator;
+  const ua=nav?.userAgent??"";
+  const ios=/iPhone|iPad|iPod/.test(ua)||
+    (/Macintosh|MacIntel/.test(ua+" "+(nav?.platform??""))&&nav?.maxTouchPoints>1);
+  if(ios&&/AppleWebKit/.test(ua)&&typeof win.DeviceMotionEvent?.requestPermission==="function"){
+    return [win.DeviceMotionEvent];
+  }
   return [...new Set([win.DeviceOrientationEvent,win.DeviceMotionEvent])]
     .filter(type=>typeof type?.requestPermission==="function");
 }
@@ -59,7 +68,7 @@ export async function requestStudioMotionAccess(win,granted=new Set()) {
   const availability=studioMotionAvailability(win);
   if(availability!=="prompt")return availability;
   // Avoid competing permission dialogs. On browsers that require a fresh
-  // gesture for the second sensor, the retry button resumes at that sensor.
+  // gesture for the second sensor, the next tap resumes at that sensor.
   for(const type of permissionTypes(win)){
     if(granted.has(type))continue;
     try {

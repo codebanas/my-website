@@ -100,7 +100,7 @@ function StudioInteractionHints({onEnableMotion,touch,appearance,motion,motionPr
     setIndex(0);
     if(hints.length<2)return;
     const timer=window.setInterval(()=>{
-      if(!actionRef.current?.matches(":focus, :active"))setIndex(current=>(current+1)%hints.length);
+      if(!actionRef.current?.matches(":focus-visible, :active"))setIndex(current=>(current+1)%hints.length);
     },HINT_CYCLE_MS);
     return ()=>window.clearInterval(timer);
   },[touch,appearance,motion,motionPrompt,music,hints.length]);
@@ -854,8 +854,9 @@ export default function ArHarness() {
     if(motionEnabledRef.current||motionRequestPendingRef.current)return;
     motionRequestPendingRef.current=true;
     motionProbeStopRef.current?.();
+    const pending=requestStudioMotionAccess(window,motionGrantsRef.current);
     setMotionPermission("requesting");
-    const permission=await requestStudioMotionAccess(window,motionGrantsRef.current);
+    const permission=await pending;
     motionRequestPendingRef.current=false;
     motionEnabledRef.current=permission==="enabled";
     motionRef.current.reset();motionAimRef.current=null;
