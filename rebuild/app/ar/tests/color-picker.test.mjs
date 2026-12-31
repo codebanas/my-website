@@ -61,7 +61,7 @@ assert.match(src, /\{\["colorA","colorB"\]\.map/);
 assert.match(src,/<Thumb enabled=\{enabled\} geometry=\{geometry\} half="light"/);
 assert.doesNotMatch(src,/open&&(?:\["colorA","colorB"\]|<Thumb)/);
 assert.match(src, /<Track geometry=\{geometry\} half="light" hue=\{activeDraft.h\}/);
-assert.match(src, />GET VAYN<\/button>/);
+assert.ok(src.includes("<VaynTitle open={open} enabled={enabled} onOpen={onOpen}/>"));
 assert.match(src, /data-vayn-cursor-solid/);
 assert.match(src, /data-color-picker-open=\{open\}/);
 assert.match(harness, /pickerProps=\{desktopPreview && mode === "slam" \?/);
@@ -110,3 +110,20 @@ assert.match(src,/dragRef.current=null;idle.release\(\)/);
 assert.match(src,/if\(dirtyRef.current\)onChange/);
 console.log("PASS five-second idle timeout, activity reset, no timeout during drag, and cancel cleanup");
 console.log("PASS outer-edge dual-thumb hue + lightness pill, 75% locked saturation, nav-matched 36px/24px icons, in-place X/swap/tick, and persistent wheel");
+
+import {cycleLabel} from "../ar-cta-label.mjs";
+const frames=[],motion={matches:false};
+const stop=cycleLabel(text=>frames.push(text),motion,{
+ setTimeout:(fn,delay)=>{const id=++seq;jobs.set(id,{at:now+delay,fn});return id;},
+ clearTimeout:id=>jobs.delete(id)
+});
+advance(2999);assert.deepEqual(frames,["STYLE VAYN"]);
+advance(1100);assert.equal(frames.at(-1),"GET VAYN");
+advance(4300);assert.equal(frames.at(-1),"STYLE VAYN");
+assert.equal(frames.filter(text=>text==="").length,2);
+for(let i=1;i<frames.length;i++)assert.equal(Math.abs(frames[i].length-frames[i-1].length),1);
+stop();assert.equal(jobs.size,0);
+const reduced=[];
+cycleLabel(text=>reduced.push(text),{matches:true},{clearTimeout(){},setTimeout(){assert.fail()}})();
+assert.deepEqual(reduced,["STYLE VAYN"]);
+console.log("PASS CTA first paint, both delete/type directions, reduced motion and cleanup");

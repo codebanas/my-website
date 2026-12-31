@@ -3,6 +3,18 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "rea
 import { hueColor, hslToHex, createPickerColorDraft, pickerDraftColor, editPickerColorDraft, createPickerIdleTimer } from "./ar-color-picker.mjs";
 import { PILL_WIDTH,PILL_HEIGHT,PILL_TRACK_WIDTH,PILL_THUMB_SIZE,createPillGeometry } from "./ar-studio-layout.mjs";
 import styles from "./ar-color-picker.module.css";
+import {FIRST_LABEL,cycleLabel} from "./ar-cta-label.mjs";
+
+function VaynTitle({open,enabled,onOpen}){
+  const [text,setText]=useState(FIRST_LABEL);
+  useEffect(()=>{
+    if(!enabled){setText(FIRST_LABEL);return;}
+    return cycleLabel(setText,window.matchMedia("(prefers-reduced-motion: reduce)"));
+  },[enabled]);
+  if(open)return <span className={styles.title} aria-hidden="true">{text}</span>;
+  return <button type="button" className={styles.title} aria-label="Style Vayn / Get Vayn — customize colors"
+    aria-expanded={false} disabled={!enabled} data-cta="" onClick={onOpen}>{text}</button>;
+}
 
 // Original icon-tree paths, optically fitted to a shared 24px box.
 const icon=name=><svg width="24" height="24" viewBox={name==="close"?"3 3 14 14":name==="done"?"2.5 2.5 15 15":"1.5 1.5 17 17"} fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -123,7 +135,7 @@ export function ArColorPicker({value,onChange,onPreview,onClose,onCancel,onOpen,
         <Track geometry={geometry} half="hue"/><Track geometry={geometry} half="light" hue={activeDraft.h} neutral={activeDraft.neutral}/>
         {enabled&&["hue","light"].map(half=><path key={half} d={geometry.tracks[half]} fill="none" stroke="transparent" strokeWidth="24" className={styles.hitTrack} onPointerDown={e=>start(e,half,activeKey)}/>)}
       </svg>
-      {open?<span className={styles.title}>GET VAYN</span>:<button type="button" className={styles.title} aria-label="GET VAYN — customize colors" aria-expanded={false} disabled={!enabled} data-cta="" onClick={onOpen}>GET VAYN</button>}
+      <VaynTitle open={open} enabled={enabled} onOpen={onOpen}/>
       {["colorA","colorB"].map(key=><Thumb enabled={enabled} geometry={geometry} key={key} half="hue" ratio={draft[key].h/360} color={getColor(draft[key])} active={activeKey===key} label={key==="colorA"?"Start color hue":"End color hue"} value={draft[key].h} max={360}
         onPointerDown={e=>{const other=key==="colorA"?"colorB":"colorA";const coincident=Math.abs(draftRef.current.colorA.h-draftRef.current.colorB.h)<8;start(e,"hue",coincident&&activeKey===key?other:key,true);}} onFocus={()=>{setActiveKey(key);if(open)idle.activity();}} onKeyDown={e=>keyboard(e,key,"hue")}/>)}
       <Thumb enabled={enabled} geometry={geometry} half="light" ratio={1-activeDraft.l/100} color={activeColor} active={true} label="Color lightness" value={activeDraft.l} max={100} onPointerDown={e=>start(e,"light",activeKey,true)} onFocus={()=>{if(open)idle.activity();}} onKeyDown={e=>keyboard(e,activeKey,"light")}/>

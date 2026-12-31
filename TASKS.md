@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] ChatGPT on `main` (2026-12-31) — Start the color-wheel button with STYLE VAYN and alternate with GET VAYN. Fake-clock and picker checks passed. Visual checks pending.
+
 - [x] ChatGPT on `main` (2026-12-31) — Temporarily route Vayn’s menu to the control panel. 15 focused checks passed. Device checks pending.
 
 - [x] ChatGPT on `main` (2026-12-31) — Fit a matching front waist bag to the spine and expose it in Objects. Rig checks passed. Device visuals pending.

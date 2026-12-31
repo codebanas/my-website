@@ -13,6 +13,9 @@ Each entry records:
 
 ---
 
+## 2026-12-31 — Alternating studio button
+- ChatGPT updated the color picker, CTA label timer, picker tests and notes from 62d4e45. Start with STYLE VAYN and type/delete between both labels while retaining picker behavior. Timer and picker checks passed.
+
 ## 2026-12-31 — Temporary studio menu shortcut
 - ChatGPT updated Navigation, AR navbar, harness and menu tests from b392c7e. The studio menu now toggles Vayn controls independently of Ask Vayn. Preserve the inventory defaults elsewhere. 15 focused checks passed.
 
