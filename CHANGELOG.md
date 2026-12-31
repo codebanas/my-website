@@ -13,6 +13,9 @@ Each entry records:
 
 ---
 
+## 2026-12-31 — Studio startup during visor trial
+- ChatGPT limited ar-harness.js heading state updates to changed word rows after observing React error 185 on the live page. Measurements still update CSS directly. Base c9a3016.
+
 ## 2026-12-31 — Photo visor trial
 - ChatGPT updated the AR harness and eye controls, added ar-photo-visor.mjs, visor-eyes.webp and photo-visor tests from dc43244. Studio defaults to Photo using a separate preference key. Original and Asterisk remain selectable. Six checks passed. Visual testing pending.
 

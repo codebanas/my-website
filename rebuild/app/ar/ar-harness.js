@@ -231,7 +231,9 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermissio
                 return ctx.measureText(word).width-.045*font*word.length+1;
               };
               const pair=fitGridHeroPair(width,window.innerWidth,available,measure,capRatio,metrics.comma,firstGap,nextGap);
-              const signature=JSON.stringify(pair);
+              // React renders only the word rows. Fractional gap measurements
+              // can fluctuate between passes and are applied directly below.
+              const signature=pair&&JSON.stringify([pair.normal.rows,pair.style.rows]);
               if(pair&&gridSignatureRef.current!==signature){
                 gridSignatureRef.current=signature;setGridLayout(pair);return;
               }
