@@ -13,6 +13,11 @@ Each entry records:
 
 ---
 
+## 2026-12-31 — ChatGPT — Motion access gesture
+- Files in rebuild/app/ar include ar-harness.js, ar-touch-input.mjs, ar-motion-access.mjs, ar-interaction-hints.mjs, ar.module.css and tests/motion-access.test.mjs. Updated AGENTS.md and TASKS.md.
+- Commit based on fcb4b36. Removed blue slide-down and layout inset. Show the motion hint when access is needed and request on first lift after a stationary 600ms two-finger hold. Preserve pinch, quick tap and panel fallback.
+- 22 focused tests passed. Four unrelated motion-style tests failed on both baseline and change in partial checkout, including missing atlas assets. Physical phone permission UI pending.
+
 ## 2026-12-31 — Alternating studio button
 - ChatGPT updated the color picker, CTA label timer, picker tests and notes from 62d4e45. Start with STYLE VAYN and type/delete between both labels while retaining picker behavior. Timer and picker checks passed.
 

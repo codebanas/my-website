@@ -14,7 +14,7 @@ test("motion CTA depends on mobile hardware/API and permission, never resized PC
   assert.equal(studioMotionAvailability(phone({DeviceOrientationEvent:undefined})),"unavailable");
   assert.equal(studioMotionAvailability(phone({isSecureContext:false})),"unavailable");
 });
-test("permission is called on tap; grant closes prompt, denial allows retry",async()=>{
+test("permission is called on release; grant closes prompt, denial allows retry",async()=>{
   const calls=[];
   const win=phone({DeviceOrientationEvent:class {static requestPermission(){calls.push("orientation");return "granted";}},DeviceMotionEvent:class {static requestPermission(){calls.push("motion");return "granted";}}});
   const result=requestStudioMotionAccess(win);
@@ -26,34 +26,39 @@ test("permission is called on tap; grant closes prompt, denial allows retry",asy
   assert.equal(showStudioMotionAccess("unavailable"),false);
   assert.equal(showStudioMotionAccess("denied"),true);
 });
-test("inset animation moves both hero and camera and restores full stage on either dismissal or grant",()=>{
-  const read=name=>readFileSync(new URL("../"+name,import.meta.url),"utf8");
-  const jsx=read("ar-harness.js"),css=read("ar.module.css"),preview=read("ar-desktop-preview.mjs");
-  assert.match(jsx,/placed&&modelReady&&hudHidden&&!appearanceOpen&&!motionDismissed&&showStudioMotionAccess/);
-  assert.match(jsx,/onClick=\{\(\)=>setMotionDismissed\(true\)\}/);
-  assert.match(jsx,/Turn on motion access to move head/);
-  assert.match(css,/--vayn-motion-inset: 0px/);
-  assert.match(css,/transition: --vayn-motion-inset 360ms/);
-  assert.match(css,/\.studioMotionAction:hover, \.studioMotionAction:active \{ background: transparent; color: inherit; \}/);
-  assert.match(css,/url\("\/cli\/yes.svg"\)/);
-  assert.match(css,/url\("\/cli\/no.svg"\)/);
-  assert.match(css,/\.studioHero \{[^}]*inset: var\(--vayn-motion-inset\) 0 0/);
-  assert.match(css,/\.arCanvas \{[^}]*height: calc\(100% - var\(--vayn-motion-inset\)\)/);
-  assert.match(preview,/heroBottom-canvas.getBoundingClientRect\(\).top/);
-});
+import {createStudioGestures} from "../ar-touch-input.mjs";
+import {studioInteractionHints} from "../ar-interaction-hints.mjs";
 
-test("motion CTA uses direct icon-only buttons with balanced screen padding and no icon containers",()=>{
-  const read=name=>readFileSync(new URL("../"+name,import.meta.url),"utf8");
-  const jsx=read("ar-harness.js"),css=read("ar.module.css");
-  const banner=jsx.match(/className=\{styles\.studioMotionAccess\}[\s\S]*?<\/div>/)[0];
-  assert.equal((banner.match(/<button /g)||[]).length,2);
-  assert.equal((banner.match(/<span>/g)||[]).length,1);
-  assert.doesNotMatch(banner,/studioMotionActions|<button[^>]*>\s*<span/);
-  assert.doesNotMatch(css,/\.studioMotionActions/);
-  assert.match(css,/\.studioMotionAccess \{[^}]*padding: env\(safe-area-inset-top, 0px\) max\(24px, env\(safe-area-inset-right, 0px\)\) 0 max\(24px, env\(safe-area-inset-left, 0px\)\)/);
-  assert.match(css,/grid-template-columns: minmax\(0, 1fr\) 32px 32px/);
-  assert.match(css,/\.studioMotionClose \{[^}]*--motion-icon-position: 4px center;[^}]*justify-items: end;/);
-  assert.match(css,/\.studioMotionAction::before \{[^}]*mask: var\(--motion-icon\)/);
+test("motion uses the touch hint without a banner or inset",()=>{
+  const jsx=readFileSync(new URL("../ar-harness.js",import.meta.url),"utf8");
+  const css=readFileSync(new URL("../ar.module.css",import.meta.url),"utf8");
+  assert.doesNotMatch(jsx+css,/studioMotionAccess|data-motion-access|motionBanner|--vayn-motion-inset/);
+  assert.match(jsx,/motionHold:.*enableStudioMotion/);
+  assert.equal(showStudioMotionAccess("requesting"),false);
+  const options={touch:true,motionPrompt:true};
+  assert.deepEqual(studioInteractionHints(options)[0],["2-FINGER HOLD","FOR MOTION ACCESS"]);
+  for(const override of [{touch:false},{appearance:true},{music:true},{motionPrompt:false}]){
+    assert.doesNotMatch(JSON.stringify(studioInteractionHints({...options,...override})),/MOTION ACCESS/);
+  }
+});
+test("only a stationary two-finger hold requests access on first lift",()=>{
+  const actions=[];
+  const g=createStudioGestures({input:{down:(_,a)=>actions.push(a),clear(){}},aim(){},
+    settings:()=>actions.push("settings"),motionHold:()=>actions.push("motion")});
+  function pair(){
+    g.down(1,0,0,null,0);
+    g.down(2,80,0,null,100);
+  }
+  pair();g.update(710);assert.deepEqual(actions,[]);
+  g.up(1,0,0,710);assert.deepEqual(actions,["motion"]);g.up(2,80,0,720);
+  pair();g.up(1,0,0,200);g.up(2,80,0,220);
+  pair();g.up(1,0,0,450);g.up(2,80,0,900);
+  pair();g.move(2,40,0,300);g.up(2,40,0,900);g.clear();
+  pair();g.up(1,0,0,900,true);g.clear();
+  pair();g.down(3,50,0,null,250);g.up(1,0,0,900);g.clear();
+  pair();g.up(1,18,0,900);g.clear();
+  pair();g.move(1,15,0,300);g.move(1,0,0,500);g.up(1,0,0,900);g.clear();
+  assert.deepEqual(actions,["motion","settings","stepForward"]);
 });
 
 function mockBrowser(overrides={}){
@@ -73,7 +78,7 @@ function mockBrowser(overrides={}){
     expire(){for(const [id,fn] of [...timers]){timers.delete(id);fn();}}
   };
 }
-test("retained browser permission or valid tilt suppresses banner before first paint",async()=>{
+test("retained browser permission or valid tilt skips the access hint",async()=>{
   const a=mockBrowser(),states=[];
   watchStudioMotionAccess(a.win,state=>states.push(state));
   assert.deepEqual(states,["checking"]);
@@ -127,15 +132,4 @@ test("cleanup or intentional permission request cancels pending probe; no stale 
   assert.deepEqual(states,["checking"]);
   assert.equal(a.listeners.size,0);
   assert.equal(a.requests,0);
-});
-
-test("after dismiss or grant remove blue banner node and reset Safari top chrome to system theme",()=>{
-  const jsx=readFileSync(new URL("../ar-harness.js",import.meta.url),"utf8");
-  const css=readFileSync(new URL("../ar.module.css",import.meta.url),"utf8");
-  assert.match(jsx,/desktopPreview && \(motionAccessVisible\|\|motionBannerRetained\) &&/);
-  assert.match(jsx,/setMotionBannerRetained\(false\),delay/);
-  assert.match(jsx,/desktopPreview && !motionAccessVisible && <div className=\{styles.studioStatusBarSurface\}/);
-  assert.match(css,/\.studioStatusBarSurface \{[^}]*position: fixed;[^}]*top: 0;[^}]*height: 8px;[^}]*background: var\(--theme-background\);/);
-  assert.match(css,/\.studioMotionAccess \{[^}]*position: absolute;/);
-  assert.match(jsx,/prefers-reduced-motion: reduce/);
 });

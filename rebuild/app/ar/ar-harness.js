@@ -92,15 +92,15 @@ function StudioHello({capRef}={}){
   return <span className={styles.studioHello} data-hero-word>HELLO,{capRef&&<span ref={capRef} className={styles.studioMusicCap} aria-hidden="true" />}</span>;
 }
 
-function StudioInteractionHints({touch,appearance,motion,music}){
-  const hints=studioInteractionHints({touch,appearance,motion,music});
+function StudioInteractionHints({touch,appearance,motion,motionPrompt,music}){
+  const hints=studioInteractionHints({touch,appearance,motion,motionPrompt,music});
   const [index,setIndex]=useState(0);
   useEffect(()=>{
     setIndex(0);
     if(hints.length<2)return;
     const timer=window.setInterval(()=>setIndex(current=>(current+1)%hints.length),HINT_CYCLE_MS);
     return ()=>window.clearInterval(timer);
-  },[touch,appearance,motion,music,hints.length]);
+  },[touch,appearance,motion,motionPrompt,music,hints.length]);
   const activeIndex=hints.length?index%hints.length:0;
   const hint=hints[activeIndex];
   if(!hint)return null;
@@ -303,7 +303,7 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermissio
   return (
     <>
     <div className={styles.studioHero}>
-      {interactionReady&&!composerOpen&&<StudioInteractionHints touch={touchHints} appearance={styleMode} motion={motionPermission==="enabled"} music={musicActive}/>}
+      {interactionReady&&!composerOpen&&<StudioInteractionHints touch={touchHints} appearance={styleMode} motion={motionPermission==="enabled"} motionPrompt={showStudioMotionAccess(motionPermission)} music={musicActive}/>}
       <h1 ref={titleRef} className={styles.studioHeroTitle} data-composer-results={composerResults} aria-hidden={composerResults} aria-label={headings[heroMode]}>
         <span className={styles.studioHeroTop} data-hero-top><span ref={greetingRef} className={styles.studioHeroGreeting}><StudioHello capRef={topCapRef} />{" "}<span data-hero-word>I&apos;M</span></span><span className={styles.studioHeroArrow} aria-hidden="true" data-node-id="6325:11">
           <svg className={styles.studioHeroArrowHead} viewBox="-12 0 82 128" aria-hidden="true" fill="none">
@@ -481,6 +481,7 @@ export default function ArHarness() {
   const motionRef=useRef(null);
   if(!motionRef.current)motionRef.current=createStudioMotion();
   const motionAimRef=useRef(null);
+  const motionPromptRef=useRef(false);
   const motionEnabledRef=useRef(false);
   const motionRequestPendingRef=useRef(false);
   const motionProbeStopRef=useRef(null);
@@ -506,6 +507,7 @@ export default function ArHarness() {
       if(now-touchSampleRef.current.at>=65){touchSampleRef.current.at=now;touchSampleRef.current.hot=!!getRobotRegionAt(c,point.x,point.y);}
       touchAimRef.current=touchSampleRef.current.hot?null:point;
     },
+    motionHold:()=>{if(motionPromptRef.current)enableStudioMotion();},
     settings:()=>{if(!settingsOpenRef.current&&!musicActiveRef.current)setHudHidden(h=>!h);},
     activity:()=>personalityRef.current?.pointerActivity(),
     interrupt:()=>tapBurstRef.current?.cancel(),
@@ -549,9 +551,6 @@ export default function ArHarness() {
   const [hudHidden, setHudHidden] = useState(true);
   hudHiddenRef.current=hudHidden;
   const [motionPermission,setMotionPermission]=useState("unavailable");
-  const [motionDismissed,setMotionDismissed]=useState(false);
-  const [motionBannerRetained,setMotionBannerRetained]=useState(false);
-  const [motionBannerActive,setMotionBannerActive]=useState(false);
   gestureTapRef.current=(x,y)=>handleCanvasClick({currentTarget:canvasRef.current,clientX:x,clientY:y},true);
   const [tooDark, setTooDark] = useState(false);
   const lightCanvasRef = useRef(null);
@@ -803,6 +802,7 @@ export default function ArHarness() {
     sync();
     if(media.matches)setHudHidden(true);
     const stopProbe=watchStudioMotionAccess(window,permission=>{
+      motionPromptRef.current=showStudioMotionAccess(permission);
       motionEnabledRef.current=permission==="enabled";
       setMotionPermission(permission);
     });
@@ -858,10 +858,12 @@ export default function ArHarness() {
   async function enableStudioMotion(){
     if(motionRequestPendingRef.current)return;
     motionRequestPendingRef.current=true;
+    motionPromptRef.current=false;
     motionProbeStopRef.current?.();
     setMotionPermission("requesting");
     const permission=await requestStudioMotionAccess(window);
     motionRequestPendingRef.current=false;
+    motionPromptRef.current=showStudioMotionAccess(permission);
     motionEnabledRef.current=permission==="enabled";
     motionRef.current.reset();motionAimRef.current=null;
     setMotionPermission(permission);
@@ -1848,31 +1850,9 @@ export default function ArHarness() {
     } else setStatus("Placement reset. Aim at desk and tap to place.");
   }
 
-  const motionAccessVisible=desktopPreview&&mode==="slam"&&placed&&modelReady&&hudHidden&&!motionDismissed&&showStudioMotionAccess(motionPermission);
-  useEffect(()=>{
-    if(motionAccessVisible){
-      setMotionBannerRetained(true);
-      // Wait one frame after mounting so CSS always transitions 0px -> 64px cleanly.
-      const frame=window.requestAnimationFrame(()=>setMotionBannerActive(true));
-      return ()=>window.cancelAnimationFrame(frame);
-    }
-    setMotionBannerActive(false);
-    // Let the shared viewport inset animate home, then remove the blue node
-    // altogether. iOS Safari otherwise retains the tint of an offscreen header.
-    const delay=window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:360;
-    const timer=window.setTimeout(()=>setMotionBannerRetained(false),delay);
-    return ()=>window.clearTimeout(timer);
-  },[motionAccessVisible]);
   return (
-    <main className={styles.shell} data-motion-access={motionBannerActive} data-studio-results={composerResults} data-studio-composer={composerOpen} onPointerDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}} onKeyDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}}>
-      {desktopPreview && !motionAccessVisible && <div className={styles.studioStatusBarSurface} aria-hidden="true" />}
-      {desktopPreview && (motionAccessVisible||motionBannerRetained) && (
-        <div className={styles.studioMotionAccess} inert={!motionAccessVisible} aria-hidden={!motionAccessVisible} data-vayn-cursor-solid="">
-          <span>Turn on motion access to move head</span>
-          <button type="button" className={`${styles.studioMotionAction} ${styles.studioMotionTick}`} disabled={motionPermission==="requesting"} aria-label="Allow motion access" aria-busy={motionPermission==="requesting"} onClick={enableStudioMotion} />
-          <button type="button" className={`${styles.studioMotionAction} ${styles.studioMotionClose}`} aria-label="Dismiss motion access" onClick={()=>setMotionDismissed(true)} />
-        </div>
-      )}
+    <main className={styles.shell} data-studio-results={composerResults} data-studio-composer={composerOpen} onPointerDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}} onKeyDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}}>
+      {desktopPreview && <div className={styles.studioStatusBarSurface} aria-hidden="true" />}
       {desktopPreview && (
         <p aria-hidden={composerOpen} className={styles.studioLegalNote} data-studio-legal="">
           By continuing, you agree to Codebanas’s <strong>Terms of Use</strong>.

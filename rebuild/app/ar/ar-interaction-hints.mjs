@@ -33,7 +33,7 @@ const mobile = [
   ["TRIPLE-TAP BODY", "TO BACK FLIP"],
   ["COLOR WHEEL", "TO CHANGE COLORS"],
 ];
-export function studioInteractionHints({touch=false,appearance=false,motion=false,music=false}={}){
+export function studioInteractionHints({touch=false,appearance=false,motion=false,motionPrompt=false,music=false}={}){
   if(music)return [];
   if(appearance)return [
     [touch?"TAP VAYN":"CLICK VAYN","TO CHANGE STYLE"],
@@ -42,6 +42,7 @@ export function studioInteractionHints({touch=false,appearance=false,motion=fals
     ["SWAP ICON","TO REVERSE COLORS"],
     ["X / TICK","TO CANCEL / SAVE"],
   ];
+  if(touch&&motionPrompt&&!motion)return [["2-FINGER HOLD","FOR MOTION ACCESS"],...mobile];
   return touch&&motion?[...mobile,["TILT PHONE","TO MOVE HEAD"],["SHAKE PHONE","TO EDIT COLORS"]]:touch?mobile:desktop;
 }
 

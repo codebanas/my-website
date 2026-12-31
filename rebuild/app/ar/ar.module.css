@@ -1,9 +1,3 @@
-@property --vayn-motion-inset {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 0px;
-}
-
 .shell {
   position: relative;
   min-height: 100dvh;
@@ -12,18 +6,10 @@
   background: var(--theme-background);
   color: var(--color-text);
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
-  --vayn-motion-inset: 0px;
   --studio-inline-gutter: 24px;
   --studio-cta-gap: 80px;
   --studio-cta-reserve: 84px;
-  transition: --vayn-motion-inset 360ms cubic-bezier(.22, .75, .24, 1);
 }
-.shell[data-motion-access="true"] {
-  --vayn-motion-inset: calc(64px + env(safe-area-inset-top, 0px));
-}
-/* Give Safari's native top chrome an opaque theme surface after dismissal.
-   The blue banner is viewport-relative via the studio shell, not a fixed
-   element that Safari can keep sampling even after it leaves the screen. */
 .studioStatusBarSurface {
   position: fixed;
   z-index: 10;
@@ -34,73 +20,16 @@
   background: var(--theme-background);
   pointer-events: none;
 }
-.studioMotionAccess {
-  position: absolute;
-  z-index: 11;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: calc(64px + env(safe-area-inset-top, 0px));
-  box-sizing: border-box;
-  padding: env(safe-area-inset-top, 0px) max(24px, env(safe-area-inset-right, 0px)) 0 max(24px, env(safe-area-inset-left, 0px));
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 32px 32px;
-  align-items: center;
-  gap: 12px;
-  transform: translateY(calc(var(--vayn-motion-inset) - 100%));
-  background: var(--brand-blue);
-  color: var(--color-on-brand);
-  font-size: 16px;
-  line-height: 20px;
-  font-weight: var(--weight-medium);
-}
-.studioMotionAccess[inert] { pointer-events: none; }
-.studioMotionAction {
-  display: grid;
-  place-items: center;
-  appearance: none;
-  width: 32px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  cursor: var(--cursor-clickable);
-  -webkit-tap-highlight-color: transparent;
-}
-.studioMotionAction:hover, .studioMotionAction:active { background: transparent; color: inherit; }
-.studioMotionAction:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
-.studioMotionAction::before {
-  content: "";
-  display: block;
-  width: 24px;
-  height: 24px;
-  background: currentColor;
-  mask: var(--motion-icon) var(--motion-icon-position, center) / 24px 24px no-repeat;
-  -webkit-mask: var(--motion-icon) var(--motion-icon-position, center) / 24px 24px no-repeat;
-}
-.studioMotionTick { --motion-icon: url("/cli/yes.svg"); }
-/* Align the visible X, not the empty inset of its original 24px SVG,
-   to the same screen padding as the text on the left. */
-.studioMotionClose {
-  --motion-icon: url("/cli/no.svg");
-  --motion-icon-position: 4px center;
-  justify-items: end;
-}
-@media (prefers-reduced-motion: reduce) {
-  .shell { transition: none; }
-}
-
 
 .studioLegalNote {
   position: fixed;
-  top: var(--vayn-motion-inset);
+  top: 0;
   left: 0;
   right: 0;
   z-index: 9;
   box-sizing: border-box;
   margin: 0;
-  padding: calc(var(--screen-edge-y, 24px) + max(0px, env(safe-area-inset-top, 0px) - var(--vayn-motion-inset))) max(24px, env(safe-area-inset-right, 0px)) 16px max(24px, env(safe-area-inset-left, 0px));
+  padding: calc(var(--screen-edge-y, 24px) + env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) 16px max(24px, env(safe-area-inset-left, 0px));
   text-align: center;
   font-size: var(--font-size-12);
   font-weight: var(--weight-regular);
@@ -138,7 +67,7 @@
 
 .studioHero {
   position: fixed;
-  inset: var(--vayn-motion-inset) 0 0;
+  inset: 0;
   z-index: 0;
   display: grid;
   place-items: center stretch;
@@ -148,7 +77,7 @@
   user-select: none;
   /* Camera and title use the same actual launch center, leaving the
      established shadow clearance and walking depth unchanged. */
-  --studio-center-y: var(--studio-launch-center-y, calc((100dvh - var(--vayn-motion-inset)) / 2));
+  --studio-center-y: var(--studio-launch-center-y, 50dvh);
   --studio-hero-height: max(36px, calc((var(--studio-hero-shadow-y, 76dvh) - var(--studio-center-y) - 24px) * 2));
 }
 
@@ -162,7 +91,7 @@
   margin: 0;
   width: 100%;
   height: var(--studio-hero-height);
-  transform: translateY(calc(var(--studio-center-y) - (100dvh - var(--vayn-motion-inset)) / 2));
+  transform: translateY(calc(var(--studio-center-y) - 50dvh));
   color: var(--color-text);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   font-weight: var(--weight-bold);
@@ -304,9 +233,9 @@
 .arCanvas {
   display: block;
   position: fixed;
-  inset: var(--vayn-motion-inset) 0 0;
+  inset: 0;
   width: 100%;
-  height: calc(100% - var(--vayn-motion-inset));
+  height: 100%;
   z-index: 1;
   touch-action: none;
   -webkit-touch-callout: none;

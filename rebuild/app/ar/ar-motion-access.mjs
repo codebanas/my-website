@@ -15,7 +15,7 @@ export function studioMotionAvailability(win) {
   return permissionTypes(win).length?"prompt":"enabled";
 }
 export function showStudioMotionAccess(permission) {
-  return ["prompt","requesting","denied"].includes(permission);
+  return ["prompt","denied"].includes(permission);
 }
 // Verify retained access without triggering a new permission request. Safari
 // may not expose accelerometer/gyroscope through the Permissions API, so a
@@ -59,7 +59,7 @@ export async function requestStudioMotionAccess(win) {
   const availability=studioMotionAvailability(win);
   if(availability!=="prompt")return availability;
   try {
-    // Invoke both browser permission methods synchronously within the tap.
+    // Invoke both browser permission methods synchronously within the user gesture.
     const results=await Promise.all(permissionTypes(win).map(type=>type.requestPermission()));
     return results.every(result=>result==="granted")?"enabled":"denied";
   } catch { return "denied"; }

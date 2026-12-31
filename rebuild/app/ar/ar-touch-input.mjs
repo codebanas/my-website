@@ -25,11 +25,11 @@ export function createTouchInput(keyboard,step){
 
 // A gesture is classified once. Extra fingers cancel held actions, and no
 // action survives a cancelled pointer or a hidden page.
-export function createStudioGestures({input,tap,aim,settings,activity=()=>{},interrupt=()=>{}}){
+export function createStudioGestures({input,tap,aim,settings,motionHold=()=>{},activity=()=>{},interrupt=()=>{}}){
   const fingers=new Map();
   let gesture=null;
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-  const holdMs=280,swipePx=24;
+  const holdMs=280,motionHoldMs=600,swipePx=24;
   function release(){input.clear();aim(null);}
   function down(id,x,y,region,now){
     if(fingers.has(id))return;
@@ -81,6 +81,13 @@ export function createStudioGestures({input,tap,aim,settings,activity=()=>{},int
     if(cancelled){release();gesture=fingers.size?{kind:"blocked"}:null;return;}
     if(gesture?.kind==="pair"){
       if(Math.hypot(x-p.startX,y-p.startY)>12)gesture.moved=true;
+      // Use the first pointerup for browser activation and measure only time
+      // with both fingers down. A quick pair tap still toggles the controls.
+      if(fingers.size===1&&!gesture.moved&&!gesture.fired&&now-gesture.start>=motionHoldMs){
+        gesture.kind="blocked";
+        motionHold();
+        return;
+      }
       if(!fingers.size){
         if(!gesture.moved&&!gesture.fired&&now-gesture.start<400)settings();
         release();gesture=null;
