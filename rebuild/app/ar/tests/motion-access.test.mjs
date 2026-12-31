@@ -33,33 +33,33 @@ import {studioInteractionHints} from "../ar-interaction-hints.mjs";
 test("motion uses the touch hint without a banner or inset",()=>{
   const jsx=readFileSync(new URL("../ar-harness.js",import.meta.url),"utf8");
   const css=readFileSync(new URL("../ar.module.css",import.meta.url),"utf8");
-  assert.doesNotMatch(jsx+css,/studioMotionAccess|data-motion-access|motionBanner|--vayn-motion-inset/);
-  assert.match(jsx,/motionHold:.*enableStudioMotion/);
+  assert.doesNotMatch(jsx+css,/studioMotionAccess|data-motion-access|motionBanner|motionFeedback|motionNotice|--vayn-motion-inset/);
+  assert.match(jsx,/motionTap:.*enableStudioMotion/);
   assert.equal(showStudioMotionAccess("requesting"),false);
   const options={touch:true,motionPrompt:true};
-  assert.deepEqual(studioInteractionHints(options)[0],["2-FINGER HOLD","FOR MOTION ACCESS"]);
+  assert.deepEqual(studioInteractionHints(options)[0],["2-FINGER TAP","FOR MOTION ACCESS"]);
   for(const override of [{touch:false},{appearance:true},{music:true},{motionPrompt:false}]){
     assert.doesNotMatch(JSON.stringify(studioInteractionHints({...options,...override})),/MOTION ACCESS/);
   }
 });
-test("only a stationary two-finger hold requests access on final lift",()=>{
+test("quick two-finger taps request motion, holds open controls once",()=>{
   const actions=[];
   const g=createStudioGestures({input:{down:(_,a)=>actions.push(a),clear(){}},aim(){},
-    settings:()=>actions.push("settings"),motionHold:()=>actions.push("motion")});
+    settings:()=>actions.push("settings"),motionTap:()=>actions.push("motion")});
   function pair(){
     g.down(1,0,0,null,0);
     g.down(2,80,0,null,100);
   }
-  pair();g.update(710);assert.deepEqual(actions,[]);
-  g.up(1,0,0,710);assert.deepEqual(actions,[]);g.up(2,80,0,720);assert.deepEqual(actions,["motion"]);
-  pair();g.up(1,0,0,200);g.up(2,80,0,220);
+  pair();g.update(710);assert.deepEqual(actions,["settings"]);
+  g.up(1,0,0,710);g.up(2,80,0,720);assert.deepEqual(actions,["settings"]);
+  pair();g.up(1,0,0,200);assert.deepEqual(actions,["settings"]);g.up(2,80,0,220);
   pair();g.up(1,0,0,450);g.up(2,80,0,900);
   pair();g.move(2,40,0,300);g.up(2,40,0,900);g.clear();
   pair();g.up(1,0,0,900,true);g.clear();
   pair();g.down(3,50,0,null,250);g.up(1,0,0,900);g.clear();
   pair();g.up(1,18,0,900);g.clear();
   pair();g.move(1,15,0,300);g.move(1,0,0,500);g.up(1,0,0,900);g.clear();
-  assert.deepEqual(actions,["motion","settings","stepForward"]);
+  assert.deepEqual(actions,["settings","motion","stepForward"]);
 });
 
 function mockBrowser(overrides={}){
@@ -140,43 +140,42 @@ test("staggered native touches prompt synchronously on touchend, even during per
   const stop=watchStudioMotionAccess(browser.win,state=>signals.push(state));
   let result;
   const gestures=createStudioGestures({
-    input:{clear(){},down(){}},aim(){},motionReady:ready=>signals.push(ready),
-    motionHold:()=>{stop();result=requestStudioMotionAccess(browser.win);}
+    input:{clear(){},down(){}},aim(){},settings:()=>signals.push("settings"),
+    motionTap:()=>{stop();result=requestStudioMotionAccess(browser.win);}
   });
   const send=(type,time,...ids)=>routeStudioTouches(gestures,{type,changedTouches:ids.map(identifier=>({identifier,clientX:identifier*60,clientY:10}))},time,()=>null);
   send("touchstart",0,1);
-  gestures.update(300);
-  send("touchstart",350,2);
-  gestures.update(951);
-  assert.deepEqual(signals,["checking",true]);
+  send("touchstart",35,2);
+  send("touchend",140,2);
+  assert.deepEqual(signals,["checking"]);
   assert.equal(browser.requests,0);
-  send("touchend",980,2,1);
+  send("touchend",165,1);
   assert.equal(browser.requests,1);
   assert.equal(gestures.active,false);
   assert.equal(await result,"enabled");
   send("touchstart",1200,3,4);
-  gestures.update(1810);
+  gestures.update(1300);
   send("touchcancel",1820,3,4);
-  assert.equal(signals.at(-1),false);
+  assert.deepEqual(signals,["checking"]);
   assert.equal(browser.requests,2);
 });
 
-test("two fingers give immediate feedback, then use the last touchend without a render frame",t=>{
+test("controls open while held without a render frame, cancellation and pinch stop the timer",t=>{
   t.mock.timers.enable({apis:["setTimeout"]});
   const events=[];
-  const g=createStudioGestures({input:{clear(){},down(){}},aim(){},settings(){},
-    motionStart:()=>events.push("start"),motionReady:r=>events.push(r),motionHold:()=>events.push("request")});
-  g.down(1,0,0,null,0);g.down(2,60,0,null,10);
-  assert.deepEqual(events,["start"]);
-  t.mock.timers.tick(600);
-  assert.deepEqual(events,["start",true]);
-  g.up(2,60,0,650);
-  assert.deepEqual(events,["start",true]);
-  g.up(1,0,0,720);
-  assert.deepEqual(events,["start",true,false,"request"]);
-  g.down(1,0,0,null,750);g.down(2,60,0,null,760);
-  g.clear();t.mock.timers.tick(900);
-  assert.deepEqual(events.slice(4),["start",false]);
+  const g=createStudioGestures({input:{clear(){},down(){}},aim(){},
+    settings:()=>events.push("panel"),motionTap:()=>events.push("request")});
+  function pair(){g.down(1,0,0,null,0);g.down(2,60,0,null,10);}
+  pair();
+  t.mock.timers.tick(599);
+  assert.deepEqual(events,[]);
+  t.mock.timers.tick(1);
+  assert.deepEqual(events,["panel"]);
+  g.update(750);g.up(2,60,0,800);g.up(1,0,0,820);
+  pair();g.clear();t.mock.timers.tick(900);
+  pair();g.move(2,100,0,150);t.mock.timers.tick(900);g.clear();
+  pair();g.up(1,0,0,150);t.mock.timers.tick(900);g.up(2,60,0,1050);
+  assert.deepEqual(events,["panel"]);
 });
 
 test("a direct tap resumes only the missing sensor after a gesture error",async()=>{

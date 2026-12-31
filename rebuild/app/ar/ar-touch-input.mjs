@@ -35,17 +35,13 @@ export function routeStudioTouches(gestures,event,now,regionAt){
 
 // A gesture is classified once. Extra fingers cancel held actions, and no
 // action survives a cancelled pointer or a hidden page.
-export function createStudioGestures({input,tap,aim,settings,motionHold=()=>{},motionReady=()=>{},motionStart=()=>{},activity=()=>{},interrupt=()=>{}}){
+export function createStudioGestures({input,tap,aim,settings,motionTap=()=>{},activity=()=>{},interrupt=()=>{}}){
   const fingers=new Map();
   let gesture=null;
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-  const holdMs=280,motionHoldMs=600,swipePx=24;
+  const holdMs=280,panelHoldMs=600,swipePx=24;
   let holdTimer;
-  function clearReady(){
-    clearTimeout(holdTimer);
-    if(gesture?.tracking){gesture.tracking=false;motionReady(false);}
-  }
-  function release(){clearReady();input.clear();aim(null);}
+  function release(){clearTimeout(holdTimer);input.clear();aim(null);}
   function down(id,x,y,region,now){
     if(fingers.has(id))return;
     const p={x,y,startX:x,startY:y,region};
@@ -53,15 +49,14 @@ export function createStudioGestures({input,tap,aim,settings,motionHold=()=>{},m
     if(fingers.size===1){gesture={kind:"pending",id,start:now,region};return;}
     if(fingers.size===2&&["pending","look","fall"].includes(gesture?.kind)){
       interrupt();release();
-      gesture={kind:"pair",start:now,initial:distance(...fingers.values()),moved:false,fired:false,tracking:true};
-      motionStart();
-      // The renderer can be busy compiling the model. Do not depend on frames for feedback.
-      holdTimer=setTimeout(()=>update(now+motionHoldMs),motionHoldMs);
+      gesture={kind:"pair",tapStart:gesture.start,start:now,initial:distance(...fingers.values()),moved:false,fired:false};
+      // The renderer can be busy compiling the model. The panel still opens while held.
+      holdTimer=setTimeout(()=>update(now+panelHoldMs),panelHoldMs);
     }else{interrupt();release();gesture={kind:"blocked"};}
   }
   function update(now){
-    if(gesture?.kind==="pair"&&gesture.tracking&&fingers.size===2&&!gesture.moved&&!gesture.ready&&now-gesture.start>=motionHoldMs){
-      gesture.ready=true;motionReady(true);
+    if(gesture?.kind==="pair"&&fingers.size===2&&!gesture.moved&&now-gesture.start>=panelHoldMs){
+      gesture.kind="blocked";clearTimeout(holdTimer);settings();return;
     }
     if(gesture?.kind!=="pending"||fingers.size!==1||now-gesture.start<holdMs)return;
     interrupt();
@@ -74,7 +69,7 @@ export function createStudioGestures({input,tap,aim,settings,motionHold=()=>{},m
     if(gesture.kind==="pair"&&fingers.size===2){
       const delta=distance(...fingers.values())-gesture.initial;
       if(Math.hypot(x-p.startX,y-p.startY)>12||Math.abs(delta)>12)gesture.moved=true;
-      if(gesture.moved)clearReady();
+      if(gesture.moved)clearTimeout(holdTimer);
       if(!gesture.fired&&Math.abs(delta)>=swipePx){
         gesture.fired=true;gesture.moved=true;input.down("pinch",delta<0?"stepForward":"stepBack");
       }
@@ -102,26 +97,19 @@ export function createStudioGestures({input,tap,aim,settings,motionHold=()=>{},m
     fingers.delete(id);
     if(cancelled){release();gesture=fingers.size?{kind:"blocked"}:null;return;}
     if(gesture?.kind==="pair"){
-      // Measure overlap on the first lift, then call the browser permission
-      // API on the final touchend with no fingers remaining.
-      if(fingers.size===1){
-        clearTimeout(holdTimer);
-        if(!gesture.moved&&!gesture.fired&&(gesture.ready||
-          (now-gesture.start>=motionHoldMs&&Math.hypot(x-p.startX,y-p.startY)<=12))){
-          gesture.kind="armed";
-          if(!gesture.ready)motionReady(true);
-          return;
-        }
-        clearReady();
-      }
+      clearTimeout(holdTimer);
       if(Math.hypot(x-p.startX,y-p.startY)>12)gesture.moved=true;
+      // If the timer was delayed, count only the time both fingers were down.
+      if(fingers.size===1&&!gesture.moved&&now-gesture.start>=panelHoldMs){
+        gesture.kind="blocked";settings();return;
+      }
       if(!fingers.size){
-        if(!gesture.moved&&!gesture.fired&&now-gesture.start<400)settings();
+        const tapped=!gesture.moved&&!gesture.fired&&now-gesture.tapStart<400;
         release();gesture=null;
+        if(tapped)motionTap();
       }
       return;
     }
-    if(gesture?.kind==="armed"&&!fingers.size){release();gesture=null;motionHold();return;}
     if(gesture?.kind==="pending"&&now-gesture.start<holdMs&&Math.hypot(x-p.startX,y-p.startY)<12&&p.region)tap(x,y);
     release();gesture=fingers.size?{kind:"blocked"}:null;
   }

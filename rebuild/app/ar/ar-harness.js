@@ -469,14 +469,6 @@ export default function ArHarness() {
   const motionRef=useRef(null);
   if(!motionRef.current)motionRef.current=createStudioMotion();
   const motionAimRef=useRef(null);
-  const [motionNotice,setMotionNotice]=useState("");
-  const motionNoticeTimer=useRef(null);
-  useEffect(()=>()=>clearTimeout(motionNoticeTimer.current),[]);
-  function showMotionNotice(message,ms=0){
-    clearTimeout(motionNoticeTimer.current);
-    setMotionNotice(message);
-    if(ms)motionNoticeTimer.current=setTimeout(()=>setMotionNotice(""),ms);
-  }
   const motionEnabledRef=useRef(false);
   const motionGrantsRef=useRef(new Set());
   const motionRequestPendingRef=useRef(false);
@@ -503,9 +495,7 @@ export default function ArHarness() {
       if(now-touchSampleRef.current.at>=65){touchSampleRef.current.at=now;touchSampleRef.current.hot=!!getRobotRegionAt(c,point.x,point.y);}
       touchAimRef.current=touchSampleRef.current.hot?null:point;
     },
-    motionStart:()=>showMotionNotice("KEEP HOLDING BOTH FINGERS"),
-    motionReady:ready=>showMotionNotice(ready?"RELEASE FOR MOTION ACCESS":""),
-    motionHold:()=>enableStudioMotion(),
+    motionTap:()=>enableStudioMotion(),
     settings:()=>{if(!settingsOpenRef.current&&!musicActiveRef.current)setHudHidden(h=>!h);},
     activity:()=>personalityRef.current?.pointerActivity(),
     interrupt:()=>tapBurstRef.current?.cancel(),
@@ -853,14 +843,8 @@ export default function ArHarness() {
   }, [mode, desktopPreview, previewZoom, composerOpen, composerResults]);
 
   async function enableStudioMotion(){
-    if(motionRequestPendingRef.current)return;
-    if(motionEnabledRef.current){
-      motionRef.current.reset();motionAimRef.current=null;
-      showMotionNotice("MOTION ON · TILT PHONE",2500);
-      return;
-    }
+    if(motionEnabledRef.current||motionRequestPendingRef.current)return;
     motionRequestPendingRef.current=true;
-    showMotionNotice("REQUESTING MOTION ACCESS");
     motionProbeStopRef.current?.();
     setMotionPermission("requesting");
     const permission=await requestStudioMotionAccess(window,motionGrantsRef.current);
@@ -868,13 +852,6 @@ export default function ArHarness() {
     motionEnabledRef.current=permission==="enabled";
     motionRef.current.reset();motionAimRef.current=null;
     setMotionPermission(permission);
-    const notices={
-      enabled:"MOTION ON · TILT PHONE",
-      denied:"MOTION DENIED · CHECK BROWSER SETTINGS",
-      retry:"TAP TO ALLOW MOTION",
-      unavailable:"MOTION UNAVAILABLE",
-    };
-    showMotionNotice(notices[permission],showStudioMotionAccess(permission)?15000:3500);
   }
   useEffect(() => {
     const studioMotionReady=()=>touchDeviceRef.current&&motionEnabledRef.current&&hudHiddenRef.current&&!settingsOpenRef.current&&!gestureRef.current.active&&placedRef.current&&!document.hidden;
@@ -1876,12 +1853,6 @@ export default function ArHarness() {
 
   return (
     <main onTouchStartCapture={studioTouch} onTouchMoveCapture={studioTouch} onTouchEndCapture={studioTouch} onTouchCancelCapture={studioTouch} className={styles.shell} data-studio-results={composerResults} data-studio-composer={composerOpen} onPointerDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}} onKeyDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}}>
-      {desktopPreview&&motionNotice&&(
-        <div className={styles.motionFeedback} role="status">
-          {motionNotice}
-          {(motionPermission==="denied"||motionPermission==="retry")&&<button type="button" onClick={enableStudioMotion}>{motionPermission==="retry"?"Allow motion":"Retry"}</button>}
-        </div>
-      )}
       {desktopPreview && <div className={styles.studioStatusBarSurface} aria-hidden="true" />}
       {desktopPreview && (
         <p aria-hidden={composerOpen} className={styles.studioLegalNote} data-studio-legal="">
