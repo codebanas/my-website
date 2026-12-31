@@ -18,7 +18,6 @@ const desktop = [
   ["SHIFT", "TO RANDOMIZE COLORS"],
   ["COLOR WHEEL", "TO CHANGE COLORS"],
 ];
-export const MOTION_ACCESS_HINT = ["2-FINGER TAP","FOR MOTION ACCESS"];
 const mobile = [
   ["DRAG + HOLD", "TO WALK"],
   ["SWIPE UP ON VAYN", "TO JUMP / STAND"],
@@ -34,7 +33,7 @@ const mobile = [
   ["TRIPLE-TAP BODY", "TO BACK FLIP"],
   ["COLOR WHEEL", "TO CHANGE COLORS"],
 ];
-export function studioInteractionHints({touch=false,appearance=false,motion=false,motionPrompt=false,music=false}={}){
+export function studioInteractionHints({touch=false,appearance=false,motion=false,music=false}={}){
   if(music)return [];
   if(appearance)return [
     [touch?"TAP VAYN":"CLICK VAYN","TO CHANGE STYLE"],
@@ -43,7 +42,6 @@ export function studioInteractionHints({touch=false,appearance=false,motion=fals
     ["SWAP ICON","TO REVERSE COLORS"],
     ["X / TICK","TO CANCEL / SAVE"],
   ];
-  if(touch&&motionPrompt&&!motion)return [MOTION_ACCESS_HINT,...mobile];
   return touch&&motion?[...mobile,["TILT PHONE","TO MOVE HEAD"],["SHAKE PHONE","TO EDIT COLORS"]]:touch?mobile:desktop;
 }
 

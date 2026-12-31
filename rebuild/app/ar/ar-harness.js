@@ -12,7 +12,7 @@ import { ArHeadControls, useArHeadControls } from "./ar-head-controls";
 import { DANCE_OPTIONS, isDanceClip } from "./ar-dances.mjs";
 import { createPersonalityController } from "./ar-personality-controller.mjs";
 import { createDesktopKeyboard, createDesktopWheel } from "./ar-desktop-input.mjs";
-import { createTouchInput, createStudioGestures, routeStudioTouches, createStudioMotion } from "./ar-touch-input.mjs";
+import { createTouchInput, createStudioGestures, createStudioMotion } from "./ar-touch-input.mjs";
 import { watchStudioMotionAccess, requestStudioMotionAccess, showStudioMotionAccess } from "./ar-motion-access.mjs";
 import { spreadSeatedArm } from "./ar-idle-gestures.mjs";
 import { createTapBurst } from "./ar-limb-poke.mjs";
@@ -31,7 +31,7 @@ import { createMobileRobotLook } from "./ar-mobile-realism.mjs";
 import {createRobotHorizontalBounds,stageCorrection,limitStageStride,depthCorrection,limitDepthStride} from "./ar-stage-boundary.mjs";
 import { createDesktopPreview, isDesktopPreviewViewport, DEFAULT_PREVIEW_ZOOM } from "./ar-desktop-preview.mjs";
 import { fitStudioHeroTypography,measureHeroFont,heroRowOffset,heroFirstGap,heroBaselineInset,fitGridHeroPair,studioHeadingFrames,nextStylePattern } from "./ar-studio-hero.mjs";
-import { MOTION_ACCESS_HINT, HINT_CYCLE_MS, TOUCH_HINT_QUERY, studioInteractionHints, studioHintTop } from "./ar-interaction-hints.mjs";
+import { HINT_CYCLE_MS, TOUCH_HINT_QUERY, studioInteractionHints, studioHintTop } from "./ar-interaction-hints.mjs";
 import { createStudioMusicPlayer } from "./ar-music-player.mjs";
 import { MUSIC_TRACKS } from "./ar-music-tracks.mjs";
 import { createFartEffect } from "./ar-fart-effect.mjs";
@@ -92,34 +92,28 @@ function StudioHello({capRef}={}){
   return <span className={styles.studioHello} data-hero-word>HELLO,{capRef&&<span ref={capRef} className={styles.studioMusicCap} aria-hidden="true" />}</span>;
 }
 
-function StudioInteractionHints({onEnableMotion,touch,appearance,motion,motionPrompt,music}){
-  const hints=studioInteractionHints({touch,appearance,motion,motionPrompt,music});
+function StudioInteractionHints({touch,appearance,motion,music}){
+  const hints=studioInteractionHints({touch,appearance,motion,music});
   const [index,setIndex]=useState(0);
-  const actionRef=useRef(null);
   useEffect(()=>{
     setIndex(0);
     if(hints.length<2)return;
-    const timer=window.setInterval(()=>{
-      if(!actionRef.current?.matches(":focus-visible, :active"))setIndex(current=>(current+1)%hints.length);
-    },HINT_CYCLE_MS);
+    const timer=window.setInterval(()=>setIndex(current=>(current+1)%hints.length),HINT_CYCLE_MS);
     return ()=>window.clearInterval(timer);
-  },[touch,appearance,motion,motionPrompt,music,hints.length]);
+  },[touch,appearance,motion,music,hints.length]);
   const activeIndex=hints.length?index%hints.length:0;
   const hint=hints[activeIndex];
   if(!hint)return null;
   return <div className={styles.studioInteractionHints} data-touch-hints={touch}>
     <span className={styles.studioHintScreenReader}>{hints.map(([gesture,action])=>gesture+" "+action).join(". ")}</span>
-    <span key={hints.length+":"+hint.join(" ")} className={styles.studioHintFrame} style={{animationDuration:HINT_CYCLE_MS+"ms"}}>
-      <span className={styles.studioHintText} aria-hidden="true"><strong>/ {hint[0]}</strong>{" "+hint[1]}</span>
-      {hint===MOTION_ACCESS_HINT
-        ? <button ref={actionRef} type="button" className={styles.studioMotionLink} onClick={onEnableMotion} aria-label="Turn on motion access">TURN ON</button>
-        : <span aria-hidden="true" className={styles.studioHintCount}>({activeIndex+1}/{hints.length})</span>}
+    <span key={hints.length+":"+hint.join(" ")} className={styles.studioHintFrame} aria-hidden="true" style={{animationDuration:HINT_CYCLE_MS+"ms"}}>
+      <span className={styles.studioHintText}><strong>/ {hint[0]}</strong>{" "+hint[1]}</span>
+      <span className={styles.studioHintCount}>({activeIndex+1}/{hints.length})</span>
     </span>
   </div>;
 }
 
-function StudioHero({onEnableMotion,musicState,overlayBoundsRef,styleMode=false,motionPermission,interactionReady=true,musicActive=false,composerOpen=false,composerTyping=false,composerResults=false,composerClock}){
-  const hintLayerRef=useRef(null);
+function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermission,interactionReady=true,musicActive=false,composerOpen=false,composerTyping=false,composerResults=false,composerClock}){
   const titleRef=useRef(null),topMeasureRef=useRef(null),bottomMeasureRef=useRef(null);
   const measureCapRef=useRef(null),firstCapRef=useRef(null);
   const firstMeasureRef=useRef(null),secondMeasureRef=useRef(null);
@@ -148,7 +142,7 @@ function StudioHero({onEnableMotion,musicState,overlayBoundsRef,styleMode=false,
       visibleModeRef.current=mode;
       title.dataset.styleVisible=String(mode==="style");
       title.dataset.heroMode=mode;
-      hintLayerRef.current.dataset.hintStyle=String(mode==="style");
+      title.parentElement.dataset.hintStyle=String(mode==="style");
     };
     if(composerResults||window.matchMedia("(prefers-reduced-motion: reduce)").matches){clear();show(heroMode);return;}
     const frames=studioHeadingFrames(headings[startMode],headings[heroMode]);
@@ -261,8 +255,8 @@ function StudioHero({onEnableMotion,musicState,overlayBoundsRef,styleMode=false,
                 // Read the visible first cap only after the baseline is pinned.
                 const hintTop=studioHintTop(caps[0].getBoundingClientRect().top,stageTop,legal,hintLineHeight);
                 const key=heading===styleRef.current?"style":"normal";
-                hintLayerRef.current.style.setProperty("--studio-hint-"+key+"-top",hintTop===null?"0px":hintTop+"px");
-                hintLayerRef.current.dataset[key+"HintFit"]=String(hintTop!==null);
+                title.parentElement.style.setProperty("--studio-hint-"+key+"-top",hintTop===null?"0px":hintTop+"px");
+                title.parentElement.dataset[key+"HintFit"]=String(hintTop!==null);
               }
               if(pair){
                 const font=studioComposerFont(width,pair.normal.font,measure);
@@ -301,10 +295,8 @@ function StudioHero({onEnableMotion,musicState,overlayBoundsRef,styleMode=false,
   },[gridLayout,touchHints]);
   return (
     <>
-    <div ref={hintLayerRef} className={styles.studioHintLayer}>
-      {interactionReady&&!composerOpen&&<StudioInteractionHints onEnableMotion={onEnableMotion} touch={touchHints} appearance={styleMode} motion={motionPermission==="enabled"} motionPrompt={showStudioMotionAccess(motionPermission)} music={musicActive}/>}
-    </div>
     <div className={styles.studioHero}>
+      {interactionReady&&!composerOpen&&<StudioInteractionHints touch={touchHints} appearance={styleMode} motion={motionPermission==="enabled"} music={musicActive}/>}
       <h1 ref={titleRef} className={styles.studioHeroTitle} data-composer-results={composerResults} aria-hidden={composerResults} aria-label={headings[heroMode]}>
         <span className={styles.studioHeroTop} data-hero-top><span className={styles.studioHeroGreeting}><StudioHello capRef={topCapRef} />{" "}<span data-hero-word>I&apos;M</span></span></span>
         <span className={styles.studioHeroBottom} data-hero-bottom>
@@ -503,7 +495,6 @@ export default function ArHarness() {
       if(now-touchSampleRef.current.at>=65){touchSampleRef.current.at=now;touchSampleRef.current.hot=!!getRobotRegionAt(c,point.x,point.y);}
       touchAimRef.current=touchSampleRef.current.hot?null:point;
     },
-    motionTap:()=>enableStudioMotion(),
     settings:()=>{if(!settingsOpenRef.current&&!musicActiveRef.current)setHudHidden(h=>!h);},
     activity:()=>personalityRef.current?.pointerActivity(),
     interrupt:()=>tapBurstRef.current?.cancel(),
@@ -547,6 +538,8 @@ export default function ArHarness() {
   const [hudHidden, setHudHidden] = useState(true);
   hudHiddenRef.current=hudHidden;
   const [motionPermission,setMotionPermission]=useState("unavailable");
+  const [motionDismissed,setMotionDismissed]=useState(false);
+  const [motionBannerRetained,setMotionBannerRetained]=useState(false);
   gestureTapRef.current=(x,y)=>handleCanvasClick({currentTarget:canvasRef.current,clientX:x,clientY:y},true);
   const [tooDark, setTooDark] = useState(false);
   const lightCanvasRef = useRef(null);
@@ -1589,9 +1582,9 @@ export default function ArHarness() {
       if(region)event.currentTarget.setPointerCapture?.(event.pointerId);
       return;
     }
-    if(!desktopSessionRef.current||!placedRef.current||settingsOpenRef.current||musicActiveRef.current||(event.pointerType!=="touch"&&event.button!==0))return;
+    if(!desktopSessionRef.current||!placedRef.current||settingsOpenRef.current||musicActiveRef.current||event.button!==0)return;
     if(event.pointerType==="touch"){
-      if("ontouchstart" in window)return;
+      if(settingsOpenRef.current)return;
       suppressClickUntilRef.current=performance.now()+600;
       desktopHoverRef.current=null;desktopPointerAimRef.current=null;motionAimRef.current=null;
       gestureRef.current.down(event.pointerId,event.clientX,event.clientY,getRobotRegionAt(event.currentTarget,event.clientX,event.clientY),performance.now());
@@ -1615,7 +1608,7 @@ export default function ArHarness() {
       if(press&&press.id===event.pointerId&&Math.hypot(event.clientX-press.x,event.clientY-press.y)>=12)styleTapRef.current=null;
       return;
     }
-    if(event.pointerType==="touch"){if(!("ontouchstart" in window)&&!musicActiveRef.current)handleStudioTouchMove(event);return;}
+    if(event.pointerType==="touch"){if(!musicActiveRef.current)handleStudioTouchMove(event);return;}
     desktopHoverRef.current={x:event.clientX,y:event.clientY};
     if(musicActiveRef.current){desktopPointerAimRef.current=null;return;}
     const press=desktopPressRef.current;
@@ -1633,7 +1626,7 @@ export default function ArHarness() {
       return;
     }
     if(event.pointerType==="touch"){
-      if(!desktopSessionRef.current||"ontouchstart" in window)return;
+      if(!desktopSessionRef.current)return;
       gestureRef.current.up(event.pointerId,event.clientX,event.clientY,performance.now(),event.type!=="pointerup");
       suppressClickUntilRef.current=performance.now()+600;
       return;
@@ -1709,22 +1702,6 @@ export default function ArHarness() {
     analogTargetRef.current = { x: 0, y: 0 };
     tapBurstRef.current?.cancel();
     suppressClickUntilRef.current = performance.now() + 450;
-  }
-
-  // On touch browsers use a single stream of touch identifiers so Safari
-  // receives the permission call directly inside the touchend gesture.
-  function studioTouch(event){
-    if(!desktopSessionRef.current)return false;
-    if(!("ontouchstart" in window)||composerGateRef.current||!placedRef.current||settingsOpenRef.current||musicActiveRef.current)return true;
-    const canvas=canvasRef.current;
-    if(!canvas||event.target.closest?.("button, a, input, textarea, [role=slider], nav"))return true;
-    const now=performance.now();
-    suppressClickUntilRef.current=now+600;
-    if(event.type==="touchstart"){
-      desktopHoverRef.current=null;desktopPointerAimRef.current=null;motionAimRef.current=null;
-    }
-    routeStudioTouches(gestureRef.current,event,now,(x,y)=>getRobotRegionAt(canvas,x,y));
-    return true;
   }
 
   function handleTouchStart(event) {
@@ -1860,14 +1837,33 @@ export default function ArHarness() {
     } else setStatus("Placement reset. Aim at desk and tap to place.");
   }
 
+  const motionAccessVisible=desktopPreview&&mode==="slam"&&placed&&modelReady&&hudHidden&&
+    !appearanceOpen&&!composerOpen&&!motionDismissed&&
+    (motionPermission==="requesting"||showStudioMotionAccess(motionPermission));
+  useEffect(()=>{
+    if(motionAccessVisible){setMotionBannerRetained(true);return;}
+    if(!motionBannerRetained)return;
+    const delay=window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:360;
+    const timer=window.setTimeout(()=>setMotionBannerRetained(false),delay);
+    return ()=>window.clearTimeout(timer);
+  },[motionAccessVisible,motionBannerRetained]);
   return (
-    <main onTouchStartCapture={studioTouch} onTouchMoveCapture={studioTouch} onTouchEndCapture={studioTouch} onTouchCancelCapture={studioTouch} className={styles.shell} data-studio-results={composerResults} data-studio-composer={composerOpen} onPointerDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}} onKeyDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}}>
-      {desktopPreview && <div className={styles.studioStatusBarSurface} aria-hidden="true" />}
+    <main className={styles.shell} data-studio-results={composerResults} data-studio-composer={composerOpen} onPointerDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}} onKeyDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}}>
+      {desktopPreview && !motionAccessVisible && <div className={styles.studioStatusBarSurface} aria-hidden="true" />}
       {desktopPreview && (
-        <p aria-hidden={composerOpen} className={styles.studioLegalNote} data-studio-legal="">
-          By continuing, you agree to Codebanas’s <strong>Terms of Use</strong>.
-          {" "}Our <strong>Privacy Policy</strong> explains how we handle your information.
-        </p>
+        <div className={styles.studioLegalLayer}>
+          <p aria-hidden={composerOpen} className={styles.studioLegalNote} data-studio-legal="">
+            By continuing, you agree to Codebanas’s <strong>Terms of Use</strong>.
+            {" "}Our <strong>Privacy Policy</strong> explains how we handle your information.
+          </p>
+          {(motionAccessVisible||motionBannerRetained) && (
+            <div className={styles.studioMotionAccess} inert={!motionAccessVisible} aria-hidden={!motionAccessVisible} data-vayn-cursor-solid="">
+              <span>Turn on motion access to move head</span>
+              <button type="button" className={`${styles.studioMotionAction} ${styles.studioMotionTick}`} disabled={motionPermission==="requesting"} aria-label="Allow motion access" aria-busy={motionPermission==="requesting"} onClick={enableStudioMotion} />
+              <button type="button" className={`${styles.studioMotionAction} ${styles.studioMotionClose}`} aria-label="Dismiss motion access" onClick={()=>setMotionDismissed(true)} />
+            </div>
+          )}
+        </div>
       )}
       {desktopPreview && <div className={styles.studioCtaReserve} data-studio-cta-reserve="" aria-hidden="true" />}
       <ArNavbar
@@ -1885,7 +1881,7 @@ export default function ArHarness() {
           styleRevision,value:appearanceSettings,onChange:changeAppearance,onPreview:value=>changeAppearance(value,{preview:true}),onClose:closeAppearance,onCancel:cancelAppearance
         } : null}
       />
-      {desktopPreview && <StudioHero musicState={musicState} overlayBoundsRef={overlayBoundsRef} styleMode={appearanceOpen} motionPermission={motionPermission} interactionReady={hudHidden&&placed&&modelReady} musicActive={musicActive} composerOpen={composerOpen} composerTyping={composerState.typing} composerResults={composerResults} composerClock={composerClock} onEnableMotion={enableStudioMotion} />}
+      {desktopPreview && <StudioHero musicState={musicState} overlayBoundsRef={overlayBoundsRef} styleMode={appearanceOpen} motionPermission={motionPermission} interactionReady={hudHidden&&placed&&modelReady} musicActive={musicActive} composerOpen={composerOpen} composerTyping={composerState.typing} composerResults={composerResults} composerClock={composerClock} />}
       {desktopPreview&&composerMounted&&<HomePage studio studioActive={composerOpen} onStudioState={onStudioState} />}
       <img ref={fartImgRef} className={styles.studioFartOverlay} hidden alt="" aria-hidden="true" />
       <canvas

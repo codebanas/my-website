@@ -21,12 +21,75 @@
   pointer-events: none;
 }
 
-.studioLegalNote {
+/* Only the terms size this layer. The banner covers them without changing layout. */
+.studioLegalLayer {
   position: fixed;
+  inset: 0 0 auto;
+  z-index: 9;
+  pointer-events: none;
+}
+.studioMotionAccess {
+  position: absolute;
+  z-index: 11;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 9;
+  height: 100%;
+  min-height: calc(64px + env(safe-area-inset-top, 0px));
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top, 0px) max(24px, env(safe-area-inset-right, 0px)) 0 max(24px, env(safe-area-inset-left, 0px));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32px 32px;
+  align-items: center;
+  gap: 12px;
+  pointer-events: auto;
+  animation: motionSlideIn 360ms cubic-bezier(.22,.75,.24,1) both;
+  background: var(--brand-blue);
+  color: var(--color-on-brand);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: var(--weight-medium);
+}
+.studioMotionAccess[inert] { pointer-events: none; animation-name: motionSlideOut; }
+@keyframes motionSlideIn { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+@keyframes motionSlideOut { from { transform: translateY(0); } to { transform: translateY(-100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .studioMotionAccess { animation-duration: 0s; }
+}
+.studioMotionAction {
+  display: grid;
+  place-items: center;
+  appearance: none;
+  width: 32px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: var(--cursor-clickable);
+  -webkit-tap-highlight-color: transparent;
+}
+.studioMotionAction:hover, .studioMotionAction:active { background: transparent; color: inherit; }
+.studioMotionAction:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+.studioMotionAction::before {
+  content: "";
+  display: block;
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  mask: var(--motion-icon) var(--motion-icon-position, center) / 24px 24px no-repeat;
+  -webkit-mask: var(--motion-icon) var(--motion-icon-position, center) / 24px 24px no-repeat;
+}
+.studioMotionTick { --motion-icon: url("/cli/yes.svg"); }
+/* Align the visible X, not the empty inset of its original 24px SVG,
+   to the same screen padding as the text on the left. */
+.studioMotionClose {
+  --motion-icon: url("/cli/no.svg");
+  --motion-icon-position: 4px center;
+  justify-items: end;
+}
+
+.studioLegalNote {
   box-sizing: border-box;
   margin: 0;
   padding: calc(var(--screen-edge-y, 24px) + env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) 16px max(24px, env(safe-area-inset-left, 0px));
@@ -670,35 +733,6 @@
 
 /* One quiet instruction above the actual visible capital tops. Absolute
    positioning keeps it out of the title, camera and walk-rail layout. */
-/* The headline stays behind the 3D canvas. Only TURN ON receives touches. */
-.studioHintLayer {
-  position: fixed;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-}
-.studioMotionLink {
-  position: relative;
-  flex: none;
-  margin: 0;
-  border: 0;
-  padding: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  touch-action: manipulation;
-  cursor: pointer;
-  pointer-events: auto;
-}
-.studioMotionLink::before {
-  content: "";
-  position: absolute;
-  inset: -12px -4px;
-}
-.studioHintFrame:has(.studioMotionLink:active) { animation-play-state: paused; }
-.studioHintFrame:has(.studioMotionLink:focus-visible) { animation: none; }
 .studioInteractionHints {
   position: absolute;
   top: var(--studio-hint-normal-top, 0px);
@@ -714,11 +748,11 @@
   pointer-events: none;
   visibility: hidden;
 }
-.studioHintLayer[data-normal-hint-fit="true"]:not([data-hint-style="true"]) > .studioInteractionHints,
-.studioHintLayer[data-style-hint-fit="true"][data-hint-style="true"] > .studioInteractionHints {
+.studioHero[data-normal-hint-fit="true"]:not([data-hint-style="true"]) > .studioInteractionHints,
+.studioHero[data-style-hint-fit="true"][data-hint-style="true"] > .studioInteractionHints {
   visibility: visible;
 }
-.studioHintLayer[data-hint-style="true"] > .studioInteractionHints {
+.studioHero[data-hint-style="true"] > .studioInteractionHints {
   top: var(--studio-hint-style-top, 0px);
 }
 .studioInteractionHints[data-touch-hints="true"] {

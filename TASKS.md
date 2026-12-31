@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] ChatGPT on `main` (2026-12-31) — Restore motion banner over terms without shifting content. 31 focused tests passed. Phone check pending.
+
 - [x] ChatGPT on `main` (2026-12-31) — Use a single WebKit motion permission request on iPhone. 34 focused tests passed. First-tap behavior on physical device pending.
 
 - [x] ChatGPT on `main` (2026-12-31) — Replace motion hint count with underlined TURN ON action. 33 checks passed. Physical phone check pending.

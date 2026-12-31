@@ -27,39 +27,36 @@ test("permission is called on release; grant closes prompt, denial allows retry"
   assert.equal(showStudioMotionAccess("unavailable"),false);
   assert.equal(showStudioMotionAccess("denied"),true);
 });
-import {createStudioGestures,routeStudioTouches} from "../ar-touch-input.mjs";
-import {studioInteractionHints} from "../ar-interaction-hints.mjs";
 
-test("motion uses the touch hint without a banner or inset",()=>{
-  const jsx=readFileSync(new URL("../ar-harness.js",import.meta.url),"utf8");
-  const css=readFileSync(new URL("../ar.module.css",import.meta.url),"utf8");
-  assert.doesNotMatch(jsx+css,/studioMotionAccess|data-motion-access|motionBanner|motionFeedback|motionNotice|--vayn-motion-inset/);
-  assert.match(jsx,/motionTap:.*enableStudioMotion/);
-  assert.equal(showStudioMotionAccess("requesting"),false);
-  const options={touch:true,motionPrompt:true};
-  assert.deepEqual(studioInteractionHints(options)[0],["2-FINGER TAP","FOR MOTION ACCESS"]);
-  for(const override of [{touch:false},{appearance:true},{music:true},{motionPrompt:false}]){
-    assert.doesNotMatch(JSON.stringify(studioInteractionHints({...options,...override})),/MOTION ACCESS/);
-  }
+test("motion banner slides over the terms without resizing the hero or canvas",()=>{
+  const read=name=>readFileSync(new URL("../"+name,import.meta.url),"utf8");
+  const jsx=read("ar-harness.js"),css=read("ar.module.css");
+  assert.match(jsx,/!appearanceOpen&&!composerOpen&&!motionDismissed/);
+  assert.match(jsx,/onClick=\{\(\)=>setMotionDismissed\(true\)\}/);
+  assert.match(jsx,/Turn on motion access to move head/);
+  assert.match(jsx,/className=\{styles.studioLegalLayer\}[\s\S]*?studioLegalNote[\s\S]*?studioMotionAccess/);
+  assert.match(jsx,/motionPermission==="requesting"\|\|showStudioMotionAccess/);
+  assert.match(css,/\.studioLegalLayer \{[^}]*position: fixed;/);
+  assert.match(css,/\.studioMotionAccess \{[^}]*position: absolute;[^}]*height: 100%;[^}]*background: var\(--brand-blue\)/);
+  assert.match(css,/translateY\(-100%\)/);
+  assert.match(css,/\.studioHero \{[^}]*inset: 0;/);
+  assert.match(css,/\.arCanvas \{[^}]*height: 100%;/);
+  assert.doesNotMatch(jsx+css,/--vayn-motion-inset|motionTap:|motionHold:|studioMotionLink|motionFeedback/);
+  assert.doesNotMatch(read("ar-interaction-hints.mjs"),/2-FINGER|MOTION ACCESS/);
 });
-test("quick two-finger taps request motion, holds open controls once",()=>{
-  const actions=[];
-  const g=createStudioGestures({input:{down:(_,a)=>actions.push(a),clear(){}},aim(){},
-    settings:()=>actions.push("settings"),motionTap:()=>actions.push("motion")});
-  function pair(){
-    g.down(1,0,0,null,0);
-    g.down(2,80,0,null,100);
-  }
-  pair();g.update(710);assert.deepEqual(actions,["settings"]);
-  g.up(1,0,0,710);g.up(2,80,0,720);assert.deepEqual(actions,["settings"]);
-  pair();g.up(1,0,0,200);assert.deepEqual(actions,["settings"]);g.up(2,80,0,220);
-  pair();g.up(1,0,0,450);g.up(2,80,0,900);
-  pair();g.move(2,40,0,300);g.up(2,40,0,900);g.clear();
-  pair();g.up(1,0,0,900,true);g.clear();
-  pair();g.down(3,50,0,null,250);g.up(1,0,0,900);g.clear();
-  pair();g.up(1,18,0,900);g.clear();
-  pair();g.move(1,15,0,300);g.move(1,0,0,500);g.up(1,0,0,900);g.clear();
-  assert.deepEqual(actions,["settings","motion","stepForward"]);
+
+test("motion CTA uses direct icon-only buttons with balanced screen padding and no icon containers",()=>{
+  const read=name=>readFileSync(new URL("../"+name,import.meta.url),"utf8");
+  const jsx=read("ar-harness.js"),css=read("ar.module.css");
+  const banner=jsx.match(/className=\{styles\.studioMotionAccess\}[\s\S]*?<\/div>/)[0];
+  assert.equal((banner.match(/<button /g)||[]).length,2);
+  assert.equal((banner.match(/<span>/g)||[]).length,1);
+  assert.doesNotMatch(banner,/studioMotionActions|<button[^>]*>\s*<span/);
+  assert.doesNotMatch(css,/\.studioMotionActions/);
+  assert.match(css,/\.studioMotionAccess \{[^}]*padding: env\(safe-area-inset-top, 0px\) max\(24px, env\(safe-area-inset-right, 0px\)\) 0 max\(24px, env\(safe-area-inset-left, 0px\)\)/);
+  assert.match(css,/grid-template-columns: minmax\(0, 1fr\) 32px 32px/);
+  assert.match(css,/\.studioMotionClose \{[^}]*--motion-icon-position: 4px center;[^}]*justify-items: end;/);
+  assert.match(css,/\.studioMotionAction::before \{[^}]*mask: var\(--motion-icon\)/);
 });
 
 function mockBrowser(overrides={}){
@@ -133,49 +130,6 @@ test("cleanup or intentional permission request cancels pending probe; no stale 
   assert.deepEqual(states,["checking"]);
   assert.equal(a.listeners.size,0);
   assert.equal(a.requests,0);
-});
-
-test("staggered native touches prompt synchronously on touchend, even during permission probing",async()=>{
-  const browser=mockBrowser(),signals=[];
-  const stop=watchStudioMotionAccess(browser.win,state=>signals.push(state));
-  let result;
-  const gestures=createStudioGestures({
-    input:{clear(){},down(){}},aim(){},settings:()=>signals.push("settings"),
-    motionTap:()=>{stop();result=requestStudioMotionAccess(browser.win);}
-  });
-  const send=(type,time,...ids)=>routeStudioTouches(gestures,{type,changedTouches:ids.map(identifier=>({identifier,clientX:identifier*60,clientY:10}))},time,()=>null);
-  send("touchstart",0,1);
-  send("touchstart",35,2);
-  send("touchend",140,2);
-  assert.deepEqual(signals,["checking"]);
-  assert.equal(browser.requests,0);
-  send("touchend",165,1);
-  assert.equal(browser.requests,1);
-  assert.equal(gestures.active,false);
-  assert.equal(await result,"enabled");
-  send("touchstart",1200,3,4);
-  gestures.update(1300);
-  send("touchcancel",1820,3,4);
-  assert.deepEqual(signals,["checking"]);
-  assert.equal(browser.requests,2);
-});
-
-test("controls open while held without a render frame, cancellation and pinch stop the timer",t=>{
-  t.mock.timers.enable({apis:["setTimeout"]});
-  const events=[];
-  const g=createStudioGestures({input:{clear(){},down(){}},aim(){},
-    settings:()=>events.push("panel"),motionTap:()=>events.push("request")});
-  function pair(){g.down(1,0,0,null,0);g.down(2,60,0,null,10);}
-  pair();
-  t.mock.timers.tick(599);
-  assert.deepEqual(events,[]);
-  t.mock.timers.tick(1);
-  assert.deepEqual(events,["panel"]);
-  g.update(750);g.up(2,60,0,800);g.up(1,0,0,820);
-  pair();g.clear();t.mock.timers.tick(900);
-  pair();g.move(2,100,0,150);t.mock.timers.tick(900);g.clear();
-  pair();g.up(1,0,0,150);t.mock.timers.tick(900);g.up(2,60,0,1050);
-  assert.deepEqual(events,["panel"]);
 });
 
 test("a direct tap resumes only the missing sensor after a gesture error",async()=>{

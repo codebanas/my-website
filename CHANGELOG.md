@@ -13,6 +13,11 @@ Each entry records:
 
 ---
 
+## 2026-12-31 — ChatGPT — Restore motion banner over terms
+- Based on fd9cdc5. Updated rebuild/app/ar/tests/motion-access.test.mjs, rebuild/app/ar/tests/interaction-hints.test.mjs, rebuild/app/ar/ar-harness.js, rebuild/app/ar/ar-interaction-hints.mjs, rebuild/app/ar/ar-touch-input.mjs, rebuild/app/ar/ar.module.css, TASKS.md, AGENTS.md.
+- Restored the check and dismiss banner in a fixed layer sized by the terms. Only the banner animates. Restored numbered hints and the original two-finger controls shortcut. Preserved the text-only heading and single iOS WebKit permission request.
+- 31 focused checks passed. Physical phone verification pending.
+
 ## 2026-12-31 — ChatGPT — Single iOS WebKit motion request
 - Based on 73cef5f. Updated rebuild/app/ar/ar-harness.js, rebuild/app/ar/ar-motion-access.mjs, rebuild/app/ar/ar.module.css, rebuild/app/ar/tests/motion-access.test.mjs, TASKS.md.
 - Call the shared motion permission directly before changing the button state, pause animation during touch, and preserve the separate request path on other platforms.
