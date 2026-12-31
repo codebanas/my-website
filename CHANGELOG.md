@@ -13,6 +13,11 @@ Each entry records:
 
 ---
 
+## 2026-12-31 — ChatGPT — Motion permission retry
+- Based on 6d91750. Updated rebuild/app/ar/ar-touch-input.mjs, rebuild/app/ar/ar-harness.js, rebuild/app/ar/ar.module.css, rebuild/app/ar/tests/motion-access.test.mjs, rebuild/app/ar/ar-motion-access.mjs, TASKS.md, AGENTS.md.
+- Capture studio touches above the canvas, show hold feedback independent of model frames and use final release to request permissions sequentially. Track granted sensors for direct retry. Only show denial for an explicit denied result. Shake behavior unchanged.
+- 32 focused checks passed. Physical iPhone permission flow still requires on-device verification.
+
 ## 2026-12-31 — ChatGPT — Text-only Vayn headings and motion access repair
 - Based on 2c32189. Updated rebuild/app/ar/tests/studio-hero.test.mjs, rebuild/app/ar/tests/appearance-heading-wrap.test.mjs, rebuild/app/ar/ar-harness.js, rebuild/app/ar/ar.module.css, rebuild/app/ar/ar-studio-hero.mjs, rebuild/app/ar/ar-touch-input.mjs, rebuild/app/ar/tests/motion-access.test.mjs, TASKS.md, AGENTS.md.
 - Remove the SVG from the measured and visible headings. Use both gutters and retain the baseline, 4px sizing and transition offsets. Leave button icons unchanged.

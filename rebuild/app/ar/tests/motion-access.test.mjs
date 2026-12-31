@@ -18,10 +18,11 @@ test("permission is called on release; grant closes prompt, denial allows retry"
   const calls=[];
   const win=phone({DeviceOrientationEvent:class {static requestPermission(){calls.push("orientation");return "granted";}},DeviceMotionEvent:class {static requestPermission(){calls.push("motion");return "granted";}}});
   const result=requestStudioMotionAccess(win);
-  assert.deepEqual(calls,["orientation","motion"]);
+  assert.deepEqual(calls,["orientation"]);
   assert.equal(await result,"enabled");
+  assert.deepEqual(calls,["orientation","motion"]);
   assert.equal(await requestStudioMotionAccess(phone({DeviceMotionEvent:class {static requestPermission(){return "denied";}}})),"denied");
-  assert.equal(await requestStudioMotionAccess(phone({DeviceMotionEvent:class {static requestPermission(){throw Error();}}})),"denied");
+  assert.equal(await requestStudioMotionAccess(phone({DeviceMotionEvent:class {static requestPermission(){throw Error();}}})),"retry");
   assert.equal(showStudioMotionAccess("enabled"),false);
   assert.equal(showStudioMotionAccess("unavailable"),false);
   assert.equal(showStudioMotionAccess("denied"),true);
@@ -41,7 +42,7 @@ test("motion uses the touch hint without a banner or inset",()=>{
     assert.doesNotMatch(JSON.stringify(studioInteractionHints({...options,...override})),/MOTION ACCESS/);
   }
 });
-test("only a stationary two-finger hold requests access on first lift",()=>{
+test("only a stationary two-finger hold requests access on final lift",()=>{
   const actions=[];
   const g=createStudioGestures({input:{down:(_,a)=>actions.push(a),clear(){}},aim(){},
     settings:()=>actions.push("settings"),motionHold:()=>actions.push("motion")});
@@ -50,7 +51,7 @@ test("only a stationary two-finger hold requests access on first lift",()=>{
     g.down(2,80,0,null,100);
   }
   pair();g.update(710);assert.deepEqual(actions,[]);
-  g.up(1,0,0,710);assert.deepEqual(actions,["motion"]);g.up(2,80,0,720);
+  g.up(1,0,0,710);assert.deepEqual(actions,[]);g.up(2,80,0,720);assert.deepEqual(actions,["motion"]);
   pair();g.up(1,0,0,200);g.up(2,80,0,220);
   pair();g.up(1,0,0,450);g.up(2,80,0,900);
   pair();g.move(2,40,0,300);g.up(2,40,0,900);g.clear();
@@ -150,7 +151,7 @@ test("staggered native touches prompt synchronously on touchend, even during per
   assert.deepEqual(signals,["checking",true]);
   assert.equal(browser.requests,0);
   send("touchend",980,2,1);
-  assert.equal(browser.requests,2);
+  assert.equal(browser.requests,1);
   assert.equal(gestures.active,false);
   assert.equal(await result,"enabled");
   send("touchstart",1200,3,4);
@@ -158,4 +159,44 @@ test("staggered native touches prompt synchronously on touchend, even during per
   send("touchcancel",1820,3,4);
   assert.equal(signals.at(-1),false);
   assert.equal(browser.requests,2);
+});
+
+test("two fingers give immediate feedback, then use the last touchend without a render frame",t=>{
+  t.mock.timers.enable({apis:["setTimeout"]});
+  const events=[];
+  const g=createStudioGestures({input:{clear(){},down(){}},aim(){},settings(){},
+    motionStart:()=>events.push("start"),motionReady:r=>events.push(r),motionHold:()=>events.push("request")});
+  g.down(1,0,0,null,0);g.down(2,60,0,null,10);
+  assert.deepEqual(events,["start"]);
+  t.mock.timers.tick(600);
+  assert.deepEqual(events,["start",true]);
+  g.up(2,60,0,650);
+  assert.deepEqual(events,["start",true]);
+  g.up(1,0,0,720);
+  assert.deepEqual(events,["start",true,false,"request"]);
+  g.down(1,0,0,null,750);g.down(2,60,0,null,760);
+  g.clear();t.mock.timers.tick(900);
+  assert.deepEqual(events.slice(4),["start",false]);
+});
+
+test("a direct tap resumes only the missing sensor after a gesture error",async()=>{
+  const grants=new Set(),calls=[];
+  const win=phone({
+    DeviceOrientationEvent:class {static requestPermission(){calls.push("tilt");return "granted";}},
+    DeviceMotionEvent:class {static requestPermission(){calls.push("shake");if(calls.length===2)throw new Error("activation required");return "granted";}},
+  });
+  assert.equal(await requestStudioMotionAccess(win,grants),"retry");
+  assert.equal(showStudioMotionAccess("retry"),true);
+  const retry=requestStudioMotionAccess(win,grants);
+  assert.deepEqual(calls,["tilt","shake","shake"]);
+  assert.equal(await retry,"enabled");
+});
+test("explicit denial stops the next request and stays distinct from a browser error",async()=>{
+  let calls=0;
+  const win=phone({
+    DeviceOrientationEvent:class {static requestPermission(){return "denied";}},
+    DeviceMotionEvent:class {static requestPermission(){calls++;return "granted";}},
+  });
+  assert.equal(await requestStudioMotionAccess(win),"denied");
+  assert.equal(calls,0);
 });

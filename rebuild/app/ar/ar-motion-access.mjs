@@ -15,7 +15,7 @@ export function studioMotionAvailability(win) {
   return permissionTypes(win).length?"prompt":"enabled";
 }
 export function showStudioMotionAccess(permission) {
-  return ["prompt","denied"].includes(permission);
+  return ["prompt","denied","retry"].includes(permission);
 }
 // Verify retained access without triggering a new permission request. Safari
 // may not expose accelerometer/gyroscope through the Permissions API, so a
@@ -55,12 +55,19 @@ export function watchStudioMotionAccess(win,onChange,{waitMs=1500}={}) {
   }
   return stop;
 }
-export async function requestStudioMotionAccess(win) {
+export async function requestStudioMotionAccess(win,granted=new Set()) {
   const availability=studioMotionAvailability(win);
   if(availability!=="prompt")return availability;
-  try {
-    // Invoke both browser permission methods synchronously within the user gesture.
-    const results=await Promise.all(permissionTypes(win).map(type=>type.requestPermission()));
-    return results.every(result=>result==="granted")?"enabled":"denied";
-  } catch { return "denied"; }
+  // Avoid competing permission dialogs. On browsers that require a fresh
+  // gesture for the second sensor, the retry button resumes at that sensor.
+  for(const type of permissionTypes(win)){
+    if(granted.has(type))continue;
+    try {
+      const result=await type.requestPermission();
+      if(result==="denied")return "denied";
+      if(result!=="granted")return "retry";
+      granted.add(type);
+    } catch { return "retry"; }
+  }
+  return "enabled";
 }
