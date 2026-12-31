@@ -13,6 +13,9 @@ Each entry records:
 
 ---
 
+## 2026-12-31 — Temporary studio menu shortcut
+- ChatGPT updated Navigation, AR navbar, harness and menu tests from b392c7e. The studio menu now toggles Vayn controls independently of Ask Vayn. Preserve the inventory defaults elsewhere. 15 focused checks passed.
+
 ## 2026-12-31 — Front waist bag
 - ChatGPT updated ar-backpack.mjs, ar-objects.mjs and objects.test.mjs from 13fce1c. Added an optional spine-mounted waist bag with a wraparound belt, front pocket and matching theme hardware. Preserved previous saved selections. All 11 rig clips and 17 additional checks passed. Device visuals pending.
 

@@ -1,7 +1,7 @@
 import BrandMark from "./brand-mark";
 import styles from "./navigation.module.css";
 
-export default function Navigation({ menuOpen, onMenuToggle, menuButtonRef, leftSlot, centerSlot, brandSlot, menuSlot, placement = "top" }) {
+export default function Navigation({ menuOpen, onMenuToggle, menuButtonRef, leftSlot, centerSlot, brandSlot, menuSlot, menuLabel = "inventory", menuPanelId = "inventory-panel", menuDisabled = false, placement = "top" }) {
   return (
     <header className={styles.header} data-placement={placement === "bottom" ? "bottom" : undefined}>
       <nav className={styles.nav} data-centered={centerSlot ? "true" : undefined} aria-label="Main navigation">
@@ -17,9 +17,10 @@ export default function Navigation({ menuOpen, onMenuToggle, menuButtonRef, left
             ref={menuButtonRef}
             className={styles.menuToggle}
             type="button"
-            aria-label={menuOpen ? "Close inventory" : "Open inventory"}
+            aria-label={(menuOpen ? "Close " : "Open ") + menuLabel}
+            disabled={menuDisabled}
             aria-expanded={menuOpen}
-            aria-controls="inventory-panel"
+            aria-controls={menuPanelId}
             onClick={onMenuToggle}
           >
             <span className={styles.menuIcon} aria-hidden="true">

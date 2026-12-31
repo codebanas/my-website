@@ -571,8 +571,14 @@ export default function ArHarness() {
   const composerResultsRef=useRef(false);
   composerResultsRef.current=composerResults;
   const onStudioState=useCallback(next=>setComposerState(old=>old.typing===next.typing&&old.results===next.results&&old.focused===next.focused?old:next),[]);
+  function toggleControls(){
+    if(musicActiveRef.current||mode==="error")return;
+    if(composerOpen)toggleComposer();
+    if(appearanceOpen)cancelAppearance();
+    setHudHidden(!hudHidden);
+  }
   function toggleComposer(event){
-    // Owner animation controls remain available through the private Alt-click.
+    // Keep the Alt-click shortcut alongside the temporary menu button.
     if(event?.altKey&&!composerOpen){setHudHidden(hidden=>!hidden);return;}
     if(!desktopSessionRef.current||musicActiveRef.current||appearanceOpen)return;
     const next=!composerOpen;
@@ -1876,7 +1882,10 @@ export default function ArHarness() {
       {desktopPreview && <div className={styles.studioCtaReserve} data-studio-cta-reserve="" aria-hidden="true" />}
       <ArNavbar
         showGetVayn={desktopPreview && hudHidden && mode === "slam" && !composerOpen}
-        drawerOpen={composerOpen||(!hudHidden && !appearanceOpen && mode === "slam")}
+        controlsOpen={!hudHidden||mode==="error"}
+        controlsDisabled={musicActive||mode==="error"}
+        onControlsToggle={toggleControls}
+        drawerOpen={desktopPreview?composerOpen:!hudHidden}
         drawerReady={mode === "slam" && modelReady && !appearanceOpen && !musicActive}
         onDrawerToggle={desktopPreview?toggleComposer:()=>{if(!musicActiveRef.current)setHudHidden(hidden=>!hidden);}}
         colorPickerOpen={appearanceOpen}
@@ -1992,7 +2001,7 @@ export default function ArHarness() {
         </div>
       )}
 
-      <div className={styles.hud} data-drawer-hidden={hudHidden && mode !== "error"} inert={hudHidden && mode !== "error" ? true : undefined}>
+      <div id="vayn-controls" className={styles.hud} data-drawer-hidden={hudHidden && mode !== "error"} inert={hudHidden && mode !== "error" ? true : undefined}>
         <header className={styles.topBar}>
           <div className={styles.statusPanel} data-vayn-cursor-solid>
             <p className={styles.eyebrow}>Vayn · 3D Studio</p>

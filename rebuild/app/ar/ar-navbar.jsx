@@ -31,7 +31,7 @@ function ToolIcon({ name, drawerOpen }) {
   );
 }
 
-export function ArNavbar({ drawerOpen, drawerReady, onDrawerToggle, colorPickerOpen, colorPickerReady, onColorPickerOpen, pickerProps, showGetVayn }) {
+export function ArNavbar({ controlsOpen, controlsDisabled, onControlsToggle, drawerOpen, drawerReady, onDrawerToggle, colorPickerOpen, colorPickerReady, onColorPickerOpen, pickerProps, showGetVayn }) {
   const normalTools=(
     <>
       <button type="button" className={styles.controlToggle} onClick={onColorPickerOpen} disabled={!colorPickerReady}
@@ -56,7 +56,8 @@ export function ArNavbar({ drawerOpen, drawerReady, onDrawerToggle, colorPickerO
   // retain pointer capture as the navigation changes around it.
   const editing=!!(colorPickerOpen&&pickerProps);
   const navigation=({pill,cancel,swap,save}={})=>
-    <Navigation placement="bottom" menuOpen={false} onMenuToggle={() => { window.location.href = "/"; }}
+    <Navigation placement="bottom" menuOpen={controlsOpen} onMenuToggle={onControlsToggle}
+      menuLabel="Vayn controls" menuPanelId="vayn-controls" menuDisabled={controlsDisabled}
       centerSlot={<>{pill}{pickerProps?<div className={styles.studioToolGroups}>
         <div className={styles.studioToolGroup} data-visible={!editing} inert={editing} aria-hidden={editing}>{normalTools}</div>
         <div className={styles.studioToolGroup} data-visible={editing} inert={!editing} aria-hidden={!editing}>{cancel}{swap}{save}</div>
