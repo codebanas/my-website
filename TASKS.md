@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] ChatGPT on `main` (2026-12-31) — Mount a raised chrome verification pin on Vayn’s cheek with an independent owner control. 17 focused checks passed. Physical device testing pending.
+
 - [x] ChatGPT on `main` (2026-12-31) — Hide the home legal notice throughout Ask Vayn. Six composer checks passed. Device verification pending.
 
 - [x] ChatGPT on `main` (2026-12-31) — Cycle across Vayn screens until a verified account saves a personal face. Ten focused checks passed. Real signup and device tests pending.

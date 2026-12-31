@@ -13,6 +13,9 @@ Each entry records:
 
 ---
 
+## 2026-12-31 — Chrome cheek pin
+- ChatGPT updated AR harness, appearance, verified badge module, texture and tests from b57a93f. Added an embossed silver badge below the visor on the viewer’s right with a local control-panel switch. Cosmetic preview defaults on independently of account verification. 17 focused checks passed.
+
 ## 2026-12-31 — Home-only terms notice
 - ChatGPT updated the AR harness, studio and command styles, and composer tests from 02535a7. Hide the notice during Ask Vayn and remove the legal fade and reserved result offset. Preserve the home notice and heading measurements.
 

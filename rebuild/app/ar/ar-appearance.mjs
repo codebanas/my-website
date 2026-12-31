@@ -1,3 +1,4 @@
+import {PIN} from "./ar-verified-badge.mjs";
 // Codebanas: optional appearance-only layer, preserving the original glTF,
 // RoomEnvironment, skeleton, animations/morphs, eyes and interaction meshes.
 import * as THREE from "three";
@@ -103,7 +104,7 @@ uniform mat4 cgRestMatrix;
 uniform mat3 cgRestNormalMatrix;
 uniform vec3 cgBoundsMin, cgBoundsSize;
 uniform float cgShell, cgFurLength, cgTime, cgMotion, cgIsHead;
-uniform vec4 cgVisorRect, cgVentRect;
+uniform vec4 cgVisorRect, cgVentRect, cgBadge;
 uniform vec2 cgFrontBack;
 varying vec3 cgRest, cgRestNormal;
 varying float cgFurMask;
@@ -121,6 +122,10 @@ float cgSurfaceMask(vec3 p){
   float backDist=cgRectDistance(p.xy,cgVentRect)-margin;
   float frontMask=mix(1.0,smoothstep(0.005,0.045,faceDist),smoothstep(cgFrontBack.x-0.055,cgFrontBack.x-0.012,p.z));
   float ventMask=mix(1.0,smoothstep(0.004,0.035,backDist),1.0-smoothstep(cgFrontBack.y+0.012,cgFrontBack.y+0.060,p.z));
+  if(cgBadge.w>0.5 && p.z>cgFrontBack.x-0.055){
+    vec2 offset=(p.xy-(cgVisorRect.xy+cgVisorRect.zw)*0.5)*cgBoundsSize.xy-cgBadge.xy;
+    frontMask*=smoothstep(cgBadge.z*0.36,cgBadge.z*0.58,length(offset));
+  }
   return floorMask*frontMask*ventMask;
 }
 `;
@@ -287,6 +292,7 @@ export function createArAppearance(model,initial=DEFAULT_APPEARANCE,{layerLimit=
   const motionElapsed=new Map();
   const common={
     cgBoundsMin:U(bounds.min.clone()),cgBoundsSize:U(size.clone()),
+    cgBadge:U(new THREE.Vector4(PIN.x,PIN.y,PIN.width,0)),
     cgVisorRect:U(new THREE.Vector4(v0.x,v0.y,v1.x,v1.y)),
     cgVentRect:U(new THREE.Vector4(b0.x,b0.y,b1.x,b1.y)),
     cgFrontBack:U(new THREE.Vector2(v0.z,b1.z)),
@@ -463,5 +469,5 @@ export function createArAppearance(model,initial=DEFAULT_APPEARANCE,{layerLimit=
     texture.dispose();styleTexture?.dispose();styleTexture=null;motionAtlas?.dispose();motionAtlas=null;
   }
   try { set(settings); } catch (err) { dispose(); throw err; }
-  return {set,setLayerLimit,update,dispose,get layers(){return layers;},get ready(){return true;}};
+  return {set,setLayerLimit,update,dispose,setBadge(on){common.cgBadge.value.w=on?1:0;},get layers(){return layers;},get ready(){return true;}};
 }

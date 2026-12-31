@@ -36,6 +36,7 @@ import { createStudioMusicPlayer } from "./ar-music-player.mjs";
 import { MUSIC_TRACKS } from "./ar-music-tracks.mjs";
 import { createFartEffect } from "./ar-fart-effect.mjs";
 import {createVaynSpeaker,musicSpeakerVisible,randomSpeakerYaw,randomSpeakerSide} from "./ar-speaker.mjs";
+import {createVerifiedBadge,BADGE_KEY} from "./ar-verified-badge.mjs";
 import {createVaynEyes,EYE_OPTIONS,EYE_STORAGE_KEY,normalizeEyeStyle} from "./ar-eyes.mjs";
 import { createVaynObjects, OBJECT_OPTIONS, DEFAULT_OBJECT, OBJECT_STORAGE_KEY, normalizeObject, objectOptionActive, toggleObjectSelection } from "./ar-objects.mjs";
 
@@ -391,6 +392,20 @@ export default function ArHarness() {
   }), []);
   const appearanceRef = useRef(null);
   const objectsRef = useRef(null);
+  const badgeRef=useRef(null),badgeEnabled=useRef(true);
+  const [badgeOn,setBadgeOn]=useState(true);
+  useEffect(()=>{
+    try{badgeEnabled.current=localStorage.getItem(BADGE_KEY)!=="off";}catch{}
+    setBadgeOn(badgeEnabled.current);
+    badgeRef.current?.show(badgeEnabled.current);
+  },[]);
+  function toggleBadge(){
+    const on=!badgeEnabled.current;
+    badgeEnabled.current=on;
+    setBadgeOn(on);
+    badgeRef.current?.show(on);
+    try{localStorage.setItem(BADGE_KEY,on?"on":"off");}catch{}
+  }
   const eyesRef=useRef(null),eyeSelectionRef=useRef("photo");
   const accountFace=useRef("");
   useEffect(()=>watchAccountFace(src=>{
@@ -879,6 +894,7 @@ export default function ArHarness() {
       pinchRef.current.cancel();
       appearanceRef.current?.dispose();
       appearanceRef.current = null;
+      badgeRef.current?.dispose();badgeRef.current=null;
       eyesRef.current?.dispose();eyesRef.current=null;
       objectsRef.current?.dispose();
       objectsRef.current = null;
@@ -932,6 +948,7 @@ export default function ArHarness() {
     desktopSessionIdRef.current++;
     tapBurstRef.current?.cancel();tapBurstRef.current=null;pinchRef.current.cancel();
     appearanceRef.current?.dispose();appearanceRef.current=null;
+    badgeRef.current?.dispose();badgeRef.current=null;
     eyesRef.current?.dispose();eyesRef.current=null;
     objectsRef.current?.dispose();objectsRef.current=null;setObjectsReady(false);
     speakerRef.current?.dispose();speakerRef.current=null;
@@ -1012,6 +1029,7 @@ export default function ArHarness() {
           appearanceRef.current?.dispose();
           appearanceRef.current = null;
           setAppearanceReady(false);
+          badgeRef.current?.dispose();badgeRef.current=null;
           eyesRef.current?.dispose();eyesRef.current=null;
           objectsRef.current?.dispose();objectsRef.current=null;setObjectsReady(false);
           // CG mobile-realism 3 soft contact blobs & material bindings
@@ -1169,10 +1187,12 @@ export default function ArHarness() {
                 setAppearanceReady(false);
               }
               // Add after appearance binding so accessories never receive fur or gradients.
+              badgeRef.current?.dispose();badgeRef.current=null;
               eyesRef.current?.dispose();eyesRef.current=null;
               objectsRef.current?.dispose();
               eyesRef.current=createVaynEyes(eyeL,eyeR,desktop?model.getObjectByName("Visor_Frame"):null,accountFace.current);
               eyesRef.current.select(eyeSelectionRef.current);
+              if(desktop)badgeRef.current=createVerifiedBadge(THREE,model.getObjectByName("Visor_Frame"),appearanceRef.current,badgeEnabled.current);
               objectsRef.current = createVaynObjects(hBone,hMesh,model.getObjectByName("Chest"));
               objectsRef.current.setTheme(readSystemAppearance());
               objectsRef.current.select(objectSelectionRef.current,{immediate:true});
@@ -2044,6 +2064,13 @@ export default function ArHarness() {
                   aria-pressed={eyeSelection===id} disabled={!placed||!modelReady} onClick={()=>selectEyes(id)}>{label}</button>))}
               </div>
             </div>
+            {desktopPreview&&<div className={styles.danceRow} role="group" aria-label="Verified member badge">
+              <span className={styles.sliderLabel}>Verified member badge</span>
+              <div className={styles.animRow}>
+                <button type="button" role="switch" aria-label="Show verified member badge" aria-checked={badgeOn}
+                  className={styles.animChip} data-active={badgeOn} onClick={toggleBadge}>{badgeOn?"On":"Off"}</button>
+              </div>
+            </div>}
             <div className={styles.danceRow} role="group" aria-label="Objects">
               <span className={styles.sliderLabel}>Objects</span>
               <div className={styles.animRow}>
