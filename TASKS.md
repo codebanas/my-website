@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] ChatGPT on `main` (2026-12-31) — Cycle the four supplied photos on Vayn’s home screen. Eight focused checks passed. Physical device testing pending.
+
 - [x] ChatGPT on `main` (2026-12-31) — Guard studio startup against repeated heading measurements during photo verification. Live verification pending.
 
 - [x] ChatGPT on `main` (2026-12-31) — Try the supplied eye photo on Vayn’s studio visor. Six checks passed. WebGL/device visuals pending.

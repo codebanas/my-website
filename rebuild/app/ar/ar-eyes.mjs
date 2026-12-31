@@ -27,7 +27,7 @@ export function createVaynEyes(left,right,visor){
   let style="square";
   function select(value){style=normalizeEyeStyle(value);photo?.show(style==="photo");for(const {node,original,asterisk} of entries){node.geometry=style==="asterisk"?asterisk:original;node.userData.vaynEyeStyle=style;node.rotation.x=0;}}
   function dispose(){select("square");photo?.dispose();for(const entry of entries)entry.asterisk.dispose();}
-  return {ready:entries.length===2,select,dispose,get style(){return style;}};
+  return {ready:entries.length===2,select,dispose,update:photo?.update,get style(){return style;}};
 }
 // Flip about the horizontal axis on close and reopen. Square eyes retain
 // their original scale-based blink. Both still use the same gaze controls.

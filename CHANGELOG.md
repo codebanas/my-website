@@ -13,6 +13,9 @@ Each entry records:
 
 ---
 
+## 2026-12-31 — Vayn home photo rotation
+- ChatGPT updated the AR harness, eye and visor modules, photo tests and four supplied WebPs from 9a767ee. Cycle every four seconds while the studio greeting is visible in Photo mode, preload the next face and skip failed loads. Preserve manual eye styles and pause in panels.
+
 ## 2026-12-31 — Studio startup during visor trial
 - ChatGPT limited ar-harness.js heading state updates to changed word rows after observing React error 185 on the live page. Measurements still update CSS directly. Base c9a3016.
 

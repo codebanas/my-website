@@ -1,24 +1,21 @@
+export const HOME_FACES=["face.webp","face-2.webp","face-3.webp","face-4.webp"].map(name=>"/vayn/"+name);
+export const FACE_MS=4000;
 // Project the photo onto the existing rounded visor in head-local space.
 export function createPhotoVisor(THREE, visor, eyes){
   const original=visor.geometry, base=visor.material;
   const visibility=eyes.map(eye=>eye.visible);
-  let geometry, material, texture, wanted=false, loading=false, disposed=false;
+  let geometry, material, wanted=false, disposed=false, index=0, since=null;
+  const maps=new Map(),pending=new Set(),failed=new Set();
   function display(active){
     visor.geometry=active?geometry:original;
     visor.material=active?material:base;
     eyes.forEach((eye,i)=>{eye.visible=active?false:visibility[i];});
   }
-  function show(active){
-    if(disposed)return;
-    wanted=active;
-    if(!active||material){display(active);return;}
-    if(loading)return;
-    loading=true;
-    new THREE.TextureLoader().load("/vayn/visor-eyes.webp",map=>{
-      loading=false;
-      if(disposed){map.dispose();return;}
-      texture=map;
-      map.colorSpace=THREE.SRGBColorSpace;
+  function present(i){
+    const map=maps.get(i);
+    index=i;
+    since=null;
+    if(!geometry){
       geometry=original.clone();
       geometry.computeBoundingBox();
       const {min,max}=geometry.boundingBox;
@@ -32,12 +29,62 @@ export function createPhotoVisor(THREE, visor, eyes){
       }
       geometry.setAttribute("uv",uv);
       material=new THREE.MeshBasicMaterial({map,toneMapped:false});
-      if(wanted)display(true);
-    },undefined,()=>{loading=false;});
+    }else material.map=map;
+    display(true);
   }
-  return {show,dispose(){
+  function next(i){
+    for(let n=1;n<HOME_FACES.length;n++){
+      const candidate=(i+n)%HOME_FACES.length;
+      if(!failed.has(candidate))return candidate;
+    }
+    return i;
+  }
+  function load(i){
+    if(disposed||pending.has(i)||maps.has(i)||failed.has(i))return;
+    pending.add(i);
+    new THREE.TextureLoader().load(HOME_FACES[i],map=>{
+      pending.delete(i);
+      if(disposed){map.dispose();return;}
+      // Bound the four resident textures to about 2.7 MiB including mipmaps.
+      if(map.image.width>512&&typeof document!=="undefined"){
+        const canvas=document.createElement("canvas");
+        canvas.width=512;canvas.height=252;
+        const context=canvas.getContext("2d");
+        if(context){
+          context.drawImage(map.image,0,0,512,252);
+          map.image=canvas;
+        }
+      }
+      map.colorSpace=THREE.SRGBColorSpace;
+      maps.set(i,map);
+      if(wanted&&!material)present(i);
+    },undefined,()=>{
+      pending.delete(i);failed.add(i);
+      if(!disposed&&wanted&&!material&&failed.size<HOME_FACES.length){
+        index=next(i);load(index);
+      }
+    });
+  }
+  function show(active){
+    if(disposed)return;
+    wanted=active;since=null;
+    if(!active){display(false);return;}
+    if(maps.has(index))present(index);
+    else load(index);
+  }
+  function update(now,home){
+    if(!home||!wanted||!material||disposed){since=null;return;}
+    since??=now;
+    const i=next(index);
+    if(i===index)return;
+    if(!maps.has(i))load(i);
+    else if(now-since>=FACE_MS){present(i);since=now;}
+  }
+  return {show,update,dispose(){
     disposed=true;
     display(false);
-    geometry?.dispose();material?.dispose();texture?.dispose();
+    geometry?.dispose();material?.dispose();
+    for(const map of maps.values())map.dispose();
+    maps.clear();
   }};
 }

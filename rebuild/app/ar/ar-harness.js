@@ -539,6 +539,8 @@ export default function ArHarness() {
   const brightCountRef = useRef(0);
   const [appearanceOpen, setAppearanceOpen] = useState(false);
   const [composerOpen,setComposerOpen]=useState(false);
+  const faceHomeRef=useRef(false);
+  faceHomeRef.current=hudHidden&&!composerOpen&&!appearanceOpen;
   const [composerMounted,setComposerMounted]=useState(false);
   const [composerState,setComposerState]=useState({typing:false,results:false,focused:false});
   const composerGateRef=useRef(false);
@@ -1455,6 +1457,7 @@ export default function ArHarness() {
               }
             }
           }
+          eyesRef.current?.update?.(now,placedRef.current&&faceHomeRef.current&&!musicActiveRef.current&&!document.hidden);
           appearanceRef.current?.update(dt, { placed: placedRef.current });
           if(desktop)refreshDesktopCursor(now);
 
