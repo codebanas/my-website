@@ -10,7 +10,7 @@ const hero = jsx.match(/function StudioHero\([\s\S]*?export default function ArH
 assert.ok(hero);
 assert.match(jsx,/\{desktopPreview && <StudioHero musicState=\{musicState\} overlayBoundsRef=\{overlayBoundsRef\}/);
 assert.match(jsx,/<span className=\{styles.studioHello\} data-hero-word>HELLO,/);
-assert.match(hero,/studioHeroGreeting.*<StudioHello capRef=\{topCapRef\} \/>.*I&apos;M.*studioHeroArrow/);
+assert.match(hero,/studioHeroGreeting.*<StudioHello capRef=\{topCapRef\} \/>.*I&apos;M/);
 assert.doesNotMatch(hero,/studioSignatureOverlay/);
 assert.match(hero,/<span className=\{styles.studioHeroBottomLine\}><span data-hero-word>VAYN<span ref=\{firstCapRef\}[^>]*\/><\/span>\{" "\}<span data-hero-word>NICE<\/span>/);
 assert.match(hero,/<span data-hero-word>TO<\/span>\{" "\}<span data-hero-word>MEET<\/span>\{" "\}<span data-hero-word>YOU<span ref=\{musicCapRef\}/);
@@ -24,7 +24,7 @@ assert.match(hero,/matchMedia\("\(max-width: 767px\)"\)/);
 assert.match(hero,/document.fonts\?\.ready\?\.then\(fit\)/);
 const heroStyle = css.match(/\.studioHero\s*\{([^}]+)\}/)[1];
 const titleStyle = css.match(/\.studioHeroTitle\s*\{([^}]+)\}/)[1];
-assert.match(heroStyle,/position: fixed;\s*inset: var\(--vayn-motion-inset\) 0 0;\s*z-index: 0;/);
+assert.match(heroStyle,/position: fixed;\s*inset: 0;\s*z-index: 0;/);
 assert.match(heroStyle,/place-items: center stretch;/);
 assert.match(heroStyle,/padding-inline: max\(var\(--studio-inline-gutter\), env\(safe-area-inset-left, 0px\)\) max\(var\(--studio-inline-gutter\), env\(safe-area-inset-right, 0px\)\)/);
 assert.match(heroStyle,/--studio-hero-height: max\(36px, calc\(\(var\(--studio-hero-shadow-y, 76dvh\) - var\(--studio-center-y\) - 24px\) \* 2\)\)/);
@@ -34,11 +34,7 @@ assert.match(titleStyle,/flex-direction: column;/);
 assert.match(titleStyle,/justify-content: center;/);
 assert.match(css,/\.studioHeroTop\s*\{[^}]*width: 100%;[^}]*justify-content: space-between;/);
 assert.doesNotMatch(hero,/gapStars|signature-asterisk|studioSignature/);
-assert.match(css,/\.studioHeroArrowHead\s*\{[^}]*stroke-width: var\(--studio-arrow-viewbox-stroke\)/);
-const arrow=readFileSync(new URL("../../../public/vayn/hero-arrow-head.svg",import.meta.url),"utf8");
-assert.match(arrow,/width="70" height="128"/);
-assert.match(arrow,/stroke-width="12"/);
-assert.ok(hero.includes(arrow.match(/d="(M6 0[^"]+)"/)[1]),"exact Figma curve retained");
+assert.doesNotMatch(hero+css,/studioHeroArrow|6325:11|--studio-arrow/);
 assert.match(css,/\.studioHeroBottomLine\s*\{\s*display: contents;/);
 assert.match(css,/@media \(max-width: 767px\)\s*\{[\s\S]*?\.studioHeroBottomLine\s*\{\s*display: flex;/);
 assert.match(css,/\.studioHeroBottom\s*\{[^}]*width: 100%;[^}]*justify-content: space-between;/);
@@ -49,7 +45,7 @@ assert.match(heroStyle,/pointer-events: none;/);
 assert.match(titleStyle,/gap: 0;/);
 assert.match(titleStyle,/color: var\(--color-text\);/);
 assert.match(titleStyle,/font-family: var\(--font-geist-sans\)/);
-assert.match(heroStyle,/100dvh - var\(--vayn-motion-inset\)/);
+assert.match(titleStyle,/var\(--studio-center-y\) - 50dvh/);
 assert.match(css,/\.arCanvas\s*\{[^}]*z-index: 1;/);
 assert.match(preview,/alpha:true/);
 assert.match(preview,/setClearColor\(0x000000,0\)/);
@@ -107,20 +103,16 @@ for(let w=240;w<=2560;w+=40){
     }
   }
 }
-assert.ok((css.match(/font-size: var\(--studio-hero-font\)/g)||[]).length===3);
-assert.match(css,/height: var\(--studio-arrow-stroke\)/);
-assert.match(css,/\.studioHeroArrow\s*\{[^}]*width: var\(--studio-greeting-width\);[^}]*height: var\(--studio-arrow-height\);/);
-assert.match(css,/@media \(max-width: 767px\)\s*\{\s*\.studioHeroArrow\s*\{\s*flex: 1 1 0;\s*width: auto;/);
+assert.ok((css.match(/font-size: var\(--studio-hero-font\)/g)||[]).length===4);
 assert.match(css,/\.studioHeroTop\s*\{[^}]*align-items: baseline;[^}]*gap: 16px;/);
-assert.match(hero,/greetingRef.current\?\.getBoundingClientRect\(\).width/);
 assert.match(hero,/topCapRef.current\?\.getBoundingClientRect\(\).height/);
 assert.doesNotMatch(css,/\.studioCta\b/);
-assert.doesNotMatch(jsx,/studioCta|Want a fluffy friendly/);
+assert.doesNotMatch(jsx,/studioCta\b|Want a fluffy friendly/);
 const navCss=readFileSync(new URL("../../navigation.module.css",import.meta.url),"utf8");
 assert.match(navCss,/\.header\[data-placement="bottom"\]\s*\{\s*inset: auto 0 0;/);
 assert.match(navCss,/\.header\[data-placement="bottom"\]::before\s*\{[^}]*inset: -28px 0 0 0;[^}]*linear-gradient\(\s*to top,/);
 assert.match(navCss,/\.header\[data-placement="bottom"\] \.nav\s*\{[^}]*padding: var\(--nav-padding-bottom\)/);
-assert.match(preview,/setProperty\("--studio-hero-shadow-y",studioLaunchShadowY\(camera,h\)/);
+assert.match(preview,/setProperty\("--studio-hero-shadow-y",studioLaunchShadowY\(layoutCamera,h\)/);
 // The previous natural gap may include font leading, and the new margin
 // must be stable across repeated measurements/resizing.
 for(const natural of [8,28,72,120])for(const previous of [-22,0,16]){
@@ -137,7 +129,7 @@ assert.match(hero,/heroRowOffset\(first.top-top.bottom,priorFirst,heroFirstGap/)
 assert.match(hero,/heroRowOffset\(last.top-first.bottom,priorNext,16\)/);
 assert.match(css,/margin-top: var\(--studio-first-offset\)/);
 assert.match(css,/margin-top: var\(--studio-next-offset\)/);
-console.log("PASS tight letter row gaps, measured stem stroke, cap-height Figma arrow, equal desktop width, 16px mobile gap, equal responsive font, full-viewport center, shadow clearance and navigation");
+console.log("PASS tight letter row gaps, full-width text, equal responsive font, full-viewport center, shadow clearance and navigation");
 
 // Alternative headline uses one common font and expands only above the
 // original bottom edge: the rail measurement always remains the normal title.
@@ -228,9 +220,8 @@ for(const [w,h] of [[1920,600],[1440,600],[1024,450],[768,450],[390,480],[320,32
   assert.ok(layout.height<=h);
   assert.ok(layout.rows.every(row=>row.length>0));
   const width=row=>row.reduce((sum,word)=>sum+measure(word.text,layout.font),0)+gridHeroWordGap(layout.font)*(row.length-1);
-  assert.ok(width(layout.rows[0])+16+layout.arrowWidth<=w-48+.001);
+  assert.ok(width(layout.rows[0])<=w-48+.001);
   assert.ok(layout.rows.slice(1).every(row=>width(row)<=w-48));
-  assert.ok(layout.arrowWidth>=layout.font*.73*HERO_ARROW_HEAD_ASPECT-.001);
  }
  if(w===390||w===1920)assert.equal(pair.normal.font,gridHeroFontSize(w));
 }
@@ -239,4 +230,4 @@ assert.ok(wrapped.rows.flat().some(t=>t.hyphen));
 assert.equal(wrapped.rows.flat().map(t=>t.text.replace(/-$/,"")).join(""),"TAPMEDIFFERENTSTYLES");
 assert.match(hero,/data-fixed-heading/);
 assert.match(hero,/fitGridHeroPair\(width,window.innerWidth/);
-console.log("PASS discrete 4px sizes, whole-word wrapping, hyphenation, shared baseline and arrow fit");
+console.log("PASS discrete 4px sizes, whole-word wrapping, hyphenation, shared baseline and text fit");

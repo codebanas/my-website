@@ -85,33 +85,23 @@ export const gridHeroFontSize=width=>Math.max(64,Math.min(160,64+4*Math.round((w
 // Proportional minimum word gap, rounded to the same 4px grid as the type.
 export const gridHeroWordGap=font=>Math.max(4,4*Math.round(font*.2/4));
 export function layoutGridHero(width,font,parts,measure,cap=.73,compact=false,firstGap=16,nextGap=16){
-  const gap=gridHeroWordGap(font),arrowMin=font*cap*HERO_ARROW_HEAD_ASPECT;
+  const gap=gridHeroWordGap(font);
   let position=0;
   const groups=parts.map(part=>part.split(" ").map(text=>{
     const token={text,from:position,length:text.length};position+=text.length+1;return token;
   }));
   const rows=[[]];
   const rowWidth=row=>row.reduce((sum,t)=>sum+measure(t.text,font),0)+Math.max(0,row.length-1)*gap;
-  const topLimit=width-arrowMin-16;
-  if(topLimit<=0)return null;
-  const queue=[...groups[0]];
-  let first=true;
-  while(queue.length){
-    const row=rows.at(-1),limit=first?topLimit:width,token=queue[0];
-    if(rowWidth([...row,token])<=limit){row.push(queue.shift());continue;}
-    if(row.length){rows.push([]);first=false;continue;}
-    // Only break a word that cannot fit on an empty row; retain its source
-    // offsets so the existing scramble/reveal animation handles hyphens.
-    let n=token.text.length-1;
-    while(n>0&&measure(token.text.slice(0,n)+"-",font)>limit)n--;
-    if(!n)return null;
-    row.push({text:token.text.slice(0,n)+"-",from:token.from,length:n,hyphen:true});
-    queue[0]={text:token.text.slice(n),from:token.from+n,length:token.length-n};
-    rows.push([]);first=false;
+  // Use both gutters. Keep a natural phrase break when each phrase fits
+  // on one line, otherwise wrap all words across the available space.
+  if(width<=0)return null;
+  const twoLines=groups.every(group=>rowWidth(group)<=width);
+  const queue=groups.flat();
+  if(twoLines){
+    rows[0]=groups[0];
+    rows.push(groups[1]);
+    queue.length=0;
   }
-  if(rows.length===1)rows.push([]);
-  queue.push(...groups[1]);first=false;
-  // Keep the requested first phrase/arrow row distinct from the body.
   while(queue.length){
     const row=rows.at(-1),token=queue[0];
     if(rowWidth([...row,token])<=width){row.push(queue.shift());continue;}
@@ -127,31 +117,17 @@ export function layoutGridHero(width,font,parts,measure,cap=.73,compact=false,fi
   // Do not move the first phrase or split-word fragments.
   const last=rows.at(-1),previous=rows.at(-2);
   if(rows.length>2&&last.length===1&&previous.length>2&&!previous.at(-1).hyphen&&rowWidth([previous.at(-1),...last])<=width)last.unshift(previous.pop());
-  const greeting=rowWidth(rows[0]),remaining=width-greeting-16;
-  return {rows,font,wordGap:gap,arrowWidth:compact?remaining:Math.min(remaining,Math.max(arrowMin,greeting)),
+  return {rows,font,wordGap:gap,
     height:rows.length*font*cap+firstGap+Math.max(0,rows.length-2)*nextGap};
 }
-// Appearance can borrow spare greeting/arrow-row width before adding another
-// row. Prefer the original TAP ME break, then the smallest whole-word move that
-// actually saves a row. Never wrap or hyphenate a promoted first-row word.
 export function layoutAppearanceGridHero(width,font,measure,cap=.73,compact=false,firstGap=16,nextGap=16){
-  const words=["TAP","ME","TO","SEE","DIFFERENT","STYLES"];
-  const fit=count=>layoutGridHero(width,font,[words.slice(0,count).join(" "),words.slice(count).join(" ")],measure,cap,compact,firstGap,nextGap);
-  let best=fit(2);
-  if(best?.rows.length===2)return best;
-  for(let count=3;count<words.length;count++){
-    const candidate=fit(count);
-    if(!candidate||candidate.rows[0].map(token=>token.text).join(" ")!==words.slice(0,count).join(" "))continue;
-    if(!best||candidate.rows.length<best.rows.length)best=candidate;
-    if(best.rows.length===2)break;
-  }
-  return best;
+  return layoutGridHero(width,font,["TAP ME TO SEE","DIFFERENT STYLES"],measure,cap,compact,firstGap,nextGap);
 }
 
 export function fitGridHeroPair(width,viewportWidth,available,measure,cap,comma,firstGap,nextGap){
   for(let font=gridHeroFontSize(viewportWidth);font>=16;font-=4){
     const gap=Math.max(firstGap,heroFirstGap(comma*font));
-    const normal=layoutGridHero(width,font,["HELLO, I'M","VAYN NICE TO MEET YOU"],measure,cap,viewportWidth<=1024,gap,nextGap);
+    const normal=layoutGridHero(width,font,["HELLO, I'M VAYN","NICE TO MEET YOU"],measure,cap,viewportWidth<=1024,gap,nextGap);
     const style=layoutAppearanceGridHero(width,font,measure,cap,viewportWidth<=1024,gap,nextGap);
     if(normal&&style&&(Math.max(normal.height,style.height)<=available||font===16))return {normal,style,gap,nextGap};
   }

@@ -98,12 +98,9 @@
   line-height: 1;
   text-align: left;
   --studio-hero-font: min(8cqw, calc((var(--studio-hero-height) - 16px) / 2.25));
-  --studio-arrow-height: calc(var(--studio-hero-font) * .73);
-  --studio-greeting-width: 42%;
-  --studio-arrow-stroke: calc(var(--studio-hero-font) * .12);
-  --studio-arrow-viewbox-stroke: 24;
-  --studio-first-offset: calc(16px - var(--studio-hero-font) + var(--studio-arrow-height));
-  --studio-next-offset: calc(16px - var(--studio-hero-font) + var(--studio-arrow-height));
+  --studio-cap-height: calc(var(--studio-hero-font) * .73);
+  --studio-first-offset: calc(16px - var(--studio-hero-font) + var(--studio-cap-height));
+  --studio-next-offset: calc(16px - var(--studio-hero-font) + var(--studio-cap-height));
 }
 
 .studioHeroTop,
@@ -149,36 +146,6 @@
 }
 
 .studioHeroGreeting { flex: none; white-space: nowrap; }
-.studioHeroArrow {
-  position: relative;
-  flex: 0 0 auto;
-  width: var(--studio-greeting-width);
-  min-width: calc(var(--studio-arrow-height) * 82 / 128);
-  height: var(--studio-arrow-height);
-}
-.studioHeroArrow::before {
-  content: "";
-  position: absolute;
-  inset: 50% 0 auto 0;
-  height: var(--studio-arrow-stroke);
-  transform: translateY(-50%);
-  background: currentColor;
-}
-.studioHeroArrowHead {
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: calc(var(--studio-arrow-height) * 82 / 128);
-  height: var(--studio-arrow-height);
-  overflow: hidden;
-  stroke-width: var(--studio-arrow-viewbox-stroke);
-}
-
-@media (max-width: 767px) {
-  .studioHeroArrow {
-    flex: 1 1 0;
-    width: auto;
-  }
-}
 
 .studioFartOverlay {
   position: fixed;
@@ -675,7 +642,7 @@
   align-items: baseline;
   justify-content: space-between;
   white-space: nowrap;
-  margin-top: calc(16px - var(--studio-hero-font) + var(--studio-arrow-height));
+  margin-top: calc(16px - var(--studio-hero-font) + var(--studio-cap-height));
 }
 .studioHeroTitle [data-hero-word] { position: relative; }
 .studioHeroTitle [data-hero-transition-text] {
@@ -698,9 +665,7 @@
 .studioHeroTitle:not([data-style-visible="true"]) > [data-fixed-heading] { visibility: visible; }
 .studioHeroTitle[data-style-visible="true"] > [data-fixed-heading],
 .studioHeroTitle:not([data-style-visible="true"]) > [data-style-heading] { visibility: hidden; }
-.studioStyleHeading .studioHeroArrow { flex: 0 0 auto; width: var(--studio-greeting-width); }
-.studioGridWords { display: flex; align-items: baseline; gap: var(--studio-word-gap, 12px); white-space: nowrap; }
-.studioStyleRow .studioGridWords { width: 100%; justify-content: space-between; }
+.studioGridWords { display: flex; width: 100%; justify-content: space-between; align-items: baseline; gap: var(--studio-word-gap, 12px); white-space: nowrap; }
 
 
 /* One quiet instruction above the actual visible capital tops. Absolute

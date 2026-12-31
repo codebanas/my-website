@@ -26,7 +26,7 @@ test("permission is called on release; grant closes prompt, denial allows retry"
   assert.equal(showStudioMotionAccess("unavailable"),false);
   assert.equal(showStudioMotionAccess("denied"),true);
 });
-import {createStudioGestures} from "../ar-touch-input.mjs";
+import {createStudioGestures,routeStudioTouches} from "../ar-touch-input.mjs";
 import {studioInteractionHints} from "../ar-interaction-hints.mjs";
 
 test("motion uses the touch hint without a banner or inset",()=>{
@@ -132,4 +132,30 @@ test("cleanup or intentional permission request cancels pending probe; no stale 
   assert.deepEqual(states,["checking"]);
   assert.equal(a.listeners.size,0);
   assert.equal(a.requests,0);
+});
+
+test("staggered native touches prompt synchronously on touchend, even during permission probing",async()=>{
+  const browser=mockBrowser(),signals=[];
+  const stop=watchStudioMotionAccess(browser.win,state=>signals.push(state));
+  let result;
+  const gestures=createStudioGestures({
+    input:{clear(){},down(){}},aim(){},motionReady:ready=>signals.push(ready),
+    motionHold:()=>{stop();result=requestStudioMotionAccess(browser.win);}
+  });
+  const send=(type,time,...ids)=>routeStudioTouches(gestures,{type,changedTouches:ids.map(identifier=>({identifier,clientX:identifier*60,clientY:10}))},time,()=>null);
+  send("touchstart",0,1);
+  gestures.update(300);
+  send("touchstart",350,2);
+  gestures.update(951);
+  assert.deepEqual(signals,["checking",true]);
+  assert.equal(browser.requests,0);
+  send("touchend",980,2,1);
+  assert.equal(browser.requests,2);
+  assert.equal(gestures.active,false);
+  assert.equal(await result,"enabled");
+  send("touchstart",1200,3,4);
+  gestures.update(1810);
+  send("touchcancel",1820,3,4);
+  assert.equal(signals.at(-1),false);
+  assert.equal(browser.requests,2);
 });

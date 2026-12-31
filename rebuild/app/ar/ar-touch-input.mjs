@@ -23,25 +23,41 @@ export function createTouchInput(keyboard,step){
   return {down,up,clear};
 }
 
+export function routeStudioTouches(gestures,event,now,regionAt){
+  if(event.type==="touchcancel"){gestures.clear();return;}
+  for(const touch of Array.from(event.changedTouches)){
+    const {identifier:id,clientX:x,clientY:y}=touch;
+    if(event.type==="touchstart")gestures.down(id,x,y,regionAt(x,y),now);
+    else if(event.type==="touchmove")gestures.move(id,x,y,now);
+    else if(event.type==="touchend")gestures.up(id,x,y,now);
+  }
+}
+
 // A gesture is classified once. Extra fingers cancel held actions, and no
 // action survives a cancelled pointer or a hidden page.
-export function createStudioGestures({input,tap,aim,settings,motionHold=()=>{},activity=()=>{},interrupt=()=>{}}){
+export function createStudioGestures({input,tap,aim,settings,motionHold=()=>{},motionReady=()=>{},activity=()=>{},interrupt=()=>{}}){
   const fingers=new Map();
   let gesture=null;
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   const holdMs=280,motionHoldMs=600,swipePx=24;
-  function release(){input.clear();aim(null);}
+  function clearReady(){
+    if(gesture?.ready){gesture.ready=false;motionReady(false);}
+  }
+  function release(){clearReady();input.clear();aim(null);}
   function down(id,x,y,region,now){
     if(fingers.has(id))return;
     const p={x,y,startX:x,startY:y,region};
     fingers.set(id,p);activity();
     if(fingers.size===1){gesture={kind:"pending",id,start:now,region};return;}
-    if(fingers.size===2&&gesture?.kind==="pending"){
+    if(fingers.size===2&&["pending","look","fall"].includes(gesture?.kind)){
       interrupt();release();
       gesture={kind:"pair",start:now,initial:distance(...fingers.values()),moved:false,fired:false};
     }else{interrupt();release();gesture={kind:"blocked"};}
   }
   function update(now){
+    if(gesture?.kind==="pair"&&fingers.size===2&&!gesture.moved&&!gesture.ready&&now-gesture.start>=motionHoldMs){
+      gesture.ready=true;motionReady(true);
+    }
     if(gesture?.kind!=="pending"||fingers.size!==1||now-gesture.start<holdMs)return;
     interrupt();
     if(gesture.region){gesture.kind="fall";input.down("gesture","fall");}
@@ -53,6 +69,7 @@ export function createStudioGestures({input,tap,aim,settings,motionHold=()=>{},a
     if(gesture.kind==="pair"&&fingers.size===2){
       const delta=distance(...fingers.values())-gesture.initial;
       if(Math.hypot(x-p.startX,y-p.startY)>12||Math.abs(delta)>12)gesture.moved=true;
+      if(gesture.moved)clearReady();
       if(!gesture.fired&&Math.abs(delta)>=swipePx){
         gesture.fired=true;gesture.moved=true;input.down("pinch",delta<0?"stepForward":"stepBack");
       }
@@ -80,6 +97,7 @@ export function createStudioGestures({input,tap,aim,settings,motionHold=()=>{},a
     fingers.delete(id);
     if(cancelled){release();gesture=fingers.size?{kind:"blocked"}:null;return;}
     if(gesture?.kind==="pair"){
+      clearReady();
       if(Math.hypot(x-p.startX,y-p.startY)>12)gesture.moved=true;
       // Use the first pointerup for browser activation and measure only time
       // with both fingers down. A quick pair tap still toggles the controls.

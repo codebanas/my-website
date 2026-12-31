@@ -12,7 +12,7 @@ import { ArHeadControls, useArHeadControls } from "./ar-head-controls";
 import { DANCE_OPTIONS, isDanceClip } from "./ar-dances.mjs";
 import { createPersonalityController } from "./ar-personality-controller.mjs";
 import { createDesktopKeyboard, createDesktopWheel } from "./ar-desktop-input.mjs";
-import { createTouchInput, createStudioGestures, createStudioMotion } from "./ar-touch-input.mjs";
+import { createTouchInput, createStudioGestures, routeStudioTouches, createStudioMotion } from "./ar-touch-input.mjs";
 import { watchStudioMotionAccess, requestStudioMotionAccess, showStudioMotionAccess } from "./ar-motion-access.mjs";
 import { spreadSeatedArm } from "./ar-idle-gestures.mjs";
 import { createTapBurst } from "./ar-limb-poke.mjs";
@@ -92,7 +92,7 @@ function StudioHello({capRef}={}){
   return <span className={styles.studioHello} data-hero-word>HELLO,{capRef&&<span ref={capRef} className={styles.studioMusicCap} aria-hidden="true" />}</span>;
 }
 
-function StudioInteractionHints({touch,appearance,motion,motionPrompt,music}){
+function StudioInteractionHints({notice,touch,appearance,motion,motionPrompt,music}){
   const hints=studioInteractionHints({touch,appearance,motion,motionPrompt,music});
   const [index,setIndex]=useState(0);
   useEffect(()=>{
@@ -103,6 +103,7 @@ function StudioInteractionHints({touch,appearance,motion,motionPrompt,music}){
   },[touch,appearance,motion,motionPrompt,music,hints.length]);
   const activeIndex=hints.length?index%hints.length:0;
   const hint=hints[activeIndex];
+  if(notice)return <div className={styles.studioInteractionHints} data-touch-hints="true" role="status">/ {notice}</div>;
   if(!hint)return null;
   return <div className={styles.studioInteractionHints} data-touch-hints={touch}>
     <span className={styles.studioHintScreenReader}>{hints.map(([gesture,action])=>gesture+" "+action).join(". ")}</span>
@@ -113,9 +114,9 @@ function StudioInteractionHints({touch,appearance,motion,motionPrompt,music}){
   </div>;
 }
 
-function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermission,interactionReady=true,musicActive=false,composerOpen=false,composerTyping=false,composerResults=false,composerClock}){
+function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermission,motionNotice,interactionReady=true,musicActive=false,composerOpen=false,composerTyping=false,composerResults=false,composerClock}){
   const titleRef=useRef(null),topMeasureRef=useRef(null),bottomMeasureRef=useRef(null);
-  const greetingRef=useRef(null),measureCapRef=useRef(null),firstCapRef=useRef(null);
+  const measureCapRef=useRef(null),firstCapRef=useRef(null);
   const firstMeasureRef=useRef(null),secondMeasureRef=useRef(null);
   const musicCapRef=useRef(null),topCapRef=useRef(null);
   const styleRef=useRef(null),gridRef=useRef(null),gridSignatureRef=useRef("");
@@ -186,12 +187,8 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermissio
       const sizes=fitStudioHeroTypography(width,height,topAt100,bottomAt100,compact?2:1,capRatio,metrics.stem);
       if(sizes){
         title.style.setProperty("--studio-hero-font",sizes.font+"px");
-        const greetingWidth=greetingRef.current?.getBoundingClientRect().width||sizes.greeting;
         const capHeight=topCapRef.current?.getBoundingClientRect().height||sizes.arrowHeight;
-        title.style.setProperty("--studio-greeting-width",greetingWidth+"px");
-        title.style.setProperty("--studio-arrow-height",capHeight+"px");
-        title.style.setProperty("--studio-arrow-stroke",sizes.stroke+"px");
-        title.style.setProperty("--studio-arrow-viewbox-stroke",String(capHeight>0?sizes.stroke*128/capHeight:24));
+        title.style.setProperty("--studio-cap-height",capHeight+"px");
         // Measure the letter boxes, not the fixed-height title frame. Negative
         // margin removes the font's built-in leading; retain clearance for the comma.
         const top=topCapRef.current?.getBoundingClientRect();
@@ -243,10 +240,7 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermissio
                 if(!heading)continue;
                 heading.style.setProperty("--studio-hero-font",layout.font+"px");
                 heading.style.setProperty("--studio-word-gap",layout.wordGap+"px");
-                heading.style.setProperty("--studio-greeting-width",layout.arrowWidth+"px");
-                heading.style.setProperty("--studio-arrow-height",layout.font*capRatio+"px");
-                heading.style.setProperty("--studio-arrow-stroke",layout.font*metrics.stem+"px");
-                heading.style.setProperty("--studio-arrow-viewbox-stroke",String(metrics.stem*128/capRatio));
+                heading.style.setProperty("--studio-cap-height",layout.font*capRatio+"px");
                 const rows=[...heading.querySelectorAll("[data-style-row]")];
                 const caps=rows.map(row=>row.querySelector("[data-style-cap]"));
                 if(rows.length!==layout.rows.length||!caps.every(Boolean))continue;
@@ -303,13 +297,9 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermissio
   return (
     <>
     <div className={styles.studioHero}>
-      {interactionReady&&!composerOpen&&<StudioInteractionHints touch={touchHints} appearance={styleMode} motion={motionPermission==="enabled"} motionPrompt={showStudioMotionAccess(motionPermission)} music={musicActive}/>}
+      {interactionReady&&!composerOpen&&<StudioInteractionHints notice={motionNotice} touch={touchHints} appearance={styleMode} motion={motionPermission==="enabled"} motionPrompt={showStudioMotionAccess(motionPermission)} music={musicActive}/>}
       <h1 ref={titleRef} className={styles.studioHeroTitle} data-composer-results={composerResults} aria-hidden={composerResults} aria-label={headings[heroMode]}>
-        <span className={styles.studioHeroTop} data-hero-top><span ref={greetingRef} className={styles.studioHeroGreeting}><StudioHello capRef={topCapRef} />{" "}<span data-hero-word>I&apos;M</span></span><span className={styles.studioHeroArrow} aria-hidden="true" data-node-id="6325:11">
-          <svg className={styles.studioHeroArrowHead} viewBox="-12 0 82 128" aria-hidden="true" fill="none">
-            <path d="M6 0C6 16.9739 12.7428 33.2525 24.7452 45.2548C36.7475 57.2572 53.0261 64 70 64C53.0261 64 36.7475 70.7428 24.7452 82.7452C12.7428 94.7475 6 111.026 6 128" stroke="currentColor" />
-          </svg>
-        </span></span>
+        <span className={styles.studioHeroTop} data-hero-top><span className={styles.studioHeroGreeting}><StudioHello capRef={topCapRef} />{" "}<span data-hero-word>I&apos;M</span></span></span>
         <span className={styles.studioHeroBottom} data-hero-bottom>
           <span className={styles.studioHeroBottomLine}><span data-hero-word>VAYN<span ref={firstCapRef} className={styles.studioMusicCap} aria-hidden="true" /></span>{" "}<span data-hero-word>NICE</span></span>{" "}
           <span className={styles.studioHeroBottomLine}><span data-hero-word>TO</span>{" "}<span data-hero-word>MEET</span>{" "}<span data-hero-word>YOU<span ref={musicCapRef} className={styles.studioMusicCap} aria-hidden="true" /></span></span>
@@ -325,7 +315,6 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermissio
                   {j===row.length-1&&<span className={styles.studioMusicCap} data-style-cap aria-hidden="true" />}
                 </span>)}
               </span>
-              {i===0&&<span className={styles.studioHeroArrow} aria-hidden="true" data-node-id="6325:11"><svg className={styles.studioHeroArrowHead} viewBox="-12 0 82 128" aria-hidden="true" fill="none"><path d="M6 0C6 16.9739 12.7428 33.2525 24.7452 45.2548C36.7475 57.2572 53.0261 64 70 64C53.0261 64 36.7475 70.7428 24.7452 82.7452C12.7428 94.7475 6 111.026 6 128" stroke="currentColor" /></svg></span>}
             </span>)}
           </span>)}
         {["ready","typing"].map(mode=><span key={mode} ref={node=>{composerRefs.current[mode]=node;}} className={styles.studioComposerHeading} data-composer-heading={mode} aria-hidden="true">
@@ -481,7 +470,14 @@ export default function ArHarness() {
   const motionRef=useRef(null);
   if(!motionRef.current)motionRef.current=createStudioMotion();
   const motionAimRef=useRef(null);
-  const motionPromptRef=useRef(false);
+  const [motionNotice,setMotionNotice]=useState("");
+  const motionNoticeTimer=useRef(null);
+  useEffect(()=>()=>clearTimeout(motionNoticeTimer.current),[]);
+  function showMotionNotice(message,ms=0){
+    clearTimeout(motionNoticeTimer.current);
+    setMotionNotice(message);
+    if(ms)motionNoticeTimer.current=setTimeout(()=>setMotionNotice(""),ms);
+  }
   const motionEnabledRef=useRef(false);
   const motionRequestPendingRef=useRef(false);
   const motionProbeStopRef=useRef(null);
@@ -507,7 +503,8 @@ export default function ArHarness() {
       if(now-touchSampleRef.current.at>=65){touchSampleRef.current.at=now;touchSampleRef.current.hot=!!getRobotRegionAt(c,point.x,point.y);}
       touchAimRef.current=touchSampleRef.current.hot?null:point;
     },
-    motionHold:()=>{if(motionPromptRef.current)enableStudioMotion();},
+    motionReady:ready=>showMotionNotice(ready?"RELEASE FOR MOTION ACCESS":""),
+    motionHold:()=>enableStudioMotion(),
     settings:()=>{if(!settingsOpenRef.current&&!musicActiveRef.current)setHudHidden(h=>!h);},
     activity:()=>personalityRef.current?.pointerActivity(),
     interrupt:()=>tapBurstRef.current?.cancel(),
@@ -802,7 +799,6 @@ export default function ArHarness() {
     sync();
     if(media.matches)setHudHidden(true);
     const stopProbe=watchStudioMotionAccess(window,permission=>{
-      motionPromptRef.current=showStudioMotionAccess(permission);
       motionEnabledRef.current=permission==="enabled";
       setMotionPermission(permission);
     });
@@ -857,16 +853,21 @@ export default function ArHarness() {
 
   async function enableStudioMotion(){
     if(motionRequestPendingRef.current)return;
+    if(motionEnabledRef.current){
+      motionRef.current.reset();motionAimRef.current=null;
+      showMotionNotice("MOTION ON · TILT PHONE",2500);
+      return;
+    }
     motionRequestPendingRef.current=true;
-    motionPromptRef.current=false;
+    showMotionNotice("REQUESTING MOTION ACCESS");
     motionProbeStopRef.current?.();
     setMotionPermission("requesting");
     const permission=await requestStudioMotionAccess(window);
     motionRequestPendingRef.current=false;
-    motionPromptRef.current=showStudioMotionAccess(permission);
     motionEnabledRef.current=permission==="enabled";
     motionRef.current.reset();motionAimRef.current=null;
     setMotionPermission(permission);
+    showMotionNotice(permission==="enabled"?"MOTION ON · TILT PHONE":permission==="denied"?"MOTION BLOCKED · CHECK SETTINGS":"MOTION UNAVAILABLE",3500);
   }
   useEffect(() => {
     const studioMotionReady=()=>touchDeviceRef.current&&motionEnabledRef.current&&hudHiddenRef.current&&!settingsOpenRef.current&&!gestureRef.current.active&&placedRef.current&&!document.hidden;
@@ -1595,9 +1596,9 @@ export default function ArHarness() {
       if(region)event.currentTarget.setPointerCapture?.(event.pointerId);
       return;
     }
-    if(!desktopSessionRef.current||!placedRef.current||settingsOpenRef.current||musicActiveRef.current||event.button!==0)return;
+    if(!desktopSessionRef.current||!placedRef.current||settingsOpenRef.current||musicActiveRef.current||(event.pointerType!=="touch"&&event.button!==0))return;
     if(event.pointerType==="touch"){
-      if(settingsOpenRef.current)return;
+      if("ontouchstart" in window)return;
       suppressClickUntilRef.current=performance.now()+600;
       desktopHoverRef.current=null;desktopPointerAimRef.current=null;motionAimRef.current=null;
       gestureRef.current.down(event.pointerId,event.clientX,event.clientY,getRobotRegionAt(event.currentTarget,event.clientX,event.clientY),performance.now());
@@ -1621,7 +1622,7 @@ export default function ArHarness() {
       if(press&&press.id===event.pointerId&&Math.hypot(event.clientX-press.x,event.clientY-press.y)>=12)styleTapRef.current=null;
       return;
     }
-    if(event.pointerType==="touch"){if(!musicActiveRef.current)handleStudioTouchMove(event);return;}
+    if(event.pointerType==="touch"){if(!("ontouchstart" in window)&&!musicActiveRef.current)handleStudioTouchMove(event);return;}
     desktopHoverRef.current={x:event.clientX,y:event.clientY};
     if(musicActiveRef.current){desktopPointerAimRef.current=null;return;}
     const press=desktopPressRef.current;
@@ -1639,7 +1640,7 @@ export default function ArHarness() {
       return;
     }
     if(event.pointerType==="touch"){
-      if(!desktopSessionRef.current)return;
+      if(!desktopSessionRef.current||"ontouchstart" in window)return;
       gestureRef.current.up(event.pointerId,event.clientX,event.clientY,performance.now(),event.type!=="pointerup");
       suppressClickUntilRef.current=performance.now()+600;
       return;
@@ -1717,8 +1718,22 @@ export default function ArHarness() {
     suppressClickUntilRef.current = performance.now() + 450;
   }
 
+  // On touch browsers use a single stream of touch identifiers so Safari
+  // receives the permission call directly inside the touchend gesture.
+  function studioTouch(event){
+    if(!desktopSessionRef.current)return false;
+    if(!("ontouchstart" in window)||composerGateRef.current||!placedRef.current||settingsOpenRef.current||musicActiveRef.current)return true;
+    const now=performance.now();
+    suppressClickUntilRef.current=now+600;
+    if(event.type==="touchstart"){
+      desktopHoverRef.current=null;desktopPointerAimRef.current=null;motionAimRef.current=null;
+    }
+    routeStudioTouches(gestureRef.current,event,now,(x,y)=>getRobotRegionAt(event.currentTarget,x,y));
+    return true;
+  }
+
   function handleTouchStart(event) {
-    if(desktopSessionRef.current)return;
+    if(studioTouch(event))return;
     if (pinchRef.current.start(event.touches, performance.now())) {
       cancelSingleTouchForPinch();
       return;
@@ -1737,7 +1752,7 @@ export default function ArHarness() {
   }
 
   function handleTouchMove(event) {
-    if(desktopSessionRef.current)return;
+    if(studioTouch(event))return;
     if (pinchRef.current.move(event.touches, performance.now())) {
       cancelSingleTouchForPinch();
       return;
@@ -1762,7 +1777,7 @@ export default function ArHarness() {
   }
 
   function handleTouchEnd(event) {
-    if(desktopSessionRef.current)return;
+    if(studioTouch(event))return;
     if (pinchRef.current.end(event.touches)) {
       cancelSingleTouchForPinch();
       personalityRef.current?.setWalkIntent(0);
@@ -1875,7 +1890,7 @@ export default function ArHarness() {
           styleRevision,value:appearanceSettings,onChange:changeAppearance,onPreview:value=>changeAppearance(value,{preview:true}),onClose:closeAppearance,onCancel:cancelAppearance
         } : null}
       />
-      {desktopPreview && <StudioHero musicState={musicState} overlayBoundsRef={overlayBoundsRef} styleMode={appearanceOpen} motionPermission={motionPermission} interactionReady={hudHidden&&placed&&modelReady} musicActive={musicActive} composerOpen={composerOpen} composerTyping={composerState.typing} composerResults={composerResults} composerClock={composerClock} />}
+      {desktopPreview && <StudioHero musicState={musicState} overlayBoundsRef={overlayBoundsRef} styleMode={appearanceOpen} motionPermission={motionPermission} motionNotice={motionNotice} interactionReady={hudHidden&&placed&&modelReady} musicActive={musicActive} composerOpen={composerOpen} composerTyping={composerState.typing} composerResults={composerResults} composerClock={composerClock} />}
       {desktopPreview&&composerMounted&&<HomePage studio studioActive={composerOpen} onStudioState={onStudioState} />}
       <img ref={fartImgRef} className={styles.studioFartOverlay} hidden alt="" aria-hidden="true" />
       <canvas
@@ -1894,8 +1909,8 @@ export default function ArHarness() {
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        onTouchCancel={() => {
-          if(desktopSessionRef.current)return;
+        onTouchCancel={event => {
+          if(studioTouch(event))return;
           pinchRef.current.cancel();
           personalityRef.current?.setWalkIntent(0);
           if (headHoldTimerRef.current) clearTimeout(headHoldTimerRef.current);
@@ -2094,7 +2109,7 @@ export default function ArHarness() {
               onSelect={headControls.select}
               disabled={!placed || !modelReady}
             />
-            {desktopPreview&&touchControls&&motionPermission==="prompt"&&<button type="button" className={styles.secondaryButton} onClick={enableStudioMotion}>Enable motion</button>}
+            {desktopPreview&&touchControls&&showStudioMotionAccess(motionPermission)&&<button type="button" className={styles.secondaryButton} onClick={enableStudioMotion}>Enable motion</button>}
             <div className={styles.controlRow}>
               <label className={styles.sliderLabel} htmlFor="ar-scale">
                 {desktopPreview ? "Preview size ("+previewZoom+"%)" : "Scale ("+scaleMeters.toFixed(2)+"m)"}

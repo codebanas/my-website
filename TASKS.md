@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] ChatGPT on `main` (2026-12-31) — Reflow both Vayn headlines into the space occupied by the arrow. Repair two-finger motion activation on touchend and add status feedback. 29 checks passed. Device and visual verification pending.
+
 - [x] ChatGPT on `main` (2026-12-31) — Replace the blue motion banner with a two-finger hold and add it to / INTERACTIONS. 22 checks passed. Real device check pending.
 
 - [x] ChatGPT on `main` (2026-12-31) — Start the color-wheel button with STYLE VAYN and alternate with GET VAYN. Fake-clock and picker checks passed. Visual checks pending.

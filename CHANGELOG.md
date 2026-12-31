@@ -13,6 +13,12 @@ Each entry records:
 
 ---
 
+## 2026-12-31 — ChatGPT — Text-only Vayn headings and motion access repair
+- Based on 2c32189. Updated rebuild/app/ar/tests/studio-hero.test.mjs, rebuild/app/ar/tests/appearance-heading-wrap.test.mjs, rebuild/app/ar/ar-harness.js, rebuild/app/ar/ar.module.css, rebuild/app/ar/ar-studio-hero.mjs, rebuild/app/ar/ar-touch-input.mjs, rebuild/app/ar/tests/motion-access.test.mjs, TASKS.md, AGENTS.md.
+- Remove the SVG from the measured and visible headings. Use both gutters and retain the baseline, 4px sizing and transition offsets. Leave button icons unchanged.
+- Use native touch identifiers and touchend on supported browsers. Allow a staggered hold during probing, provide release and access feedback, and keep pointer fallback.
+- 29 automated checks passed. Browser rendering and physical phone permission checks pending.
+
 ## 2026-12-31 — ChatGPT — Motion access gesture
 - Files in rebuild/app/ar include ar-harness.js, ar-touch-input.mjs, ar-motion-access.mjs, ar-interaction-hints.mjs, ar.module.css and tests/motion-access.test.mjs. Updated AGENTS.md and TASKS.md.
 - Commit based on fcb4b36. Removed blue slide-down and layout inset. Show the motion hint when access is needed and request on first lift after a stationary 600ms two-finger hold. Preserve pinch, quick tap and panel fallback.
