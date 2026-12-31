@@ -18,6 +18,7 @@ const desktop = [
   ["SHIFT", "TO RANDOMIZE COLORS"],
   ["COLOR WHEEL", "TO CHANGE COLORS"],
 ];
+export const MOTION_ACCESS_HINT = ["2-FINGER TAP","FOR MOTION ACCESS"];
 const mobile = [
   ["DRAG + HOLD", "TO WALK"],
   ["SWIPE UP ON VAYN", "TO JUMP / STAND"],
@@ -42,7 +43,7 @@ export function studioInteractionHints({touch=false,appearance=false,motion=fals
     ["SWAP ICON","TO REVERSE COLORS"],
     ["X / TICK","TO CANCEL / SAVE"],
   ];
-  if(touch&&motionPrompt&&!motion)return [["2-FINGER TAP","FOR MOTION ACCESS"],...mobile];
+  if(touch&&motionPrompt&&!motion)return [MOTION_ACCESS_HINT,...mobile];
   return touch&&motion?[...mobile,["TILT PHONE","TO MOVE HEAD"],["SHAKE PHONE","TO EDIT COLORS"]]:touch?mobile:desktop;
 }
 

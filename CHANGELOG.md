@@ -13,6 +13,11 @@ Each entry records:
 
 ---
 
+## 2026-12-31 — ChatGPT — Inline TURN ON action
+- Based on d49f1ef. Updated rebuild/app/ar/ar-harness.js, rebuild/app/ar/ar-interaction-hints.mjs, rebuild/app/ar/ar.module.css, rebuild/app/ar/tests/interaction-hints.test.mjs, TASKS.md, AGENTS.md.
+- Replaced the counter on the motion permission hint with an underlined action. Only the button receives touches above the canvas. Preserved other counters and the two-finger gesture.
+- 33 focused checks passed. Physical phone verification pending.
+
 ## 2026-12-31 — ChatGPT — Swap two-finger controls
 - Based on 797fa42. Updated rebuild/app/ar/tests/motion-access.test.mjs, rebuild/app/ar/ar-touch-input.mjs, rebuild/app/ar/ar-harness.js, rebuild/app/ar/ar.module.css, rebuild/app/ar/ar-interaction-hints.mjs, TASKS.md, AGENTS.md.
 - A two-finger tap requests motion access on release. A 600ms hold toggles the panel while both fingers are down. Removed motion feedback popups, updated the public interaction hint and retained pinch and menu controls.

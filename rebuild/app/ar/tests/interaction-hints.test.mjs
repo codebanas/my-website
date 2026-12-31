@@ -55,3 +55,14 @@ test("hint counter follows the real active list and keeps the opposite gutter",(
   assert.match(css,/\.studioHintFrame\s*\{[^}]*justify-content: space-between;/);
   assert.match(css,/\.studioHintCount \{ flex: none; font-variant-numeric: tabular-nums; \}/);
 });
+
+test("the motion hint alone replaces its counter with an accessible, tappable TURN ON",()=>{
+  const jsx=readFileSync(new URL("../ar-harness.js",import.meta.url),"utf8");
+  const css=readFileSync(new URL("../ar.module.css",import.meta.url),"utf8");
+  assert.match(jsx,/hint===MOTION_ACCESS_HINT/);
+  assert.match(jsx,/onEnableMotion=\{enableStudioMotion\}/);
+  assert.match(jsx,/<button [^>]*onClick=\{onEnableMotion\}[^>]*>TURN ON<\/button>/);
+  assert.doesNotMatch(jsx,/className=\{styles.studioHintFrame\} aria-hidden/);
+  assert.match(css,/\.studioHintLayer\s*\{[^}]*z-index: 2;[^}]*pointer-events: none;/);
+  assert.match(css,/\.studioMotionLink\s*\{[^}]*text-decoration: underline;[^}]*pointer-events: auto;/);
+});

@@ -31,7 +31,7 @@ import { createMobileRobotLook } from "./ar-mobile-realism.mjs";
 import {createRobotHorizontalBounds,stageCorrection,limitStageStride,depthCorrection,limitDepthStride} from "./ar-stage-boundary.mjs";
 import { createDesktopPreview, isDesktopPreviewViewport, DEFAULT_PREVIEW_ZOOM } from "./ar-desktop-preview.mjs";
 import { fitStudioHeroTypography,measureHeroFont,heroRowOffset,heroFirstGap,heroBaselineInset,fitGridHeroPair,studioHeadingFrames,nextStylePattern } from "./ar-studio-hero.mjs";
-import { HINT_CYCLE_MS, TOUCH_HINT_QUERY, studioInteractionHints, studioHintTop } from "./ar-interaction-hints.mjs";
+import { MOTION_ACCESS_HINT, HINT_CYCLE_MS, TOUCH_HINT_QUERY, studioInteractionHints, studioHintTop } from "./ar-interaction-hints.mjs";
 import { createStudioMusicPlayer } from "./ar-music-player.mjs";
 import { MUSIC_TRACKS } from "./ar-music-tracks.mjs";
 import { createFartEffect } from "./ar-fart-effect.mjs";
@@ -92,13 +92,16 @@ function StudioHello({capRef}={}){
   return <span className={styles.studioHello} data-hero-word>HELLO,{capRef&&<span ref={capRef} className={styles.studioMusicCap} aria-hidden="true" />}</span>;
 }
 
-function StudioInteractionHints({touch,appearance,motion,motionPrompt,music}){
+function StudioInteractionHints({onEnableMotion,touch,appearance,motion,motionPrompt,music}){
   const hints=studioInteractionHints({touch,appearance,motion,motionPrompt,music});
   const [index,setIndex]=useState(0);
+  const actionRef=useRef(null);
   useEffect(()=>{
     setIndex(0);
     if(hints.length<2)return;
-    const timer=window.setInterval(()=>setIndex(current=>(current+1)%hints.length),HINT_CYCLE_MS);
+    const timer=window.setInterval(()=>{
+      if(!actionRef.current?.matches(":focus, :active"))setIndex(current=>(current+1)%hints.length);
+    },HINT_CYCLE_MS);
     return ()=>window.clearInterval(timer);
   },[touch,appearance,motion,motionPrompt,music,hints.length]);
   const activeIndex=hints.length?index%hints.length:0;
@@ -106,14 +109,17 @@ function StudioInteractionHints({touch,appearance,motion,motionPrompt,music}){
   if(!hint)return null;
   return <div className={styles.studioInteractionHints} data-touch-hints={touch}>
     <span className={styles.studioHintScreenReader}>{hints.map(([gesture,action])=>gesture+" "+action).join(". ")}</span>
-    <span key={hints.length+":"+hint.join(" ")} className={styles.studioHintFrame} aria-hidden="true" style={{animationDuration:HINT_CYCLE_MS+"ms"}}>
-      <span className={styles.studioHintText}><strong>/ {hint[0]}</strong>{" "+hint[1]}</span>
-      <span className={styles.studioHintCount}>({activeIndex+1}/{hints.length})</span>
+    <span key={hints.length+":"+hint.join(" ")} className={styles.studioHintFrame} style={{animationDuration:HINT_CYCLE_MS+"ms"}}>
+      <span className={styles.studioHintText} aria-hidden="true"><strong>/ {hint[0]}</strong>{" "+hint[1]}</span>
+      {hint===MOTION_ACCESS_HINT
+        ? <button ref={actionRef} type="button" className={styles.studioMotionLink} onClick={onEnableMotion} aria-label="Turn on motion access">TURN ON</button>
+        : <span aria-hidden="true" className={styles.studioHintCount}>({activeIndex+1}/{hints.length})</span>}
     </span>
   </div>;
 }
 
-function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermission,interactionReady=true,musicActive=false,composerOpen=false,composerTyping=false,composerResults=false,composerClock}){
+function StudioHero({onEnableMotion,musicState,overlayBoundsRef,styleMode=false,motionPermission,interactionReady=true,musicActive=false,composerOpen=false,composerTyping=false,composerResults=false,composerClock}){
+  const hintLayerRef=useRef(null);
   const titleRef=useRef(null),topMeasureRef=useRef(null),bottomMeasureRef=useRef(null);
   const measureCapRef=useRef(null),firstCapRef=useRef(null);
   const firstMeasureRef=useRef(null),secondMeasureRef=useRef(null);
@@ -142,7 +148,7 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermissio
       visibleModeRef.current=mode;
       title.dataset.styleVisible=String(mode==="style");
       title.dataset.heroMode=mode;
-      title.parentElement.dataset.hintStyle=String(mode==="style");
+      hintLayerRef.current.dataset.hintStyle=String(mode==="style");
     };
     if(composerResults||window.matchMedia("(prefers-reduced-motion: reduce)").matches){clear();show(heroMode);return;}
     const frames=studioHeadingFrames(headings[startMode],headings[heroMode]);
@@ -255,8 +261,8 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermissio
                 // Read the visible first cap only after the baseline is pinned.
                 const hintTop=studioHintTop(caps[0].getBoundingClientRect().top,stageTop,legal,hintLineHeight);
                 const key=heading===styleRef.current?"style":"normal";
-                title.parentElement.style.setProperty("--studio-hint-"+key+"-top",hintTop===null?"0px":hintTop+"px");
-                title.parentElement.dataset[key+"HintFit"]=String(hintTop!==null);
+                hintLayerRef.current.style.setProperty("--studio-hint-"+key+"-top",hintTop===null?"0px":hintTop+"px");
+                hintLayerRef.current.dataset[key+"HintFit"]=String(hintTop!==null);
               }
               if(pair){
                 const font=studioComposerFont(width,pair.normal.font,measure);
@@ -295,8 +301,10 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermissio
   },[gridLayout,touchHints]);
   return (
     <>
+    <div ref={hintLayerRef} className={styles.studioHintLayer}>
+      {interactionReady&&!composerOpen&&<StudioInteractionHints onEnableMotion={onEnableMotion} touch={touchHints} appearance={styleMode} motion={motionPermission==="enabled"} motionPrompt={showStudioMotionAccess(motionPermission)} music={musicActive}/>}
+    </div>
     <div className={styles.studioHero}>
-      {interactionReady&&!composerOpen&&<StudioInteractionHints touch={touchHints} appearance={styleMode} motion={motionPermission==="enabled"} motionPrompt={showStudioMotionAccess(motionPermission)} music={musicActive}/>}
       <h1 ref={titleRef} className={styles.studioHeroTitle} data-composer-results={composerResults} aria-hidden={composerResults} aria-label={headings[heroMode]}>
         <span className={styles.studioHeroTop} data-hero-top><span className={styles.studioHeroGreeting}><StudioHello capRef={topCapRef} />{" "}<span data-hero-word>I&apos;M</span></span></span>
         <span className={styles.studioHeroBottom} data-hero-bottom>
@@ -1876,7 +1884,7 @@ export default function ArHarness() {
           styleRevision,value:appearanceSettings,onChange:changeAppearance,onPreview:value=>changeAppearance(value,{preview:true}),onClose:closeAppearance,onCancel:cancelAppearance
         } : null}
       />
-      {desktopPreview && <StudioHero musicState={musicState} overlayBoundsRef={overlayBoundsRef} styleMode={appearanceOpen} motionPermission={motionPermission} interactionReady={hudHidden&&placed&&modelReady} musicActive={musicActive} composerOpen={composerOpen} composerTyping={composerState.typing} composerResults={composerResults} composerClock={composerClock} />}
+      {desktopPreview && <StudioHero musicState={musicState} overlayBoundsRef={overlayBoundsRef} styleMode={appearanceOpen} motionPermission={motionPermission} interactionReady={hudHidden&&placed&&modelReady} musicActive={musicActive} composerOpen={composerOpen} composerTyping={composerState.typing} composerResults={composerResults} composerClock={composerClock} onEnableMotion={enableStudioMotion} />}
       {desktopPreview&&composerMounted&&<HomePage studio studioActive={composerOpen} onStudioState={onStudioState} />}
       <img ref={fartImgRef} className={styles.studioFartOverlay} hidden alt="" aria-hidden="true" />
       <canvas

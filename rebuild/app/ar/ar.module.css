@@ -670,6 +670,34 @@
 
 /* One quiet instruction above the actual visible capital tops. Absolute
    positioning keeps it out of the title, camera and walk-rail layout. */
+/* The headline stays behind the 3D canvas. Only TURN ON receives touches. */
+.studioHintLayer {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.studioMotionLink {
+  position: relative;
+  flex: none;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.studioMotionLink::before {
+  content: "";
+  position: absolute;
+  inset: -12px -4px;
+}
+.studioHintFrame:focus-within,
+.studioHintFrame:has(.studioMotionLink:active) { animation: none; }
 .studioInteractionHints {
   position: absolute;
   top: var(--studio-hint-normal-top, 0px);
@@ -685,11 +713,11 @@
   pointer-events: none;
   visibility: hidden;
 }
-.studioHero[data-normal-hint-fit="true"]:not([data-hint-style="true"]) > .studioInteractionHints,
-.studioHero[data-style-hint-fit="true"][data-hint-style="true"] > .studioInteractionHints {
+.studioHintLayer[data-normal-hint-fit="true"]:not([data-hint-style="true"]) > .studioInteractionHints,
+.studioHintLayer[data-style-hint-fit="true"][data-hint-style="true"] > .studioInteractionHints {
   visibility: visible;
 }
-.studioHero[data-hint-style="true"] > .studioInteractionHints {
+.studioHintLayer[data-hint-style="true"] > .studioInteractionHints {
   top: var(--studio-hint-style-top, 0px);
 }
 .studioInteractionHints[data-touch-hints="true"] {
