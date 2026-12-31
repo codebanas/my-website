@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 import { getBirthDateError } from "./birth-date-validation";
 import { gsap } from "gsap";
 import Navigation from "./navigation";
-import AccountSheet, { AccountPreviewControls, ProfileCodeBadge, signOutAccount, useAccount } from "./account-sheet";
+import AccountSheet, { AccountFacePicker, AccountPreviewControls, ProfileCodeBadge, signOutAccount, useAccount } from "./account-sheet";
 import styles from "./command.module.css";
 import InventoryPanel from "./inventory-panel";
 import SegmentedFields from "./segmented-fields";
@@ -1344,6 +1344,8 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false,
   const [dismissedAuthError, setDismissedAuthError] = useState(false);
   const [menuView, setMenuView] = useState(null);
   const menuOpen = menuView !== null;
+  const faceDialog=useRef(null);
+  const [editingFace,setEditingFace]=useState(false);
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [vaynInitialized, setVaynInitialized] = useState(false);
   const [command, setCommand] = useState("");
@@ -2038,6 +2040,9 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false,
                 </li>
               ))}
               {signedIn && <li>
+                <button type="button" className={styles.logOutButton} onClick={()=>{setEditingFace(true);faceDialog.current.showModal();}}>Vayn face</button>
+              </li>}
+              {signedIn && <li>
                 <button type="button" className={styles.logOutButton} disabled={signingOut} onClick={() => {
                   setSigningOut(true);
                   void signOutAccount();
@@ -2045,6 +2050,11 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false,
               </li>}
             </ul>
         </section>
+        {signedIn&&<dialog ref={faceDialog} aria-label="Vayn face" onClose={()=>setEditingFace(false)}
+          style={{margin:"auto",background:"var(--color-panel)",color:"var(--color-text)",padding:24,border:"var(--surface-border)",borderRadius:24,width:"min(380px,90vw)"}}>
+          {editingFace&&<AccountFacePicker/>}
+          <button type="button" style={{display:"block",margin:"auto",color:"inherit",font:"inherit",background:"transparent",border:0,padding:10,cursor:"pointer"}} onClick={()=>faceDialog.current.close()}>Close</button>
+        </dialog>}
         {showResults ? (
           <div ref={resultsRef} onSubmitCapture={event => {
             if (pendingCommand && event.target === onboardingFormRef.current) {

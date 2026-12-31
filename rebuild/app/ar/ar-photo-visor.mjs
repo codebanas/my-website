@@ -1,7 +1,8 @@
 export const HOME_FACES=["face.webp","face-2.webp","face-3.webp","face-4.webp"].map(name=>"/vayn/"+name);
 export const FACE_MS=4000;
 // Project the photo onto the existing rounded visor in head-local space.
-export function createPhotoVisor(THREE, visor, eyes){
+export function createPhotoVisor(THREE, visor, eyes, personal=""){
+  const faces=personal?[personal]:HOME_FACES;
   const original=visor.geometry, base=visor.material;
   const visibility=eyes.map(eye=>eye.visible);
   let geometry, material, wanted=false, disposed=false, index=0, since=null;
@@ -33,8 +34,8 @@ export function createPhotoVisor(THREE, visor, eyes){
     display(true);
   }
   function next(i){
-    for(let n=1;n<HOME_FACES.length;n++){
-      const candidate=(i+n)%HOME_FACES.length;
+    for(let n=1;n<faces.length;n++){
+      const candidate=(i+n)%faces.length;
       if(!failed.has(candidate))return candidate;
     }
     return i;
@@ -42,7 +43,7 @@ export function createPhotoVisor(THREE, visor, eyes){
   function load(i){
     if(disposed||pending.has(i)||maps.has(i)||failed.has(i))return;
     pending.add(i);
-    new THREE.TextureLoader().load(HOME_FACES[i],map=>{
+    new THREE.TextureLoader().load(faces[i],map=>{
       pending.delete(i);
       if(disposed){map.dispose();return;}
       // Bound the four resident textures to about 2.7 MiB including mipmaps.
@@ -60,7 +61,7 @@ export function createPhotoVisor(THREE, visor, eyes){
       if(wanted&&!material)present(i);
     },undefined,()=>{
       pending.delete(i);failed.add(i);
-      if(!disposed&&wanted&&!material&&failed.size<HOME_FACES.length){
+      if(!disposed&&wanted&&!material&&failed.size<faces.length){
         index=next(i);load(index);
       }
     });
@@ -72,8 +73,8 @@ export function createPhotoVisor(THREE, visor, eyes){
     if(maps.has(index))present(index);
     else load(index);
   }
-  function update(now,home){
-    if(!home||!wanted||!material||disposed){since=null;return;}
+  function update(now,visible){
+    if(!visible||faces.length===1||!wanted||!material||disposed){since=null;return;}
     since??=now;
     const i=next(index);
     if(i===index)return;

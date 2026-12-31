@@ -67,6 +67,105 @@ async function startAuth(email, password, resend = false, recover = false) {
   return result;
 }
 
+const faceEvent="vayn-face-changed";
+function notifyFace(){window.dispatchEvent(new Event(faceEvent));}
+let refreshing;
+async function restoreSession(){
+  const stored=JSON.parse(localStorage.getItem(sessionKey)||"null");
+  if(!stored?.refresh_token)return null;
+  if(stored.expires_at>Date.now())return stored;
+  if(refreshing?.token===stored.refresh_token)return refreshing.promise;
+  const token=stored.refresh_token;
+  const promise=authRequest("/token?grant_type=refresh_token",{refresh_token:token}).then(session=>{
+    if(JSON.parse(localStorage.getItem(sessionKey)||"null")?.refresh_token!==token)return null;
+    rememberSession(session);
+    return session;
+  }).finally(()=>{if(refreshing?.token===token)refreshing=null;});
+  refreshing={token,promise};
+  return promise;
+}
+
+async function faceRequest(method="GET",photo,expected){
+  const session=await restoreSession();
+  if(!session?.access_token||expected&&expected!==session.access_token){
+    if(method==="GET")return "";
+    throw new Error("Session changed");
+  }
+  const url=authUrl.replace("/auth/v1","/rest/v1/vayn_faces");
+  const res=await fetch(url+(method==="POST"?"?on_conflict=user_id":"?select=photo"),{
+    method,cache:"no-store",headers:{apikey:publicKey,Authorization:"Bearer "+session.access_token,
+      ...(method==="POST"?{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,missing=default"}:{})},
+    body:method==="POST"?JSON.stringify({photo}):undefined
+  });
+  if(!res.ok)throw new Error("Face request failed");
+  if(method==="GET")return (await res.json())[0]?.photo||"";
+  notifyFace();
+  try{localStorage.setItem("vayn-face-update",String(Date.now()));}catch{}
+}
+
+export function watchAccountFace(apply){
+  let revision=0;
+  async function sync(event){
+    if(event?.type==="storage"&&event.key!==null&&![sessionKey,"vayn-face-update"].includes(event.key))return;
+    const current=++revision;
+    if(event)apply("");
+    try{
+      const face=await faceRequest();
+      if(current===revision)apply(face);
+    }catch{/* Keep the sample rotation available offline. */}
+  }
+  window.addEventListener(faceEvent,sync);
+  window.addEventListener("storage",sync);
+  sync();
+  return ()=>{revision++;window.removeEventListener(faceEvent,sync);window.removeEventListener("storage",sync);};
+}
+
+export function AccountFacePicker(){
+  const input=useRef(null),version=useRef(0);
+  const [draft,setDraft]=useState(null),[saved,setSaved]=useState(""),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
+  useEffect(()=>watchAccountFace(face=>setSaved(face)),[]);
+  async function choose(file){
+    if(!file)return;
+    const id=++version.current;
+    setMessage("");setDraft(null);
+    if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5242880){
+      setMessage("Choose a JPG, PNG or WebP up to 5 MB.");return;
+    }
+    setBusy(true);
+    let bitmap;
+    try{
+      const session=await restoreSession();
+      if(!session)throw new Error();
+      bitmap=await createImageBitmap(file);
+      const canvas=document.createElement("canvas");
+      canvas.width=512;canvas.height=252;
+      const scale=Math.max(512/bitmap.width,252/bitmap.height);
+      const w=bitmap.width*scale,h=bitmap.height*scale;
+      canvas.getContext("2d").drawImage(bitmap,(512-w)/2,(252-h)/2,w,h);
+      let photo=canvas.toDataURL("image/webp",.88);
+      if(!photo.startsWith("data:image/webp")||photo.length>160000)photo=canvas.toDataURL("image/jpeg",.8);
+      if(id===version.current)setDraft({photo,token:session.access_token});
+    }catch{setMessage("Couldn’t prepare the photo. Try another image.");}
+    finally{bitmap?.close();setBusy(false);}
+  }
+  async function save(){
+    setBusy(true);
+    try{
+      await faceRequest("POST",draft.photo,draft.token);
+      setSaved(draft.photo);setDraft(null);setMessage("Face saved.");
+    }catch{setMessage("Couldn’t save your face. Check your connection and select the photo again.");}
+    finally{setBusy(false);}
+  }
+  return <div style={{display:"grid",justifyItems:"center",gap:10,textAlign:"center",paddingBlock:8}}>
+    {(draft||saved)&&<img src={draft?.photo||saved} width="144" height="71" alt="Vayn face preview" style={{borderRadius:14}}/>}
+    <input hidden ref={input} type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const file=e.target.files[0];e.target.value="";void choose(file);}}/>
+    <button type="button" disabled={busy} className={styles.primary} style={{color:"var(--color-on-brand)",paddingInline:20}} onClick={()=>input.current.click()}>{draft?"Choose another photo":saved?"Change Vayn’s face":"Add your face to Vayn"}</button>
+    <span style={{fontSize:12,lineHeight:1.4}}>Center both eyes in a wide photo. JPG, PNG or WebP up to 5 MB.</span>
+    {draft&&<button type="button" disabled={busy} className={styles.primary} style={{color:"var(--color-on-brand)"}} onClick={save}>Save face</button>}
+    <span role="status" style={{fontSize:14}}>{busy?"Please wait…":message}</span>
+  </div>;
+}
+
 function rememberSession(session) {
   localStorage.removeItem(confirmationKey);
   localStorage.setItem(sessionKey, JSON.stringify({
@@ -74,6 +173,7 @@ function rememberSession(session) {
     refresh_token: session.refresh_token,
     expires_at: Date.now() + session.expires_in * 1000,
   }));
+  notifyFace();
 }
 
 export async function signOutAccount() {
@@ -86,6 +186,7 @@ export async function signOutAccount() {
   for (const key of [sessionKey, verifierKey, recoveryVerifierKey, confirmationKey]) {
     localStorage.removeItem(key);
   }
+  notifyFace();
   if (accessToken) {
     try {
       await fetch(authUrl + "/logout?scope=local", {
@@ -201,15 +302,6 @@ export function useAccount() {
       }
     }
 
-    async function restoreSession() {
-      const stored = JSON.parse(localStorage.getItem(sessionKey) || "null");
-      if (!stored?.refresh_token) return null;
-      if (stored.expires_at > Date.now()) return stored;
-      const session = await authRequest("/token?grant_type=refresh_token", { refresh_token: stored.refresh_token });
-      rememberSession(session);
-      return session;
-    }
-
     async function recoverUnavailableLink() {
       try {
         const session = await restoreSession();
@@ -230,6 +322,7 @@ export function useAccount() {
     }
     restore().catch(error => {
       localStorage.removeItem(sessionKey);
+      notifyFace();
       setAuthError(error.message || "Couldn’t sign in. Try again.");
     });
   }, []);
@@ -748,6 +841,7 @@ export default function AccountSheet({ popupTheme, initialSignIn = false, onMode
                 profileCodeError ? <button type="button" className={styles.retryCode} onClick={onRetryProfileCode} disabled={profileCodeLoading}>Retry loading your code</button> :
                 <span role="status">Loading your code…</span>}
             </div>
+            {!isPreview&&<AccountFacePicker/>}
           </> : recoveryView === "expired" ? <>
             <RecoveryStatus error />
             <button type="button" className={styles.primary} onClick={() => {

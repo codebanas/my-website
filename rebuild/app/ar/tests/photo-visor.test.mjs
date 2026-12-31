@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {createPhotoVisor} from "../ar-photo-visor.mjs";
-function setup(){
+function setup(personal=""){
   let ready,fail,source;
   const THREE={
     TextureLoader:class{load(url,ok,progress,error){source=url;ready=ok;fail=error;}},
@@ -16,7 +16,7 @@ function setup(){
   }}};
   const visor={geometry:original,material:{}},eyes=[{visible:true},{visible:true}];
   const texture={image:{width:552,height:228},dispose(){this.disposed=true}};
-  const controller=createPhotoVisor(THREE,visor,eyes);
+  const controller=createPhotoVisor(THREE,visor,eyes,personal);
   controller.show(true);
   return {controller,eyes,visor,original,texture,resolve:(map=texture)=>ready(map),source:()=>source,reject:()=>fail()};
 }
@@ -41,7 +41,7 @@ test("late or failed loads cannot cover a different eye style",()=>{
   }
 });
 
-test("home cycles all four photos in order, pausing outside home and wrapping",()=>{
+test("visible screens cycle all four photos, pausing when hidden and wrapping",()=>{
   const s=setup(),update=s.controller.update;
   const photos=[s.texture];
   assert.equal(s.source(),"/vayn/face.webp");s.resolve();
@@ -62,4 +62,16 @@ test("skip a missing preload without blanking the face",()=>{
   assert.equal(s.visor.material.map,s.texture);
   const third={...s.texture};s.resolve(third);s.controller.update(4100,true);
   assert.equal(s.visor.material.map,third);s.controller.dispose();
+});
+
+test("a saved face remains fixed until the account changes",()=>{
+  const mine="data:image/webp;base64,example";
+  const s=setup(mine);s.resolve();
+  for(let time=0;time<=30000;time+=1000){
+    s.controller.update(time,true);
+    assert.equal(s.source(),mine);
+    assert.equal(s.visor.material.map,s.texture);
+  }
+  s.controller.dispose();assert.ok(s.texture.disposed);
+  const guest=setup();assert.equal(guest.source(),"/vayn/face.webp");
 });

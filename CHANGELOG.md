@@ -13,6 +13,9 @@ Each entry records:
 
 ---
 
+## 2026-12-31 — Account faces and continuous photo rotation
+- ChatGPT updated account sheet, home menu, AR harness, eyes, visor and tests from ffa4819. All visible Photo views rotate until an account saves a face. Verified welcome and signed-in menu support optional preview and save. Applied Supabase migration 20261231094218 for owner-only storage. Ten focused checks passed. Real signup and physical device tests pending.
+
 ## 2026-12-31 — Vayn home photo rotation
 - ChatGPT updated the AR harness, eye and visor modules, photo tests and four supplied WebPs from 9a767ee. Cycle every four seconds while the studio greeting is visible in Photo mode, preload the next face and skip failed loads. Preserve manual eye styles and pause in panels.
 

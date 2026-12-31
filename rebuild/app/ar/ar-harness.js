@@ -25,6 +25,7 @@ import { ArAppearancePanel } from "./ar-appearance-controls.jsx";
 import {hexToHsl,hueColor,VAYN_LIGHTNESS_MIN,VAYN_LIGHTNESS_MAX} from "./ar-color-picker.mjs";
 import { ArNavbar } from "./ar-navbar.jsx";
 import HomePage from "../home-page";
+import {watchAccountFace} from "../account-sheet";
 import { STUDIO_COMPOSER_MS, studioComposerFont, studioResultsVisible, studioComposerBlocked } from "./ar-studio-composer.mjs";
 import { createMobileRobotLook } from "./ar-mobile-realism.mjs";
 import {createRobotHorizontalBounds,stageCorrection,limitStageStride,depthCorrection,limitDepthStride} from "./ar-stage-boundary.mjs";
@@ -391,6 +392,11 @@ export default function ArHarness() {
   const appearanceRef = useRef(null);
   const objectsRef = useRef(null);
   const eyesRef=useRef(null),eyeSelectionRef=useRef("photo");
+  const accountFace=useRef("");
+  useEffect(()=>watchAccountFace(src=>{
+    accountFace.current=src;
+    eyesRef.current?.setFace(src);
+  }),[]);
   const [eyeSelection,setEyeSelection]=useState("photo");
   useEffect(()=>{
     try{const saved=normalizeEyeStyle(localStorage.getItem(EYE_STORAGE_KEY)??"photo");eyeSelectionRef.current=saved;setEyeSelection(saved);eyesRef.current?.select(saved);}catch{}
@@ -539,8 +545,7 @@ export default function ArHarness() {
   const brightCountRef = useRef(0);
   const [appearanceOpen, setAppearanceOpen] = useState(false);
   const [composerOpen,setComposerOpen]=useState(false);
-  const faceHomeRef=useRef(false);
-  faceHomeRef.current=hudHidden&&!composerOpen&&!appearanceOpen;
+
   const [composerMounted,setComposerMounted]=useState(false);
   const [composerState,setComposerState]=useState({typing:false,results:false,focused:false});
   const composerGateRef=useRef(false);
@@ -1177,7 +1182,7 @@ export default function ArHarness() {
               // Add after appearance binding so accessories never receive fur or gradients.
               eyesRef.current?.dispose();eyesRef.current=null;
               objectsRef.current?.dispose();
-              eyesRef.current=createVaynEyes(eyeL,eyeR,desktop?model.getObjectByName("Visor_Frame"):null);
+              eyesRef.current=createVaynEyes(eyeL,eyeR,desktop?model.getObjectByName("Visor_Frame"):null,accountFace.current);
               eyesRef.current.select(eyeSelectionRef.current);
               objectsRef.current = createVaynObjects(hBone,hMesh,model.getObjectByName("Chest"));
               objectsRef.current.setTheme(readSystemAppearance());
@@ -1457,7 +1462,7 @@ export default function ArHarness() {
               }
             }
           }
-          eyesRef.current?.update?.(now,placedRef.current&&faceHomeRef.current&&!musicActiveRef.current&&!document.hidden);
+          eyesRef.current?.update?.(now,placedRef.current&&!document.hidden);
           appearanceRef.current?.update(dt, { placed: placedRef.current });
           if(desktop)refreshDesktopCursor(now);
 
