@@ -27,13 +27,15 @@ test("real results notify before paint and keep prior results on reopen",()=>{
  assert.match(harness,/composerResults=\{composerResults\}/);
  assert.match(harness,/aria-hidden=\{composerResults\}/);
 });
-test("legal text has an opaque theme surface and a separate 32px gradient; results scroll underneath it",()=>{
+test("Ask Vayn hides the home notice including in results without reserving its height",()=>{
  const harness=read("../ar-harness.js"),ar=read("../ar.module.css"),css=read("../../command.module.css");
- assert.match(harness,/--studio-legal-height",Math.ceil\(legal.getBoundingClientRect\(\).height\)/);
- assert.match(harness,/observer\?\.observe\(legal\)/);
- assert.match(ar,/\.shell\[data-studio-results="true"\] \.studioLegalNote \{\s*background: var\(--theme-background\);/);
- assert.match(ar,/\.studioLegalNote::after \{[\s\S]*?inset: 100% 0 auto;[\s\S]*?height: 32px;[\s\S]*?transparent 100%\)/);
- assert.match(css,/--dock-top: var\(--vayn-motion-inset, 0px\);\s*--command-results-top: calc\(var\(--studio-legal-height, 64px\) \+ 32px\)/);
+ assert.ok(harness.includes('data-studio-composer={composerOpen}'));
+ assert.ok(harness.includes('aria-hidden={composerOpen} className={styles.studioLegalNote}'));
+ assert.ok(harness.includes("By continuing, you agree"));
+ assert.ok(ar.includes('.shell[data-studio-composer="true"] .studioLegalNote { visibility: hidden; }'));
+ assert.ok(!ar.includes(".studioLegalNote::after"));
+ assert.ok(!css.includes("--studio-legal-height"));
+ assert.ok(css.includes("--command-results-top: calc(24px + max(0px, env(safe-area-inset-top"));
  assert.match(css,/\.dock\[data-studio="true"\]\[data-results="true"\] \.results \{[^}]*overflow-y: auto; padding-block: var\(--command-results-top\)/);
 });
 test("single-row headings share a four-grid size and fit phone widths",()=>{

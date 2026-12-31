@@ -2255,7 +2255,7 @@
 .dock[data-studio="true"] .composer { pointer-events: auto; position: relative; width: 100%; inset: auto; animation: studioComposerIn 280ms cubic-bezier(.22,.75,.24,1) both; }
 .dock[data-studio="true"][data-results="true"] {
   --dock-top: var(--vayn-motion-inset, 0px);
-  --command-results-top: calc(var(--studio-legal-height, 64px) + 32px);
+  --command-results-top: calc(24px + max(0px, env(safe-area-inset-top, 0px) - var(--vayn-motion-inset, 0px)));
   display: grid; grid-template-rows: minmax(0,1fr) auto; overflow: hidden;
 }
 .dock[data-studio="true"][data-results="true"] .results { pointer-events: auto; overflow-y: auto; padding-block: var(--command-results-top) calc(var(--composer-overlap-height, 116px) + var(--results-rest-gap, 32px) + var(--results-anchor-space, 0px)); }

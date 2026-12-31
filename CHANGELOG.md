@@ -13,6 +13,9 @@ Each entry records:
 
 ---
 
+## 2026-12-31 — Home-only terms notice
+- ChatGPT updated the AR harness, studio and command styles, and composer tests from 02535a7. Hide the notice during Ask Vayn and remove the legal fade and reserved result offset. Preserve the home notice and heading measurements.
+
 ## 2026-12-31 — Account faces and continuous photo rotation
 - ChatGPT updated account sheet, home menu, AR harness, eyes, visor and tests from ffa4819. All visible Photo views rotate until an account saves a face. Verified welcome and signed-in menu support optional preview and save. Applied Supabase migration 20261231094218 for owner-only storage. Ten focused checks passed. Real signup and physical device tests pending.
 

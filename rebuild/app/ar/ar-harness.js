@@ -555,17 +555,6 @@ export default function ArHarness() {
   composerGateRef.current=composerBlocked;
   const composerResultsRef=useRef(false);
   composerResultsRef.current=composerResults;
-  const studioLegalRef=useRef(null);
-  useLayoutEffect(()=>{
-    const legal=studioLegalRef.current,shell=legal?.closest("main");
-    if(!legal||!shell)return;
-    const measure=()=>shell.style.setProperty("--studio-legal-height",Math.ceil(legal.getBoundingClientRect().height)+"px");
-    measure();
-    const observer=typeof ResizeObserver==="function"?new ResizeObserver(measure):null;
-    observer?.observe(legal);
-    window.addEventListener("resize",measure);
-    return ()=>{observer?.disconnect();window.removeEventListener("resize",measure);shell.style.removeProperty("--studio-legal-height");};
-  },[desktopPreview]);
   const onStudioState=useCallback(next=>setComposerState(old=>old.typing===next.typing&&old.results===next.results&&old.focused===next.focused?old:next),[]);
   function toggleComposer(event){
     // Owner animation controls remain available through the private Alt-click.
@@ -1859,7 +1848,7 @@ export default function ArHarness() {
         </div>
       )}
       {desktopPreview && (
-        <p ref={studioLegalRef} className={styles.studioLegalNote} data-studio-legal="">
+        <p aria-hidden={composerOpen} className={styles.studioLegalNote} data-studio-legal="">
           By continuing, you agree to Codebanas’s <strong>Terms of Use</strong>.
           {" "}Our <strong>Privacy Policy</strong> explains how we handle your information.
         </p>
