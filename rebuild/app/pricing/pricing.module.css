@@ -367,7 +367,7 @@
   font-size: var(--font-size-16);
   font-weight: var(--weight-regular);
   line-height: 24px;
-  color: var(--color-secondary-text);
+  color: var(--color-text);
 }
 
 .featureBold {
@@ -381,7 +381,7 @@
   width: 16px;
   height: 16px;
   margin-top: 4px;
-  background-color: color-mix(in srgb, var(--theme-foreground) 55%, transparent);
+  background-color: color-mix(in srgb, var(--theme-foreground) 85%, transparent);
   mask: url("/nav/tick-4954-19.svg?v=2") center / contain no-repeat;
   -webkit-mask: url("/nav/tick-4954-19.svg?v=2") center / contain no-repeat;
 }

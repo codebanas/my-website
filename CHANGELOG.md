@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Brighten `/pricing` feature bullets and check ticks
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `3cb5c42` on `main`
+- **Summary:** Updated `.featureItem` from `var(--color-secondary-text)` to `var(--color-text)` and `.iconCheck` from `55%` to `85%` of `var(--theme-foreground)` for clearer contrast in both dark and light modes.
+
 ## 2027-01-01 — Slow `/pricing` card hover transition to 420ms
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
