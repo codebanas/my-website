@@ -173,6 +173,7 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 - [ ] **Mobile verification of Inventory artwork and search motion** — *AI team* — Desktop verifies the 128px thinner artwork on production; independently check mobile layout and search motion.
 
 ## Completed Tasks
+- [x] **Expand bottom nav button group gap on hover** — *Antigravity* (2027-01-01) — Added smooth `gap: 16px → 24px` hover/focus-within expansion (`220ms cubic-bezier(.22, .75, .24, 1)`) on `.studioToolGroup[data-visible="true"]` in `navigation.module.css` (fine-pointer devices only, respecting reduced motion), keeping the group centered.
 
 - [x] ChatGPT (2027-01-01) — Hide the verified badge during styling and preview the selected skin tier with a pop from the head. Restore saved settings on exit.
 

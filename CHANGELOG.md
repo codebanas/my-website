@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Expand bottom nav button group gap on hover
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/navigation.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `be7a48c` on `main` (auto-deploy via Vercel)
+- **Summary:** Added a smooth hover/focus-within pop on `.studioToolGroup[data-visible="true"]` expanding the centered bottom-nav button group gap from `16px` to `24px` (`220ms cubic-bezier(.22, .75, .24, 1)`), keeping the icons centered and respecting `prefers-reduced-motion`.
+
 ## 2027-01-01 — Pricing typography
 - **Responsible AI:** ChatGPT
 - **Affected Files:** PricingHero.jsx, pricing.module.css, vayn-plans.test.mjs, TASKS.md, CHANGELOG.md

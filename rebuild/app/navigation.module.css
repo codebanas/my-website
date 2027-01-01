@@ -270,7 +270,13 @@
   gap: 16px;
   visibility: hidden;
   pointer-events: none;
-  transition: visibility 220ms;
+  transition: visibility 220ms, gap 220ms cubic-bezier(.22, .75, .24, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .studioToolGroup[data-visible="true"]:hover,
+  .studioToolGroup[data-visible="true"]:focus-within {
+    gap: 24px;
+  }
 }
 @media (max-width: 480px) {
   .centerControls, .studioToolGroup { gap: 12px; }
