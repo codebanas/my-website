@@ -71,6 +71,12 @@ Each entry records:
 - **Commit Reference:** Follow-up to `4e88774` on main
 - **Summary:** Renamed the $12 tier to Plus and the $25 tier to Pro across cards, buttons and pagination. Kept features and prices unchanged.
 
+## 2027-01-01 — Strip opaque `#E5E5E5` background rects from exported Figma SVGs
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/public/nav/*-49*.svg`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `07fe3c7` on `main` (auto-deploy via Vercel)
+- **Summary:** Removed the `<rect width="24" height="24" fill="#E5E5E5"/>` background layer from all 11 exported Figma SVGs so CSS `mask` renders the crisp icon silhouettes instead of solid white squares.
+
 ## 2027-01-01 — Import exact 24×24 Figma icons and restore Play/Stop music toggle on `/ar` nav
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/public/nav/*-49*.svg`, `rebuild/app/ar/ar-navbar.jsx`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar-color-picker.jsx`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
