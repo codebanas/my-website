@@ -179,7 +179,7 @@
 
 @media (hover: hover) and (min-width: 961px) {
   .card:hover {
-    transform: translateY(-12px);
+    transform: translateY(-4px);
   }
 }
 

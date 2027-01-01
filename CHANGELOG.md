@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Reduce `/pricing` card hover lift from 12px to 4px
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `5a4e4ed` on `main`
+- **Summary:** Reduced `.card:hover` vertical lift from `translateY(-12px)` to `translateY(-4px)` for a subtler hover feedback.
+
 ## 2027-01-01 — Brighten `/pricing` hero subtitle contrast
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
