@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Keep bottom nav icon group gap fixed at 16px on hover
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/navigation.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `946ba65` on `main`
+- **Summary:** Removed the hover/focus-within `gap: 24px` expansion and `gap` transition on `.studioToolGroup` so the bottom nav icons stay fixed at `16px` (`12px` on `<= 480px`, `4px` on `<= 320px`).
+
 ## 2027-01-01 — Fix invalid CSS rotate calc() on `/pricing` Plus and Crown bounce
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/PricingHero.jsx`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
