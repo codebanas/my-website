@@ -339,7 +339,7 @@
 
 .featuresLabel {
   margin: 0;
-  font-size: 11px;
+  font-size: var(--font-size-12);
   font-weight: var(--weight-medium);
   line-height: 16px;
   letter-spacing: 0.04em;

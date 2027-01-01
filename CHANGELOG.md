@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Bump `/pricing` `YOU'LL GET` label from 11px to 12px
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `e64ce2d` on `main`
+- **Summary:** Changed `.featuresLabel` (`YOU'LL GET`) from `11px` to `var(--font-size-12)` (`12px`).
+
 ## 2027-01-01 — Set `/pricing` `PRICING PLANS` heading to `var(--text-size-32)`
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
