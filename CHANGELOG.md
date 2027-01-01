@@ -71,6 +71,12 @@ Each entry records:
 - **Commit Reference:** Follow-up to `4e88774` on main
 - **Summary:** Renamed the $12 tier to Plus and the $25 tier to Pro across cards, buttons and pagination. Kept features and prices unchanged.
 
+## 2027-01-01 — Remove green head icon from Free pricing card
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `rebuild/app/pricing/vayn-plans.test.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `9cfa6c5` on `main` (auto-deploy via Vercel)
+- **Summary:** Removed `.card[data-plan="free"]::before` so the green head no longer renders on the Free pricing card. Kept the Plus silver plus and Pro gold crown intact.
+
 ## 2027-01-01 — Align `/ar` interaction hints row to studio hero edges
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar.module.css`, `TASKS.md`, `CHANGELOG.md`
