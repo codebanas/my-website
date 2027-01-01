@@ -71,6 +71,12 @@ Each entry records:
 - **Commit Reference:** Follow-up to `4e88774` on main
 - **Summary:** Renamed the $12 tier to Plus and the $25 tier to Pro across cards, buttons and pagination. Kept features and prices unchanged.
 
+## 2027-01-01 — Use CG's custom scrollbar across all pages
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/globals.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `3444ac3` on `main` (auto-deploy via Vercel)
+- **Summary:** Promoted CG's exact custom scrollbar styling from `command.module.css` (`--scrollbar-size: 8px`, `--scrollbar-thumb`, `--scrollbar-thumb-hover`, `--dark` track, `4px` radius thumb, Firefox thin fallback) into `globals.css` across all `>= 641px` fine-pointer pages, leaving `<= 640px` mobile scrollbar hiding and explicit class-level hides intact.
+
 ## 2027-01-01 — Remove green head icon from Free pricing card
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `rebuild/app/pricing/vayn-plans.test.mjs`, `TASKS.md`, `CHANGELOG.md`

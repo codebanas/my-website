@@ -141,6 +141,44 @@
 }
 html { background: var(--theme-background); }
 
+/* Shared scrollbar matching the home/CLI results scrollbar across all pages.
+   Remains hidden on <= 640px mobile screens and preserves explicit hides. */
+@media (min-width: 641px) and (hover: hover) and (pointer: fine) {
+  html,
+  body,
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: var(--scrollbar-size);
+    height: var(--scrollbar-size);
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--dark);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border-radius: 4px;
+    background: var(--scrollbar-thumb);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+  }
+
+  @supports selector(::-webkit-scrollbar) {
+    html,
+    body,
+    * {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+  }
+}
+
 @media (max-width: 1024px) {
   :root {
     --page-gutter: 24px;
