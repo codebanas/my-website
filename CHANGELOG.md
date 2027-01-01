@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Keep `/pricing` icon bounce desktop-only for smooth mobile scroll
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/PricingHero.jsx`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `fd01baf` on `main`
+- **Summary:** Removed the mobile `el.animate()` bounce trigger from `PricingHero.jsx` while keeping the real `.planSymbol` DOM nodes and direct-transform desktop spring (`>= 961px`, fine pointer), restoring pure native vertical scroll on mobile.
+
 ## 2027-01-01 — Move `/pricing` Plus and Crown to real elements with GPU-composited mobile bounce
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/page.js`, `rebuild/app/pricing/pricing.module.css`, `rebuild/app/pricing/PricingHero.jsx`, `TASKS.md`, `CHANGELOG.md`

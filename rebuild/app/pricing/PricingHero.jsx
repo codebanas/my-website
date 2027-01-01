@@ -47,8 +47,6 @@ export default function PricingHero() {
     const crownEl = page?.querySelector('[data-plan-symbol][data-plan="pro"]');
     let lastScrollY = window.scrollY;
     let lastTime = performance.now();
-    let lastDir = 1;
-    let scrollEndTimer = 0;
     let rafId = 0;
     const springs = {
       plus: { y: 0, v: 0, k: 260, d: 11, el: plusEl, tilt: 0.4, impulse: 1.0 },
@@ -78,13 +76,7 @@ export default function PricingHero() {
     }
 
     function nudgeSprings(dy) {
-      if (reduceMotion.matches || Math.abs(dy) < 0.5) return;
-      lastDir = dy >= 0 ? 1 : -1;
-      if (!desktopSpring.matches) {
-        clearTimeout(scrollEndTimer);
-        scrollEndTimer = window.setTimeout(triggerMobileBounce, 120);
-        return;
-      }
+      if (reduceMotion.matches || !desktopSpring.matches || Math.abs(dy) < 0.5) return;
       const clamped = Math.max(-48, Math.min(48, dy));
       for (const s of Object.values(springs)) {
         s.v = Math.max(-320, Math.min(320, s.v + clamped * 5.2 * s.impulse));
@@ -92,25 +84,6 @@ export default function PricingHero() {
       if (!rafId) {
         lastTime = performance.now();
         rafId = requestAnimationFrame(stepSprings);
-      }
-    }
-
-    function triggerMobileBounce() {
-      if (reduceMotion.matches || desktopSpring.matches) return;
-      const sign = lastDir;
-      for (const s of Object.values(springs)) {
-        if (!s.el?.animate) continue;
-        const amp = s.impulse;
-        s.el.animate(
-          [
-            { transform: "translate3d(0, -100%, 0) rotate(0deg)", offset: 0 },
-            { transform: `translate3d(0, calc(-100% + ${(10 * sign * amp).toFixed(1)}px), 0) rotate(${(4 * sign * s.tilt * 2.5).toFixed(1)}deg)`, offset: 0.22 },
-            { transform: `translate3d(0, calc(-100% + ${(-12 * sign * amp).toFixed(1)}px), 0) rotate(${(-5 * sign * s.tilt * 2.5).toFixed(1)}deg)`, offset: 0.52 },
-            { transform: `translate3d(0, calc(-100% + ${(4 * sign * amp).toFixed(1)}px), 0) rotate(${(2 * sign * s.tilt * 2.5).toFixed(1)}deg)`, offset: 0.78 },
-            { transform: "translate3d(0, -100%, 0) rotate(0deg)", offset: 1 },
-          ],
-          { duration: 640, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
-        );
       }
     }
 
@@ -135,7 +108,6 @@ export default function PricingHero() {
     window.addEventListener("resize", measure, { passive: true });
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
-      clearTimeout(scrollEndTimer);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", measure);
       observer.disconnect();
