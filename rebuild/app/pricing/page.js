@@ -1,4 +1,5 @@
 import PlanCarousel from "./PlanCarousel";
+import PricingBottomFade from "./PricingBottomFade";
 import PricingHero from "./PricingHero";
 import { PLANS } from "./vayn-plans.mjs";
 import Link from "next/link";
@@ -90,6 +91,7 @@ export default function PricingPage() {
           </p>
         </div>
       </div>
+      <PricingBottomFade />
     </main>
   );
 }

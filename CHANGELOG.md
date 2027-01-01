@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Restore `/pricing` bottom fade at 15% viewport height
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/PricingBottomFade.jsx` (restored), `rebuild/app/pricing/page.js`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `d5482ff` on `main`
+- **Summary:** Restored `PricingBottomFade` (without the scroll chevron) at `height: 15dvh` instead of `25dvh`, using `var(--theme-background)` so it adapts cleanly to both light and dark modes.
+
 ## 2027-01-01 — Constrain Banas horizontal walk rails 16px inside hero typography bounds
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-stage-boundary.mjs`, `rebuild/app/ar/ar-desktop-preview.mjs`, `rebuild/app/ar/ar-harness.js`, `TASKS.md`, `CHANGELOG.md`
