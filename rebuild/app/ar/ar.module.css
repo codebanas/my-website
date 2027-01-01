@@ -741,7 +741,8 @@
   right: max(calc(2 * var(--page-gutter, 32px)), env(safe-area-inset-right, 0px));
   max-width: 1280px;
   margin-inline: auto;
-  height: 24px;
+  min-height: 24px;
+  transform: translateY(calc(-100% + 24px));
   color: var(--color-text);
   opacity: .75;
   font-family: var(--font-geist-sans), system-ui, sans-serif;
@@ -758,24 +759,16 @@
 .studioHero[data-hint-style="true"] > .studioInteractionHints {
   top: var(--studio-hint-style-top, 0px);
 }
-.studioInteractionHints[data-touch-hints="true"] {
-  height: 20px;
-  font-size: 12px;
-  line-height: 20px;
-}
-@media (max-width: 480px) {
-  .studioInteractionHints { font-size: 12px; }
-}
 .studioHintFrame {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
   animation: studioHintCycle 4s both;
-  white-space: nowrap;
+  white-space: normal;
 }
 .studioHintFrame strong { font-weight: inherit; }
-.studioHintText { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.studioHintText { min-width: 0; }
 .studioHintCount { flex: none; font-variant-numeric: tabular-nums; }
 .studioHintScreenReader {
   position: absolute;

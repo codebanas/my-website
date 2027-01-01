@@ -41,7 +41,8 @@ test("hints anchor both headings, use theme text and reduced-motion support with
   assert.match(source,/overlayBoundsRef\.current\.heroBottom=bounds\.bottom/);
   assert.match(source,/clearInterval\(timer\)/);
   assert.match(css,/\.studioInteractionHints\s*\{[^}]*position: absolute;[^}]*color: var\(--color-text\);[^}]*opacity: \.75;/);
-  assert.match(css,/\.studioInteractionHints\[data-touch-hints="true"\]\s*\{[^}]*font-size: 12px/);
+  assert.match(css,/\.studioInteractionHints\s*\{[^}]*font-size: 16px;[^}]*line-height: 24px;/);
+  assert.match(css,/\.studioHintFrame\s*\{[^}]*align-items: flex-start;[^}]*justify-content: space-between;[^}]*gap: 16px;/);
   assert.match(css,/\.studioInteractionHints\s*\{[^}]*font-weight: var\(--weight-medium\);/);
   assert.match(css,/\.studioHintFrame strong \{ font-weight: inherit; \}/);
   assert.match(css,/@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.studioHintFrame \{ animation: none; \}/);

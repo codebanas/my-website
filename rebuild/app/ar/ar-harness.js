@@ -223,7 +223,7 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,styleTier=null,
             const nextGap=compact?Math.max(0,originalLast.top-originalFirst.bottom):16;
             const stageTop=title.parentElement?.getBoundingClientRect().top??0;
             const legal=title.closest("main")?.querySelector("[data-studio-legal]")?.getBoundingClientRect().bottom??stageTop;
-            const hintLineHeight=touchHints?20:24;
+            const hintLineHeight=24;
             const hintClearance=hintLineHeight+16;
             const available=Math.max(36,originalLast.bottom-Math.max(stageTop+24,legal+8+hintClearance));
             const ctx=document.createElement("canvas").getContext("2d");

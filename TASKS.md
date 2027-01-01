@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-01) — Set `/ar` interaction hints to `16px / 24px` on all screens with `16px` gap to counter, top alignment, and upward line wrapping staying `16px` above the hero typography.
+
 - [x] Antigravity on `main` (2027-01-01) — Uppercase `/pricing` plan names (`FREE`, `PLUS`, `PRO`) and switch heading to Title Case `Pricing Plans`.
 
 - [x] Antigravity on `main` (2027-01-01) — Remove `.note` (`No card required.` / `Cancel anytime.`) and `.featuresLabel` (`YOU'LL GET`) from `/pricing` cards.

@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Set `/ar` interaction hints to 16px everywhere with upward wrap
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar.module.css`, `rebuild/app/ar/ar-harness.js`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `f78e376` on `main`
+- **Summary:** Removed the `12px` touch and `<= 480px` overrides on `.studioInteractionHints` so hints stay `16px / 24px` everywhere (`hintLineHeight = 24` in `ar-harness.js`). Updated `.studioHintFrame` to `gap: 16px; align-items: flex-start; white-space: normal;` and removed ellipsis clipping so long hints wrap cleanly. Added `min-height: 24px; transform: translateY(calc(-100% + 24px));` so wrapped lines grow upward and keep the bottom line `16px` above the hero typography.
+
 ## 2027-01-01 — Uppercase `/pricing` plan names and Title Case `Pricing Plans` heading
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/PricingHero.jsx`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
