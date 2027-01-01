@@ -1891,6 +1891,9 @@ export default function ArHarness() {
         colorPickerOpen={appearanceOpen}
         colorPickerReady={mode === "slam" && modelReady && appearanceReady && !musicActive && !composerOpen}
         onColorPickerOpen={desktopPreview?openAppearance:()=>{setHudHidden(true);setAppearanceOpen(true);}}
+        musicActive={musicActive}
+        musicReady={mode === "slam" && modelReady && !appearanceOpen && !composerOpen}
+        onMusicToggle={toggleStudioMusic}
         pickerProps={desktopPreview && mode === "slam" ? {
           styleRevision,value:appearanceSettings,onChange:changeAppearance,onPreview:value=>changeAppearance(value,{preview:true}),onCancel:cancelAppearance
         } : null}

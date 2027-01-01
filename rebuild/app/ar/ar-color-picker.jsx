@@ -17,11 +17,9 @@ function VaynTitle({open,enabled,onOpen}){
     aria-expanded={false} disabled={!enabled} data-cta="" onClick={onOpen}>{text}</button>;
 }
 
-// Original icon-tree paths, optically fitted to a shared 24px box.
-const icon=name=><svg width="24" height="24" viewBox={name==="close"?"3 3 14 14":"1.5 1.5 17 17"} fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-  {name==="close"&&<path d="M15 5L5 15M5 5L15 15" strokeLinecap="square" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>}
-  {name==="swap"&&<path d="M15 6.66667H3.33333M6.66667 10L3.33333 6.66667L6.66667 3.33333M5 13.3333H16.6667M13.3333 16.6667L16.6667 13.3333L13.3333 10" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>}
-</svg>;
+// Exact 24x24 icons exported from Figma.
+const iconMap={close:"/nav/close-4954-22.svg",swap:"/nav/swap-4950-164.svg",done:"/nav/tick-4954-19.svg"};
+const icon=name=><span aria-hidden="true" style={{display:"block",width:24,height:24,backgroundColor:"currentColor",mask:`url("${iconMap[name]}") center / contain no-repeat`,WebkitMask:`url("${iconMap[name]}") center / contain no-repeat`}}/>;
 const toDrafts=value=>({colorA:createPickerColorDraft(value.colorA),colorB:createPickerColorDraft(value.colorB)});
 const getColor=pickerDraftColor;
 const SEGMENTS=120;

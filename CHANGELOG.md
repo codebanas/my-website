@@ -71,6 +71,12 @@ Each entry records:
 - **Commit Reference:** Follow-up to `4e88774` on main
 - **Summary:** Renamed the $12 tier to Plus and the $25 tier to Pro across cards, buttons and pagination. Kept features and prices unchanged.
 
+## 2027-01-01 — Import exact 24×24 Figma icons and restore Play/Stop music toggle on `/ar` nav
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/public/nav/*-49*.svg`, `rebuild/app/ar/ar-navbar.jsx`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar-color-picker.jsx`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `034d15c` on `main` (auto-deploy via Vercel)
+- **Summary:** Exported 11 exact 24×24 SVG icons directly from Figma (`9Jdq4bq9XY3ZqEKOSdcdwc`) into `rebuild/public/nav/` (`color-picker-4950-104`, `play-4950-58`, `stop-4949-49`, `drawer-open-4921-16`, `drawer-close-4921-19`, `world-4950-72`, `swap-4950-164`, `tick-4954-19`, `close-4954-22`, `menu-4950-86`, `logo-4950-100`). Replaced the disabled `Scan` button in the `/ar` bottom nav with the live Play/Stop music dancing toggle wired to `toggleStudioMusic`, updated `ar-color-picker.jsx` icons, and updated `/pricing` feature ticks to `tick-4954-19.svg`.
+
 ## 2027-01-01 — Set bottom nav center icon group gap to 16px (12px on narrow screens)
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/navigation.module.css`, `TASKS.md`, `CHANGELOG.md`

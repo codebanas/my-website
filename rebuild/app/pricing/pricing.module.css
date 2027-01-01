@@ -355,8 +355,8 @@
   height: 16px;
   margin-top: 4px;
   background-color: #3cc96e;
-  mask: url("/cli/yes.svg") center / contain no-repeat;
-  -webkit-mask: url("/cli/yes.svg") center / contain no-repeat;
+  mask: url("/nav/tick-4954-19.svg") center / contain no-repeat;
+  -webkit-mask: url("/nav/tick-4954-19.svg") center / contain no-repeat;
 }
 
 .footerNote {
