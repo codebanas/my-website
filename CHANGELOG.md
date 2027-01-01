@@ -71,18 +71,6 @@ Each entry records:
 - **Commit Reference:** Follow-up to `4e88774` on main
 - **Summary:** Renamed the $12 tier to Plus and the $25 tier to Pro across cards, buttons and pagination. Kept features and prices unchanged.
 
-## 2027-01-01 — Show Figma lock icon on `GET VAYN` when skin requires purchase
-- **Responsible AI:** Antigravity
-- **Affected Files:** `rebuild/public/nav/lock-4962-56.svg`, `rebuild/app/ar/ar-color-picker.jsx`, `rebuild/app/ar/ar-color-picker.module.css`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`
-- **Commit Reference:** Follow-up to `1ea2ca5` on `main` (auto-deploy via Vercel)
-- **Summary:** Exported Figma `Lock_alt` (`4962:56`) without background fill and displayed it inline inside the blue `GET VAYN` button (`16×16` masked `currentColor`, `8px` gap, no separate icon highlight/wrapper) whenever a Plus or Pro skin is active. Recorded the permanent no-highlight-for-icons-inside-buttons rule in `AGENTS.md`.
-
-## 2027-01-01 — Map Vayn skins to Free/Plus/Pro tiers and show pricing notice while styling
-- **Responsible AI:** Antigravity
-- **Affected Files:** `rebuild/app/ar/ar-color-patterns.mjs`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar.module.css`, `TASKS.md`, `CHANGELOG.md`
-- **Commit Reference:** Follow-up to `65e9d46` on `main` (auto-deploy via Vercel)
-- **Summary:** Added `FREE_SKIN_STYLES` (gradient only), `PLUS_SKIN_STYLES` (static patterns), `PRO_SKIN_STYLES` (animated shaders), and `skinPlanTier()` in `ar-color-patterns.mjs`. When in styling mode, `StudioInteractionHints` pauses interaction cycling and displays `/ NO PURCHASE REQUIRED` (Free) or `/ PURCHASE REQUIRED` (Plus/Pro) with an underlined `SEE PRICING` link to `/pricing`; after 5s of no style changes, normal interaction hints resume automatically.
-
 ## 2027-01-01 — Move "ALMOST THERE" to color wheel pill; restore "GET VAYN" nav button
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-color-picker.jsx`, `rebuild/app/ar/ar-color-picker.module.css`, `CHANGELOG.md`

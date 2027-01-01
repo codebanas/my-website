@@ -33,7 +33,6 @@ import { createDesktopPreview, isDesktopPreviewViewport, DEFAULT_PREVIEW_ZOOM } 
 import { fitStudioHeroTypography,measureHeroFont,heroRowOffset,heroFirstGap,heroBaselineInset,fitGridHeroPair,studioHeadingFrames,nextStylePattern } from "./ar-studio-hero.mjs";
 import { HINT_CYCLE_MS, TOUCH_HINT_QUERY, studioInteractionHints, studioHintTop } from "./ar-interaction-hints.mjs";
 import { createStudioMusicPlayer } from "./ar-music-player.mjs";
-import { skinPlanTier } from "./ar-color-patterns.mjs";
 import { MUSIC_TRACKS } from "./ar-music-tracks.mjs";
 import { createFartEffect } from "./ar-fart-effect.mjs";
 import {createVaynSpeaker,musicSpeakerVisible,randomSpeakerYaw,randomSpeakerSide} from "./ar-speaker.mjs";
@@ -93,33 +92,15 @@ function StudioHello({capRef}={}){
   return <span className={styles.studioHello} data-hero-word>HELLO,{capRef&&<span ref={capRef} className={styles.studioMusicCap} aria-hidden="true" />}</span>;
 }
 
-const STYLE_TIER_IDLE_MS=5000;
-function StudioInteractionHints({touch,appearance,motion,music,activeStyle="linear",styleRevision=0}){
+function StudioInteractionHints({touch,appearance,motion,music}){
   const hints=studioInteractionHints({touch,appearance,motion,music});
   const [index,setIndex]=useState(0);
-  const [showTierNotice,setShowTierNotice]=useState(false);
-  useEffect(()=>{
-    if(!appearance){setShowTierNotice(false);return;}
-    setShowTierNotice(true);
-    const timer=window.setTimeout(()=>setShowTierNotice(false),STYLE_TIER_IDLE_MS);
-    return ()=>window.clearTimeout(timer);
-  },[appearance,activeStyle,styleRevision]);
   useEffect(()=>{
     setIndex(0);
-    if(showTierNotice||hints.length<2)return;
+    if(hints.length<2)return;
     const timer=window.setInterval(()=>setIndex(current=>(current+1)%hints.length),HINT_CYCLE_MS);
     return ()=>window.clearInterval(timer);
-  },[touch,appearance,motion,music,hints.length,showTierNotice]);
-  if(appearance&&showTierNotice){
-    const tier=skinPlanTier(activeStyle);
-    const label=tier==="free"?"NO PURCHASE REQUIRED":"PURCHASE REQUIRED";
-    return <div className={styles.studioInteractionHints} data-touch-hints={touch} data-tier={tier}>
-      <span className={styles.studioHintPricingRow}>
-        <span className={styles.studioHintText}><strong>/ {label}</strong></span>
-        <a href="/pricing" className={styles.studioHintPricingLink}>SEE PRICING</a>
-      </span>
-    </div>;
-  }
+  },[touch,appearance,motion,music,hints.length]);
   const activeIndex=hints.length?index%hints.length:0;
   const hint=hints[activeIndex];
   if(!hint)return null;
@@ -132,7 +113,7 @@ function StudioInteractionHints({touch,appearance,motion,music,activeStyle="line
   </div>;
 }
 
-function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermission,interactionReady=true,musicActive=false,composerOpen=false,composerTyping=false,composerResults=false,composerClock,activeStyle="linear",styleRevision=0}){
+function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermission,interactionReady=true,musicActive=false,composerOpen=false,composerTyping=false,composerResults=false,composerClock}){
   const titleRef=useRef(null),topMeasureRef=useRef(null),bottomMeasureRef=useRef(null);
   const measureCapRef=useRef(null),firstCapRef=useRef(null);
   const firstMeasureRef=useRef(null),secondMeasureRef=useRef(null);
@@ -315,7 +296,7 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermissio
   return (
     <>
     <div className={styles.studioHero}>
-      {interactionReady&&!composerOpen&&<StudioInteractionHints touch={touchHints} appearance={styleMode} motion={motionPermission==="enabled"} music={musicActive} activeStyle={activeStyle} styleRevision={styleRevision}/>}
+      {interactionReady&&!composerOpen&&<StudioInteractionHints touch={touchHints} appearance={styleMode} motion={motionPermission==="enabled"} music={musicActive}/>}
       <h1 ref={titleRef} className={styles.studioHeroTitle} data-composer-results={composerResults} aria-hidden={composerResults} aria-label={headings[heroMode]}>
         <span className={styles.studioHeroTop} data-hero-top><span className={styles.studioHeroGreeting}><StudioHello capRef={topCapRef} />{" "}<span data-hero-word>I&apos;M</span></span></span>
         <span className={styles.studioHeroBottom} data-hero-bottom>
@@ -1917,7 +1898,7 @@ export default function ArHarness() {
           styleRevision,value:appearanceSettings,onChange:changeAppearance,onPreview:value=>changeAppearance(value,{preview:true}),onCancel:cancelAppearance
         } : null}
       />
-      {desktopPreview && <StudioHero musicState={musicState} overlayBoundsRef={overlayBoundsRef} styleMode={appearanceOpen} motionPermission={motionPermission} interactionReady={hudHidden&&placed&&modelReady} musicActive={musicActive} composerOpen={composerOpen} composerTyping={composerState.typing} composerResults={composerResults} composerClock={composerClock} activeStyle={appearanceSettings.gradientStyle} styleRevision={styleRevision} />}
+      {desktopPreview && <StudioHero musicState={musicState} overlayBoundsRef={overlayBoundsRef} styleMode={appearanceOpen} motionPermission={motionPermission} interactionReady={hudHidden&&placed&&modelReady} musicActive={musicActive} composerOpen={composerOpen} composerTyping={composerState.typing} composerResults={composerResults} composerClock={composerClock} />}
       {desktopPreview&&composerMounted&&<HomePage studio studioActive={composerOpen} onStudioState={onStudioState} />}
       <img ref={fartImgRef} className={styles.studioFartOverlay} hidden alt="" aria-hidden="true" />
       <canvas

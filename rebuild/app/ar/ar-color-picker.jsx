@@ -5,7 +5,6 @@ import { hueColor, hslToHex, createPickerColorDraft, pickerDraftColor, editPicke
 import { PILL_WIDTH,PILL_HEIGHT,PILL_TRACK_WIDTH,PILL_THUMB_SIZE,createPillGeometry } from "./ar-studio-layout.mjs";
 import styles from "./ar-color-picker.module.css";
 import {FIRST_LABEL,cycleLabel} from "./ar-cta-label.mjs";
-import {skinPlanTier} from "./ar-color-patterns.mjs";
 
 function VaynTitle({open,enabled,onOpen}){
   const [text,setText]=useState(FIRST_LABEL);
@@ -136,9 +135,6 @@ export function ArColorPicker({value,onChange,onPreview,onCancel,onOpen,open,ena
     pill,
     cancel:<button type="button" className={`${styles.iconButton} ${styles.close}`} aria-label="Close color picker" title="Cancel colors" onClick={close}>{icon("close")}</button>,
     swap:<button type="button" className={`${styles.iconButton} ${styles.swap}`} onClick={swap} aria-label="Swap colors" title="Swap colors">{icon("swap")}</button>,
-    pricing:<button type="button" className={`${styles.iconButton} ${styles.getVayn}`} onClick={getVayn}>
-      {skinPlanTier(value.gradientStyle)!=="free"&&<span className={styles.lockIcon} aria-hidden="true"/>}
-      <span>GET VAYN</span>
-    </button>,
+    pricing:<button type="button" className={`${styles.iconButton} ${styles.getVayn}`} onClick={getVayn}>GET VAYN</button>,
   });
 }
