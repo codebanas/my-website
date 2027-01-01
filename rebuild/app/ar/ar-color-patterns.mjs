@@ -6,6 +6,14 @@ const newStyles=[
   ["polka","Polka dots"],["cow","Cow print"],
   ["camouflage","Camouflage"],
 ];
+export const FREE_SKIN_STYLES=Object.freeze(["linear","radial","diamond"]);
+export const PLUS_SKIN_STYLES=Object.freeze(["stripes","plaid","polka","cow","camouflage"]);
+export const PRO_SKIN_STYLES=Object.freeze(["animated","animated2","animated4","animated5","animated6","animated7"]);
+export function skinPlanTier(style="linear"){
+  if(PRO_SKIN_STYLES.includes(style))return "pro";
+  if(PLUS_SKIN_STYLES.includes(style))return "plus";
+  return "free";
+}
 export const COLOR_STYLE_IDS=Object.freeze({linear:0,radial:1,diamond:2,stripes:3,plaid:4,animated:5,
   // Preserve numeric IDs for the remaining prints. 7, 12 and 16 are retired.
   animated2:6,animated4:8,animated5:9,animated6:10,animated7:11,

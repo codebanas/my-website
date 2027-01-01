@@ -771,6 +771,26 @@
   animation: studioHintCycle 4s both;
   white-space: nowrap;
 }
+.studioHintPricingRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  white-space: nowrap;
+}
+.studioHintPricingLink {
+  flex: none;
+  pointer-events: auto;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: var(--cursor-clickable);
+  white-space: nowrap;
+}
+.studioHintPricingLink:hover,
+.studioHintPricingLink:focus-visible {
+  opacity: 1;
+}
 .studioHintFrame strong { font-weight: inherit; }
 .studioHintText { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .studioHintCount { flex: none; font-variant-numeric: tabular-nums; }
