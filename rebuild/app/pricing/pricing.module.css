@@ -298,8 +298,8 @@
 }
 
 .cta_primary {
-  background: var(--neutral-white, #FAFAFA);
-  color: #080808;
+  background: var(--brand-blue);
+  color: var(--color-on-brand);
 }
 
 .cta_primary:hover,
@@ -551,11 +551,6 @@
     color: var(--brand-blue);
     background: color-mix(in srgb, var(--brand-blue) 12%, transparent);
     border-color: color-mix(in srgb, var(--brand-blue) 36%, transparent);
-  }
-
-  .cta_primary {
-    background: var(--neutral-black);
-    color: var(--neutral-white);
   }
 }
 

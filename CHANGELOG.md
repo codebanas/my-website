@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Switch `Get Banas Plus` button to brand blue in both modes
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `6fdb885` on `main`
+- **Summary:** Updated `.cta_primary` (`Get Banas Plus`) to `var(--brand-blue)` with `var(--color-on-brand)` and removed the light-mode black override so it uses brand blue consistently in both dark and light modes.
+
 ## 2027-01-01 — Keep bottom nav icon group gap fixed at 16px on hover
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/navigation.module.css`, `TASKS.md`, `CHANGELOG.md`
