@@ -51,13 +51,23 @@ export default function PricingPage() {
                   {plan.cadence && <span className={styles.cadence}>{plan.cadence}</span>}
                 </div>
 
-                <button
-                  type="button"
-                  className={`${styles.cta} ${styles[`cta_${plan.variant}`]}`}
-                >
-                  <span>{plan.cta}</span>
-                  <ArrowIcon />
-                </button>
+                {plan.id === "free" ? (
+                  <button
+                    type="button"
+                    className={`${styles.cta} ${styles[`cta_${plan.variant}`]}`}
+                  >
+                    <span>{plan.cta}</span>
+                    <ArrowIcon />
+                  </button>
+                ) : (
+                  <Link
+                    href={`/checkout?plan=${plan.id}`}
+                    className={`${styles.cta} ${styles[`cta_${plan.variant}`]}`}
+                  >
+                    <span>{plan.cta}</span>
+                    <ArrowIcon />
+                  </Link>
+                )}
 
                 <div className={styles.featuresSection}>
                   <ul className={styles.featuresList}>

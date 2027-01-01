@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Build `/checkout` monthly subscription UI using theme tokens
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/page.js`, `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `rebuild/app/pricing/page.js`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `bd5f477` on `main`
+- **Summary:** Created `/checkout` matching the reference Stripe subscription layout with strictly theme tokens (zero hardcoded hex values), supporting light and dark modes with crisp 1px borders. Includes Full name (optional), Email (required), Payment method selector (Card, Bank, Google Pay, Cash App Pay), Card number with network chips, Expiration date & CVC side by side, Country & ZIP code side by side, and monthly Subtotal/Tax/Total summary wired to `?plan=plus` (`$12.00 / month`) and `?plan=pro` (`$25.00 / month`). Excluded Discount code, Tax ID, and Link. Wired Plus/Pro CTAs on `/pricing` to `/checkout?plan=...`. Preview UI never transmits or persists card values.
+
 ## 2027-01-01 — Scale down biggest hero & pricing display typography by ~20%
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-studio-hero.mjs`, `rebuild/app/pricing/pricing.module.css`, `rebuild/app/ar/tests/studio-hero.test.mjs`, `TASKS.md`, `CHANGELOG.md`
