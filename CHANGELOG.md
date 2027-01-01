@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Revert `Get Banas Plus` button back from brand blue
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Reverts `76f557c` on `main`
+- **Summary:** Restored `.cta_primary` (`Get Banas Plus`) to `var(--neutral-white, #FAFAFA)` / `#080808` in dark mode and `var(--neutral-black)` / `var(--neutral-white)` in light mode.
+
 ## 2027-01-01 — Switch `Get Banas Plus` button to brand blue in both modes
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`

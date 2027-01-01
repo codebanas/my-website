@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-01) — Revert `Get Banas Plus` CTA button back from brand blue to high-contrast neutral white/black (`76f557c` reverted).
+
 - [x] Antigravity on `main` (2027-01-01) — Switch `Get Banas Plus` CTA button (`.cta_primary`) to `var(--brand-blue)` / `var(--color-on-brand)` in both light and dark modes.
 
 - [x] Antigravity on `main` (2027-01-01) — Remove hover gap expansion on bottom nav `.studioToolGroup` so icons stay fixed at `16px`.
