@@ -211,6 +211,23 @@ body {
   line-height: var(--body-line-height);
 }
 
+/* Shared small rounded pill button (36px height) used for GET VAYN and similar actions. */
+.small-rounded-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding-inline: 16px;
+  border: 0;
+  border-radius: var(--radius-pill, 999px);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-size: var(--font-size-12);
+  font-weight: var(--weight-semibold);
+  line-height: 16px;
+  white-space: nowrap;
+  cursor: var(--cursor-clickable);
+}
+
 :where(button, input, select, textarea) { font: inherit; }
 
 /* Error copy follows the same neutral typography as the CLI command label. */

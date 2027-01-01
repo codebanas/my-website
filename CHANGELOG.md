@@ -71,6 +71,12 @@ Each entry records:
 - **Commit Reference:** Follow-up to `4e88774` on main
 - **Summary:** Renamed the $12 tier to Plus and the $25 tier to Pro across cards, buttons and pagination. Kept features and prices unchanged.
 
+## 2027-01-01 — Update Figma logo/menu icons and set `GET VAYN` small rounded button to 36px
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/brand-mark.js`, `rebuild/app/navigation.js`, `rebuild/app/navigation.module.css`, `rebuild/app/ar/ar-color-picker.module.css`, `rebuild/app/globals.css`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `b5bd43d` on `main` (auto-deploy via Vercel)
+- **Summary:** Swapped `BrandMark` to `/nav/logo-4950-100.svg?v=2` and the bottom-nav menu icon to `/nav/menu-4950-86.svg?v=2` (`24×24` masked `currentColor`). Set `.getVayn` to `height: 36px` with `padding-inline: 16px` and `border-radius: var(--radius-pill, 999px)`. Added reusable `.small-rounded-button` in `globals.css` and documented it in `AGENTS.md` for all AI agents.
+
 ## 2027-01-01 — Smoothly center `/pricing` cards group on scroll
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/PricingHero.jsx`, `rebuild/app/pricing/page.js`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
