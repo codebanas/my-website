@@ -51,7 +51,7 @@
   margin: 0;
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   font-size: clamp(28px, 3.75vw, 72px);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
   line-height: 1;
   letter-spacing: -0.045em;
   opacity: 1;
@@ -281,7 +281,7 @@
   gap: 8px;
   font-family: inherit;
   font-size: var(--font-size-16);
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-semibold);
   line-height: 24px;
   cursor: var(--cursor-clickable);
   transition: background-color 160ms ease, border-color 160ms ease, opacity 160ms ease;

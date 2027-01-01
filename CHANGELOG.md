@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Sharpen `/pricing` font-weight hierarchy (`POWER UP BANAS` & CTAs)
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `7d80ca4` on `main`
+- **Summary:** Dropped `.heroTitle` (`POWER UP BANAS`) from `var(--weight-bold)` (`700`) to `var(--weight-semibold)` (`600`) so it doesn't compete with the bold price numerals (`$0`, `$12`, `$25`), and bumped `.cta` button labels (`Try Banas for free`, `Get Banas Plus`, `Get Banas Pro`) from `var(--weight-medium)` (`500`) to `var(--weight-semibold)` (`600`). Left all card titles, subheadings, prices, and feature bullets untouched.
+
 ## 2027-01-01 — Set `POWER UP BANAS` heading to half the `.price` font size
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/PricingHero.jsx`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
