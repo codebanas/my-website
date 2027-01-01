@@ -71,6 +71,12 @@ Each entry records:
 - **Commit Reference:** Follow-up to `4e88774` on main
 - **Summary:** Renamed the $12 tier to Plus and the $25 tier to Pro across cards, buttons and pagination. Kept features and prices unchanged.
 
+## 2027-01-01 — Change `/pricing` heading to "Pricing"
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/PricingHero.jsx`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `f87b18a` on `main` (auto-deploy via Vercel)
+- **Summary:** Updated the `/pricing` hero heading from `"Power up Vayn"` to `"Pricing"`.
+
 ## 2027-01-01 — Cache-bust cleaned Figma icon URLs (`?v=2`)
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-navbar.jsx`, `rebuild/app/ar/ar-color-picker.jsx`, `rebuild/app/pricing/pricing.module.css`, `CHANGELOG.md`

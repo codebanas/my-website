@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./pricing.module.css";
 
-const HEADING_TEXT = "Power up Vayn";
+const HEADING_TEXT = "Pricing";
 const SUBTITLE_TEXT = "Start free with the essentials. Upgrade when you want more.";
 const DELETE_MS = 28;
 const TYPE_MS = 38;
