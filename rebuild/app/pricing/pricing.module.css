@@ -5,7 +5,7 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  padding: 72px 32px 48px;
+  padding: 96px 32px 48px;
   background: var(--theme-background);
   color: var(--color-text);
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
@@ -14,17 +14,17 @@
 .hero {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-bottom: 24px;
+  gap: 8px;
+  margin-bottom: 48px;
 }
 
 .heroTitle {
   position: relative;
   margin: 0;
-  font-size: 128px;
+  font-size: 64px;
   font-weight: var(--weight-bold);
-  line-height: 0.92;
-  letter-spacing: -0.045em;
+  line-height: 1;
+  letter-spacing: -0.04em;
   text-transform: uppercase;
   color: var(--color-text);
 }
@@ -81,28 +81,28 @@
 }
 
 @media (max-width: 1439px) {
-  .heroTitle { font-size: 112px; }
-}
-
-@media (max-width: 1200px) {
-  .heroTitle { font-size: 96px; }
-}
-
-@media (max-width: 1024px) {
-  .heroTitle { font-size: 80px; }
-}
-
-@media (max-width: 767px) {
   .heroTitle { font-size: 56px; }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 1200px) {
+  .heroTitle { font-size: 52px; }
+}
+
+@media (max-width: 1024px) {
   .heroTitle { font-size: 48px; }
+}
+
+@media (max-width: 767px) {
+  .heroTitle { font-size: 40px; }
+}
+
+@media (max-width: 480px) {
+  .heroTitle { font-size: 32px; }
 }
 
 .container {
   width: 100%;
-  max-width: 1120px;
+  max-width: 1280px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -465,13 +465,13 @@
 
 @media (max-width: 640px) {
   .page {
-    padding: 72px 16px 32px;
+    padding: 84px 16px 32px;
     justify-content: flex-start;
   }
 
   .hero {
     gap: 8px;
-    margin-bottom: 16px;
+    margin-bottom: 32px;
   }
 
   .plans { width: min(488px, calc(100% + 32px)); }

@@ -71,6 +71,12 @@ Each entry records:
 - **Commit Reference:** Follow-up to `4e88774` on main
 - **Summary:** Renamed the $12 tier to Plus and the $25 tier to Pro across cards, buttons and pagination. Kept features and prices unchanged.
 
+## 2027-01-01 — Refine `/pricing` width, 64px heading scale, and vertical spacing
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `164ea85` on `main` (auto-deploy via Vercel)
+- **Summary:** Widened `.container` to `1280px`, scaled `"POWER UP VAYN"` from `64px` (`>= 1440px`) down to `32px` (`<= 480px`) on 4px increments, and balanced vertical spacing (`96px` top padding, `8px` title/subtitle gap, `48px` hero-to-cards margin; `84px`/`32px` on mobile).
+
 ## 2027-01-01 — Add `POWER UP VAYN` hero, 25% bottom fade, and scroll delete animation on `/pricing`
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/PricingHero.jsx`, `rebuild/app/pricing/PricingBottomFade.jsx`, `rebuild/app/pricing/page.js`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
