@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Scale down biggest hero & pricing display typography by ~20%
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-studio-hero.mjs`, `rebuild/app/pricing/pricing.module.css`, `rebuild/app/ar/tests/studio-hero.test.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `bd80cf4` on `main`
+- **Summary:** Reduced the shared biggest display scale on both `/ar` (`gridHeroFontSize`) and `/pricing` (`.price`) from `clamp(56px, 7.5vw, 144px)` / `clamp(44px, 13vw, 56px)` to `clamp(48px, 6vw, 112px)` / `clamp(36px, 10.5vw, 48px)`. Updated `studio-hero.test.mjs`.
+
 ## 2027-01-01 — Set `/ar` interaction hints to 16px everywhere with upward wrap
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar.module.css`, `rebuild/app/ar/ar-harness.js`, `TASKS.md`, `CHANGELOG.md`

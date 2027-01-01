@@ -206,7 +206,7 @@ assert.match(hero,/\},\[gridLayout,touchHints,styleTier\]\);/);
 console.log("PASS exact visible baseline, equal measured cap gaps, and upward-only expansion without changing the walk rail");
 
 // Match the pricing scale, including fractional sizes and both caps.
-for(const [width,expected] of [[320,44],[390,50.7],[430,55.9],[767,56],[768,57.6],[1024,76.8],[1440,108],[1920,144],[2560,144]]){
+for(const [width,expected] of [[320,36],[390,40.95],[430,45.15],[767,48],[768,48],[1024,61.44],[1440,86.4],[1920,112],[2560,112]]){
   assert.ok(Math.abs(gridHeroFontSize(width)-expected)<1e-6);
 }
 const measure=(word,font)=>word.length*font*.53;

@@ -87,8 +87,8 @@ export function nextStylePattern(current,random=Math.random){
 
 // Same preferred sizes as Pricing. Fit longer phrases below this ceiling.
 export const gridHeroFontSize=width=>width<=767
-  ? Math.max(44,Math.min(56,width*.13))
-  : Math.max(56,Math.min(144,width*.075));
+  ? Math.max(36,Math.min(48,width*.105))
+  : Math.max(48,Math.min(112,width*.06));
 // Keep the minimum word gap on the existing 4px spacing grid.
 export const gridHeroWordGap=font=>Math.max(4,4*Math.round(font*.2/4));
 export function layoutGridHero(width,font,parts,measure,cap=.73,compact=false,firstGap=16,nextGap=16){
