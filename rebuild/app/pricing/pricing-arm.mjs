@@ -30,7 +30,9 @@ export function armAppearance(model, style) {
 export async function mountArm(canvas, signal) {
   const page = canvas.closest("[data-pricing-page]");
   const cards = [...page.querySelectorAll("article[data-plan]")];
-  if (cards.length !== 3 || !canvas.getContext("webgl2", {alpha:true, antialias:true})) return;
+  if (cards.length !== 3) return;
+  const gl = canvas.getContext("webgl2", {alpha:true, antialias:true}) || canvas.getContext("webgl", {alpha:true, antialias:true});
+  if (!gl) return;
   const response = await fetch("/banas/pricing-arm.gltf", {signal});
   if (!response.ok) throw new Error("Missing arm mesh");
   const {scene:model} = await new GLTFLoader().parseAsync(await response.text(), "");
@@ -43,12 +45,13 @@ export async function mountArm(canvas, signal) {
     mesh.material.dispose();
     mesh.skeleton.dispose();
     renderer?.dispose();
+    renderer?.forceContextLoss?.();
     canvas.style.visibility = "hidden";
   }
   if (signal.aborted) return dispose();
   signal.addEventListener("abort", dispose, {once:true});
   try {
-    renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true});
+    renderer = new THREE.WebGLRenderer({canvas, context: gl, alpha:true, antialias:true});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.setSize(460, 300, false);
     appearance = armAppearance(model, readPricingStyle());
@@ -133,6 +136,8 @@ export async function mountArm(canvas, signal) {
   window.addEventListener("scroll", wake, opts);
   document.addEventListener("visibilitychange", wake, opts);
   measure();
+  last = performance.now();
+  canvas.style.visibility = "";
   hovered = cards.findIndex(card => card.matches(":hover"));
   focused = cards.findIndex(card => card.matches(":focus-within"));
   select();

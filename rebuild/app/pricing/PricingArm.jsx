@@ -8,21 +8,27 @@ export default function PricingArm() {
   useEffect(() => {
     const canvas = ref.current;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let controller;
+    let controller, raf = 0;
     function sync() {
+      cancelAnimationFrame(raf);
       controller?.abort();
       if (reduced.matches) return;
       controller = new AbortController();
       const {signal} = controller;
-      import("./pricing-arm.mjs").then(({mountArm}) => {
-        if (!signal.aborted) return mountArm(canvas, signal);
-      }).catch(error => {
-        if (!signal.aborted) console.warn("Pricing arm unavailable", error);
+      // Wait one frame so a previous route's WebGL context (e.g. /ar) can finish releasing.
+      raf = requestAnimationFrame(() => {
+        if (signal.aborted) return;
+        import("./pricing-arm.mjs").then(({mountArm}) => {
+          if (!signal.aborted) return mountArm(canvas, signal);
+        }).catch(error => {
+          if (!signal.aborted) console.warn("Pricing arm unavailable", error);
+        });
       });
     }
     sync();
     reduced.addEventListener("change", sync);
     return () => {
+      cancelAnimationFrame(raf);
       reduced.removeEventListener("change", sync);
       controller?.abort();
     };

@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-01) — Fix `/pricing` 3D arm not appearing after navigating `/pricing → /ar → /pricing` (`forceContextLoss`, reuse WebGL context, 1-frame mount yield). Tests passed; device check pending.
+
 - [x] Antigravity on `main` (2027-01-01) — Keep `/pricing` 3D arm visible while swiping horizontally on mobile; hide on vertical scroll past `8px` and show again when scrolled back to top. Phone check pending.
 
 - [x] ChatGPT on `main` (2027-01-01) — Add a standalone skinned Banas arm to pricing, keep the studio material, avoid active cards and retract on touch. 20 checks passed. Vercel and visual review pending after build rate limit.

@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Fix `/pricing` arm missing after client navigation from `/ar`
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/pricing-arm.mjs`, `rebuild/app/pricing/PricingArm.jsx`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `d142e6b` on `main`
+- **Summary:** Passed the obtained WebGL context directly to `THREE.WebGLRenderer` (with WebGL1 fallback), called `renderer.forceContextLoss()` on unmount, reset `canvas.style.visibility` and `last` on mount, and deferred `mountArm` by one animation frame in `PricingArm.jsx` so `/ar`'s WebGL context finishes releasing during route transitions.
+
 ## 2027-01-01 — Keep `/pricing` arm visible while swiping on mobile; return at top
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/pricing-arm.mjs`, `TASKS.md`, `CHANGELOG.md`
