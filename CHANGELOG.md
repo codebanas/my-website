@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Slow `/pricing` card hover transition to 420ms
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `a9681a4` on `main`
+- **Summary:** Increased `.card` transform transition duration from `220ms` to `420ms` (`cubic-bezier(0.22, 0.75, 0.24, 1)`) for a smoother, unhurried hover lift.
+
 ## 2027-01-01 — Reduce `/pricing` card hover lift from 12px to 4px
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`

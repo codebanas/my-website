@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-01) — Slow `/pricing` card hover lift transition from `220ms` to `420ms`.
+
 - [x] Antigravity on `main` (2027-01-01) — Reduce `/pricing` card hover lift from `12px` to `4px` (`translateY(-4px)`).
 
 - [x] Antigravity on `main` (2027-01-01) — Brighten `/pricing` hero subtitle (`var(--color-field-placeholder)` → `var(--color-secondary-text)`).
