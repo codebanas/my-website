@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Free plan head
+- **Responsible AI:** ChatGPT
+- **Affected Files:** pricing.module.css, vayn-plans.test.mjs, public/vayn/pricing-head.webp, TASKS.md, CHANGELOG.md
+- **Commit Reference:** Follow-up to 7836f44 on main
+- **Summary:** Rebuilt Vayn’s green furry head for a static Free card render with a white visor and no membership marks. Reused the tilted plan symbol placement.
+
 ## 2027-01-01 — Pricing plan symbols
 - **Responsible AI:** ChatGPT
 - **Affected Files:** pricing/page.js, pricing.module.css, vayn-plans.test.mjs, public/vayn/pricing-plus.webp, public/vayn/pricing-crown.webp, TASKS.md, CHANGELOG.md

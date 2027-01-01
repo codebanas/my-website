@@ -162,6 +162,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Completed Tasks
 
+- [x] ChatGPT (2027-01-01) — Add a green head with blank white face to Free, without accessories.
+
 - [x] ChatGPT (2027-01-01) — Place tilted Vayn renders on the top-right borders of Plus and Pro cards. Physical mobile check pending.
 
 - [x] ChatGPT (2027-01-01) — Enlarge the silver Plus and center its pivot over Vayn while spinning and tilting in opposite directions. Preview under Plus motion.

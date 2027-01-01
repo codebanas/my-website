@@ -229,6 +229,7 @@
   min-width: 0;
 }
 
+.card[data-plan="free"]::before,
 .card[data-plan="plus"]::before,
 .card[data-plan="pro"]::before {
   content: "";
@@ -241,6 +242,12 @@
   background: center / contain no-repeat;
   filter: drop-shadow(0 3px 3px rgb(0 0 0 / 16%));
   pointer-events: none;
+}
+
+.card[data-plan="free"]::before {
+  width: 60px;
+  height: 60px;
+  background-image: url("/vayn/pricing-head.webp");
 }
 
 .card[data-plan="plus"]::before {
