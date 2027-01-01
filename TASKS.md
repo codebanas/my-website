@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-01) — Create a fresh `<canvas>` per mount in `PricingArm.jsx` so `/pricing → /ar → /pricing` always renders Banas's 3D arm without a reload.
+
 - [x] Antigravity on `main` (2027-01-01) — Fix `/pricing` 3D arm not appearing after navigating `/pricing → /ar → /pricing` (`forceContextLoss`, reuse WebGL context, 1-frame mount yield). Tests passed; device check pending.
 
 - [x] Antigravity on `main` (2027-01-01) — Keep `/pricing` 3D arm visible while swiping horizontally on mobile; hide on vertical scroll past `8px` and show again when scrolled back to top. Phone check pending.

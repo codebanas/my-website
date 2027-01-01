@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Mount fresh `/pricing` arm `<canvas>` on every route entry
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/PricingArm.jsx`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `a32633d` on `main`
+- **Summary:** Created and removed the `<canvas>` imperatively inside `PricingArm`'s `useEffect` so navigating `/pricing → /ar → /pricing` always gets a brand-new WebGL context instead of reusing a disposed/context-lost cached canvas.
+
 ## 2027-01-01 — Fix `/pricing` arm missing after client navigation from `/ar`
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/pricing-arm.mjs`, `rebuild/app/pricing/PricingArm.jsx`, `TASKS.md`, `CHANGELOG.md`

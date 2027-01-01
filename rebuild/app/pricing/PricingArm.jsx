@@ -4,34 +4,52 @@ import { useEffect, useRef } from "react";
 import styles from "./pricing.module.css";
 
 export default function PricingArm() {
-  const ref = useRef(null);
+  const hostRef = useRef(null);
   useEffect(() => {
-    const canvas = ref.current;
+    const host = hostRef.current;
+    if (!host) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let controller, raf = 0;
+    let controller, canvas = null, raf = 0;
+
+    function clearCanvas() {
+      if (canvas) {
+        canvas.remove();
+        canvas = null;
+      }
+    }
+
     function sync() {
       cancelAnimationFrame(raf);
       controller?.abort();
+      clearCanvas();
       if (reduced.matches) return;
       controller = new AbortController();
-      const {signal} = controller;
-      // Wait one frame so a previous route's WebGL context (e.g. /ar) can finish releasing.
+      const { signal } = controller;
       raf = requestAnimationFrame(() => {
         if (signal.aborted) return;
-        import("./pricing-arm.mjs").then(({mountArm}) => {
-          if (!signal.aborted) return mountArm(canvas, signal);
-        }).catch(error => {
+        const nextCanvas = document.createElement("canvas");
+        nextCanvas.className = styles.pricingArm;
+        nextCanvas.width = 460;
+        nextCanvas.height = 300;
+        nextCanvas.setAttribute("aria-hidden", "true");
+        host.appendChild(nextCanvas);
+        canvas = nextCanvas;
+        import("./pricing-arm.mjs").then(({ mountArm }) => {
+          if (!signal.aborted) return mountArm(nextCanvas, signal);
+        }).catch((error) => {
           if (!signal.aborted) console.warn("Pricing arm unavailable", error);
         });
       });
     }
+
     sync();
     reduced.addEventListener("change", sync);
     return () => {
       cancelAnimationFrame(raf);
       reduced.removeEventListener("change", sync);
       controller?.abort();
+      clearCanvas();
     };
   }, []);
-  return <canvas ref={ref} className={styles.pricingArm} width="460" height="300" aria-hidden="true" />;
+  return <div ref={hostRef} aria-hidden="true" />;
 }
