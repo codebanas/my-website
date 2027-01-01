@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Reduce `/pricing` Plus and Crown drop shadow to 5%
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `2f01b51` on `main`
+- **Summary:** Reduced `.planSymbol` drop-shadow opacity from `16%` to `5%` (`rgb(0 0 0 / 5%)`) and the light-mode Plus shadow from `24%` to `5%` (`color-mix(in srgb, var(--theme-foreground) 5%, transparent)`).
+
 ## 2027-01-01 — Change `/pricing` heading to `PRICING PLANS` and center header
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/PricingHero.jsx`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`

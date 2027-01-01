@@ -407,7 +407,7 @@
   height: 56px;
   transform: translate3d(0, -100%, 0);
   background: center bottom / contain no-repeat;
-  filter: drop-shadow(0 3px 3px rgb(0 0 0 / 16%));
+  filter: drop-shadow(0 3px 3px rgb(0 0 0 / 5%));
   pointer-events: none;
 }
 
@@ -546,7 +546,7 @@
   }
 
   .planSymbol[data-plan="plus"] {
-    filter: brightness(0.92) contrast(1.08) drop-shadow(0 4px 6px color-mix(in srgb, var(--theme-foreground) 24%, transparent));
+    filter: brightness(0.92) contrast(1.08) drop-shadow(0 4px 6px color-mix(in srgb, var(--theme-foreground) 5%, transparent));
   }
 
   .popularPill {
