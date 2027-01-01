@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Bump `/ XXXX` interaction and pricing label text to 20px
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar.module.css`, `rebuild/app/pricing/pricing.module.css`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `247eb8e` on `main` (auto-deploy via Vercel)
+- **Summary:** Updated `.studioInteractionHints` on `/ar` and `.heroTitle` (`/ PRICING`) on `/pricing` from `16px / 24px` to `20px / 28px` (`--font-size-20`), keeping the `12px` mobile fallback on `<= 480px`.
+
 ## 2027-01-01 — Add bouncy scroll-down arrow cue on `/pricing`
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/PricingBottomFade.jsx`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
