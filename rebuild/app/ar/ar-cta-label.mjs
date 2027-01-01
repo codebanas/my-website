@@ -1,5 +1,5 @@
-export const FIRST_LABEL="STYLE VAYN";
-const labels=[FIRST_LABEL,"GET VAYN"];
+export const FIRST_LABEL="STYLE BANAS";
+const labels=[FIRST_LABEL,"GET BANAS"];
 
 export function cycleLabel(render,motion,clock=globalThis){
   let timer,index=0,length=FIRST_LABEL.length,deleting=true;

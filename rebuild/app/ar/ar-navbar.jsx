@@ -55,9 +55,9 @@ export function ArNavbar({
         <ToolIcon name="music" musicActive={musicActive} />
       </button>
       <button type="button" className={styles.controlToggle} onClick={onDrawerToggle} disabled={!drawerReady}
-        aria-label={drawerOpen ? "Close Ask Vayn" : "Open Ask Vayn"}
+        aria-label={drawerOpen ? "Close Ask Banas" : "Open Ask Banas"}
         aria-expanded={drawerOpen}
-        title={drawerOpen ? "Close Ask Vayn" : "Open Ask Vayn"}>
+        title={drawerOpen ? "Close Ask Banas" : "Open Ask Banas"}>
         <ToolIcon name="drawer" drawerOpen={drawerOpen} />
       </button>
       <button type="button" className={styles.controlToggle} disabled aria-label="World — coming later" title="World — coming later">
@@ -70,7 +70,7 @@ export function ArNavbar({
   const editing = !!(colorPickerOpen && pickerProps);
   const navigation = ({ pill, cancel, swap, pricing } = {}) => (
     <Navigation placement="bottom" menuOpen={controlsOpen} onMenuToggle={onControlsToggle}
-      menuLabel="Vayn controls" menuPanelId="vayn-controls" menuDisabled={controlsDisabled}
+      menuLabel="Banas controls" menuPanelId="vayn-controls" menuDisabled={controlsDisabled}
       centerSlot={<>{pill}{pickerProps ? <div className={styles.studioToolGroups}>
         <div className={styles.studioToolGroup} data-visible={!editing} inert={editing} aria-hidden={editing}>{normalTools}</div>
         <div className={styles.studioToolGroup} data-visible={editing} inert={!editing} aria-hidden={!editing}>{cancel}{swap}{pricing}</div>

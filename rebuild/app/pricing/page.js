@@ -6,7 +6,7 @@ import styles from "./pricing.module.css";
 
 export const metadata = {
   title: "Pricing — Codebanas",
-  description: "Compare Vayn plans for custom faces, voice messages, overhead notes, treats and storage.",
+  description: "Compare Banas plans for custom faces, voice messages, overhead notes, treats and storage.",
 };
 
 function CheckIcon() {
@@ -20,7 +20,7 @@ function ArrowIcon() {
 export default function PricingPage() {
   return (
     <main className={styles.page} data-pricing-page="">
-      <Link href="/ar" className={styles.backButton} data-pricing-back="" aria-label="Back to Vayn" title="Back to Vayn">
+      <Link href="/ar" className={styles.backButton} data-pricing-back="" aria-label="Back to Banas" title="Back to Banas">
         <span className={styles.backIcon} aria-hidden="true" />
       </Link>
       <div className={styles.container}>

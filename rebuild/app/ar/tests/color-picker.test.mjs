@@ -75,7 +75,7 @@ assert.doesNotMatch(css,/padding-inline-end|\.pill\[data-color-picker-open="fals
 assert.match(css,/\.pill::after\s*\{[^}]*translate\(-8px, -50%\)[^}]*opacity: 0/);
 assert.ok(css.includes('.pill[data-color-picker-open="false"]:hover::after'));
 assert.ok(css.includes('.pill[data-color-picker-open="true"]:has(.title:hover)::after'));
-assert.ok(src.includes('onClick={getVayn}>GET VAYN</button>'));
+assert.ok(src.includes('onClick={getVayn}>GET BANAS</button>'));
 assert.match(src,/router\.push\("\/pricing"\)/);
 assert.doesNotMatch(src,/icon\("done"\)|idle\.|createPickerIdleTimer|setTimeout|saveRef/);
 assert.match(css,/\.getVayn\s*\{[^}]*width: 104px;[^}]*12px[^}]*var\(--brand-blue\)/);
@@ -102,7 +102,7 @@ function advance(ms){
   now=end;
 }
 assert.match(src,/if\(dirtyRef.current\)onChange/);
-console.log("PASS persistent styling, wheel entry and GET VAYN pricing action");
+console.log("PASS persistent styling, wheel entry and GET BANAS pricing action");
 
 import {cycleLabel} from "../ar-cta-label.mjs";
 const frames=[],motion={matches:false};
@@ -110,13 +110,13 @@ const stop=cycleLabel(text=>frames.push(text),motion,{
  setTimeout:(fn,delay)=>{const id=++seq;jobs.set(id,{at:now+delay,fn});return id;},
  clearTimeout:id=>jobs.delete(id)
 });
-advance(2999);assert.deepEqual(frames,["STYLE VAYN"]);
-advance(1100);assert.equal(frames.at(-1),"GET VAYN");
-advance(4300);assert.equal(frames.at(-1),"STYLE VAYN");
+advance(2999);assert.deepEqual(frames,["STYLE BANAS"]);
+advance(1200);assert.equal(frames.at(-1),"GET BANAS");
+advance(4400);assert.equal(frames.at(-1),"STYLE BANAS");
 assert.equal(frames.filter(text=>text==="").length,2);
 for(let i=1;i<frames.length;i++)assert.equal(Math.abs(frames[i].length-frames[i-1].length),1);
 stop();assert.equal(jobs.size,0);
 const reduced=[];
 cycleLabel(text=>reduced.push(text),{matches:true},{clearTimeout(){},setTimeout(){assert.fail()}})();
-assert.deepEqual(reduced,["STYLE VAYN"]);
+assert.deepEqual(reduced,["STYLE BANAS"]);
 console.log("PASS CTA first paint, both delete/type directions, reduced motion and cleanup");

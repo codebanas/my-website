@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-01) — Rename all user-facing `Vayn` / `VAYN` copy across the site to `Banas` / `BANAS` (metadata, headings, CTAs, pricing plans, hints, aria-labels, tests). Build passed (12/12). Visual check pending; internal identifiers, DB columns, API route, and asset paths preserved.
+
 - [x] Antigravity on `main` (2027-01-01) — Revert `/pricing` card borders to previous values from before `5eeb098`. Keeping uppercase `/ PRICING`, fade/chevron removal, and light-mode Plus icon contrast boost.
 
 - [x] ChatGPT on `main` (2027-01-01) — Use hero typography for amounts and a left-aligned / PRICING label with 16px subtitle spacing. 15 pricing tests passed. Device review pending.

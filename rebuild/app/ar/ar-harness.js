@@ -124,7 +124,7 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,styleTier=null,
   const visibleModeRef=useRef("normal");
   const composerRefs=useRef({});
   const heroMode=composerOpen?(composerTyping?"typing":"ready"):(styleMode?"style":"normal");
-  const headings={normal:"HELLO, I'M VAYN NICE TO MEET YOU",style:styleHeadingParts(styleTier).join(" "),ready:"I'M READY",typing:"TYPING..."};
+  const headings={normal:"HELLO, I'M BANAS NICE TO MEET YOU",style:styleHeadingParts(styleTier).join(" "),ready:"I'M READY",typing:"TYPING..."};
   const [touchHints,setTouchHints]=useState(false);
   useEffect(()=>{
     const query=window.matchMedia(TOUCH_HINT_QUERY);
@@ -301,7 +301,7 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,styleTier=null,
       <h1 ref={titleRef} className={styles.studioHeroTitle} data-composer-results={composerResults} aria-hidden={composerResults} aria-label={headings[heroMode]}>
         <span className={styles.studioHeroTop} data-hero-top><span className={styles.studioHeroGreeting}><StudioHello capRef={topCapRef} />{" "}<span data-hero-word>I&apos;M</span></span></span>
         <span className={styles.studioHeroBottom} data-hero-bottom>
-          <span className={styles.studioHeroBottomLine}><span data-hero-word>VAYN<span ref={firstCapRef} className={styles.studioMusicCap} aria-hidden="true" /></span>{" "}<span data-hero-word>NICE</span></span>{" "}
+          <span className={styles.studioHeroBottomLine}><span data-hero-word>BANAS<span ref={firstCapRef} className={styles.studioMusicCap} aria-hidden="true" /></span>{" "}<span data-hero-word>NICE</span></span>{" "}
           <span className={styles.studioHeroBottomLine}><span data-hero-word>TO</span>{" "}<span data-hero-word>MEET</span>{" "}<span data-hero-word>YOU<span ref={musicCapRef} className={styles.studioMusicCap} aria-hidden="true" /></span></span>
         </span>
 
@@ -322,8 +322,8 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,styleTier=null,
         </span>)}
         <span className={styles.studioHeroMeasure} aria-hidden="true">
           <span ref={topMeasureRef}><StudioHello capRef={measureCapRef} />{" "}I&apos;M</span>
-          <span ref={bottomMeasureRef}>VAYN NICE TO MEET YOU<span className={styles.studioMusicCap} /></span>
-          <span ref={firstMeasureRef}>VAYN NICE</span>
+          <span ref={bottomMeasureRef}>BANAS NICE TO MEET YOU<span className={styles.studioMusicCap} /></span>
+          <span ref={firstMeasureRef}>BANAS NICE</span>
           <span ref={secondMeasureRef}>TO MEET YOU<span className={styles.studioMusicCap} /></span>
         </span>
       </h1>
@@ -529,7 +529,7 @@ export default function ArHarness() {
   const closeHeadBoneRef = useRef(null);
 
   const [mode, setMode] = useState("idle"); // idle | starting | slam | error
-  const [status, setStatus] = useState("Loading Vayn…");
+  const [status, setStatus] = useState("Loading Banas…");
   const [errorMsg, setErrorMsg] = useState("");
   const [scaleMeters, setScaleMeters] = useState(DEFAULT_SCALE_METERS);
   const [touchControls, setTouchControls] = useState(false);
@@ -1218,7 +1218,7 @@ export default function ArHarness() {
                 reticle.visible = false;
                 placedRef.current = true;
                 setPlaced(true);
-                setStatus("Vayn ready. Use the controls or tap a limb.");
+                setStatus("Banas ready. Use the controls or tap a limb.");
               } else setStatus("Move phone over your desk, then tap to place the robot.");
             },
             undefined,
@@ -1939,8 +1939,8 @@ export default function ArHarness() {
         <button
           type="button"
           onClick={() => setHudHidden(h => !h)}
-          aria-label={hudHidden ? "Show Vayn controls" : "Hide Vayn controls"}
-          title={hudHidden ? "Show Vayn controls" : "Hide Vayn controls"}
+          aria-label={hudHidden ? "Show Banas controls" : "Hide Banas controls"}
+          title={hudHidden ? "Show Banas controls" : "Hide Banas controls"}
           className={styles.hudToggle}
           data-hidden={hudHidden}
           data-touch-studio={desktopPreview&&touchControls}
@@ -2010,7 +2010,7 @@ export default function ArHarness() {
       <div id="vayn-controls" className={styles.hud} data-drawer-hidden={hudHidden && mode !== "error"} inert={hudHidden && mode !== "error" ? true : undefined}>
         <header className={styles.topBar}>
           <div className={styles.statusPanel} data-vayn-cursor-solid>
-            <p className={styles.eyebrow}>Vayn · 3D Studio</p>
+            <p className={styles.eyebrow}>Banas · 3D Studio</p>
             <p className={styles.statusText}>{status}</p>
             <p className={styles.metaText}>
               ar-robot.glb
@@ -2028,7 +2028,7 @@ export default function ArHarness() {
           <section className={styles.centerCard} data-vayn-cursor-solid data-auto-launch={mode!=="error"} aria-label="Retry preview">
             <h1 className={styles.title}>AR Robot</h1>
             <p className={styles.body}>
-              Explore Vayn in the interactive 3D studio.
+              Explore Banas in the interactive 3D studio.
             </p>
             {errorMsg && <div className={styles.errorBox} role="alert">{errorMsg}</div>}
             <button type="button" className={styles.primaryButton} onClick={startAr} disabled={mode === "starting"}>

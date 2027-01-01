@@ -2,11 +2,11 @@ export const PLANS = [
   {
     id: "free",
     name: "Free",
-    subtitle: "Give Vayn a face and a voice",
+    subtitle: "Give Banas a face and a voice",
     price: "$0",
     cadence: null,
     note: "No card required.",
-    cta: "Try Vayn for free",
+    cta: "Try Banas for free",
     variant: "secondary",
     features: [
       "1 static face photo",
@@ -19,11 +19,11 @@ export const PLANS = [
   {
     id: "plus",
     name: "Plus",
-    subtitle: "Match Vayn to your mood",
+    subtitle: "Match Banas to your mood",
     price: "$12",
     cadence: "/month",
     note: "Cancel anytime.",
-    cta: "Get Vayn Plus",
+    cta: "Get Banas Plus",
     variant: "primary",
     featured: true,
     popular: true,
@@ -38,11 +38,11 @@ export const PLANS = [
   {
     id: "pro",
     name: "Pro",
-    subtitle: "Bring Vayn to life in AR",
+    subtitle: "Bring Banas to life in AR",
     price: "$25",
     cadence: "/month",
     note: "Cancel anytime.",
-    cta: "Get Vayn Pro",
+    cta: "Get Banas Pro",
     variant: "accent",
     features: [
       { text: "Animated faces, custom skin, all expressions & ", bold: "WebAR avatar" },

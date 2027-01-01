@@ -21,7 +21,7 @@ test("Free, Plus and Pro typography fits both desktop and phone layouts",()=>{
   const measure=(word,font)=>word.length*font*.64;
   for(const [tier,label] of [
     ["free","TAP ME TO SEE DIFFERENT STYLES"],
-    ["plus","THIS VAYN STYLE REQUIRES A PURCHASE"],
+    ["plus","THIS BANAS STYLE REQUIRES A PURCHASE"],
     ["pro","PRO INCLUDES ALL FREE AND PLUS SKINS"],
   ]){
     assert.equal(styleHeadingParts(tier).join(" "),label);

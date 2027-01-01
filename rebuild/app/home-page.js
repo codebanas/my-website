@@ -18,7 +18,7 @@ import { cloudIntentText, cloudIntentResult, mayUseCloud } from "./vayn-ai/cloud
 
 const VaynViewer = dynamic(() => import("./vayn-viewer"), { ssr: false });
 
-const menuItems = ["Pricing", "What’s Vayn?", "Contact", "Legal"];
+const menuItems = ["Pricing", "What’s Banas?", "Contact", "Legal"];
 const welcomeMessage = "Hello, what’s for today?";
 const readyMessage = "I'm ready";
 const typingMessage = "Typing...";
@@ -63,7 +63,7 @@ function WelcomeHeading({ commandActive, isTyping }) {
     return () => window.clearTimeout(timer);
   }, []);
 
-  const headingMessage = commandActive ? readyMessage : introduced ? welcomeMessage : "Hello, I’m Vayn";
+  const headingMessage = commandActive ? readyMessage : introduced ? welcomeMessage : "Hello, I’m Banas";
   useLayoutEffect(() => {
     const text = textRef.current;
     const previous = text.textContent;
@@ -91,7 +91,7 @@ function WelcomeHeading({ commandActive, isTyping }) {
   return (
     <h1 id="welcome-heading" aria-label={isTyping ? typingMessage : headingMessage}>
       <span className={styles.headingPlaceholder} aria-hidden="true">{welcomeMessage}</span>
-      <span className={styles.headingText} ref={textRef} aria-hidden="true" hidden={isTyping}>Hello, I’m Vayn</span>
+      <span className={styles.headingText} ref={textRef} aria-hidden="true" hidden={isTyping}>Hello, I’m Banas</span>
       {isTyping && <span className={styles.headingText} aria-hidden="true">
         Typing<span className={styles.typingDots}>...</span>
       </span>}
@@ -2040,7 +2040,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false,
                 </li>
               ))}
               {signedIn && <li>
-                <button type="button" className={styles.logOutButton} onClick={()=>{setEditingFace(true);faceDialog.current.showModal();}}>Vayn face</button>
+                <button type="button" className={styles.logOutButton} onClick={()=>{setEditingFace(true);faceDialog.current.showModal();}}>Banas face</button>
               </li>}
               {signedIn && <li>
                 <button type="button" className={styles.logOutButton} disabled={signingOut} onClick={() => {
@@ -2050,7 +2050,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false,
               </li>}
             </ul>
         </section>
-        {signedIn&&<dialog ref={faceDialog} aria-label="Vayn face" onClose={()=>setEditingFace(false)}
+        {signedIn&&<dialog ref={faceDialog} aria-label="Banas face" onClose={()=>setEditingFace(false)}
           style={{margin:"auto",background:"var(--color-panel)",color:"var(--color-text)",padding:24,border:"var(--surface-border)",borderRadius:24,width:"min(380px,90vw)"}}>
           {editingFace&&<AccountFacePicker/>}
           <button type="button" style={{display:"block",margin:"auto",color:"inherit",font:"inherit",background:"transparent",border:0,padding:10,cursor:"pointer"}} onClick={()=>faceDialog.current.close()}>Close</button>
@@ -2127,7 +2127,7 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false,
             <Welcome commandActive={commandActive} isTyping={commandFocused && commandTyping} />
           </div>
         ) : null}
-          <section ref={commandPanelRef} className={styles.composer} aria-label="Codebanas Vayn">
+          <section ref={commandPanelRef} className={styles.composer} aria-label="Codebanas Banas">
             <div className={styles.panelAnchor}>
               <form className={styles.panel} data-inventory-open={inventoryOpen} onSubmit={runCommand}
                 onKeyDown={event => {
@@ -2143,8 +2143,8 @@ export default function HomePage({ startInSignIn = false, startInSignUp = false,
                       <div className={styles.commandField} data-command={command}>
                         <textarea
                           className={styles.input}
-                          aria-label="Ask Vayn about Codebanas"
-                          placeholder="Ask Vayn"
+                          aria-label="Ask Banas about Codebanas"
+                          placeholder="Ask Banas"
                           rows={1}
                           value={command}
                           onChange={updateCommand}

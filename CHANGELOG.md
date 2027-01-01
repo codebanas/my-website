@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Rename user-facing `Vayn` / `VAYN` to `Banas` / `BANAS`
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/account-sheet.js`, `rebuild/app/ar/ar-color-picker.jsx`, `rebuild/app/ar/ar-cta-label.mjs`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar-interaction-hints.mjs`, `rebuild/app/ar/ar-navbar.jsx`, `rebuild/app/ar/ar-studio-hero.mjs`, `rebuild/app/ar/page.js`, `rebuild/app/home-page.js`, `rebuild/app/navigation.js`, `rebuild/app/pricing/page.js`, `rebuild/app/pricing/vayn-plans.mjs`, `rebuild/app/vayn-ai/cloud-intent.mjs`, `rebuild/app/vayn-lighting.js`, `rebuild/app/vayn-viewer.js`, matching test files (`appearance-heading-wrap.test.mjs`, `color-picker.test.mjs`, `curved-picker.test.mjs`, `interaction-hints.test.mjs`, `studio-hero.test.mjs`, `style-pricing.test.mjs`, `vayn-plans.test.mjs`), `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `118dd28` on `main`
+- **Summary:** Renamed all user-facing `Vayn` → `Banas` and `VAYN` → `BANAS` copy, headings, metadata, buttons, aria-labels, titles, and interaction hints across the site. Added `banas` alongside `vayn` in the cloud intent vocabulary so both resolve. Left internal filenames, Supabase table/column names (`vayn_faces`, `vayn_lighting`), API routes (`/api/vayn/intent`), localStorage keys, CSS classes/tokens, and asset folders untouched to avoid breaking existing data or assets.
+
 ## 2027-01-01 — Restore previous `/pricing` card borders
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`

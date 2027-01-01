@@ -10,7 +10,7 @@ export default function Navigation({ menuOpen, onMenuToggle, menuButtonRef, left
             <BrandMark />
           </span>
         </a>}
-        {centerSlot && <div className={styles.centerControls} role="group" aria-label="Vayn tools">{centerSlot}</div>}
+        {centerSlot && <div className={styles.centerControls} role="group" aria-label="Banas tools">{centerSlot}</div>}
         <div className={styles.actions} aria-label="CLI controls">
           {leftSlot}
           {menuSlot ?? <button

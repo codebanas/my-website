@@ -20,10 +20,10 @@ const desktop = [
 ];
 const mobile = [
   ["DRAG + HOLD", "TO WALK"],
-  ["SWIPE UP ON VAYN", "TO JUMP / STAND"],
-  ["SWIPE DOWN ON VAYN", "TO SIT"],
-  ["HOLD VAYN", "TO FALL"],
-  ["RELEASE VAYN", "TO GET UP"],
+  ["SWIPE UP ON BANAS", "TO JUMP / STAND"],
+  ["SWIPE DOWN ON BANAS", "TO SIT"],
+  ["HOLD BANAS", "TO FALL"],
+  ["RELEASE BANAS", "TO GET UP"],
   ["HOLD STAGE + DRAG", "TO LOOK"],
   ["PINCH IN", "TO STEP FORWARD"],
   ["PINCH OUT", "TO STEP BACK"],
@@ -36,11 +36,11 @@ const mobile = [
 export function studioInteractionHints({touch=false,appearance=false,motion=false,music=false}={}){
   if(music)return [];
   if(appearance)return [
-    [touch?"TAP VAYN":"CLICK VAYN","TO CHANGE STYLE"],
+    [touch?"TAP BANAS":"CLICK BANAS","TO CHANGE STYLE"],
     ["DRAG COLOR HANDLES","TO CHANGE HUE"],
     ["DRAG BOTTOM HANDLE","TO CHANGE LIGHTNESS"],
     ["SWAP ICON","TO REVERSE COLORS"],
-    ["GET VAYN","TO VIEW PRICING"],
+    ["GET BANAS","TO VIEW PRICING"],
     ["X","TO CANCEL"],
   ];
   return touch&&motion?[...mobile,["TILT PHONE","TO MOVE HEAD"],["SHAKE PHONE","TO EDIT COLORS"]]:touch?mobile:desktop;

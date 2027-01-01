@@ -34,7 +34,7 @@ test("the three published prices match the confirmed monthly rates", () => {
 
 test("paid buttons match their plan names", () => {
   for (const plan of PLANS.slice(1)) {
-    assert.equal(plan.cta, `Get Vayn ${plan.name}`);
+    assert.equal(plan.cta, `Get Banas ${plan.name}`);
     assert.equal(plan.id, plan.name.toLowerCase());
   }
 });

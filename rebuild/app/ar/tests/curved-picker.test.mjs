@@ -31,7 +31,7 @@ test("raised launch frame fits between actual terms and reserved picker at phone
 });
 test("keeps label, both hue thumbs, full white-black lower track, preview and commit controls",()=>{
   const jsx=read("ar-color-picker.jsx"),css=read("ar-color-picker.module.css"),harness=read("ar-harness.js"),stage=read("ar-desktop-preview.mjs"),style=read("ar.module.css");
-  assert.match(jsx,/>GET VAYN<\/button>/);
+  assert.match(jsx,/>GET BANAS<\/button>/);
   assert.match(jsx,/\["colorA","colorB"\]\.map/);
   assert.match(jsx,/ratio=\{1-activeDraft.l\/100\}/);
   assert.match(jsx,/setPointerCapture/);

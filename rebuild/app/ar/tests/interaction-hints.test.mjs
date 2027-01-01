@@ -11,7 +11,7 @@ test("desktop controls match the actual keyboard and mouse gestures",()=>{
 });
 test("touch controls use actual gesture order and advertise motion only when permitted",()=>{
   const options={touch:true};
-  for(const control of ["DRAG + HOLD","SWIPE UP ON VAYN","SWIPE DOWN ON VAYN","HOLD VAYN","RELEASE VAYN","HOLD STAGE + DRAG","PINCH IN","PINCH OUT","TAP LIMBS","TAP HEAD","DOUBLE-TAP BODY","TRIPLE-TAP BODY"])assert.ok(text(options).includes(control),control);
+  for(const control of ["DRAG + HOLD","SWIPE UP ON BANAS","SWIPE DOWN ON BANAS","HOLD BANAS","RELEASE BANAS","HOLD STAGE + DRAG","PINCH IN","PINCH OUT","TAP LIMBS","TAP HEAD","DOUBLE-TAP BODY","TRIPLE-TAP BODY"])assert.ok(text(options).includes(control),control);
   assert.doesNotMatch(text(options),/SHIFT|CTRL|CLICK|TILT|SHAKE/);
   assert.match(text({...options,motion:true}),/TILT PHONE.*\nSHAKE PHONE/);
 });
@@ -19,9 +19,9 @@ test("owner-only shortcuts are never advertised in public hints",()=>{
   for(const touch of [false,true])for(const motion of [false,true])for(const appearance of [false,true])assert.doesNotMatch(text({touch,motion,appearance}),/CONTROLS ICON|TO OPEN ACTIONS|TWO-FINGER TAP|FOR CONTROLS/);
 });
 test("appearance mode explains only editor controls; dance does not advertise blocked actions",()=>{
-  assert.match(text({appearance:true}),/CLICK VAYN TO CHANGE STYLE/);
-  assert.match(text({appearance:true,touch:true}),/TAP VAYN TO CHANGE STYLE/);
-  assert.match(text({appearance:true}),/HUE.*\n.*LIGHTNESS.*\n.*REVERSE COLORS.*\n.*GET VAYN TO VIEW PRICING/);
+  assert.match(text({appearance:true}),/CLICK BANAS TO CHANGE STYLE/);
+  assert.match(text({appearance:true,touch:true}),/TAP BANAS TO CHANGE STYLE/);
+  assert.match(text({appearance:true}),/HUE.*\n.*LIGHTNESS.*\n.*REVERSE COLORS.*\n.*GET BANAS TO VIEW PRICING/);
   assert.doesNotMatch(text({appearance:true}),/WALK|JUMP/);
   assert.deepEqual(studioInteractionHints({music:true}),[]);
 });

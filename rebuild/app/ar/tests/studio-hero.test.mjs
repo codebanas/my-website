@@ -12,7 +12,7 @@ assert.match(jsx,/\{desktopPreview && <StudioHero musicState=\{musicState\} over
 assert.match(jsx,/<span className=\{styles.studioHello\} data-hero-word>HELLO,/);
 assert.match(hero,/studioHeroGreeting.*<StudioHello capRef=\{topCapRef\} \/>.*I&apos;M/);
 assert.doesNotMatch(hero,/studioSignatureOverlay/);
-assert.match(hero,/<span className=\{styles.studioHeroBottomLine\}><span data-hero-word>VAYN<span ref=\{firstCapRef\}[^>]*\/><\/span>\{" "\}<span data-hero-word>NICE<\/span>/);
+assert.match(hero,/<span className=\{styles.studioHeroBottomLine\}><span data-hero-word>BANAS<span ref=\{firstCapRef\}[^>]*\/><\/span>\{" "\}<span data-hero-word>NICE<\/span>/);
 assert.match(hero,/<span data-hero-word>TO<\/span>\{" "\}<span data-hero-word>MEET<\/span>\{" "\}<span data-hero-word>YOU<span ref=\{musicCapRef\}/);
 assert.match(hero,/\{token.text\}/);
 assert.doesNotMatch(jsx,/musicButtonRef|musicOverlapRef|studioMusicGlyph|data-replaced|studioMusicButton/);

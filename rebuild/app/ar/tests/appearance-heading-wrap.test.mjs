@@ -27,7 +27,7 @@ test("keep natural two-line phrases on wide displays",()=>{
   const layout=layoutAppearanceGridHero(width,160,measure,.73,false,30,16);
   assert.deepEqual(words(layout),["TAP ME TO SEE","DIFFERENT STYLES"]);
   const pair=fitGridHeroPair(width,2448,600,measure,.73,.15,24,16);
-  assert.deepEqual(words(pair.normal),["HELLO, I'M VAYN","NICE TO MEET YOU"]);
+  assert.deepEqual(words(pair.normal),["HELLO, I'M BANAS","NICE TO MEET YOU"]);
 });
 test("responsive layouts stay within rails, preserve offsets, and never add rows",()=>{
   for(const viewport of [320,375,390,500,768,844,1024,1280,1440,1600,1919,2560]){
@@ -42,7 +42,7 @@ test("responsive layouts stay within rails, preserve offsets, and never add rows
     for(const token of layout.rows.flat())assert.equal("TAP ME TO SEE DIFFERENT STYLES".slice(token.from,token.from+token.length),token.text.replace(/-$/,""));
     const pair=fitGridHeroPair(width,viewport,600,measure,.73,.15,24,16);
     assert.equal(pair.normal.font,pair.style.font);
-    assert.deepEqual(pair.normal,layoutGridHero(width,pair.normal.font,["HELLO, I'M VAYN","NICE TO MEET YOU"],measure,.73,compact,pair.gap,pair.nextGap));
+    assert.deepEqual(pair.normal,layoutGridHero(width,pair.normal.font,["HELLO, I'M BANAS","NICE TO MEET YOU"],measure,.73,compact,pair.gap,pair.nextGap));
   }
 });
 

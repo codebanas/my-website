@@ -257,7 +257,7 @@ export default function VaynViewer({ active, panelRef, canRise, closing, lightin
       className={inline ? undefined : styles.overlay}
       style={inline ? { position: "relative", width: "100%", height: "100%", display: "grid", placeItems: "center" } : undefined}
       role="region"
-      aria-label="Vayn"
+      aria-label="Banas"
       aria-hidden={!visible}
     >
       <button
@@ -267,7 +267,7 @@ export default function VaynViewer({ active, panelRef, canRise, closing, lightin
         data-shown={visible}
         data-closing={closing && visible}
         disabled={closing || !visible || reducedMotion === null}
-        aria-label="Turn Vayn (drag on touch screens)"
+        aria-label="Turn Banas (drag on touch screens)"
         onPointerDown={startDrag}
         onPointerMove={moveDrag}
         onPointerUp={endDrag}

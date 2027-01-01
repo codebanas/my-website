@@ -178,9 +178,9 @@ export function AccountFacePicker(){
     finally{setBusy(false);}
   }
   return <div style={{display:"grid",justifyItems:"center",gap:10,textAlign:"center",paddingBlock:8}}>
-    {(draft||saved)&&<img src={draft?.photo||saved} width="144" height="71" alt="Vayn face preview" style={{borderRadius:14}}/>}
+    {(draft||saved)&&<img src={draft?.photo||saved} width="144" height="71" alt="Banas face preview" style={{borderRadius:14}}/>}
     <input hidden ref={input} type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const file=e.target.files[0];e.target.value="";void choose(file);}}/>
-    <button type="button" disabled={busy} className={styles.primary} style={{color:"var(--color-on-brand)",paddingInline:20}} onClick={()=>input.current.click()}>{draft?"Choose another photo":saved?"Change Vayn’s face":"Add your face to Vayn"}</button>
+    <button type="button" disabled={busy} className={styles.primary} style={{color:"var(--color-on-brand)",paddingInline:20}} onClick={()=>input.current.click()}>{draft?"Choose another photo":saved?"Change Banas’s face":"Add your face to Banas"}</button>
     <span style={{fontSize:12,lineHeight:1.4}}>Center both eyes in a wide photo. JPG, PNG or WebP up to 5 MB.</span>
     {draft&&<button type="button" disabled={busy} className={styles.primary} style={{color:"var(--color-on-brand)"}} onClick={save}>Save face</button>}
     <span role="status" style={{fontSize:14}}>{busy?"Please wait…":message}</span>
@@ -380,7 +380,7 @@ export function AccountPreviewControls({ screen, onScreenChange, onShow, onLight
       {popupTheme && <span>System appearance: {popupTheme.theme}</span>}
       {onShow && <>
         <button type="button" onClick={onShow}>Show popup</button>
-        {onLighting && <button type="button" onClick={onLighting}>Vayn lighting</button>}
+        {onLighting && <button type="button" onClick={onLighting}>Banas lighting</button>}
       </>}
       </>}
     </div>

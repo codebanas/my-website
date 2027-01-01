@@ -13,7 +13,7 @@ function VaynTitle({open,enabled,onOpen,onPricing}){
     return cycleLabel(setText,window.matchMedia("(prefers-reduced-motion: reduce)"));
   },[enabled,open]);
   if(open)return <button type="button" className={styles.title} disabled={!enabled} data-cta="" onClick={onPricing}>SEE PRICING</button>;
-  return <button type="button" className={styles.title} aria-label="Style Vayn / Get Vayn — customize colors"
+  return <button type="button" className={styles.title} aria-label="Style Banas / Get Banas — customize colors"
     aria-expanded={false} disabled={!enabled} data-cta=""
     onPointerDown={e=>e.stopPropagation()} onClick={onOpen}>{text}</button>;
 }
@@ -136,6 +136,6 @@ export function ArColorPicker({value,onChange,onPreview,onCancel,onOpen,open,ena
     pill,
     cancel:<button type="button" className={`${styles.iconButton} ${styles.close}`} aria-label="Close color picker" title="Cancel colors" onClick={close}>{icon("close")}</button>,
     swap:<button type="button" className={`${styles.iconButton} ${styles.swap}`} onClick={swap} aria-label="Swap colors" title="Swap colors">{icon("swap")}</button>,
-    pricing:<button type="button" className={`${styles.iconButton} ${styles.getVayn}`} onClick={getVayn}>GET VAYN</button>,
+    pricing:<button type="button" className={`${styles.iconButton} ${styles.getVayn}`} onClick={getVayn}>GET BANAS</button>,
   });
 }
