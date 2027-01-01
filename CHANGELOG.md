@@ -71,6 +71,12 @@ Each entry records:
 - **Commit Reference:** Follow-up to `4e88774` on main
 - **Summary:** Renamed the $12 tier to Plus and the $25 tier to Pro across cards, buttons and pagination. Kept features and prices unchanged.
 
+## 2027-01-01 — Set bottom nav center icon group gap to 16px (12px on narrow screens)
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/navigation.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `f63ebdb` on `main` (auto-deploy via Vercel)
+- **Summary:** Updated `.centerControls` and `.studioToolGroup` gap from `8px` to `16px` for finger-friendly tap spacing with `28×28` highlights, falling back to `12px` at `<= 480px` (preserving `4px` at `<= 320px`).
+
 ## 2027-01-01 — Shrink icon button highlights to 28×28 (16px radius)
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/navigation.module.css`, `rebuild/app/ar/ar-color-picker.module.css`, `rebuild/app/pricing/pricing.module.css`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`

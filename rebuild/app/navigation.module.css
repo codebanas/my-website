@@ -257,7 +257,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 16px;
 }
 /* Layer two centered tool groups in the exact same footprint.  The brand
    and menu stay outside the group; inactive tools cannot receive input. */
@@ -267,10 +267,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 16px;
   visibility: hidden;
   pointer-events: none;
   transition: visibility 220ms;
+}
+@media (max-width: 480px) {
+  .centerControls, .studioToolGroup { gap: 12px; }
 }
 .studioToolGroup > button {
   opacity: 0;
