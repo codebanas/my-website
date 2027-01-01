@@ -2,6 +2,7 @@
 // Fit once in the neutral head's local space; the existing joint does all animation.
 import { Box3, BufferGeometry, Float32BufferAttribute, Group, Mesh,
   MeshStandardMaterial, TorusGeometry, Vector3, MathUtils } from "three";
+import {makePlusOrbit} from "./ar-plus-orbit.mjs";
 import { makeBackpack, makeWaistBag } from "./ar-backpack.mjs";
 
 export const OBJECT_OPTIONS = Object.freeze([
@@ -94,9 +95,11 @@ function makeCrown(head,bounds) {
 }
 export function createVaynObjects(head,headMesh,chest=null) {
   const objects=new Map();
+  let plus=null,plusOn=false;
   if(head&&headMesh?.geometry?.attributes?.position){
     const bounds=headBounds(head,headMesh);
     if(bounds){
+      plus=makePlusOrbit(head,bounds);
       const crown=makeCrown(head,bounds);
       objects.set("crown",{mount:crown,scale:0,target:0});
       if(chest){
@@ -126,13 +129,22 @@ export function createVaynObjects(head,headMesh,chest=null) {
     for(const id of wearableIds){
       const entry=objects.get(id);
       if(!entry)continue;
-      entry.target=Number(selected.includes(id));
+      entry.target=Number(selected.includes(id)&&!(plusOn&&id==="crown"));
       if(immediate){entry.scale=entry.target;apply(entry);}
     }
   }
   function setTheme(appearance){for(const entry of objects.values())entry.setTheme?.(appearance);}
-  function update(dt) {
+  function setPlus(on){
+    if(disposed||!plus||plusOn===on)return;
+    plusOn=on;
+    plus.show(on);
+    const crown=objects.get("crown");
+    crown.scale=crown.target=Number(!on&&selected.includes("crown"));
+    apply(crown);
+  }
+  function update(dt,camera) {
     if(disposed)return;
+    plus?.update(dt,camera);
     for(const entry of objects.values()){
       if(entry.scale===entry.target)continue;
       const delta=entry.target-entry.scale;
@@ -144,11 +156,12 @@ export function createVaynObjects(head,headMesh,chest=null) {
   function dispose(){
     if(disposed)return;
     disposed=true;
+    plus?.dispose();
     for(const {mount} of objects.values()){
       mount.removeFromParent();
       mount.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});
     }
     objects.clear();
   }
-  return {ready:objects.size>0,select,setTheme,update,dispose,get selected(){return selected;}};
+  return {ready:objects.size>0,select,setTheme,setPlus,update,dispose,get selected(){return selected;}};
 }

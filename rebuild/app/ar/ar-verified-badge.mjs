@@ -1,5 +1,6 @@
 // Cosmetic studio preview only. Never grants membership or changes account data.
 export const BADGE_KEY="vayn-studio-verified-badge";
+export const BADGE_SILVER=0xb5bac0;
 export const PIN={x:.18,y:-.275,width:.171,z:.016,depth:.033,bevel:.005};
 export function pinOutline(alpha,size){
   // Follow the actual scalloped alpha contour instead of a circular backing.
@@ -44,7 +45,7 @@ export function createVerifiedBadge(T,visor,appearance,enabled){
     // The cap carries the silver artwork and relief. The rolled rim reflects the scene.
     const face=new T.MeshStandardMaterial({map,emissiveMap:map,emissive:0xffffff,
       emissiveIntensity:.36,metalness:.42,roughness:.34,bumpMap:map,bumpScale:.0014});
-    const rim=new T.MeshStandardMaterial({color:0xb5bac0,metalness:.85,roughness:.26});
+    const rim=new T.MeshStandardMaterial({color:BADGE_SILVER,metalness:.85,roughness:.26});
     pin=new T.Mesh(geometry,[face,rim]);
     pin.name="VaynVerifiedPin";
     pin.position.set(PIN.x,PIN.y,PIN.z);

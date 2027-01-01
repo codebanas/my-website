@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Silver Plus orbit
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/account-sheet.js`, `ar-objects.mjs`, `ar-plus-orbit.mjs`, `ar-verified-badge.mjs`, `ar-harness.js`, `tests/plus-orbit.test.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `b8b96f3` on main
+- **Summary:** Add a beveled silver plus above the head that follows a six-second orbit, replacing the crown while visible. Control panel preview is cosmetic only. Automatic display reads Supabase app_metadata.plan = plus and subscription_status = active on session changes or focus. No billing writer implemented. Physical device and live paid-account checks pending.
+
 ## 2027-01-01 — Vayn Pro color
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/ar/ar-objects.mjs`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`

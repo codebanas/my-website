@@ -67,6 +67,27 @@ async function startAuth(email, password, resend = false, recover = false) {
   return result;
 }
 
+// Cosmetic only. Read server-managed account metadata, never a pricing click.
+export function watchActivePlus(apply){
+  let revision=0;
+  async function sync(event){
+    if(event?.type==="storage"&&event.key!==null&&event.key!==sessionKey)return;
+    const current=++revision;
+    try{
+      const session=await restoreSession();
+      if(current!==revision)return;
+      if(!session?.access_token){apply(false);return;}
+      const user=await authRequest("/user",undefined,session.access_token);
+      const meta=user?.app_metadata;
+      if(current===revision)apply(meta?.plan==="plus"&&meta?.subscription_status==="active");
+    }catch{if(current===revision)apply(false);}
+  }
+  const events=[faceEvent,"storage","focus"];
+  for(const name of events)window.addEventListener(name,sync);
+  sync();
+  return ()=>{revision++;for(const name of events)window.removeEventListener(name,sync);};
+}
+
 const faceEvent="vayn-face-changed";
 function notifyFace(){window.dispatchEvent(new Event(faceEvent));}
 let refreshing;

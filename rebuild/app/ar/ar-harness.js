@@ -25,7 +25,7 @@ import { ArAppearancePanel } from "./ar-appearance-controls.jsx";
 import {hexToHsl,hueColor,VAYN_LIGHTNESS_MIN,VAYN_LIGHTNESS_MAX} from "./ar-color-picker.mjs";
 import { ArNavbar } from "./ar-navbar.jsx";
 import HomePage from "../home-page";
-import {watchAccountFace} from "../account-sheet";
+import {watchAccountFace,watchActivePlus} from "../account-sheet";
 import { STUDIO_COMPOSER_MS, studioComposerFont, studioResultsVisible, studioComposerBlocked } from "./ar-studio-composer.mjs";
 import { createMobileRobotLook } from "./ar-mobile-realism.mjs";
 import {createRobotHorizontalBounds,stageCorrection,limitStageStride,depthCorrection,limitDepthStride} from "./ar-stage-boundary.mjs";
@@ -411,8 +411,19 @@ export default function ArHarness() {
   }
   const speakerRef=useRef(null);
   const speakerPlaybackRef=useRef({active:false,yaw:0,side:1});
+  const [activePlus,setActivePlus]=useState(false);
+  const [previewPlus,setPreviewPlus]=useState(false);
+  const showPlus=activePlus||previewPlus;
+  const plusRef=useRef(false);
+  useEffect(()=>watchActivePlus(setActivePlus),[]);
+  useEffect(()=>{
+    plusRef.current=showPlus;
+    objectsRef.current?.setPlus(showPlus);
+    if(activePlus)setPreviewPlus(false);
+  },[showPlus,activePlus]);
   const objectSelectionRef = useRef([DEFAULT_OBJECT]);
   const [objectSelection,setObjectSelection] = useState([DEFAULT_OBJECT]);
+  const visibleSelection=showPlus?objectSelection.filter(item=>item!=="crown"):objectSelection;
   const [objectsReady,setObjectsReady] = useState(false);
   useEffect(()=>{
     try {
@@ -1193,6 +1204,7 @@ export default function ArHarness() {
               objectsRef.current = createVaynObjects(hBone,hMesh,model.getObjectByName("Chest"));
               objectsRef.current.setTheme(readSystemAppearance());
               objectsRef.current.select(objectSelectionRef.current,{immediate:true});
+              objectsRef.current.setPlus(plusRef.current);
               setObjectsReady(objectsRef.current.ready);
               setLoadMs(Math.round(performance.now() - t0));
               if (desktop) {
@@ -1385,7 +1397,7 @@ export default function ArHarness() {
               }
             }
           }
-          objectsRef.current?.update(dt);
+          objectsRef.current?.update(dt,ctx.camera);
           // Constrain the complete, final posed robot after all animation layers,
           // before the contact shadows and actual WebGL render. This is not a
           // CSS crop: the model/foot targets move together inside the screen.
@@ -2068,12 +2080,21 @@ export default function ArHarness() {
                   className={styles.animChip} data-active={badgeOn} onClick={toggleBadge}>{badgeOn?"On":"Off"}</button>
               </div>
             </div>}
+            <div className={styles.danceRow} role="group" aria-label="Plus orbit">
+              <span className={styles.sliderLabel}>Plus orbit</span>
+              <div className={styles.animRow}>
+                {activePlus?<span className={styles.sliderLabel}>Active</span>:
+                  <button type="button" role="switch" aria-label="Preview Plus orbit" aria-checked={previewPlus}
+                    className={styles.animChip} data-active={previewPlus} disabled={!placed||!modelReady||!objectsReady}
+                    onClick={()=>setPreviewPlus(on=>!on)}>{previewPlus?"Preview on":"Preview off"}</button>}
+              </div>
+            </div>
             <div className={styles.danceRow} role="group" aria-label="Objects">
               <span className={styles.sliderLabel}>Objects</span>
               <div className={styles.animRow}>
-                {OBJECT_OPTIONS.map(({id,label})=>(
-                  <button key={id} type="button" className={styles.animChip} data-active={objectOptionActive(objectSelection,id)}
-                    aria-pressed={objectOptionActive(objectSelection,id)} disabled={!placed||!modelReady||!objectsReady}
+                {OBJECT_OPTIONS.filter(({id})=>!showPlus||id!=="crown").map(({id,label})=>(
+                  <button key={id} type="button" className={styles.animChip} data-active={objectOptionActive(visibleSelection,id)}
+                    aria-pressed={objectOptionActive(visibleSelection,id)} disabled={!placed||!modelReady||!objectsReady}
                     onClick={()=>selectObject(id)}>{label}</button>
                 ))}
               </div>
