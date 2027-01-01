@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Add `/pricing` page and wire `GET VAYN` button
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/page.js`, `rebuild/app/pricing/pricing.module.css`, `rebuild/app/ar/ar-color-picker.jsx`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `f40f0f5` on `main` (auto-deploy via Vercel)
+- **Summary:** Created the responsive 3-card `/pricing` page (**Free**, **Pro**, **Ultra**) matching the supplied design on the 4px layout grid with `--font-geist-sans`, blue-outlined Pro card, amber Ultra CTA, green checkmarks, muted X icons, `coming soon` pills, and footer disclaimer. Wired clicking the `GET VAYN` CTA label on `/ar` to navigate straight to `/pricing` while preserving `STYLE VAYN` and track dragging for inline color editing.
+
 ---
 
 ## 2026-12-31 — ChatGPT — Restore motion banner over terms

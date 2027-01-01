@@ -12,8 +12,11 @@ function VaynTitle({open,enabled,onOpen}){
     return cycleLabel(setText,window.matchMedia("(prefers-reduced-motion: reduce)"));
   },[enabled]);
   if(open)return <span className={styles.title} aria-hidden="true">{text}</span>;
-  return <button type="button" className={styles.title} aria-label="Style Vayn / Get Vayn — customize colors"
-    aria-expanded={false} disabled={!enabled} data-cta="" onClick={onOpen}>{text}</button>;
+  const isGetVayn=text.startsWith("GET");
+  return <button type="button" className={styles.title} aria-label={isGetVayn?"Get Vayn — view pricing":"Style Vayn — customize colors"}
+    aria-expanded={false} disabled={!enabled} data-cta=""
+    onPointerDown={e=>{if(isGetVayn)e.stopPropagation();}}
+    onClick={e=>{if(isGetVayn){e.stopPropagation();window.location.href="/pricing";}else onOpen();}}>{text}</button>;
 }
 
 // Original icon-tree paths, optically fitted to a shared 24px box.

@@ -66,7 +66,7 @@ assert.match(src, /data-vayn-cursor-solid/);
 assert.match(src, /data-color-picker-open=\{open\}/);
 assert.match(harness, /pickerProps=\{desktopPreview && mode === "slam" \?/);
 assert.match(src,/if\(!open\)onOpen\(\)/);
-assert.match(src,/onClick=\{onOpen\}/);
+assert.match(src,/onClick=\{e=>\{if\(isGetVayn\)\{e\.stopPropagation\(\);window\.location\.href="\/pricing";\}else onOpen\(\);\}\}/);
 assert.match(src,/callbacks.current.onCancel\(\)/);
 assert.match(harness,/appearanceEntryRef.current=\{\.\.\.appearanceSettingsRef.current\}/);
 assert.match(harness,/if\(appearanceEntryRef.current\)changeAppearance\(appearanceEntryRef.current\)/);
