@@ -74,7 +74,7 @@ export async function mountArm(canvas, signal) {
 
   const compact = matchMedia("(max-width: 960px), (pointer: coarse)");
   let slot = 1, centers, x, height = 0, bend = 0, last = 0;
-  let hovered = -1, focused = -1, touched = false;
+  let hovered = -1, focused = -1;
   function measure() {
     centers = cards.map(card => {
       const rect = card.getBoundingClientRect();
@@ -98,7 +98,7 @@ export async function mountArm(canvas, signal) {
     last = now;
     const small = compact.matches;
     const hide = small
-      ? touched || focused >= 0 || hovered >= 0 || scrollY > 8
+      ? focused >= 0 || hovered >= 0 || scrollY > 8
       : scrollY > 8 && hovered < 0 && focused < 0;
     const target = small ? innerWidth*.75 : centers[slot];
     const delta = target-x;
@@ -129,7 +129,6 @@ export async function mountArm(canvas, signal) {
     card.addEventListener("focusin", () => { focused = index; select(); }, opts);
     card.addEventListener("focusout", () => { focused = -1; select(); }, opts);
   });
-  page.addEventListener("pointerdown", () => { touched = true; wake(); }, opts);
   window.addEventListener("resize", () => { measure(); wake(); }, opts);
   window.addEventListener("scroll", wake, opts);
   document.addEventListener("visibilitychange", wake, opts);

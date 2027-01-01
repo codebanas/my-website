@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Keep `/pricing` arm visible while swiping on mobile; return at top
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/pricing-arm.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `0492f65` on `main`
+- **Summary:** Removed the permanent `touched` hide flag and `pointerdown` listener on mobile in `pricing-arm.mjs` so Banas's 3D arm stays visible while swiping horizontally across pricing cards, hides on vertical scroll past `8px`, and peeks back up whenever scrolled back to the top.
+
 ## 2027-01-01 — Banas pricing arm
 - **Responsible AI:** ChatGPT
 - **Affected Files:** pricing/PricingArm.jsx, pricing/pricing-arm.mjs, pricing/page.js, pricing/pricing.module.css, pricing tests, ar/ar-color-picker.jsx, ar/pricing-style.mjs, ar/ar-appearance.mjs, public/banas/pricing-arm.gltf, TASKS.md, CHANGELOG.md
