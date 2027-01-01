@@ -408,6 +408,8 @@
 .card[data-plan="plus"]::before {
   top: 20px;
   background-image: url("/vayn/pricing-plus.webp");
+  transform: translateY(calc(-100% + var(--pricing-plus-y, 0px))) rotate(calc(var(--pricing-plus-y, 0px) * 0.4deg));
+  will-change: transform;
 }
 
 .card[data-plan="pro"]::before {
@@ -415,6 +417,8 @@
   width: 72px;
   height: 72px;
   background-image: url("/vayn/pricing-crown.webp");
+  transform: translateY(calc(-100% + var(--pricing-crown-y, 0px))) rotate(calc(var(--pricing-crown-y, 0px) * -0.35deg));
+  will-change: transform;
 }
 
 .pagination {
@@ -550,6 +554,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .card { transform: none; }
+  .card[data-plan="plus"]::before,
+  .card[data-plan="pro"]::before { transform: translateY(-100%); }
   .dot::before,
   .cta,
   .backButton,

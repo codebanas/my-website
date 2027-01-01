@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Add smooth damped-spring bounce to `/pricing` Plus and Crown icons on scroll
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/PricingHero.jsx`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `ea18e22` on `main`
+- **Summary:** Added a lightweight `requestAnimationFrame` damped harmonic spring driven by signed scroll delta inside `PricingHero.jsx` driving `--pricing-plus-y` and `--pricing-crown-y` with slightly staggered stiffness/damping. On scroll up or down, both 3D icons dip below rest, overshoot smoothly past rest, and settle back with a subtle rotational tilt. Respects `prefers-reduced-motion` and stops automatically at rest.
+
 ## 2027-01-01 — Restore `/pricing` bottom fade at 15% viewport height
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/PricingBottomFade.jsx` (restored), `rebuild/app/pricing/page.js`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`

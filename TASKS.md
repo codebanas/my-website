@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-01) — Add damped-spring bounce (dip → overshoot → settle + subtle tilt) to `/pricing` Plus and Crown icons on scroll up/down, respecting reduced motion. Build check next.
+
 - [x] Antigravity on `main` (2027-01-01) — Restore `/pricing` bottom fade gradient at `15dvh` (without scroll chevron) using `var(--theme-background)` for light/dark modes. Visual check pending.
 
 - [x] Antigravity on `main` (2027-01-01) — Constrain Banas horizontal walk rails `16px` inside the hero typography left/right bounds (`heroSideRails` + `HERO_SIDE_GAP = 16`). Verified math and passed hero/hint/speaker tests. Visual check pending.
