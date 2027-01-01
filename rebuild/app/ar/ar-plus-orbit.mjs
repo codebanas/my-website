@@ -38,7 +38,7 @@ export function makePlusOrbit(head,bounds){
     local.multiply(view);
     // Move in a tilted circle, keeping the face fixed relative to the viewer.
     const near=Math.sin(phase);
-    offset.set(.39*Math.cos(phase),.205-.065*near,.385*near);
+    offset.set(.39*Math.cos(phase),.305-.065*near,.385*near);
     mesh.position.copy(origin).add(offset.multiplyScalar(width).applyQuaternion(local));
     mesh.quaternion.copy(local).multiply(tilt);
     mesh.scale.setScalar(1+.06*near);

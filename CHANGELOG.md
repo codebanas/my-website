@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Plus orbit clearance
+- **Responsible AI:** ChatGPT
+- **Affected Files:** ar-plus-orbit.mjs, tests/plus-orbit.test.mjs, TASKS.md, CHANGELOG.md
+- **Commit Reference:** Follow-up to 507a83a on main
+- **Summary:** Raised the orbit by 10% of head width after desktop review showed contact with the fur.
+
 ## 2027-01-01 — Silver Plus orbit
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/account-sheet.js`, `ar-objects.mjs`, `ar-plus-orbit.mjs`, `ar-verified-badge.mjs`, `ar-harness.js`, `tests/plus-orbit.test.mjs`, `TASKS.md`, `CHANGELOG.md`

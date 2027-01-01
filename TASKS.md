@@ -162,7 +162,7 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Completed Tasks
 
-- [x] ChatGPT (2027-01-01) — Silver Plus orbit and session-only control panel preview. Verify on device and with a paid account when billing supplies active plan metadata.
+- [x] ChatGPT (2027-01-01) — Silver Plus orbit and session-only control panel preview. Desktop preview checked and orbit raised for fur clearance. Verify on mobile and with a paid account when billing supplies active plan metadata.
 
 - [x] ChatGPT (2027-01-01) — Match the Pro CTA and metallic crown to #F6AB55 in both modes. In-scene visual check pending.
 

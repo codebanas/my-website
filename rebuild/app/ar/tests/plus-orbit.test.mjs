@@ -28,7 +28,7 @@ test("Plus replaces only the crown, orbits in depth and stays upright through he
   }
   assert.ok(pos[0].distanceTo(pos[120])<1e-5);
   assert.ok(pos[0].x-pos[60].x>.6&&pos[30].z-pos[90].z>.6);
-  assert.ok(pos.every(v=>v.y>.60&&v.y<.8));
+  assert.ok(pos.every(v=>v.y>.73&&v.y<.88));
   objects.select("off",{immediate:true});
   objects.setPlus(false);
   assert.ok(!plus.visible&&!crown.visible);
