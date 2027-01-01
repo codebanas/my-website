@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Vayn styling bags and launch badge
+- **Responsible AI:** ChatGPT
+- **Affected Files:** ar-harness.js, ar-objects.mjs, tests/plus-orbit.test.mjs, tests/style-pricing.test.mjs, TASKS.md, CHANGELOG.md
+- **Commit Reference:** Follow-up to 1db3c27 on main
+- **Summary:** Launch without the pin. Keep manual badge previews local to the visit. Preview Free without bags, Plus with the waist bag and Pro with the backpack. Restore manual selections on exit.
+
 ## 2027-01-01 — Vayn styling accessories
 - **Responsible AI:** ChatGPT
 - **Affected Files:** ar-objects.mjs, ar-harness.js, ar-plus-orbit.mjs, tests/plus-orbit.test.mjs, tests/style-pricing.test.mjs, TASKS.md, CHANGELOG.md

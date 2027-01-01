@@ -37,7 +37,7 @@ import { createStudioMusicPlayer } from "./ar-music-player.mjs";
 import { MUSIC_TRACKS } from "./ar-music-tracks.mjs";
 import { createFartEffect } from "./ar-fart-effect.mjs";
 import {createVaynSpeaker,musicSpeakerVisible,randomSpeakerYaw,randomSpeakerSide} from "./ar-speaker.mjs";
-import {createVerifiedBadge,BADGE_KEY} from "./ar-verified-badge.mjs";
+import {createVerifiedBadge} from "./ar-verified-badge.mjs";
 import {createVaynEyes,EYE_OPTIONS,EYE_STORAGE_KEY,normalizeEyeStyle} from "./ar-eyes.mjs";
 import { createVaynObjects, OBJECT_OPTIONS, DEFAULT_OBJECT, OBJECT_STORAGE_KEY, normalizeObject, objectOptionActive, toggleObjectSelection } from "./ar-objects.mjs";
 
@@ -381,17 +381,13 @@ export default function ArHarness() {
   }), []);
   const appearanceRef = useRef(null);
   const objectsRef = useRef(null);
-  const badgeRef=useRef(null),badgeEnabled=useRef(true);
-  const [badgeOn,setBadgeOn]=useState(true);
-  useEffect(()=>{
-    try{badgeEnabled.current=localStorage.getItem(BADGE_KEY)!=="off";}catch{}
-    setBadgeOn(badgeEnabled.current);
-  },[]);
+  // Manual badge previews last only for this visit.
+  const badgeRef=useRef(null),badgeEnabled=useRef(false);
+  const [badgeOn,setBadgeOn]=useState(false);
   function toggleBadge(){
     const on=!badgeEnabled.current;
     badgeEnabled.current=on;
     setBadgeOn(on);
-    try{localStorage.setItem(BADGE_KEY,on?"on":"off");}catch{}
   }
   const eyesRef=useRef(null),eyeSelectionRef=useRef("photo");
   const accountFace=useRef("");

@@ -96,3 +96,23 @@ test("style previews rise from the head, settle and restore saved accessories",(
   objects.setStyleTier(null,true);assert.ok(!crown.visible&&!plus.visible);
   objects.dispose();
 });
+
+test("styling previews the tier bag and restores manual bag choices on exit",()=>{
+  const spine=new Group(),chest=new Group(),head=new Group(),face=new Mesh(new BoxGeometry());
+  spine.name="Spine";spine.add(chest);chest.add(head);head.add(face);
+  const objects=createVaynObjects(head,face,chest),camera=new OrthographicCamera();
+  const waist=spine.getObjectByName("VaynObject_WaistBag"),pack=chest.getObjectByName("VaynObject_Backpack");
+  const bags=()=>[waist.visible,pack.visible];
+  const settle=()=>{for(let i=0;i<40;i++)objects.update(1/60,camera);};
+  objects.select(["backpack"],{immediate:true});
+  objects.setStyleTier("free");settle();assert.deepEqual(bags(),[false,false]);
+  objects.setStyleTier("plus");objects.update(1/60,camera);
+  assert.ok(waist.visible&&waist.scale.x<1);
+  settle();assert.deepEqual(bags(),[true,false]);
+  objects.setStyleTier("pro");settle();assert.deepEqual(bags(),[false,true]);
+  objects.select(["waistbag"],{immediate:true});assert.deepEqual(bags(),[false,true]);
+  objects.setStyleTier(null);settle();assert.deepEqual(bags(),[true,false]);
+  objects.setStyleTier("pro",true);assert.deepEqual(bags(),[false,true]);
+  objects.setStyleTier("free",true);assert.deepEqual(bags(),[false,false]);
+  objects.dispose();
+});

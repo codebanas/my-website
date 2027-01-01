@@ -123,7 +123,7 @@ export function createVaynObjects(head,headMesh,chest=null) {
   }
   for(const entry of objects.values())apply(entry);
   let selected=[],disposed=false,styleTier=null;
-  // Preview overrides only the head slot, never the saved accessory selection.
+  // Preview the tier outfit without changing saved accessory selections.
   let current=null,wanted=null,scale=0,from=0,elapsed=0;
   function paintHead(){
     const crown=objects.get("crown");
@@ -163,10 +163,14 @@ export function createVaynObjects(head,headMesh,chest=null) {
     if(disposed)return;
     selected=normalizeObject(value);
     syncHead(immediate&&styleTier===null);
+    syncBags(immediate);
+  }
+  function syncBags(immediate){
+    const previewBag=styleTier==="plus"?"waistbag":styleTier==="pro"?"backpack":null;
     for(const id of wearableIds){
       const entry=objects.get(id);
       if(!entry||id==="crown")continue;
-      entry.target=Number(selected.includes(id));
+      entry.target=Number(styleTier===null?selected.includes(id):id===previewBag);
       if(immediate){entry.scale=entry.target;apply(entry);}
     }
   }
@@ -180,6 +184,7 @@ export function createVaynObjects(head,headMesh,chest=null) {
     if(disposed)return;
     styleTier=tier;
     syncHead(reducedMotion);
+    syncBags(reducedMotion);
   }
   function update(dt,camera) {
     if(disposed)return;

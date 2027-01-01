@@ -39,6 +39,8 @@ test("only styling changes the blue button and hero, leaving interaction hints a
   const harness=read("ar-harness.js");
   assert.ok(harness.includes('appearanceOpen?skinPlanTier(appearanceSettings.gradientStyle):null'));
   assert.ok(harness.includes('styleTier!==null&&styleTier!=="free"'));
+  assert.match(harness,/badgeEnabled=useRef\(false\)/);
+  assert.doesNotMatch(harness,/getItem\(BADGE_KEY\)/);
   assert.ok(harness.includes('badgeRef.current?.show(badgeOn&&styleTier===null)'));
   assert.match(harness,/objectsRef.current\?\.setStyleTier\(styleTier,/);
   assert.match(harness,/styleMode=\{appearanceOpen\} requiresPurchase=\{requiresPurchase\}/);
