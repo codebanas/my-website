@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Set `/pricing` `PRICING PLANS` heading to `var(--text-size-32)`
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `74047c4` on `main`
+- **Summary:** Updated `.heroTitle` (`PRICING PLANS`) from `36px` to `var(--text-size-32)` (`32px` desktop, `28px` at `<= 640px` per `AGENTS.md`).
+
 ## 2027-01-01 — Set `/pricing` `PRICING PLANS` heading to 36px on all screens
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`

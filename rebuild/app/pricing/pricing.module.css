@@ -50,7 +50,7 @@
 .heroTitle {
   margin: 0;
   font-family: var(--font-geist-sans), system-ui, sans-serif;
-  font-size: 36px;
+  font-size: var(--text-size-32);
   font-weight: var(--weight-semibold);
   line-height: 1;
   letter-spacing: -0.045em;

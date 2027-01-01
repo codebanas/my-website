@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-01) — Set `/pricing` `PRICING PLANS` heading to `var(--text-size-32)` (`32px` desktop, `28px` mobile).
+
 - [x] Antigravity on `main` (2027-01-01) — Set `/pricing` `PRICING PLANS` heading to `36px` on all screen sizes.
 
 - [x] Antigravity on `main` (2027-01-01) — Halve `/pricing` `PRICING PLANS` heading size (`clamp(14px, 1.875vw, 36px)` desktop / `clamp(11px, 3.25vw, 14px)` mobile).
