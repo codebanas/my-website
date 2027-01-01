@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Match `/ar` hero wrapper max-width to `/pricing` (1280px)
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar.module.css`, `rebuild/app/ar/tests/studio-hero.test.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `6ec8e14` on `main`
+- **Summary:** Constrained `.studioHeroTitle` and `.studioInteractionHints` on `/ar` to `max-width: 1280px` with auto horizontal centering (`margin: 0 auto` / `margin-inline: auto`), matching the `/pricing` `.container` wrapper width on large screens while staying full-width responsive on smaller devices. Updated `studio-hero.test.mjs` assertion; all 13 AR hero/hint/wrap tests pass.
+
 ## 2027-01-01 — Change `/ PRICING` heading to `/ POWER UP BANAS`
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/PricingHero.jsx`, `TASKS.md`, `CHANGELOG.md`
