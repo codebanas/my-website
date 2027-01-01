@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Remove `No card required.` / `Cancel anytime.` and `YOU'LL GET` labels on `/pricing`
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/page.js`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `3d248ae` on `main`
+- **Summary:** Removed the `.note` (`No card required.` / `Cancel anytime.`) and `.featuresLabel` (`YOU'LL GET`) elements from all three pricing cards in `page.js` and removed their unused CSS rules.
+
 ## 2027-01-01 — Bump `/pricing` `YOU'LL GET` label from 11px to 12px
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`

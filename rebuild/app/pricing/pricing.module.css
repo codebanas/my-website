@@ -255,14 +255,6 @@
   color: var(--color-field-placeholder);
 }
 
-.note {
-  margin: 12px 0 0;
-  font-size: var(--font-size-12);
-  font-weight: var(--weight-regular);
-  line-height: 16px;
-  color: var(--color-field-placeholder);
-}
-
 .cta {
   margin-top: 16px;
   width: 100%;
@@ -335,16 +327,6 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-}
-
-.featuresLabel {
-  margin: 0;
-  font-size: var(--font-size-12);
-  font-weight: var(--weight-medium);
-  line-height: 16px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-field-placeholder);
 }
 
 .featuresList {

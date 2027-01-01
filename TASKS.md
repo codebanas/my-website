@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-01) — Remove `.note` (`No card required.` / `Cancel anytime.`) and `.featuresLabel` (`YOU'LL GET`) from `/pricing` cards.
+
 - [x] Antigravity on `main` (2027-01-01) — Bump `/pricing` `YOU'LL GET` label (`.featuresLabel`) from `11px` to `var(--font-size-12)`.
 
 - [x] Antigravity on `main` (2027-01-01) — Set `/pricing` `PRICING PLANS` heading to `var(--text-size-32)` (`32px` desktop, `28px` mobile).

@@ -51,8 +51,6 @@ export default function PricingPage() {
                   {plan.cadence && <span className={styles.cadence}>{plan.cadence}</span>}
                 </div>
 
-                <p className={styles.note}>{plan.note}</p>
-
                 <button
                   type="button"
                   className={`${styles.cta} ${styles[`cta_${plan.variant}`]}`}
@@ -62,7 +60,6 @@ export default function PricingPage() {
                 </button>
 
                 <div className={styles.featuresSection}>
-                  <p className={styles.featuresLabel}>YOU&apos;LL GET</p>
                   <ul className={styles.featuresList}>
                     {plan.features.map((feature, index) => {
                       const isObj = typeof feature === "object" && feature !== null;
