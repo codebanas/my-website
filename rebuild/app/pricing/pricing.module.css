@@ -1,5 +1,9 @@
 .page {
-  min-height: 100dvh;
+  /* Reserve a short scroll even when the whole layout fits on a tall display. */
+  min-height: calc(100dvh + 64px);
+  position: relative;
+  overflow: clip;
+  overflow-anchor: none;
   width: 100%;
   box-sizing: border-box;
   display: flex;
@@ -15,6 +19,8 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
+  /* Follow the viewport immediately, easing only the change of destination. */
+  translate: 0 var(--pricing-scroll-offset, 0px);
   transform: translateY(var(--pricing-group-shift, 0px));
   transition: transform 420ms cubic-bezier(.22, .75, .24, 1);
   will-change: transform;
@@ -89,6 +95,7 @@
   transition: opacity 200ms ease-out;
 }
 
+.page[data-centered="true"] .bottomFade,
 .bottomFade[data-hidden="true"] {
   opacity: 0;
 }
@@ -170,14 +177,13 @@
   flex-direction: column;
   padding: 28px 24px;
   border-radius: 16px;
-  background: var(--surface-popup, #101010);
-  border: 1px solid var(--neutral-border-soft);
+  background: transparent;
+  border: 1px solid var(--neutral-border-strong);
   box-sizing: border-box;
 }
 
 .cardFeatured {
   border-color: #4d70f5;
-  box-shadow: 0 0 0 1px rgba(77, 112, 245, 0.25);
 }
 
 .header {
@@ -490,6 +496,7 @@
   .dot:focus-visible { outline: 2px solid currentColor; }
 
   .footerNote {
+    text-align: center;
     max-width: 440px;
     width: 100%;
     margin-inline: auto;
@@ -517,6 +524,8 @@
 }
 
 @media (prefers-color-scheme: light) {
+  .card { border-color: var(--neutral-border-soft); }
+
   .cardFeatured {
     border-color: #2848c4;
     box-shadow: 0 0 0 1px rgba(40, 72, 196, 0.2);

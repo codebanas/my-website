@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Pricing scroll and borders
+- **Responsible AI:** ChatGPT
+- **Affected Files:** PricingHero.jsx, pricing-scroll.mjs, pricing-scroll.test.mjs, pricing.module.css, TASKS.md, CHANGELOG.md
+- **Commit Reference:** Follow-up to 2d26a59 on main
+- **Summary:** Use stable layout geometry to center cards and tax note below the back button. Preserve native scrolling for tall groups. Keep the 25% fade until centered or at the end. Make cards transparent, strengthen dark outlines and center the tax text at carousel widths. All 11 pricing tests passed.
+
 ## 2027-01-01 — Paid style heading and pricing action
 - **Responsible AI:** ChatGPT
 - **Affected Files:** ar-color-picker.jsx, ar-studio-hero.mjs, ar-harness.js, ar-color-patterns.mjs, tests/style-pricing.test.mjs, tests/studio-hero.test.mjs, tests/color-picker.test.mjs, TASKS.md, CHANGELOG.md

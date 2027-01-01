@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { pricingPosition, SCROLL_THRESHOLD } from "./pricing-scroll.mjs";
 import styles from "./pricing.module.css";
 
 const HEADING_TEXT = "Pricing";
@@ -27,21 +28,24 @@ export default function PricingHero() {
       }
     }
 
-    function updateGroupShift(isScrolled) {
+    let geometry;
+    function measure() {
       if (!page || !group) return;
-      if (!isScrolled) {
-        page.style.setProperty("--pricing-group-shift", "0px");
-        return;
-      }
-      // Measure the group's natural unshifted position on the page.
-      const prevShift = parseFloat(page.style.getPropertyValue("--pricing-group-shift")) || 0;
-      const rect = group.getBoundingClientRect();
-      const naturalTop = rect.top - prevShift;
-      const topEdge = backBtn ? backBtn.getBoundingClientRect().bottom : 52;
-      const available = window.innerHeight - topEdge;
-      const targetTop = topEdge + Math.max(24, (available - rect.height) / 2);
-      const shift = targetTop - naturalTop;
-      page.style.setProperty("--pricing-group-shift", `${Math.round(shift)}px`);
+      geometry = {
+        top: group.offsetTop + page.getBoundingClientRect().top + window.scrollY,
+        height: group.offsetHeight,
+        viewport: window.innerHeight,
+        back: backBtn?.getBoundingClientRect().bottom ?? 52,
+      };
+      updateGroupShift();
+    }
+
+    function updateGroupShift() {
+      if (!geometry) return;
+      const { lift, compensation, centered } = pricingPosition(geometry, window.scrollY);
+      group.style.setProperty("--pricing-scroll-offset", compensation + "px");
+      group.style.setProperty("--pricing-group-shift", -lift + "px");
+      page.dataset.centered = String(centered);
     }
 
     function animateTo(targetLen) {
@@ -64,32 +68,36 @@ export default function PricingHero() {
       step();
     }
 
-    let lastScrolled = window.scrollY > 24;
+    let lastScrolled = window.scrollY > SCROLL_THRESHOLD;
     setScrolled(lastScrolled);
-    updateGroupShift(lastScrolled);
+    measure();
     if (lastScrolled) animateTo(0);
 
     function onScroll() {
-      const next = window.scrollY > 24;
+      const next = window.scrollY > SCROLL_THRESHOLD;
       if (next !== lastScrolled) {
         lastScrolled = next;
         setScrolled(next);
         animateTo(next ? 0 : HEADING_TEXT.length);
       }
-      updateGroupShift(next);
+      updateGroupShift();
     }
 
-    function onResize() {
-      updateGroupShift(lastScrolled);
-    }
+    const observer = new ResizeObserver(measure);
+    if (group) observer.observe(group);
+    if (group?.parentElement) observer.observe(group.parentElement);
+    if (backBtn) observer.observe(backBtn);
 
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener("resize", measure, { passive: true });
     return () => {
       clearTimer();
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onResize);
-      page?.style.removeProperty("--pricing-group-shift");
+      window.removeEventListener("resize", measure);
+      observer.disconnect();
+      group?.style.removeProperty("--pricing-group-shift");
+      group?.style.removeProperty("--pricing-scroll-offset");
+      if (page) delete page.dataset.centered;
     };
   }, []);
 

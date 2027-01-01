@@ -162,6 +162,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Completed Tasks
 
+- [x] ChatGPT (2027-01-01) — Transparent pricing cards, stronger dark borders, smooth group centering below back button, 25% fade and centered mobile tax note.
+
 - [x] ChatGPT (2027-01-01) — Show the purchase headline and See Pricing action while styling static prints or animated skins. Leave interaction hints and gradients unchanged.
 
 - [x] ChatGPT (2027-01-01) — Make the Free visor transparent and back it with the page theme to conceal the border.
