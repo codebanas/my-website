@@ -736,8 +736,8 @@
 .studioInteractionHints {
   position: absolute;
   top: var(--studio-hint-normal-top, 0px);
-  left: max(var(--studio-inline-gutter), env(safe-area-inset-left, 0px));
-  right: max(var(--studio-inline-gutter), env(safe-area-inset-right, 0px));
+  left: max(calc(2 * var(--page-gutter, 32px)), env(safe-area-inset-left, 0px));
+  right: max(calc(2 * var(--page-gutter, 32px)), env(safe-area-inset-right, 0px));
   height: 24px;
   color: var(--color-text);
   opacity: .75;

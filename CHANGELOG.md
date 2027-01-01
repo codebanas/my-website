@@ -71,6 +71,12 @@ Each entry records:
 - **Commit Reference:** Follow-up to `4e88774` on main
 - **Summary:** Renamed the $12 tier to Plus and the $25 tier to Pro across cards, buttons and pagination. Kept features and prices unchanged.
 
+## 2027-01-01 — Align `/ar` interaction hints row to studio hero edges
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `b861d3a` on `main` (auto-deploy via Vercel)
+- **Summary:** Updated `.studioInteractionHints` `left`/`right` to `max(calc(2 * var(--page-gutter, 32px)), env(safe-area-inset-left/right, 0px))` so the hint label and counter align flush with `.studioHero` typography edges across all screen sizes.
+
 ## 2027-01-01 — Add margin-sized inner horizontal padding to `/ar` studio hero
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar.module.css`, `TASKS.md`, `CHANGELOG.md`
