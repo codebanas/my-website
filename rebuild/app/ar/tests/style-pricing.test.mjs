@@ -37,7 +37,10 @@ test("paid and free typography fits both desktop and phone layouts",()=>{
 test("only styling changes the blue button and hero, leaving interaction hints alone",()=>{
   const read=name=>readFileSync(new URL("../"+name,import.meta.url),"utf8");
   const harness=read("ar-harness.js");
-  assert.ok(harness.includes('appearanceOpen&&skinPlanTier(appearanceSettings.gradientStyle)!=="free"'));
+  assert.ok(harness.includes('appearanceOpen?skinPlanTier(appearanceSettings.gradientStyle):null'));
+  assert.ok(harness.includes('styleTier!==null&&styleTier!=="free"'));
+  assert.ok(harness.includes('badgeRef.current?.show(badgeOn&&styleTier===null)'));
+  assert.match(harness,/objectsRef.current\?\.setStyleTier\(styleTier,/);
   assert.match(harness,/styleMode=\{appearanceOpen\} requiresPurchase=\{requiresPurchase\}/);
   assert.match(harness,/styleRevision,value:appearanceSettings,requiresPurchase,/);
   assert.doesNotMatch(harness,/showTierNotice|STYLE_TIER_IDLE_MS|NO PURCHASE REQUIRED/);

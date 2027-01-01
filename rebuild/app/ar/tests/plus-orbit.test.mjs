@@ -60,3 +60,39 @@ test("Plus status requires an active account plan and ignores late replies after
   resolve({app_metadata:{plan:"plus",subscription_status:"active"}});await tick();
   assert.equal(active,false);stop();
 });
+
+test("style previews rise from the head, settle and restore saved accessories",()=>{
+  const head=new Group(),face=new Mesh(new BoxGeometry()),camera=new OrthographicCamera();
+  head.add(face);
+  const objects=createVaynObjects(head,face);
+  const plus=head.getObjectByName("VaynPlus"),crown=head.getObjectByName("VaynObject_Crown");
+  const step=(frames=1)=>{
+    for(let i=0;i<frames;i++){
+      objects.update(1/60,camera);
+      assert.ok(!(plus.visible&&crown.visible));
+    }
+  };
+  objects.select(["crown","backpack"],{immediate:true});
+  objects.setStyleTier("free");
+  step(12);assert.ok(!crown.visible&&!plus.visible);
+  objects.setStyleTier("plus");step(4);
+  assert.ok(plus.visible&&plus.scale.x<1&&plus.position.y<.82);
+  const start=plus.scale.x;
+  objects.setStyleTier("plus");step();
+  assert.ok(plus.scale.x>start);
+  step(32);assert.equal(plus.scale.x,1);
+  objects.setStyleTier("pro");step(12);
+  assert.ok(crown.visible&&crown.scale.x<1);
+  step(30);assert.equal(crown.scale.x,1);
+  objects.setStyleTier("plus");step(3);objects.setStyleTier("free");step(2);
+  objects.setStyleTier("pro");step(40);
+  assert.ok(crown.visible&&!plus.visible);
+  objects.setPlus(true);assert.ok(!plus.visible);
+  objects.setStyleTier(null);step(40);assert.ok(plus.visible&&!crown.visible);
+  assert.deepEqual(objects.selected,["crown","backpack"]);
+  objects.setPlus(false);assert.ok(crown.visible&&!plus.visible);
+  objects.select("off",{immediate:true});
+  objects.setStyleTier("pro",true);assert.equal(crown.scale.x,1);
+  objects.setStyleTier(null,true);assert.ok(!crown.visible&&!plus.visible);
+  objects.dispose();
+});

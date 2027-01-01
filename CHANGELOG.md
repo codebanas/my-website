@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Vayn styling accessories
+- **Responsible AI:** ChatGPT
+- **Affected Files:** ar-objects.mjs, ar-harness.js, ar-plus-orbit.mjs, tests/plus-orbit.test.mjs, tests/style-pricing.test.mjs, TASKS.md, CHANGELOG.md
+- **Commit Reference:** Follow-up to aea1159 on main
+- **Summary:** Hide the verified pin during styling. Gradients leave the head clear, prints show the silver Plus and moving skins show the crown. Shrink the previous symbol before growing the new one. Restore saved settings when leaving. All 29 related tests passed. Physical device review pending.
+
 ## 2027-01-01 — Muted pricing ticks
 - **Responsible AI:** ChatGPT
 - **Affected Files:** pricing.module.css, vayn-plans.test.mjs, TASKS.md, CHANGELOG.md

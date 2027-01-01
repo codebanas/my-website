@@ -122,14 +122,51 @@ export function createVaynObjects(head,headMesh,chest=null) {
     for(const child of mount.children)child.visible=visible;
   }
   for(const entry of objects.values())apply(entry);
-  let selected=[],disposed=false;
+  let selected=[],disposed=false,styleTier=null;
+  // Preview overrides only the head slot, never the saved accessory selection.
+  let current=null,wanted=null,scale=0,from=0,elapsed=0;
+  function paintHead(){
+    const crown=objects.get("crown");
+    crown.scale=current==="pro"?scale:0;
+    apply(crown);
+    plus.setGrowth(current==="plus"?scale:0);
+  }
+  function syncHead(immediate=false){
+    if(!plus)return;
+    const next=styleTier??(plusOn?"plus":selected.includes("crown")?"pro":"free");
+    if(!immediate&&wanted===next)return;
+    wanted=next;
+    if(immediate){
+      current=wanted;
+      scale=current==="free"?0:1;
+      paintHead();
+    }
+    from=scale;
+    elapsed=immediate ? .38 : 0;
+  }
+  function updateHead(dt){
+    if(!plus||!wanted)return;
+    if(current!==wanted&&scale===0){
+      current=wanted;from=0;elapsed=0;
+    }
+    const entering=current===wanted;
+    if(entering&&(current==="free"||scale===1&&elapsed>=.38))return;
+    elapsed+=Math.max(0,dt);
+    const t=Math.min(1,elapsed/(entering ? .38 : .14));
+    const ease=t*t*(3-2*t);
+    // Grow from the head, overshoot slightly, then land at the fitted size.
+    const pop=1-(1-t)**3+1.45*t*(1-t)**2;
+    scale=entering?from+(1-from)*pop:from*(1-ease);
+    paintHead();
+  }
   function select(value,{immediate=false}={}) {
     if(disposed)return;
     selected=normalizeObject(value);
+    syncHead(immediate&&styleTier===null);
     for(const id of wearableIds){
       const entry=objects.get(id);
-      if(!entry)continue;
-      entry.target=Number(selected.includes(id)&&!(plusOn&&id==="crown"));
+      if(!entry||id==="crown")continue;
+      entry.target=Number(selected.includes(id));
       if(immediate){entry.scale=entry.target;apply(entry);}
     }
   }
@@ -137,16 +174,19 @@ export function createVaynObjects(head,headMesh,chest=null) {
   function setPlus(on){
     if(disposed||!plus||plusOn===on)return;
     plusOn=on;
-    plus.show(on);
-    const crown=objects.get("crown");
-    crown.scale=crown.target=Number(!on&&selected.includes("crown"));
-    apply(crown);
+    if(styleTier===null)syncHead(true);
+  }
+  function setStyleTier(tier,reducedMotion=false){
+    if(disposed)return;
+    styleTier=tier;
+    syncHead(reducedMotion);
   }
   function update(dt,camera) {
     if(disposed)return;
+    updateHead(dt);
     plus?.update(dt,camera);
     for(const entry of objects.values()){
-      if(entry.scale===entry.target)continue;
+      if(entry===objects.get("crown")||entry.scale===entry.target)continue;
       const delta=entry.target-entry.scale;
       const next=MathUtils.damp(entry.scale,entry.target,23,Math.max(0,dt));
       entry.scale=Math.abs(delta)<.006?entry.target:next;
@@ -163,5 +203,5 @@ export function createVaynObjects(head,headMesh,chest=null) {
     }
     objects.clear();
   }
-  return {ready:objects.size>0,select,setTheme,setPlus,update,dispose,get selected(){return selected;}};
+  return {ready:objects.size>0,select,setTheme,setPlus,setStyleTier,update,dispose,get selected(){return selected;}};
 }

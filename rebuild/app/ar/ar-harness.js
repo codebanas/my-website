@@ -386,13 +386,11 @@ export default function ArHarness() {
   useEffect(()=>{
     try{badgeEnabled.current=localStorage.getItem(BADGE_KEY)!=="off";}catch{}
     setBadgeOn(badgeEnabled.current);
-    badgeRef.current?.show(badgeEnabled.current);
   },[]);
   function toggleBadge(){
     const on=!badgeEnabled.current;
     badgeEnabled.current=on;
     setBadgeOn(on);
-    badgeRef.current?.show(on);
     try{localStorage.setItem(BADGE_KEY,on?"on":"off");}catch{}
   }
   const eyesRef=useRef(null),eyeSelectionRef=useRef("photo");
@@ -617,7 +615,14 @@ export default function ArHarness() {
 
   const [appearanceReady, setAppearanceReady] = useState(false);
   const [appearanceSettings, setAppearanceSettings] = useState({...DEFAULT_APPEARANCE});
-  const requiresPurchase=appearanceOpen&&skinPlanTier(appearanceSettings.gradientStyle)!=="free";
+  const styleTier=appearanceOpen?skinPlanTier(appearanceSettings.gradientStyle):null;
+  const requiresPurchase=styleTier!==null&&styleTier!=="free";
+  const styleTierRef=useRef(null);
+  useLayoutEffect(()=>{
+    styleTierRef.current=styleTier;
+    badgeRef.current?.show(badgeOn&&styleTier===null);
+    objectsRef.current?.setStyleTier(styleTier,window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  },[styleTier,badgeOn]);
   // Retained for the future standalone play/stop control. No hero glyph control.
   function toggleStudioMusic(event){
     if(!musicPlayerRef.current){
@@ -1202,11 +1207,12 @@ export default function ArHarness() {
               objectsRef.current?.dispose();
               eyesRef.current=createVaynEyes(eyeL,eyeR,desktop?model.getObjectByName("Visor_Frame"):null,accountFace.current);
               eyesRef.current.select(eyeSelectionRef.current);
-              if(desktop)badgeRef.current=createVerifiedBadge(THREE,model.getObjectByName("Visor_Frame"),appearanceRef.current,badgeEnabled.current);
+              if(desktop)badgeRef.current=createVerifiedBadge(THREE,model.getObjectByName("Visor_Frame"),appearanceRef.current,badgeEnabled.current&&styleTierRef.current===null);
               objectsRef.current = createVaynObjects(hBone,hMesh,model.getObjectByName("Chest"));
               objectsRef.current.setTheme(readSystemAppearance());
               objectsRef.current.select(objectSelectionRef.current,{immediate:true});
               objectsRef.current.setPlus(plusRef.current);
+              objectsRef.current.setStyleTier(styleTierRef.current,true);
               setObjectsReady(objectsRef.current.ready);
               setLoadMs(Math.round(performance.now() - t0));
               if (desktop) {

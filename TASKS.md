@@ -162,6 +162,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Completed Tasks
 
+- [x] ChatGPT (2027-01-01) — Hide the verified badge during styling and preview the selected skin tier with a pop from the head. Restore saved settings on exit.
+
 - [x] ChatGPT (2027-01-01) — Switch all pricing ticks to 55% theme foreground.
 
 - [x] ChatGPT (2027-01-01) — Use the shared Vayn ink token for all pricing feature ticks.
