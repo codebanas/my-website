@@ -71,6 +71,12 @@ Each entry records:
 - **Commit Reference:** Follow-up to `4e88774` on main
 - **Summary:** Renamed the $12 tier to Plus and the $25 tier to Pro across cards, buttons and pagination. Kept features and prices unchanged.
 
+## 2027-01-01 — Add `POWER UP VAYN` hero, 25% bottom fade, and scroll delete animation on `/pricing`
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/PricingHero.jsx`, `rebuild/app/pricing/PricingBottomFade.jsx`, `rebuild/app/pricing/page.js`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `1034224` on `main` (auto-deploy via Vercel)
+- **Summary:** Added the `"POWER UP VAYN"` heading scaling from `128px` on large desktops down to `48px` on phones and the `16px` subtitle `"Start free with the essentials. Upgrade when you want more"`. Added a `25dvh` bottom gradient overlay using the exact nav gradient stops that fades out at the bottom of the page. Added quick typing-delete animation on scroll (with instant subtitle fade) and re-typing when scrolled back to top, respecting `prefers-reduced-motion`.
+
 ## 2027-01-01 — Use existing circular back button, arrows, and ticks on `/pricing`
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/page.js`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`

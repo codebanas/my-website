@@ -4,11 +4,100 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: 24px 32px;
+  justify-content: flex-start;
+  padding: 72px 32px 48px;
   background: var(--theme-background);
   color: var(--color-text);
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.heroTitle {
+  position: relative;
+  margin: 0;
+  font-size: 128px;
+  font-weight: var(--weight-bold);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+
+.heroTitleSizer {
+  display: block;
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.heroTitleLive {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: block;
+}
+
+.heroSubtitle {
+  margin: 0;
+  font-size: var(--font-size-16);
+  font-weight: var(--weight-regular);
+  line-height: 24px;
+  color: var(--color-field-placeholder);
+  transition: opacity 120ms ease-out;
+}
+
+.hero[data-scrolled="true"] .heroSubtitle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bottomFade {
+  position: fixed;
+  z-index: 6;
+  inset: auto 0 0;
+  height: 25dvh;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    var(--dark) 0%,
+    color-mix(in srgb, var(--dark) 95%, transparent) 24%,
+    color-mix(in srgb, var(--dark) 82%, transparent) 42%,
+    color-mix(in srgb, var(--dark) 62%, transparent) 58%,
+    color-mix(in srgb, var(--dark) 38%, transparent) 72%,
+    color-mix(in srgb, var(--dark) 18%, transparent) 84%,
+    color-mix(in srgb, var(--dark) 6%, transparent) 93%,
+    transparent 100%
+  );
+  transition: opacity 200ms ease-out;
+}
+
+.bottomFade[data-hidden="true"] {
+  opacity: 0;
+}
+
+@media (max-width: 1439px) {
+  .heroTitle { font-size: 112px; }
+}
+
+@media (max-width: 1200px) {
+  .heroTitle { font-size: 96px; }
+}
+
+@media (max-width: 1024px) {
+  .heroTitle { font-size: 80px; }
+}
+
+@media (max-width: 767px) {
+  .heroTitle { font-size: 56px; }
+}
+
+@media (max-width: 480px) {
+  .heroTitle { font-size: 48px; }
 }
 
 .container {
@@ -376,8 +465,13 @@
 
 @media (max-width: 640px) {
   .page {
-    padding: 72px 16px 16px;
+    padding: 72px 16px 32px;
     justify-content: flex-start;
+  }
+
+  .hero {
+    gap: 8px;
+    margin-bottom: 16px;
   }
 
   .plans { width: min(488px, calc(100% + 32px)); }
@@ -405,7 +499,9 @@
   .card { transform: none; }
   .dot::before,
   .cta,
-  .backButton {
+  .backButton,
+  .heroSubtitle,
+  .bottomFade {
     transition: none;
   }
 }

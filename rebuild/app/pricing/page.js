@@ -1,4 +1,6 @@
 import PlanCarousel from "./PlanCarousel";
+import PricingHero from "./PricingHero";
+import PricingBottomFade from "./PricingBottomFade";
 import { PLANS } from "./vayn-plans.mjs";
 import Link from "next/link";
 import styles from "./pricing.module.css";
@@ -23,6 +25,7 @@ export default function PricingPage() {
         <span className={styles.backIcon} aria-hidden="true" />
       </Link>
       <div className={styles.container}>
+        <PricingHero />
 
         <PlanCarousel names={PLANS.map((plan) => plan.name)}>
           {PLANS.map((plan) => (
@@ -71,6 +74,7 @@ export default function PricingPage() {
           Prices in USD. Local taxes may apply at checkout.
         </p>
       </div>
+      <PricingBottomFade />
     </main>
   );
 }
