@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Muted pricing ticks
+- **Responsible AI:** ChatGPT
+- **Affected Files:** pricing.module.css, vayn-plans.test.mjs, TASKS.md, CHANGELOG.md
+- **Commit Reference:** Follow-up to bda8e0c on main
+- **Summary:** Use the theme foreground at 55% opacity for all pricing feature ticks. Calculated contrast is about 6.0:1 in dark mode and 4.7:1 in light mode. All 14 tests passed.
+
 ## 2027-01-01 — Theme-aware pricing ticks
 - **Responsible AI:** ChatGPT
 - **Affected Files:** pricing.module.css, vayn-plans.test.mjs, TASKS.md, CHANGELOG.md

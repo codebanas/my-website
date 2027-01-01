@@ -49,7 +49,7 @@ test("paid cards carry the studio symbols and the carousel leaves room above", (
   assert.match(css, /padding: 36px 24px 4px/);
 });
 
-test("pricing ticks follow the theme-aware Vayn ink token", () => {
+test("pricing ticks use the muted neutral foreground in both themes", () => {
   const css = readFileSync(new URL("./pricing.module.css", import.meta.url), "utf8");
-  assert.match(css, /\.iconCheck\s*\{[^}]*background-color:\s*var\(--color-vayn-ink\)/);
+  assert.match(css, /\.iconCheck\s*\{[^}]*background-color:\s*color-mix\(in srgb, var\(--theme-foreground\) 55%, transparent\)/);
 });
