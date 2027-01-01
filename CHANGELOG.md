@@ -71,6 +71,12 @@ Each entry records:
 - **Commit Reference:** Follow-up to `4e88774` on main
 - **Summary:** Renamed the $12 tier to Plus and the $25 tier to Pro across cards, buttons and pagination. Kept features and prices unchanged.
 
+## 2027-01-01 — Give `/pricing` hero generous breathing room
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `47b9e8a` on `main` (auto-deploy via Vercel)
+- **Summary:** Expanded vertical spacing around the `/pricing` hero on the 4px grid: desktop `padding-top: 128px`, `gap: 12px`, `margin-bottom: 96px`, `padding-bottom: 64px`; mobile `padding-top: 96px`, `margin-bottom: 56px`, `padding-bottom: 48px`.
+
 ## 2027-01-01 — Refine `/pricing` header, Popular pill, icon alignment, and feature copy
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/PricingHero.jsx`, `rebuild/app/pricing/vayn-plans.mjs`, `rebuild/app/pricing/page.js`, `rebuild/app/pricing/pricing.module.css`, `rebuild/app/pricing/vayn-plans.test.mjs`, `TASKS.md`, `CHANGELOG.md`
