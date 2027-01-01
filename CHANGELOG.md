@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Retry `/pricing` arm mount on mobile WebGL context loss / bfcache
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/PricingArm.jsx`, `rebuild/app/pricing/pricing-arm.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `7ed5c00` on `main`
+- **Summary:** Returned a boolean from `mountArm` (checking `gl.isContextLost()`), added up to 3 automatic `180ms` retries in `PricingArm.jsx` on context acquisition failure or `webglcontextlost`, and added a `pageshow` listener so mobile browsers reliably remount Banas's 3D arm when returning from `/ar`.
+
 ## 2027-01-01 — Mount fresh `/pricing` arm `<canvas>` on every route entry
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/PricingArm.jsx`, `TASKS.md`, `CHANGELOG.md`

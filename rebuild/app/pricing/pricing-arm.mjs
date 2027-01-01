@@ -30,9 +30,9 @@ export function armAppearance(model, style) {
 export async function mountArm(canvas, signal) {
   const page = canvas.closest("[data-pricing-page]");
   const cards = [...page.querySelectorAll("article[data-plan]")];
-  if (cards.length !== 3) return;
+  if (cards.length !== 3) return false;
   const gl = canvas.getContext("webgl2", {alpha:true, antialias:true}) || canvas.getContext("webgl", {alpha:true, antialias:true});
-  if (!gl) return;
+  if (!gl || gl.isContextLost?.()) return false;
   const response = await fetch("/banas/pricing-arm.gltf", {signal});
   if (!response.ok) throw new Error("Missing arm mesh");
   const {scene:model} = await new GLTFLoader().parseAsync(await response.text(), "");
@@ -141,4 +141,5 @@ export async function mountArm(canvas, signal) {
   hovered = cards.findIndex(card => card.matches(":hover"));
   focused = cards.findIndex(card => card.matches(":focus-within"));
   select();
+  return true;
 }

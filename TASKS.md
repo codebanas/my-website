@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-01) — Add mobile WebGL retry + `webglcontextlost` + `pageshow` recovery to `/pricing` 3D arm. Tests passed; phone verification pending.
+
 - [x] Antigravity on `main` (2027-01-01) — Create a fresh `<canvas>` per mount in `PricingArm.jsx` so `/pricing → /ar → /pricing` always renders Banas's 3D arm without a reload.
 
 - [x] Antigravity on `main` (2027-01-01) — Fix `/pricing` 3D arm not appearing after navigating `/pricing → /ar → /pricing` (`forceContextLoss`, reuse WebGL context, 1-frame mount yield). Tests passed; device check pending.
