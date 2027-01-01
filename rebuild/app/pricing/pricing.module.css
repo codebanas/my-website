@@ -1,6 +1,6 @@
 .page {
   /* Reserve a short scroll even when the whole layout fits on a tall display. */
-  min-height: calc(100dvh + 64px);
+  min-height: calc(100svh + 64px);
   position: relative;
   overflow: clip;
   overflow-anchor: none;
@@ -28,13 +28,13 @@
   transition: --pricing-group-shift 420ms cubic-bezier(.22, .75, .24, 1);
 }
 
-/* Keep the measured group stationary. Move its two children in layout so
-   Chrome paints text at its native resolution throughout the glide. */
+/* Keep the measured group stationary. Move its children on the GPU compositor
+   so mobile vertical scroll stays smooth without per-frame layout work. */
 .cardsGroup > * {
   position: relative;
   --pricing-y: calc(var(--pricing-scroll-offset, 0px) + var(--pricing-group-shift, 0px));
-  top: var(--pricing-y);
-  top: round(nearest, var(--pricing-y), 1px);
+  transform: translate3d(0, var(--pricing-y), 0);
+  will-change: transform;
 }
 
 .hero {

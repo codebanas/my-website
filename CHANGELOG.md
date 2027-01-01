@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Fix mobile vertical scroll jank on `/pricing` (GPU transform + `svh`)
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `ae02c93` on `main`
+- **Summary:** Switched `.cardsGroup > *` from layout-thrashing `top: round(nearest, var(--pricing-y), 1px)` to GPU-composited `transform: translate3d(0, var(--pricing-y), 0)` with `will-change: transform` so vertical scroll glides without per-frame layout recalculations. Changed `.page` `min-height` from `100dvh` to `100svh` so mobile browser URL-bar collapse doesn't resize the scroll container mid-scroll.
+
 ## 2027-01-01 — Scope `/pricing` icon bounce CSS vars and disable scroll spring on mobile
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/PricingHero.jsx`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
