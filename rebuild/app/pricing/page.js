@@ -20,14 +20,15 @@ function ArrowIcon() {
 
 export default function PricingPage() {
   return (
-    <main className={styles.page}>
-      <Link href="/ar" className={styles.backButton} aria-label="Back to Vayn" title="Back to Vayn">
+    <main className={styles.page} data-pricing-page="">
+      <Link href="/ar" className={styles.backButton} data-pricing-back="" aria-label="Back to Vayn" title="Back to Vayn">
         <span className={styles.backIcon} aria-hidden="true" />
       </Link>
       <div className={styles.container}>
         <PricingHero />
 
-        <PlanCarousel names={PLANS.map((plan) => plan.name)}>
+        <div className={styles.cardsGroup} data-pricing-group="">
+          <PlanCarousel names={PLANS.map((plan) => plan.name)}>
           {PLANS.map((plan) => (
             <div key={plan.id} className={styles.slide}>
               <article
@@ -83,11 +84,12 @@ export default function PricingPage() {
               </article>
             </div>
           ))}
-        </PlanCarousel>
+          </PlanCarousel>
 
-        <p className={styles.footerNote}>
-          Prices in USD. Local taxes may apply at checkout.
-        </p>
+          <p className={styles.footerNote}>
+            Prices in USD. Local taxes may apply at checkout.
+          </p>
+        </div>
       </div>
       <PricingBottomFade />
     </main>

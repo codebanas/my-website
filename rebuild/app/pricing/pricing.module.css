@@ -11,6 +11,15 @@
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
 }
 
+.cardsGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  transform: translateY(var(--pricing-group-shift, 0px));
+  transition: transform 420ms cubic-bezier(.22, .75, .24, 1);
+  will-change: transform;
+}
+
 .hero {
   display: flex;
   flex-direction: column;
@@ -531,7 +540,8 @@
   .cta,
   .backButton,
   .heroSubtitle,
-  .bottomFade {
+  .bottomFade,
+  .cardsGroup {
     transition: none;
   }
 }

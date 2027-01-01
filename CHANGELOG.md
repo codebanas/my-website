@@ -71,6 +71,12 @@ Each entry records:
 - **Commit Reference:** Follow-up to `4e88774` on main
 - **Summary:** Renamed the $12 tier to Plus and the $25 tier to Pro across cards, buttons and pagination. Kept features and prices unchanged.
 
+## 2027-01-01 — Smoothly center `/pricing` cards group on scroll
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/PricingHero.jsx`, `rebuild/app/pricing/page.js`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `bc1d5e9` on `main` (auto-deploy via Vercel)
+- **Summary:** Wrapped the pricing cards and footer disclaimer in `.cardsGroup` and smoothly translated it (`420ms cubic-bezier(.22, .75, .24, 1)`) to the vertical center of the viewport area below the top-left back button when scrolled past the hero, eliminating instant snapping while respecting `prefers-reduced-motion`.
+
 ## 2027-01-01 — Change `/pricing` heading to "Pricing"
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/PricingHero.jsx`, `CHANGELOG.md`

@@ -16,12 +16,32 @@ export default function PricingHero() {
 
   useEffect(() => {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const page = document.querySelector("[data-pricing-page]");
+    const group = document.querySelector("[data-pricing-group]");
+    const backBtn = document.querySelector("[data-pricing-back]");
 
     function clearTimer() {
       if (timerRef.current !== null) {
         window.clearTimeout(timerRef.current);
         timerRef.current = null;
       }
+    }
+
+    function updateGroupShift(isScrolled) {
+      if (!page || !group) return;
+      if (!isScrolled) {
+        page.style.setProperty("--pricing-group-shift", "0px");
+        return;
+      }
+      // Measure the group's natural unshifted position on the page.
+      const prevShift = parseFloat(page.style.getPropertyValue("--pricing-group-shift")) || 0;
+      const rect = group.getBoundingClientRect();
+      const naturalTop = rect.top - prevShift;
+      const topEdge = backBtn ? backBtn.getBoundingClientRect().bottom : 52;
+      const available = window.innerHeight - topEdge;
+      const targetTop = topEdge + Math.max(24, (available - rect.height) / 2);
+      const shift = targetTop - naturalTop;
+      page.style.setProperty("--pricing-group-shift", `${Math.round(shift)}px`);
     }
 
     function animateTo(targetLen) {
@@ -46,20 +66,30 @@ export default function PricingHero() {
 
     let lastScrolled = window.scrollY > 24;
     setScrolled(lastScrolled);
+    updateGroupShift(lastScrolled);
     if (lastScrolled) animateTo(0);
 
     function onScroll() {
       const next = window.scrollY > 24;
-      if (next === lastScrolled) return;
-      lastScrolled = next;
-      setScrolled(next);
-      animateTo(next ? 0 : HEADING_TEXT.length);
+      if (next !== lastScrolled) {
+        lastScrolled = next;
+        setScrolled(next);
+        animateTo(next ? 0 : HEADING_TEXT.length);
+      }
+      updateGroupShift(next);
+    }
+
+    function onResize() {
+      updateGroupShift(lastScrolled);
     }
 
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
     return () => {
       clearTimer();
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+      page?.style.removeProperty("--pricing-group-shift");
     };
   }, []);
 
