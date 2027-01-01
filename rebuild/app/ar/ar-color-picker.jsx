@@ -50,7 +50,7 @@ export function ArColorPicker({value,onChange,onPreview,onCancel,onOpen,open,ena
   const draftRef=useRef(draft);
   const [activeKey,setActiveKey]=useState("colorA");
   const activeDraft=draft[activeKey],activeColor=getColor(activeDraft);
-  const closeRef=useRef(null),surfaceRef=useRef(null),dragRef=useRef(null);
+  const surfaceRef=useRef(null),dragRef=useRef(null);
   const [size,setSize]=useState({width:PILL_WIDTH,height:PILL_HEIGHT});
   const geometry=useMemo(()=>createPillGeometry(size.width,size.height),[size]);
   useLayoutEffect(()=>{
@@ -61,7 +61,6 @@ export function ArColorPicker({value,onChange,onPreview,onCancel,onOpen,open,ena
   },[showPill]);
   const revision=useRef(styleRevision),dirtyRef=useRef(false);
   const callbacks=useRef({onCancel});callbacks.current={onCancel};
-  useEffect(()=>{if(open&&!dragRef.current&&!surfaceRef.current?.contains(document.activeElement))closeRef.current?.focus({preventScroll:true});},[open]);
   useEffect(()=>{
     if(open&&revision.current===styleRevision)return;
     revision.current=styleRevision;dragRef.current=null;dirtyRef.current=false;
@@ -136,7 +135,7 @@ export function ArColorPicker({value,onChange,onPreview,onCancel,onOpen,open,ena
     </div>;
   return children({
     pill,
-    cancel:<button ref={closeRef} type="button" className={`${styles.iconButton} ${styles.close}`} aria-label="Close color picker" title="Cancel colors" onClick={close}>{icon("close")}</button>,
+    cancel:<button type="button" className={`${styles.iconButton} ${styles.close}`} aria-label="Close color picker" title="Cancel colors" onClick={close}>{icon("close")}</button>,
     swap:<button type="button" className={`${styles.iconButton} ${styles.swap}`} onClick={swap} aria-label="Swap colors" title="Swap colors">{icon("swap")}</button>,
     pricing:<button type="button" className={`${styles.iconButton} ${styles.getVayn}`} onClick={getVayn}>GET VAYN</button>,
   });

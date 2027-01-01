@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] ChatGPT on `main` (2027-01-01) — Enable movement in styling while protecting style taps and picker input. 35 focused checks passed. Physical phone verification pending.
+
 - [x] ChatGPT on `main` (2027-01-01) — Route both rotating labels to styling, replace tick with GET VAYN for pricing and remove idle return. 32 focused checks passed.
 
 - [x] ChatGPT on `main` (2026-12-31) — Restore motion banner over terms without shifting content. 31 focused tests passed. Phone check pending.

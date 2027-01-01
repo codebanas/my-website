@@ -25,6 +25,11 @@ Each entry records:
 
 ---
 
+## 2027-01-01 — ChatGPT — Movement during styling
+- Based on f290937. Updated rebuild/app/ar/ar-harness.js, rebuild/app/ar/ar-color-picker.jsx, rebuild/app/ar/ar-desktop-input.mjs, rebuild/app/ar/ar-personality-controller.mjs, rebuild/app/ar/tests/styling-movement.test.mjs, TASKS.md, AGENTS.md.
+- Allow keyboard, touch, wheel and head movement during styling. Preserve style taps, slider keys, focused button activation and composer guards. Wait for movement to settle before the short styling idle begins.
+- 35 focused checks passed. Physical phone and live 3D interaction checks pending.
+
 ## 2027-01-01 — ChatGPT — Styling before pricing
 - Based on 425de61. Updated rebuild/app/ar/ar-color-picker.jsx, rebuild/app/ar/ar-color-picker.mjs, rebuild/app/ar/ar-color-picker.module.css, rebuild/app/ar/ar-navbar.jsx, rebuild/app/ar/ar-harness.js, rebuild/app/ar/ar-interaction-hints.mjs, rebuild/app/ar/tests/color-picker.test.mjs, rebuild/app/ar/tests/interaction-hints.test.mjs, TASKS.md, AGENTS.md.
 - Both rotating labels show the chevron and open the same editor. Replaced the check with a compact blue GET VAYN pill leading to /pricing. Removed the five-second return and updated the instructions. Retained cancel, swap and color editing.

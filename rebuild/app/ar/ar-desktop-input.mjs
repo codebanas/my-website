@@ -10,6 +10,7 @@ export function createDesktopKeyboard(getController,canUse=()=>true,requestStep=
  const held=new Map();let latest=null,fallHeld=false;
  function down(e){
   const c=getController();if(!c||editable(e.target)||(e.code==="Space"&&e.target?.closest?.("button"))||e.metaKey||e.altKey||(!CTRL.has(e.code)&&e.ctrlKey))return false;
+  if((e.code.startsWith("Arrow")||PAGE[e.code])&&e.target?.closest?.('[role="slider"]'))return false;
   if(!DIR[e.code]&&!PAGE[e.code]&&!CTRL.has(e.code)&&!SHIFT.has(e.code)&&e.code!=="Space"&&e.code!=="KeyC")return false;
   if(SHIFT.has(e.code)){
     if(!canUseColors())return false;

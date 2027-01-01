@@ -70,7 +70,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
   let clock=0,overheadDwell=0,turnDwell=0,recoverDwell=0,turnSign=0;
   let desktopOverheadArmed=true,desktopOverheadFall=false;
   let idleQuiet=0,idleCycle=false,idleRoutine=null,lastIdle=null;
-  let settingsOpen=false,settingsElapsed=0;
+  let settingsOpen=false,styling=false,settingsElapsed=0;
   const idleCameraPosition=new Vector3(),idleCameraQ=new Quaternion(),sampleCameraPosition=new Vector3(),sampleCameraQ=new Quaternion();
   let yaw=0,pitch=0,eyeX=0,eyeY=0,blinkStart=-100,nextBlink=2+random()*2,lookAt=0,idleX=0,idleY=0,applied=false;
   const emit=()=>onState({state,animation:activeName,placed});
@@ -122,8 +122,11 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     else if(["home","homeStand","homeSettle"].includes(idleRoutine.stage)){if(homeWalking)walk.stop();idleRoutine=null;}
     else if(state==="seated"&&idleRoutine.name==="sit"){idleRoutine.stage="stand";start("Stand_Up","standingUp");}
   }
-  function setSettingsOpen(open){
-    open=!!open;if(settingsOpen===open)return;
+  function setSettingsOpen(open,allowMovement=false){
+    open=!!open;
+    const nextStyling=open&&allowMovement;
+    if(settingsOpen===open&&styling===nextStyling)return;
+    styling=nextStyling;
     settingsOpen=open;settingsElapsed=0;pointerAim=null;noteActivity();
   }
   function keyboardTurn(name){
@@ -161,10 +164,10 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     keyboardFallHeld=held;if(!held)return;
     keyboardWalkTarget=null;keyboardFallActive=true;request("Fall_Back");
   }
-  function pointerActivity(){if(settingsOpen)return;if(!idleRoutine)noteActivity();if(!scrollWalking)pointerSuspended=false;}
+  function pointerActivity(){if(settingsOpen&&!styling)return;if(!idleRoutine)noteActivity();if(!scrollWalking)pointerSuspended=false;}
   function setPointerAim(aim){pointerAim=aim;}
   function canScrollStep(camera){
-    if(settingsOpen||!desktopOrbitRecovery||!placed||!camera||state!=="idle"||idleRoutine||poke.active||keyboardWalkTarget||keyboardMoveHeld||keyboardFallHeld||manualHead?.isSelected?.()||Math.abs(wrap(heading.rotation.y-initialHeading))>=rad(6))return false;
+    if((settingsOpen&&!styling)||!desktopOrbitRecovery||!placed||!camera||state!=="idle"||idleRoutine||poke.active||keyboardWalkTarget||keyboardMoveHeld||keyboardFallHeld||manualHead?.isSelected?.()||Math.abs(wrap(heading.rotation.y-initialHeading))>=rad(6))return false;
     camera.getWorldPosition(sampleCameraPosition);head.getWorldPosition(headPos);heading.getWorldQuaternion(headingQ).invert();dir.copy(sampleCameraPosition).sub(headPos).applyQuaternion(headingQ);
     return Math.abs(Math.atan2(dir.x,dir.z))<rad(30)&&Math.abs(Math.atan2(dir.y,Math.hypot(dir.x,dir.z)))<rad(45);
   }
@@ -228,7 +231,9 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     if((state!=="idle"&&state!=="seated")||poke.active||keyboardWalkTarget||keyboardMoveHeld||keyboardFallHeld){idleQuiet=0;idleCycle=false;return;}
     idleQuiet+=dt;
     if(settingsOpen&&transition.active)return;
-    if(idleCycle?idleQuiet+1e-6>=IDLE_REPEAT_DELAY:settingsOpen?settingsElapsed+1e-6>=2:idleQuiet+1e-6>=IDLE_INITIAL_DELAY){
+    // Manual movement must settle before the short styling idle can take over.
+    const quiet=styling?idleQuiet:settingsElapsed;
+    if(idleCycle?idleQuiet+1e-6>=IDLE_REPEAT_DELAY:settingsOpen?quiet+1e-6>=2:idleQuiet+1e-6>=IDLE_INITIAL_DELAY){
       if(state==="seated"){idleQuiet=0;idleRoutine={name:"returnHome",stage:"homeStand",hold:0,interrupted:false};start("Stand_Up","standingUp");}
       else startIdleAtHome();
     }
@@ -310,7 +315,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     transition.reset();walk.reset();walkPending=null;walkBlocked=false;danceWalkBlend=false;keyboardFacing=false;keyboardWalkTarget=null;keyboardMoveHeld=false;keyboardWalking=false;keyboardFallHeld=false;keyboardFallActive=false;pointerAim=null;scrollWalking=false;pointerSuspended=false;homeWalking=false;stopAction();resetEyes();heading.rotation.y=0;
     placed=false;pending=null;musicDanceName=null;standAfterSit=false;clock=0;manualUntil=0;overheadDwell=turnDwell=recoverDwell=0;
     desktopOverheadArmed=true;desktopOverheadFall=false;
-    idleQuiet=0;idleCycle=false;idleRoutine=null;lastIdle=null;settingsOpen=false;settingsElapsed=0;
+    idleQuiet=0;idleCycle=false;idleRoutine=null;lastIdle=null;settingsOpen=false;styling=false;settingsElapsed=0;
     yaw=pitch=eyeX=eyeY=idleX=idleY=0;nextBlink=2+random()*2;blinkStart=-100;lookAt=0;
     setState("unplaced");
   }
@@ -359,7 +364,7 @@ export function createPersonalityController({model,heading,anchor,mixer=new Anim
     // A settled manual seat uses the same responsive head-only aim as a
     // standing rest. Baked sit/stand transitions and automatic idles still win.
     const desktopQuietHead=desktopOrbitRecovery&&(state==="idle"||state==="seated")&&!idleRoutine&&!idleCycle&&!poke.active&&!manual;
-    const aimMouse=desktopQuietHead&&!settingsOpen&&!pointerSuspended&&pointerAim&&Math.abs(wrap(heading.rotation.y-initialHeading))<rad(6);
+    const aimMouse=desktopQuietHead&&(!settingsOpen||styling)&&!pointerSuspended&&pointerAim&&Math.abs(wrap(heading.rotation.y-initialHeading))<rad(6);
     const trackHead=(state==="idle"||state==="lying"||state==="seated"||state==="walking")&&!manual&&(!desktopOrbitRecovery||state!=="idle"||limbLook)&&!scrollWalking;
     const allowManual=manual&&(state==="idle"||state==="seated");
     if(allowManual)manualHead.afterMixer?.(dt);
