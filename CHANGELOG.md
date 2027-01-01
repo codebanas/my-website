@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Update `/pricing` body typography to 16px
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `04e9718` on `main` (auto-deploy via Vercel)
+- **Summary:** Updated the back link, plan subtitles, billing cadence, CTA button labels, and feature list items from `14px / 20px` to `16px / 24px` (`--font-size-16`), and optically recentered check/X icons (`margin-top: 4px`). Fine print (`12px`), micro-labels/badges (`11px`), plan names (`20px`), and prices (`44px`) remain unchanged.
+
 ## 2027-01-01 — Add `/pricing` page and wire `GET VAYN` button
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/page.js`, `rebuild/app/pricing/pricing.module.css`, `rebuild/app/ar/ar-color-picker.jsx`, `TASKS.md`, `CHANGELOG.md`
