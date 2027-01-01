@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Change `/pricing` heading to `PRICING PLANS` and center header
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/PricingHero.jsx`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `44b75ac` on `main`
+- **Summary:** Updated `HEADING_TEXT` in `PricingHero.jsx` from `"POWER UP BANAS"` to `"PRICING PLANS"` and centered `.hero` (`align-items: center; text-align: center;`) with `transform-origin: center` on `.heroTitle`.
+
 ## 2027-01-01 — Keep `/pricing` 15% bottom fade visible while scrolling
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`

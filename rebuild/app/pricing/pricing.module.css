@@ -40,8 +40,8 @@
 .hero {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
+  align-items: center;
+  text-align: center;
   gap: 16px;
   box-sizing: border-box;
   margin-bottom: 64px;
@@ -55,7 +55,7 @@
   line-height: 1;
   letter-spacing: -0.045em;
   opacity: 1;
-  transform-origin: left center;
+  transform-origin: center;
   text-transform: uppercase;
   color: var(--color-text);
 }
