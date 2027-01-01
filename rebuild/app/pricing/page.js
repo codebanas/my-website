@@ -35,7 +35,10 @@ export default function PricingPage() {
                 className={`${styles.card} ${plan.featured ? styles.cardFeatured : ""}`}
               >
                 <header className={styles.header}>
-                  <h2 className={styles.planName}>{plan.name}</h2>
+                  <div className={styles.planNameRow}>
+                    <h2 className={styles.planName}>{plan.name}</h2>
+                    {plan.popular && <span className={styles.popularPill}>MOST POPULAR</span>}
+                  </div>
                   <p className={styles.subtitle}>{plan.subtitle}</p>
                 </header>
 
@@ -57,12 +60,24 @@ export default function PricingPage() {
                 <div className={styles.featuresSection}>
                   <p className={styles.featuresLabel}>YOU&apos;LL GET</p>
                   <ul className={styles.featuresList}>
-                    {plan.features.map((feature) => (
-                      <li key={feature} className={styles.featureItem}>
-                        <CheckIcon />
-                        <span>{feature}</span>
-                      </li>
-                    ))}
+                    {plan.features.map((feature, index) => {
+                      const isObj = typeof feature === "object" && feature !== null;
+                      return (
+                        <li key={index} className={styles.featureItem}>
+                          <CheckIcon />
+                          <span>
+                            {isObj ? (
+                              <>
+                                {feature.text}
+                                <strong className={styles.featureBold}>{feature.bold}</strong>
+                              </>
+                            ) : (
+                              feature
+                            )}
+                          </span>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               </article>

@@ -71,6 +71,12 @@ Each entry records:
 - **Commit Reference:** Follow-up to `4e88774` on main
 - **Summary:** Renamed the $12 tier to Plus and the $25 tier to Pro across cards, buttons and pagination. Kept features and prices unchanged.
 
+## 2027-01-01 — Refine `/pricing` header, Popular pill, icon alignment, and feature copy
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/PricingHero.jsx`, `rebuild/app/pricing/vayn-plans.mjs`, `rebuild/app/pricing/page.js`, `rebuild/app/pricing/pricing.module.css`, `rebuild/app/pricing/vayn-plans.test.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `bfec37e` on `main` (auto-deploy via Vercel)
+- **Summary:** Switched heading to centered Title Case `"Power up Vayn"` (semibold, `-0.015em`) with trailing period on subtitle and `56px` margin below. Added subtle `MOST POPULAR` pill next to Plus, nudged all three floating 3D symbols inward (`right: 28px`) with uniform bottom-edge overlap (`top: 20px; transform: translateY(-100%)`), tightened Pro bullets, bolded **WebAR avatar**, simplified Free face copy (`1 static face photo`) and expiry (`7 days`), and clarified Pro voice clips (`50 saved voice clips, up to 2 minutes each`).
+
 ## 2027-01-01 — Refine `/pricing` width, 64px heading scale, and vertical spacing
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`

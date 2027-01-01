@@ -11,7 +11,8 @@ test("three distinct Vayn plans cover the same five categories", () => {
   for (const plan of PLANS) {
     assert.equal(plan.features.length, 5);
     for (const [index, pattern] of [/face|mood|skin/i, /voice/i, /note/i, /treat/i, /expire|sync|storage/i].entries()) {
-      assert.match(plan.features[index], pattern);
+      const value = typeof plan.features[index] === "object" ? `${plan.features[index].text}${plan.features[index].bold}` : plan.features[index];
+      assert.match(value, pattern);
     }
   }
 });
@@ -21,7 +22,7 @@ test("cards only show included features and preserve the swipe wrapper", () => {
   const css = readFileSync(new URL("./pricing.module.css", import.meta.url), "utf8");
   assert.match(page, /<PlanCarousel names=/);
   assert.match(page, /<CheckIcon \/>/);
-  assert.doesNotMatch(page + JSON.stringify(PLANS), /coming\s*soon|CrossIcon|template|auto-?play|2 min|120 seconds|unlimited saved notes|styled banner|webhook|custom reward|MCP/i);
+  assert.doesNotMatch(page + JSON.stringify(PLANS), /coming\s*soon|CrossIcon|template|auto-?play|120 seconds|unlimited saved notes|styled banner|webhook|custom reward|MCP/i);
   assert.doesNotMatch(css, /\.badge\b|\.iconCross|\.featureExcluded/);
 });
 

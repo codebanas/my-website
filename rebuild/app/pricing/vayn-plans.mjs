@@ -9,11 +9,11 @@ export const PLANS = [
     cta: "Try Vayn for free",
     variant: "secondary",
     features: [
-      "1 static face photo (WebP)",
+      "1 static face photo",
       "1 active voice clip, up to 15 seconds",
       "1 overhead note, up to 60 characters",
       "3 active treats per day",
-      "Unused voice clips expire after 7–14 days",
+      "Unused voice clips expire after 7 days",
     ],
   },
   {
@@ -26,6 +26,7 @@ export const PLANS = [
     cta: "Get Vayn Plus",
     variant: "primary",
     featured: true,
+    popular: true,
     features: [
       "Up to 3 mood photos for idle, happy and focused moments",
       "5 saved voice clips, up to 30 seconds each",
@@ -44,11 +45,11 @@ export const PLANS = [
     cta: "Get Vayn Pro",
     variant: "accent",
     features: [
-      "Animated GIF or WebP faces, a custom skin, all expressions and a WebAR avatar",
-      "50+ saved voice clips",
-      "10 overhead notes, up to 140 characters each, rotating by mood or time",
-      "Unlimited treats, recurring tasks and point multipliers",
-      "Priority cloud storage with synced treat and point history and full export",
+      { text: "Animated faces, custom skin, all expressions & ", bold: "WebAR avatar" },
+      "50 saved voice clips, up to 2 minutes each",
+      "10 rotating overhead notes, up to 140 chars each",
+      "Unlimited treats, recurring tasks & multipliers",
+      "Priority cloud storage & full export",
     ],
   },
 ];
