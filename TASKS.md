@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-01) — Anchor `/ar` hero typography baseline directly above the `16px` `HERO_WALK_GAP` walk-back limit (`justify-content: flex-end` on `.studioHeroTitle`). Hero/hint/wrap tests passed. Visual check pending.
+
 - [x] Antigravity on `main` (2027-01-01) — Match `/ar` hero wrapper (`studioHeroTitle` + `studioInteractionHints`) max-width to `/pricing` (`1280px` centered); smaller viewports remain responsive at 100% width. 13 AR hero/hint tests passed. Visual check pending.
 
 - [x] Antigravity on `main` (2027-01-01) — Change `/ PRICING` heading on `/pricing` to `/ POWER UP BANAS`.

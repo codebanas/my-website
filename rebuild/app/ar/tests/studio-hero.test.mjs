@@ -32,7 +32,7 @@ assert.match(titleStyle,/margin: 0 auto;/);
 assert.match(titleStyle,/max-width: 1280px;/);
 assert.doesNotMatch(css,/--studio-original-font|--studio-hero-top:|96px\)/);
 assert.match(titleStyle,/flex-direction: column;/);
-assert.match(titleStyle,/justify-content: center;/);
+assert.match(titleStyle,/justify-content: flex-end;/);
 assert.match(css,/\.studioHeroTop\s*\{[^}]*width: 100%;[^}]*justify-content: space-between;/);
 assert.doesNotMatch(hero,/gapStars|signature-asterisk|studioSignature/);
 assert.doesNotMatch(hero+css,/studioHeroArrow|6325:11|--studio-arrow/);

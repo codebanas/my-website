@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Anchor `/ar` hero typography 16px above Banas walk-back limit
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar.module.css`, `rebuild/app/ar/tests/studio-hero.test.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `893b223` on `main`
+- **Summary:** Changed `.studioHeroTitle` from `justify-content: center` to `justify-content: flex-end` so the visible hero baseline sits flush at `bounds.bottom` (directly above the existing `HERO_WALK_GAP = 16` deadzone) instead of floating vertically centered with empty space beneath it. Updated `studio-hero.test.mjs` assertion; all hero/hint/wrap tests pass.
+
 ## 2027-01-01 — Match `/ar` hero wrapper max-width to `/pricing` (1280px)
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar.module.css`, `rebuild/app/ar/tests/studio-hero.test.mjs`, `TASKS.md`, `CHANGELOG.md`
