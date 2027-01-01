@@ -72,7 +72,7 @@ assert.match(title,/onClick=\{onOpen\}/);
 assert.doesNotMatch(css,/padding-inline-end|\.pill\[data-color-picker-open="false"\]::after/);
 assert.match(css,/\.pill::after\s*\{[^}]*translate\(-8px, -50%\)[^}]*opacity: 0/);
 assert.match(css,/@media \(hover: hover\)\s*\{\s*\.pill\[data-color-picker-open="false"\]:hover::after\s*\{[^}]*opacity: 1/);
-assert.match(src,/onClick=\{getVayn\}>\{requiresPurchase\?"See Pricing":"GET VAYN"\}<\/button>/);
+assert.match(src,/onClick=\{getVayn\}>\{requiresPurchase\?"SEE PRICING":"GET VAYN"\}<\/button>/);
 assert.match(src,/router\.push\("\/pricing"\)/);
 assert.doesNotMatch(src,/icon\("done"\)|idle\.|createPickerIdleTimer|setTimeout|saveRef/);
 assert.match(css,/\.getVayn\s*\{[^}]*width: 104px;[^}]*12px[^}]*var\(--brand-blue\)/);

@@ -135,6 +135,6 @@ export function ArColorPicker({value,onChange,onPreview,onCancel,onOpen,open,ena
     pill,
     cancel:<button type="button" className={`${styles.iconButton} ${styles.close}`} aria-label="Close color picker" title="Cancel colors" onClick={close}>{icon("close")}</button>,
     swap:<button type="button" className={`${styles.iconButton} ${styles.swap}`} onClick={swap} aria-label="Swap colors" title="Swap colors">{icon("swap")}</button>,
-    pricing:<button type="button" className={`${styles.iconButton} ${styles.getVayn}`} onClick={getVayn}>{requiresPurchase?"See Pricing":"GET VAYN"}</button>,
+    pricing:<button type="button" className={`${styles.iconButton} ${styles.getVayn}`} onClick={getVayn}>{requiresPurchase?"SEE PRICING":"GET VAYN"}</button>,
   });
 }
