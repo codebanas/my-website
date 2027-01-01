@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Move `/pricing` Plus and Crown to real elements with GPU-composited mobile bounce
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/page.js`, `rebuild/app/pricing/pricing.module.css`, `rebuild/app/pricing/PricingHero.jsx`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `d968c36` on `main`
+- **Summary:** Replaced the `::before` pseudo-elements with real `<span className={styles.planSymbol} data-plan={plan.id} data-plan-symbol="" />` nodes for Plus and Pro. On desktop (`>= 961px`, fine pointer), the damped spring writes `style.transform` directly on the element (no CSS custom property recalc). On mobile/touch, vertical scrolling stays 100% native with zero `rAF` updates during drag, triggering a one-shot GPU-composited Web Animations API bounce (`el.animate`) when scroll settles (`120ms` debounce). Respects `prefers-reduced-motion`.
+
 ## 2027-01-01 — Keep `/pricing` icons static and scroll native on smaller devices
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `rebuild/app/pricing/PricingHero.jsx`, `TASKS.md`, `CHANGELOG.md`

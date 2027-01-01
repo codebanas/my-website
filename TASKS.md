@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-01) — Convert `/pricing` Plus and Crown to real `.planSymbol` nodes with direct-transform spring on desktop and compositor-only `el.animate()` bounce on mobile scroll settle. Build passed. Phone check pending.
+
 - [x] Antigravity on `main` (2027-01-01) — Remove bouncy Plus/Crown transforms and scroll-offset math on smaller/touch devices (`<= 960px` or coarse pointer); keep them desktop-only.
 
 - [x] Antigravity on `main` (2027-01-01) — Fix `/pricing` mobile vertical scroll jank by switching `.cardsGroup > *` from `top` to GPU-composited `transform: translate3d(...)` and using `100svh` on `.page`. Phone verification pending.

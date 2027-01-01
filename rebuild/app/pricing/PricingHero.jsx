@@ -43,14 +43,16 @@ export default function PricingHero() {
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const desktopSpring = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 961px)");
-    const plusCard = page?.querySelector('[data-plan="plus"]');
-    const crownCard = page?.querySelector('[data-plan="pro"]');
+    const plusEl = page?.querySelector('[data-plan-symbol][data-plan="plus"]');
+    const crownEl = page?.querySelector('[data-plan-symbol][data-plan="pro"]');
     let lastScrollY = window.scrollY;
     let lastTime = performance.now();
+    let lastDir = 1;
+    let scrollEndTimer = 0;
     let rafId = 0;
     const springs = {
-      plus: { y: 0, v: 0, k: 260, d: 11, el: plusCard, prop: "--pricing-plus-y", rot: "--pricing-plus-r", tilt: 0.4, impulse: 1.0 },
-      crown: { y: 0, v: 0, k: 210, d: 10, el: crownCard, prop: "--pricing-crown-y", rot: "--pricing-crown-r", tilt: -0.35, impulse: 1.15 },
+      plus: { y: 0, v: 0, k: 260, d: 11, el: plusEl, tilt: 0.4, impulse: 1.0 },
+      crown: { y: 0, v: 0, k: 210, d: 10, el: crownEl, tilt: -0.35, impulse: 1.15 },
     };
 
     function stepSprings(now) {
@@ -68,14 +70,21 @@ export default function PricingHero() {
           s.y = 0;
           s.v = 0;
         }
-        s.el?.style.setProperty(s.prop, s.y.toFixed(2) + "px");
-        s.el?.style.setProperty(s.rot, (s.y * s.tilt).toFixed(2) + "deg");
+        if (s.el) {
+          s.el.style.transform = `translate3d(0, calc(-100% + ${s.y.toFixed(2)}px), 0) rotate(${(s.y * s.tilt).toFixed(2)}deg)`;
+        }
       }
       if (active) rafId = requestAnimationFrame(stepSprings);
     }
 
     function nudgeSprings(dy) {
-      if (reduceMotion.matches || !desktopSpring.matches || Math.abs(dy) < 0.5) return;
+      if (reduceMotion.matches || Math.abs(dy) < 0.5) return;
+      lastDir = dy >= 0 ? 1 : -1;
+      if (!desktopSpring.matches) {
+        clearTimeout(scrollEndTimer);
+        scrollEndTimer = window.setTimeout(triggerMobileBounce, 120);
+        return;
+      }
       const clamped = Math.max(-48, Math.min(48, dy));
       for (const s of Object.values(springs)) {
         s.v = Math.max(-320, Math.min(320, s.v + clamped * 5.2 * s.impulse));
@@ -83,6 +92,25 @@ export default function PricingHero() {
       if (!rafId) {
         lastTime = performance.now();
         rafId = requestAnimationFrame(stepSprings);
+      }
+    }
+
+    function triggerMobileBounce() {
+      if (reduceMotion.matches || desktopSpring.matches) return;
+      const sign = lastDir;
+      for (const s of Object.values(springs)) {
+        if (!s.el?.animate) continue;
+        const amp = s.impulse;
+        s.el.animate(
+          [
+            { transform: "translate3d(0, -100%, 0) rotate(0deg)", offset: 0 },
+            { transform: `translate3d(0, calc(-100% + ${(10 * sign * amp).toFixed(1)}px), 0) rotate(${(4 * sign * s.tilt * 2.5).toFixed(1)}deg)`, offset: 0.22 },
+            { transform: `translate3d(0, calc(-100% + ${(-12 * sign * amp).toFixed(1)}px), 0) rotate(${(-5 * sign * s.tilt * 2.5).toFixed(1)}deg)`, offset: 0.52 },
+            { transform: `translate3d(0, calc(-100% + ${(4 * sign * amp).toFixed(1)}px), 0) rotate(${(2 * sign * s.tilt * 2.5).toFixed(1)}deg)`, offset: 0.78 },
+            { transform: "translate3d(0, -100%, 0) rotate(0deg)", offset: 1 },
+          ],
+          { duration: 640, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+        );
       }
     }
 
@@ -107,6 +135,7 @@ export default function PricingHero() {
     window.addEventListener("resize", measure, { passive: true });
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
+      clearTimeout(scrollEndTimer);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", measure);
       observer.disconnect();
@@ -114,8 +143,7 @@ export default function PricingHero() {
       group?.style.removeProperty("--pricing-scroll-offset");
       if (page) delete page.dataset.centered;
       for (const s of Object.values(springs)) {
-        s.el?.style.removeProperty(s.prop);
-        s.el?.style.removeProperty(s.rot);
+        s.el?.style.removeProperty("transform");
       }
     };
   }, []);

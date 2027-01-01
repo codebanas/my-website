@@ -35,6 +35,9 @@ export default function PricingPage() {
                 data-plan={plan.id}
                 className={`${styles.card} ${plan.featured ? styles.cardFeatured : ""}`}
               >
+                {plan.id !== "free" && (
+                  <span className={styles.planSymbol} data-plan={plan.id} data-plan-symbol="" aria-hidden="true" />
+                )}
                 <header className={styles.header}>
                   <div className={styles.planNameRow}>
                     <h2 className={styles.planName}>{plan.name}</h2>

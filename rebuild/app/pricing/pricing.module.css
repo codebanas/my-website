@@ -399,42 +399,34 @@
   min-width: 0;
 }
 
-.card[data-plan="plus"]::before,
-.card[data-plan="pro"]::before {
-  content: "";
+.planSymbol[data-plan="plus"],
+.planSymbol[data-plan="pro"] {
   position: absolute;
   top: 20px;
   right: 28px;
   width: 56px;
   height: 56px;
-  transform: translateY(-100%);
+  transform: translate3d(0, -100%, 0);
   background: center bottom / contain no-repeat;
   filter: drop-shadow(0 3px 3px rgb(0 0 0 / 16%));
   pointer-events: none;
 }
 
-.card[data-plan="plus"]::before {
+.planSymbol[data-plan="plus"] {
   top: 20px;
   background-image: url("/vayn/pricing-plus.webp");
-  transform: translateY(-100%);
 }
 
-.card[data-plan="pro"]::before {
+.planSymbol[data-plan="pro"] {
   top: 24px;
   width: 72px;
   height: 72px;
   background-image: url("/vayn/pricing-crown.webp");
-  transform: translateY(-100%);
 }
 
 @media (hover: hover) and (pointer: fine) and (min-width: 961px) {
-  .card[data-plan="plus"]::before {
-    transform: translateY(calc(-100% + var(--pricing-plus-y, 0px))) rotate(var(--pricing-plus-r, 0deg));
-    will-change: transform;
-  }
-
-  .card[data-plan="pro"]::before {
-    transform: translateY(calc(-100% + var(--pricing-crown-y, 0px))) rotate(var(--pricing-crown-r, 0deg));
+  .planSymbol[data-plan="plus"],
+  .planSymbol[data-plan="pro"] {
     will-change: transform;
   }
 }
@@ -554,7 +546,7 @@
     box-shadow: 0 0 0 1px rgba(40, 72, 196, 0.2);
   }
 
-  .card[data-plan="plus"]::before {
+  .planSymbol[data-plan="plus"] {
     filter: brightness(0.92) contrast(1.08) drop-shadow(0 4px 6px color-mix(in srgb, var(--theme-foreground) 24%, transparent));
   }
 
@@ -572,8 +564,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .card { transform: none; }
-  .card[data-plan="plus"]::before,
-  .card[data-plan="pro"]::before { transform: translateY(-100%); }
+  .planSymbol[data-plan="plus"],
+  .planSymbol[data-plan="pro"] { transform: translate3d(0, -100%, 0); }
   .card,
   .dot::before,
   .cta,
