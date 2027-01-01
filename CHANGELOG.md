@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Keep `/pricing` icons static and scroll native on smaller devices
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `rebuild/app/pricing/PricingHero.jsx`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `94cc75f` on `main`
+- **Summary:** Restricted the bouncy Plus/Crown CSS transforms and `--pricing-scroll-offset` / `--pricing-group-shift` scroll math strictly to desktop fine-pointer viewports (`>= 961px`). On smaller/touch devices, the icons use plain static `translateY(-100%)` and vertical scrolling is 100% native.
+
 ## 2027-01-01 — Fix mobile vertical scroll jank on `/pricing` (GPU transform + `svh`)
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`

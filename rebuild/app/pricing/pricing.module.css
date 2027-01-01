@@ -416,7 +416,7 @@
 .card[data-plan="plus"]::before {
   top: 20px;
   background-image: url("/vayn/pricing-plus.webp");
-  transform: translateY(calc(-100% + var(--pricing-plus-y, 0px))) rotate(var(--pricing-plus-r, 0deg));
+  transform: translateY(-100%);
 }
 
 .card[data-plan="pro"]::before {
@@ -424,12 +424,17 @@
   width: 72px;
   height: 72px;
   background-image: url("/vayn/pricing-crown.webp");
-  transform: translateY(calc(-100% + var(--pricing-crown-y, 0px))) rotate(var(--pricing-crown-r, 0deg));
+  transform: translateY(-100%);
 }
 
 @media (hover: hover) and (pointer: fine) and (min-width: 961px) {
-  .card[data-plan="plus"]::before,
+  .card[data-plan="plus"]::before {
+    transform: translateY(calc(-100% + var(--pricing-plus-y, 0px))) rotate(var(--pricing-plus-r, 0deg));
+    will-change: transform;
+  }
+
   .card[data-plan="pro"]::before {
+    transform: translateY(calc(-100% + var(--pricing-crown-y, 0px))) rotate(var(--pricing-crown-r, 0deg));
     will-change: transform;
   }
 }

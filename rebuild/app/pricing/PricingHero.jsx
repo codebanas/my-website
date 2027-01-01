@@ -29,6 +29,12 @@ export default function PricingHero() {
 
     function updateGroupShift() {
       if (!geometry) return;
+      if (!desktopSpring.matches) {
+        group?.style.removeProperty("--pricing-scroll-offset");
+        group?.style.removeProperty("--pricing-group-shift");
+        if (page) delete page.dataset.centered;
+        return;
+      }
       const { lift, compensation, centered } = pricingPosition(geometry, window.scrollY);
       group.style.setProperty("--pricing-scroll-offset", compensation + "px");
       group.style.setProperty("--pricing-group-shift", -lift + "px");
