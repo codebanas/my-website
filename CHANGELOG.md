@@ -71,6 +71,12 @@ Each entry records:
 - **Commit Reference:** Follow-up to `4e88774` on main
 - **Summary:** Renamed the $12 tier to Plus and the $25 tier to Pro across cards, buttons and pagination. Kept features and prices unchanged.
 
+## 2027-01-01 — Change editing nav button text to "ALMOST THERE"
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-color-picker.jsx`, `rebuild/app/ar/ar-color-picker.module.css`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `168a8e2` on `main` (auto-deploy via Vercel)
+- **Summary:** Changed the blue `36px` rounded pill button in the `/ar` style editor from `"GET VAYN"` to `"ALMOST THERE"` and set `.getVayn` width to `auto` with `padding-inline: 16px` (`12px` at `<= 359px`).
+
 ## 2027-01-01 — Update Figma logo/menu icons and set `GET VAYN` small rounded button to 36px
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/brand-mark.js`, `rebuild/app/navigation.js`, `rebuild/app/navigation.module.css`, `rebuild/app/ar/ar-color-picker.module.css`, `rebuild/app/globals.css`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`
