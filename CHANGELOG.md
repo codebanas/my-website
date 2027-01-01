@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Cycle `/ar` styles deterministically through FREE → PLUS → PRO → FREE
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-studio-hero.mjs`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/tests/motion-style.test.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `2fbc985` on `main`
+- **Summary:** Updated `nextStylePattern` to cycle tiers in order (`free` → `plus` → `pro` → `free`) using `STYLE_TIER_CYCLE` and `skinPlanTier`, picking randomly within the next tier without repeating the current style. Added a retry loop in `randomizeStyle()` so back-to-back taps always produce a different color pair. Updated `motion-style.test.mjs`; all 11 style/hero/pricing tests pass.
+
 ## 2027-01-01 — Anchor `/ar` hero typography 16px above Banas walk-back limit
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar.module.css`, `rebuild/app/ar/tests/studio-hero.test.mjs`, `TASKS.md`, `CHANGELOG.md`

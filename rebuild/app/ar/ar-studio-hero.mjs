@@ -1,4 +1,4 @@
-import {STUDIO_COLOR_STYLES} from "./ar-color-patterns.mjs";
+import {STUDIO_COLOR_STYLES,skinPlanTier} from "./ar-color-patterns.mjs";
 // The original Figma curve is preserved. Its wider viewBox accommodates
 // a font-weight stroke without clipping the left ends of the curve.
 export const HERO_ARROW_HEAD_ASPECT=82/128;
@@ -75,9 +75,14 @@ export function studioHeadingFrames(previous,next,random=Math.random){
   const reveal=Array.from({length:next.length},(_,i)=>next.slice(0,i+1));
   return [{text:previous,next:false},...scramble.map(text=>({text,next:false})),...erase.map(text=>({text,next:false})),...reveal.map(text=>({text,next:true}))];
 }
+export const STYLE_TIER_CYCLE=Object.freeze(["free","plus","pro"]);
 export function nextStylePattern(current,random=Math.random){
-  const candidates=STUDIO_COLOR_STYLES.map(([style])=>style).filter(style=>style!==current);
-  return candidates[Math.floor(random()*candidates.length)];
+  const currentTier=skinPlanTier(current);
+  const nextTier=STYLE_TIER_CYCLE[(STYLE_TIER_CYCLE.indexOf(currentTier)+1)%STYLE_TIER_CYCLE.length];
+  const inTier=STUDIO_COLOR_STYLES.map(([style])=>style).filter(style=>skinPlanTier(style)===nextTier);
+  const candidates=inTier.filter(style=>style!==current);
+  const pool=candidates.length?candidates:inTier;
+  return pool[Math.floor(random()*pool.length)];
 }
 
 // Same preferred sizes as Pricing. Fit longer phrases below this ceiling.

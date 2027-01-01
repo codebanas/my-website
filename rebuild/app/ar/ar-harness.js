@@ -599,11 +599,14 @@ export default function ArHarness() {
   function randomizeStyle(){
     if(!desktopSessionRef.current||!placedRef.current||!appearanceRef.current?.ready||!settingsOpenRef.current||musicActiveRef.current)return false;
     const current=appearanceSettingsRef.current;
-    const randomColors=randomGradientColors();
     const pickerColor=hex=>{
       const {h,l}=hexToHsl(hex);
       return hueColor(Math.round(h),Math.round(Math.min(VAYN_LIGHTNESS_MAX,Math.max(VAYN_LIGHTNESS_MIN,l))));
     };
+    let randomColors=randomGradientColors();
+    for(let i=0;i<6&&pickerColor(randomColors.colorA)===current.colorA&&pickerColor(randomColors.colorB)===current.colorB;i++){
+      randomColors=randomGradientColors();
+    }
     changeAppearance({...current,colorA:pickerColor(randomColors.colorA),colorB:pickerColor(randomColors.colorB),gradientStyle:nextStylePattern(current.gradientStyle)},{transition:true});
     setStyleRevision(n=>n+1);
     return true;

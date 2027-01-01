@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {test} from "node:test";
 import * as THREE from "three";
-import {COLOR_STYLE_IDS,STUDIO_COLOR_STYLES,MOTION_STYLES,MOTION_ATLAS_URL,MOTION_LOOP_SECONDS,motionFrameAt} from "../ar-color-patterns.mjs";
+import {COLOR_STYLE_IDS,STUDIO_COLOR_STYLES,MOTION_STYLES,MOTION_ATLAS_URL,MOTION_LOOP_SECONDS,motionFrameAt,skinPlanTier} from "../ar-color-patterns.mjs";
 import {createArAppearance,normalizeRobotGradient,robotAppearanceDefaults} from "../ar-appearance.mjs";
-import {nextStylePattern} from "../ar-studio-hero.mjs";
+import {nextStylePattern,STYLE_TIER_CYCLE} from "../ar-studio-hero.mjs";
 import {setVaynColor,swapVaynColors} from "../ar-color-picker.mjs";
 
 test("animated atlas has the original 120-frame 3.6s cycle and no tile overlap",()=>{
@@ -17,13 +17,18 @@ test("animated atlas has the original 120-frame 3.6s cycle and no tile overlap",
   assert.equal(motionFrameAt(MOTION_LOOP_SECONDS),0);
   assert.equal(motionFrameAt(MOTION_LOOP_SECONDS+.031),1);
 });
-test("taps can select animation without repeats; color operations preserve animated mode",()=>{
+test("taps cycle free -> plus -> pro -> free without immediate repeats; color operations preserve animated mode",()=>{
   const all=STUDIO_COLOR_STYLES.map(([id])=>id);
+  const byTier=Object.fromEntries(STYLE_TIER_CYCLE.map(t=>[t,all.filter(id=>skinPlanTier(id)===t)]));
   for(const current of all){
-    const n=all.length-1;
+    const currentTier=skinPlanTier(current);
+    const nextTier=STYLE_TIER_CYCLE[(STYLE_TIER_CYCLE.indexOf(currentTier)+1)%STYLE_TIER_CYCLE.length];
+    const expected=byTier[nextTier].filter(id=>id!==current);
+    const n=expected.length;
     const candidates=Array.from({length:n},(_,i)=>nextStylePattern(current,()=> (i+.5)/n));
-    assert.deepEqual(new Set(candidates),new Set(all.filter(id=>id!==current)));assert.ok(!candidates.includes(current));
-    if(current!=="animated")assert.ok(candidates.includes("animated"));
+    assert.deepEqual(new Set(candidates),new Set(expected));
+    assert.ok(!candidates.includes(current));
+    if(nextTier==="pro")assert.ok(candidates.includes("animated"));
   }
   const s=normalizeRobotGradient({...robotAppearanceDefaults(true),gradientStyle:"animated"});
   assert.equal(setVaynColor(s,"colorA","#e1a66b",-10).gradientStyle,"animated");
