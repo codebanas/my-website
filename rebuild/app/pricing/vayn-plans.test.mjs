@@ -26,6 +26,13 @@ test("cards only show included features and preserve the swipe wrapper", () => {
 
 test("the three published prices match the confirmed monthly rates", () => {
   assert.deepEqual(PLANS.map(({name,price,cadence})=>[name,price,cadence]), [
-    ["Free","$0",null], ["Pro","$12","/month"], ["Ultra","$25","/month"],
+    ["Free","$0",null], ["Plus","$12","/month"], ["Pro","$25","/month"],
   ]);
+});
+
+test("paid buttons match their plan names", () => {
+  for (const plan of PLANS.slice(1)) {
+    assert.equal(plan.cta, `Get Vayn ${plan.name}`);
+    assert.equal(plan.id, plan.name.toLowerCase());
+  }
 });

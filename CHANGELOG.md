@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Rename paid Vayn plans
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/pricing/vayn-plans.mjs`, `rebuild/app/pricing/vayn-plans.test.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `4e88774` on main
+- **Summary:** Renamed the $12 tier to Plus and the $25 tier to Pro across cards, buttons and pagination. Kept features and prices unchanged.
+
 ## 2027-01-01 — Update `/pricing` body typography to 16px
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`

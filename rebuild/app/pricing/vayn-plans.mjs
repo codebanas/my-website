@@ -17,13 +17,13 @@ export const PLANS = [
     ],
   },
   {
-    id: "pro",
-    name: "Pro",
+    id: "plus",
+    name: "Plus",
     subtitle: "Match Vayn to your mood",
     price: "$12",
     cadence: "/month",
     note: "Cancel anytime.",
-    cta: "Get Vayn Pro",
+    cta: "Get Vayn Plus",
     variant: "primary",
     featured: true,
     features: [
@@ -35,13 +35,13 @@ export const PLANS = [
     ],
   },
   {
-    id: "ultra",
-    name: "Ultra",
+    id: "pro",
+    name: "Pro",
     subtitle: "Bring Vayn to life in AR",
     price: "$25",
     cadence: "/month",
     note: "Cancel anytime.",
-    cta: "Get Vayn Ultra",
+    cta: "Get Vayn Pro",
     variant: "accent",
     features: [
       "Animated GIF or WebP faces, a custom skin, all expressions and a WebAR avatar",
