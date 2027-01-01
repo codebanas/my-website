@@ -162,6 +162,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Completed Tasks
 
+- [x] ChatGPT (2027-01-01) — Match the Pro CTA and metallic crown to #F6AB55 in both modes. In-scene visual check pending.
+
 - [x] ChatGPT (2027-01-01) — Remove photo dimensions from pricing and draw the hover arrow inline in CSS.
 
 - [x] ChatGPT on `main` (2027-01-01) — Center both typing CTA labels and reveal the inset chevron only on hover. Physical device check pending.

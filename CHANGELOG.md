@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Vayn Pro color
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-objects.mjs`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `baf88da` on main
+- **Summary:** Set the Pro button and both crown materials to #F6AB55. Kept the metallic finish and used a lighter hover and focus shade.
+
 ## 2027-01-01 — Pricing photo copy and studio chevron
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `vayn-plans.mjs`, `vayn-plans.test.mjs`, `ar-color-picker.module.css`, `TASKS.md`, `CHANGELOG.md`

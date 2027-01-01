@@ -155,13 +155,13 @@
 }
 
 .cta_accent {
-  background: #f5c04f;
-  color: #080808;
+  background: #f6ab55;
+  color: #030303;
 }
 
 .cta_accent:hover,
 .cta_accent:focus-visible {
-  background: #f7c966;
+  background: #f7b56a;
 }
 
 .arrow {

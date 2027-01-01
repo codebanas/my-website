@@ -81,8 +81,8 @@ function makeCrown(head,bounds) {
   const mount=new Group();
   mount.name="VaynObject_Crown";
   mount.position.set(center.x,bounds.max.y-size.y*.045,center.z);
-  const gold=new MeshStandardMaterial({color:0xeab74d,metalness:.7,roughness:.35,envMapIntensity:1.05});
-  const rimGold=new MeshStandardMaterial({color:0xffd77e,metalness:.58,roughness:.29,envMapIntensity:1.05});
+  const gold=new MeshStandardMaterial({color:0xf6ab55,metalness:.7,roughness:.35,envMapIntensity:1.05});
+  const rimGold=new MeshStandardMaterial({color:0xf6ab55,metalness:.58,roughness:.29,envMapIntensity:1.05});
   const wall=new Mesh(crownWall(radius,height),gold);
   wall.name="Crown_Wall";mount.add(wall);
   // Soft, rolled gold band. Match the round edges of Vayn's head and limbs.
