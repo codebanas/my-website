@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Expand `/pricing` CTA button gap on hover while staying centered
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `a9bf1bd` on `main`
+- **Summary:** Expanded `.cta` gap from `8px` to `16px` on `:hover` / `:focus-visible` (fine-pointer hover devices) with a smooth `180ms cubic-bezier(0.22, 0.75, 0.24, 1)` transition while keeping label and arrow centered via `justify-content: center`.
+
 ## 2027-01-01 — Reduce `/pricing` Plus and Crown drop shadow to 5%
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
