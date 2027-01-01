@@ -37,16 +37,16 @@ test("Free, Plus and Pro typography fits both desktop and phone layouts",()=>{
   }
 });
 
-test("only styling changes the blue button and hero, leaving interaction hints alone",()=>{
+test("styling changes the hero independently of the blue button",()=>{
   const read=name=>readFileSync(new URL("../"+name,import.meta.url),"utf8");
   const harness=read("ar-harness.js");
   assert.ok(harness.includes('appearanceOpen?skinPlanTier(appearanceSettings.gradientStyle):null'));
-  assert.ok(harness.includes('styleTier!==null&&styleTier!=="free"'));
+  assert.doesNotMatch(harness,/requiresPurchase/);
   assert.match(harness,/badgeEnabled=useRef\(false\)/);
   assert.doesNotMatch(harness,/getItem\(BADGE_KEY\)/);
   assert.ok(harness.includes('badgeRef.current?.show(badgeOn&&styleTier===null)'));
   assert.match(harness,/objectsRef.current\?\.setStyleTier\(styleTier,/);
   assert.match(harness,/styleMode=\{appearanceOpen\} styleTier=\{styleTier\}/);
-  assert.match(harness,/styleRevision,value:appearanceSettings,requiresPurchase,/);
+  assert.match(harness,/styleRevision,value:appearanceSettings,onChange:/);
   assert.doesNotMatch(harness,/showTierNotice|STYLE_TIER_IDLE_MS|NO PURCHASE REQUIRED/);
 });

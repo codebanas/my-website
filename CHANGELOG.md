@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Styling pricing actions
+- **Responsible AI:** ChatGPT
+- **Affected Files:** ar-harness.js, ar-color-picker.jsx, ar-color-picker.module.css, tests/color-picker.test.mjs, tests/style-pricing.test.mjs, TASKS.md, CHANGELOG.md, AGENTS.md
+- **Commit Reference:** Follow-up to 38aaaeb on main
+- **Summary:** Replace ALMOST THERE with SEE PRICING and a hover chevron. Keep the blue GET VAYN button on every tier. Both save edits before opening pricing.
+
 ## 2027-01-01 — Pro styling headline
 - **Responsible AI:** ChatGPT
 - **Affected Files:** ar-harness.js, ar-studio-hero.mjs, tests/studio-hero.test.mjs, tests/style-pricing.test.mjs, TASKS.md, CHANGELOG.md

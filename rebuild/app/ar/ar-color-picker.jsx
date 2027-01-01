@@ -6,15 +6,16 @@ import { PILL_WIDTH,PILL_HEIGHT,PILL_TRACK_WIDTH,PILL_THUMB_SIZE,createPillGeome
 import styles from "./ar-color-picker.module.css";
 import {FIRST_LABEL,cycleLabel} from "./ar-cta-label.mjs";
 
-function VaynTitle({open,enabled,onOpen}){
+function VaynTitle({open,enabled,onOpen,onPricing}){
   const [text,setText]=useState(FIRST_LABEL);
   useEffect(()=>{
     if(open||!enabled){setText(FIRST_LABEL);return;}
     return cycleLabel(setText,window.matchMedia("(prefers-reduced-motion: reduce)"));
   },[enabled,open]);
-  if(open)return <span className={styles.title} aria-hidden="true">ALMOST THERE</span>;
+  if(open)return <button type="button" className={styles.title} disabled={!enabled} data-cta="" onClick={onPricing}>SEE PRICING</button>;
   return <button type="button" className={styles.title} aria-label="Style Vayn / Get Vayn — customize colors"
-    aria-expanded={false} disabled={!enabled} data-cta="" onClick={onOpen}>{text}</button>;
+    aria-expanded={false} disabled={!enabled} data-cta=""
+    onPointerDown={e=>e.stopPropagation()} onClick={onOpen}>{text}</button>;
 }
 
 // Exact 24x24 icons exported from Figma.
@@ -42,7 +43,7 @@ function Thumb({geometry,ratio,half,color,active,label,value,max,enabled,onPoint
     aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} aria-valuetext={color}
     onPointerDown={onPointerDown} onKeyDown={onKeyDown} onFocus={onFocus}/>;
 }
-export function ArColorPicker({value,onChange,onPreview,onCancel,onOpen,open,enabled,showPill,styleRevision=0,requiresPurchase=false,children}){
+export function ArColorPicker({value,onChange,onPreview,onCancel,onOpen,open,enabled,showPill,styleRevision=0,children}){
   const router=useRouter();
   const [draft,setDraft]=useState(()=>toDrafts(value));
   const draftRef=useRef(draft);
@@ -126,7 +127,7 @@ export function ArColorPicker({value,onChange,onPreview,onCancel,onOpen,open,ena
         <Track geometry={geometry} half="hue"/><Track geometry={geometry} half="light" hue={activeDraft.h} neutral={activeDraft.neutral}/>
         {enabled&&["hue","light"].map(half=><path key={half} d={geometry.tracks[half]} fill="none" stroke="transparent" strokeWidth="24" className={styles.hitTrack} onPointerDown={e=>start(e,half,activeKey)}/>)}
       </svg>
-      <VaynTitle open={open} enabled={enabled} onOpen={onOpen}/>
+      <VaynTitle open={open} enabled={enabled} onOpen={onOpen} onPricing={getVayn}/>
       {["colorA","colorB"].map(key=><Thumb enabled={enabled} geometry={geometry} key={key} half="hue" ratio={draft[key].h/360} color={getColor(draft[key])} active={activeKey===key} label={key==="colorA"?"Start color hue":"End color hue"} value={draft[key].h} max={360}
         onPointerDown={e=>{const other=key==="colorA"?"colorB":"colorA";const coincident=Math.abs(draftRef.current.colorA.h-draftRef.current.colorB.h)<8;start(e,"hue",coincident&&activeKey===key?other:key,true);}} onFocus={()=>setActiveKey(key)} onKeyDown={e=>keyboard(e,key,"hue")}/>)}
       <Thumb enabled={enabled} geometry={geometry} half="light" ratio={1-activeDraft.l/100} color={activeColor} active={true} label="Color lightness" value={activeDraft.l} max={100} onPointerDown={e=>start(e,"light",activeKey,true)} onKeyDown={e=>keyboard(e,activeKey,"light")}/>
@@ -135,6 +136,6 @@ export function ArColorPicker({value,onChange,onPreview,onCancel,onOpen,open,ena
     pill,
     cancel:<button type="button" className={`${styles.iconButton} ${styles.close}`} aria-label="Close color picker" title="Cancel colors" onClick={close}>{icon("close")}</button>,
     swap:<button type="button" className={`${styles.iconButton} ${styles.swap}`} onClick={swap} aria-label="Swap colors" title="Swap colors">{icon("swap")}</button>,
-    pricing:<button type="button" className={`${styles.iconButton} ${styles.getVayn}`} onClick={getVayn}>{requiresPurchase?"SEE PRICING":"GET VAYN"}</button>,
+    pricing:<button type="button" className={`${styles.iconButton} ${styles.getVayn}`} onClick={getVayn}>GET VAYN</button>,
   });
 }

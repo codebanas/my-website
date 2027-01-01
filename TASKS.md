@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] ChatGPT on `main` (2027-01-01) — Move SEE PRICING to the styling wheel with a hover arrow. Keep GET VAYN in the blue nav button. 46 checks passed. Device review pending.
+
 - [x] ChatGPT on `main` (2027-01-01) — Show the included skin tiers for Pro styling only. 32 checks passed. Device review pending.
 
 - [x] ChatGPT on `main` (2027-01-01) — Apply the Pricing scale to Vayn hero headings across viewports. 41 tests passed. Physical phone check pending.

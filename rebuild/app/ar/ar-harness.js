@@ -612,7 +612,6 @@ export default function ArHarness() {
   const [appearanceReady, setAppearanceReady] = useState(false);
   const [appearanceSettings, setAppearanceSettings] = useState({...DEFAULT_APPEARANCE});
   const styleTier=appearanceOpen?skinPlanTier(appearanceSettings.gradientStyle):null;
-  const requiresPurchase=styleTier!==null&&styleTier!=="free";
   const styleTierRef=useRef(null);
   useLayoutEffect(()=>{
     styleTierRef.current=styleTier;
@@ -1899,7 +1898,7 @@ export default function ArHarness() {
         musicReady={mode === "slam" && modelReady && !appearanceOpen && !composerOpen}
         onMusicToggle={toggleStudioMusic}
         pickerProps={desktopPreview && mode === "slam" ? {
-          styleRevision,value:appearanceSettings,requiresPurchase,onChange:changeAppearance,onPreview:value=>changeAppearance(value,{preview:true}),onCancel:cancelAppearance
+          styleRevision,value:appearanceSettings,onChange:changeAppearance,onPreview:value=>changeAppearance(value,{preview:true}),onCancel:cancelAppearance
         } : null}
       />
       {desktopPreview && <StudioHero musicState={musicState} overlayBoundsRef={overlayBoundsRef} styleMode={appearanceOpen} styleTier={styleTier} motionPermission={motionPermission} interactionReady={hudHidden&&placed&&modelReady} musicActive={musicActive} composerOpen={composerOpen} composerTyping={composerState.typing} composerResults={composerResults} composerClock={composerClock} />}
