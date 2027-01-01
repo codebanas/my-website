@@ -21,7 +21,7 @@ test("owner-only shortcuts are never advertised in public hints",()=>{
 test("appearance mode explains only editor controls; dance does not advertise blocked actions",()=>{
   assert.match(text({appearance:true}),/CLICK VAYN TO CHANGE STYLE/);
   assert.match(text({appearance:true,touch:true}),/TAP VAYN TO CHANGE STYLE/);
-  assert.match(text({appearance:true}),/HUE.*\n.*LIGHTNESS.*\n.*REVERSE COLORS.*\n.*CANCEL \/ SAVE/);
+  assert.match(text({appearance:true}),/HUE.*\n.*LIGHTNESS.*\n.*REVERSE COLORS.*\n.*GET VAYN TO VIEW PRICING/);
   assert.doesNotMatch(text({appearance:true}),/WALK|JUMP/);
   assert.deepEqual(studioInteractionHints({music:true}),[]);
 });

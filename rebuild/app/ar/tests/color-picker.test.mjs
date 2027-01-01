@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { VAYN_LIGHTNESS_MAX, VAYN_LIGHTNESS_MIN, VAYN_PALETTE, VAYN_SATURATION, hexToHsl, lockSaturation, hueColor, hueTrack, lightnessTrack, shadeColor, shadeTrack, swapVaynColors, setVaynColor, isNeutralColor, neutralSlider, neutralColorAt, createPickerIdleTimer, PICKER_IDLE_MS } from "../ar-color-picker.mjs";
+import { VAYN_LIGHTNESS_MAX, VAYN_LIGHTNESS_MIN, VAYN_PALETTE, VAYN_SATURATION, hexToHsl, lockSaturation, hueColor, hueTrack, lightnessTrack, shadeColor, shadeTrack, swapVaynColors, setVaynColor, isNeutralColor, neutralSlider, neutralColorAt } from "../ar-color-picker.mjs";
 
 assert.equal(VAYN_SATURATION, 75);
 assert.equal(VAYN_LIGHTNESS_MIN, 20);
@@ -66,24 +66,27 @@ assert.match(src, /data-vayn-cursor-solid/);
 assert.match(src, /data-color-picker-open=\{open\}/);
 assert.match(harness, /pickerProps=\{desktopPreview && mode === "slam" \?/);
 assert.match(src,/if\(!open\)onOpen\(\)/);
-assert.match(src,/onClick=\{e=>\{if\(isGetVayn\)\{e\.stopPropagation\(\);window\.location\.href="\/pricing";\}else onOpen\(\);\}\}/);
+const title=src.slice(src.indexOf("function VaynTitle"),src.indexOf("const icon="));
+assert.doesNotMatch(title,/pricing|isGetVayn|startsWith/);
+assert.match(title,/onClick=\{onOpen\}/);
+assert.match(css,/\.pill\[data-color-picker-open="false"\]::after\s*\{[^}]*opacity: 1/);
+assert.match(src,/onClick=\{getVayn\}>GET VAYN<\/button>/);
+assert.match(src,/router\.push\("\/pricing"\)/);
+assert.doesNotMatch(src,/icon\("done"\)|idle\.|createPickerIdleTimer|setTimeout|saveRef/);
+assert.match(css,/\.getVayn\s*\{[^}]*width: 104px;[^}]*12px[^}]*var\(--brand-blue\)/);
 assert.match(src,/callbacks.current.onCancel\(\)/);
 assert.match(harness,/appearanceEntryRef.current=\{\.\.\.appearanceSettingsRef.current\}/);
 assert.match(harness,/if\(appearanceEntryRef.current\)changeAppearance\(appearanceEntryRef.current\)/);
 
-for (const name of ["swap", "done", "close"]) {
+for (const name of ["swap", "close"]) {
   const asset = fs.readFileSync(new URL(`../../../public/ar/color-picker/${name}.svg`, import.meta.url), "utf8");
   assert.match(asset, /<svg[^>]*width="20" height="20"/);
   assert.ok(src.includes(`icon("${name}")`));
 }
 
-// Fake clock: no real waiting, including a drag lasting beyond 5 seconds.
-let now=0,seq=0,expired=0;
+// Fake clock for the rotating wheel label.
+let now=0,seq=0;
 const jobs=new Map();
-const timer=createPickerIdleTimer(()=>expired++,{
-  setTimer:(fn,delay)=>{const id=++seq;jobs.set(id,{at:now+delay,fn});return id;},
-  clearTimer:id=>jobs.delete(id),
-});
 function advance(ms){
   const end=now+ms;
   while(true){
@@ -93,23 +96,8 @@ function advance(ms){
   }
   now=end;
 }
-assert.equal(PICKER_IDLE_MS,5000);
-timer.open();advance(4999);assert.equal(expired,0);
-advance(1);assert.equal(expired,1);assert.equal(jobs.size,0);
-timer.open();advance(4000);timer.activity();advance(4999);assert.equal(expired,1);
-advance(1);assert.equal(expired,2);
-timer.hold();timer.open();advance(12000);assert.equal(expired,2);
-timer.activity();advance(6000);assert.equal(expired,2);
-timer.release();advance(4999);assert.equal(expired,2);
-advance(1);assert.equal(expired,3);
-timer.open();advance(2000);timer.close();advance(10000);assert.equal(expired,3);
-timer.open();timer.hold();timer.close();timer.open();advance(5000);assert.equal(expired,4);
-assert.match(src,/createPickerIdleTimer\(\(\)=>saveRef.current\?\.\(\)\)/);
-assert.match(src,/idle.hold\(\)/);
-assert.match(src,/dragRef.current=null;idle.release\(\)/);
 assert.match(src,/if\(dirtyRef.current\)onChange/);
-console.log("PASS five-second idle timeout, activity reset, no timeout during drag, and cancel cleanup");
-console.log("PASS outer-edge dual-thumb hue + lightness pill, 75% locked saturation, nav-matched 36px/24px icons, in-place X/swap/tick, and persistent wheel");
+console.log("PASS persistent styling, wheel entry and GET VAYN pricing action");
 
 import {cycleLabel} from "../ar-cta-label.mjs";
 const frames=[],motion={matches:false};

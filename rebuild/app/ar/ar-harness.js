@@ -1878,7 +1878,7 @@ export default function ArHarness() {
         colorPickerReady={mode === "slam" && modelReady && appearanceReady && !musicActive && !composerOpen}
         onColorPickerOpen={desktopPreview?openAppearance:()=>{setHudHidden(true);setAppearanceOpen(true);}}
         pickerProps={desktopPreview && mode === "slam" ? {
-          styleRevision,value:appearanceSettings,onChange:changeAppearance,onPreview:value=>changeAppearance(value,{preview:true}),onClose:closeAppearance,onCancel:cancelAppearance
+          styleRevision,value:appearanceSettings,onChange:changeAppearance,onPreview:value=>changeAppearance(value,{preview:true}),onCancel:cancelAppearance
         } : null}
       />
       {desktopPreview && <StudioHero musicState={musicState} overlayBoundsRef={overlayBoundsRef} styleMode={appearanceOpen} motionPermission={motionPermission} interactionReady={hudHidden&&placed&&modelReady} musicActive={musicActive} composerOpen={composerOpen} composerTyping={composerState.typing} composerResults={composerResults} composerClock={composerClock} />}

@@ -40,7 +40,8 @@ export function studioInteractionHints({touch=false,appearance=false,motion=fals
     ["DRAG COLOR HANDLES","TO CHANGE HUE"],
     ["DRAG BOTTOM HANDLE","TO CHANGE LIGHTNESS"],
     ["SWAP ICON","TO REVERSE COLORS"],
-    ["X / TICK","TO CANCEL / SAVE"],
+    ["GET VAYN","TO VIEW PRICING"],
+    ["X","TO CANCEL"],
   ];
   return touch&&motion?[...mobile,["TILT PHONE","TO MOVE HEAD"],["SHAKE PHONE","TO EDIT COLORS"]]:touch?mobile:desktop;
 }

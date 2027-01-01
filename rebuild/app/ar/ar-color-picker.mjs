@@ -63,26 +63,6 @@ export function neutralColorAt(position){
   return grayHex(NEUTRAL_WHITE-Math.round(clamp(position,0,NEUTRAL_MAX)));
 }
 
-// Inactivity is measured after the most recent completed interaction. An
-// ongoing pointer drag always owns the picker, even across the idle threshold.
-export const PICKER_IDLE_MS=5000;
-export function createPickerIdleTimer(onIdle,{setTimer=setTimeout,clearTimer=clearTimeout,delay=PICKER_IDLE_MS}={}){
-  let timer=null,active=false,held=false;
-  function clear(){if(timer!==null){clearTimer(timer);timer=null;}}
-  function arm(){
-    clear();
-    if(!active||held)return;
-    timer=setTimer(()=>{timer=null;if(active&&!held){active=false;onIdle();}},delay);
-  }
-  return {
-    open(){active=true;arm();},
-    close(){active=false;held=false;clear();},
-    activity:arm,
-    hold(){held=true;clear();},
-    release(){held=false;arm();},
-  };
-}
-
 // Keep the exact incoming colors (including brand and theme tokens) until
 // their own handle is moved. Chromatic edits continue using the 75% wheel.
 export function createPickerColorDraft(hex){

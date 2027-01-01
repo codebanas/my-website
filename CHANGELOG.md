@@ -25,6 +25,11 @@ Each entry records:
 
 ---
 
+## 2027-01-01 — ChatGPT — Styling before pricing
+- Based on 425de61. Updated rebuild/app/ar/ar-color-picker.jsx, rebuild/app/ar/ar-color-picker.mjs, rebuild/app/ar/ar-color-picker.module.css, rebuild/app/ar/ar-navbar.jsx, rebuild/app/ar/ar-harness.js, rebuild/app/ar/ar-interaction-hints.mjs, rebuild/app/ar/tests/color-picker.test.mjs, rebuild/app/ar/tests/interaction-hints.test.mjs, TASKS.md, AGENTS.md.
+- Both rotating labels show the chevron and open the same editor. Replaced the check with a compact blue GET VAYN pill leading to /pricing. Removed the five-second return and updated the instructions. Retained cancel, swap and color editing.
+- 32 focused checks passed. Physical phone verification pending.
+
 ## 2026-12-31 — ChatGPT — Restore motion banner over terms
 - Based on fd9cdc5. Updated rebuild/app/ar/tests/motion-access.test.mjs, rebuild/app/ar/tests/interaction-hints.test.mjs, rebuild/app/ar/ar-harness.js, rebuild/app/ar/ar-interaction-hints.mjs, rebuild/app/ar/ar-touch-input.mjs, rebuild/app/ar/ar.module.css, TASKS.md, AGENTS.md.
 - Restored the check and dismiss banner in a fixed layer sized by the terms. Only the banner animates. Restored numbered hints and the original two-finger controls shortcut. Preserved the text-only heading and single iOS WebKit permission request.

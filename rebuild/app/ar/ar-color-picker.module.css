@@ -40,12 +40,9 @@
   pointer-events: none;
   transition: transform 200ms ease, opacity 160ms ease;
 }
-.pill[data-color-picker-open="false"]:has(.title:focus-visible) .title { padding-inline-end: 24px; }
-.pill[data-color-picker-open="false"]:has(.title:focus-visible)::after { opacity: 1; transform: translate(0, -50%); }
-@media (hover: hover) and (pointer: fine) {
-  .pill[data-color-picker-open="false"]:hover:not(:has(.thumbButton:hover, .title:disabled)) .title { padding-inline-end: 24px; }
-  .pill[data-color-picker-open="false"]:hover:not(:has(.thumbButton:hover, .title:disabled))::after { opacity: 1; transform: translate(0, -50%); }
-}
+.pill[data-color-picker-open="false"] .title { padding-inline-end: 24px; }
+.pill[data-color-picker-open="false"]::after { opacity: 1; transform: translate(0, -50%); }
+.pill[data-color-picker-open="true"] .title { cursor: default; }
 @media (prefers-reduced-motion: reduce) {
   .pill::after, .title { transition: none; }
 }
@@ -87,8 +84,15 @@
 .swap:not(:disabled):is(:hover, :focus-visible) { background: var(--typebox-tint); }
 .close { background: transparent; }
 .close:not(:disabled):is(:hover, :focus-visible) { background: var(--typebox-tint); }
-.save { background: var(--brand-blue); color: var(--color-on-brand); }
-.save:not(:disabled):is(:hover, :focus-visible) { background: var(--command-blue-hover); }
+.getVayn {
+  width: 104px;
+  font: var(--weight-semibold, 600) 12px / 16px var(--font-geist-sans), sans-serif;
+  white-space: nowrap;
+  background: var(--brand-blue);
+  color: var(--color-on-brand);
+}
+@media (max-width: 359px) { .getVayn { width: 92px; } }
+.getVayn:not(:disabled):is(:hover, :focus-visible) { background: var(--command-blue-hover); }
 .iconButton:focus-visible, .title:focus-visible {
   outline: 2px solid var(--color-text);
   outline-offset: 2px;

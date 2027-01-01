@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] ChatGPT on `main` (2027-01-01) — Route both rotating labels to styling, replace tick with GET VAYN for pricing and remove idle return. 32 focused checks passed.
+
 - [x] ChatGPT on `main` (2026-12-31) — Restore motion banner over terms without shifting content. 31 focused tests passed. Phone check pending.
 
 - [x] ChatGPT on `main` (2026-12-31) — Use a single WebKit motion permission request on iPhone. 34 focused tests passed. First-tap behavior on physical device pending.
