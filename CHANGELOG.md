@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Change `/ PRICING` heading to `/ POWER UP BANAS`
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/PricingHero.jsx`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `44451dc` on `main`
+- **Summary:** Updated `HEADING_TEXT` in `PricingHero.jsx` from `"Pricing"` to `"POWER UP BANAS"` so the slash-label heading reads `/ POWER UP BANAS`.
+
 ## 2027-01-01 — Rename user-facing `Vayn` / `VAYN` to `Banas` / `BANAS`
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/account-sheet.js`, `rebuild/app/ar/ar-color-picker.jsx`, `rebuild/app/ar/ar-cta-label.mjs`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar-interaction-hints.mjs`, `rebuild/app/ar/ar-navbar.jsx`, `rebuild/app/ar/ar-studio-hero.mjs`, `rebuild/app/ar/page.js`, `rebuild/app/home-page.js`, `rebuild/app/navigation.js`, `rebuild/app/pricing/page.js`, `rebuild/app/pricing/vayn-plans.mjs`, `rebuild/app/vayn-ai/cloud-intent.mjs`, `rebuild/app/vayn-lighting.js`, `rebuild/app/vayn-viewer.js`, matching test files (`appearance-heading-wrap.test.mjs`, `color-picker.test.mjs`, `curved-picker.test.mjs`, `interaction-hints.test.mjs`, `studio-hero.test.mjs`, `style-pricing.test.mjs`, `vayn-plans.test.mjs`), `TASKS.md`, `CHANGELOG.md`
