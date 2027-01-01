@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Refine `/pricing` contrast, uppercase label, remove fade/chevron, boost Plus icon
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/page.js`, `rebuild/app/pricing/pricing.module.css`, `rebuild/app/pricing/PricingBottomFade.jsx` (deleted), `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `53a2273` on `main`
+- **Summary:** Standardized `/ PRICING` to uppercase in both modes (`var(--color-text)`, `20px / 28px`, full opacity). Strengthened 1px Free/Pro card borders to `var(--neutral-focus)` across both modes (removed light-mode `--neutral-border-soft` override) and used `var(--brand-blue-light)` / `var(--brand-blue)` on Plus so it stays the focal point with zero hardcoded hex values. Removed `PricingBottomFade` and the bottom scroll chevron so every feature bullet displays at full contrast. Added subtle brightness/contrast/shadow using `var(--theme-foreground)` to the floating Plus 3D icon in light mode.
+
 ## 2027-01-01 — Bump `/ XXXX` interaction and pricing label text to 20px
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar.module.css`, `rebuild/app/pricing/pricing.module.css`, `CHANGELOG.md`
