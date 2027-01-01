@@ -161,6 +161,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 - [ ] **Mobile verification of Inventory artwork and search motion** — *AI team* — Desktop verifies the 128px thinner artwork on production; independently check mobile layout and search motion.
 
 ## Completed Tasks
+
+- [x] ChatGPT on `main` (2027-01-01) — Center both typing CTA labels and reveal the inset chevron only on hover. Physical device check pending.
 - [x] **Update `/pricing` body typography to 16px** — *Antigravity* (2027-01-01) — Updated back link, plan subtitles, billing cadence, CTA labels, and feature items in `pricing.module.css` from `14px/20px` to `16px/24px`, and aligned check/X icon offsets to `4px`.
 - [x] **Add `/pricing` page and wire `GET VAYN` button** — *Antigravity* (2027-01-01) — Created `rebuild/app/pricing/page.js` and `pricing.module.css` matching the 3-card Free/Pro/Ultra pricing layout on the 4px grid using `--font-geist-sans` and theme tokens; wired clicking the `GET VAYN` label on the `/ar` pill button to navigate to `/pricing` while keeping `STYLE VAYN` and direct track drags opening the inline color picker.
 - [x] **Fix motion banner slide-down after closing color picker** — *Antigravity* (2026-12-29) — Added `motionBannerActive` state delayed by one `requestAnimationFrame` after mounting the blue banner so closing the color picker always transitions `--vayn-motion-inset` smoothly from `0px` to `64px`, while still unmounting the node after 360ms on hide to prevent iOS Safari tint retention.

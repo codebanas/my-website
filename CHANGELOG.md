@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Center the Vayn CTA
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `rebuild/app/ar/ar-color-picker.module.css`, `rebuild/app/ar/tests/color-picker.test.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `09b03a7` on main
+- **Summary:** Removed asymmetric padding. Slide the inset arrow right on hover only while the picker is closed. Ten picker and studio tests passed.
+
 ## 2027-01-01 — Rename paid Vayn plans
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/pricing/vayn-plans.mjs`, `rebuild/app/pricing/vayn-plans.test.mjs`, `TASKS.md`, `CHANGELOG.md`

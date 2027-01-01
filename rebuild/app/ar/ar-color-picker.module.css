@@ -20,31 +20,30 @@
   color: var(--color-text); text-decoration: none; white-space: nowrap;
   cursor: var(--cursor-clickable);
   -webkit-tap-highlight-color: transparent;
-  transition: padding-inline-end 200ms ease;
 }
 .title:disabled { cursor: default; }
-/* Original Figma chevron, inside the unchanged wheel. The visible arrow
-   tip ends 20px from the outer edge; no new interactive overlay. */
+/* Slide the chevron independently so the typing label stays centered. */
 .pill::after {
   content: "";
   position: absolute;
   top: 50%;
-  right: calc(20px - 7.586px);
+  right: clamp(12px, 50% - 84px, 28px);
   width: 24px;
   height: 24px;
   background: var(--color-text);
   -webkit-mask: url("/nav/expand-right-2165-4846.svg") center / contain no-repeat;
   mask: url("/nav/expand-right-2165-4846.svg") center / contain no-repeat;
-  transform: translate(8px, -50%);
+  transform: translate(-8px, -50%);
   opacity: 0;
   pointer-events: none;
   transition: transform 200ms ease, opacity 160ms ease;
 }
-.pill[data-color-picker-open="false"] .title { padding-inline-end: 24px; }
-.pill[data-color-picker-open="false"]::after { opacity: 1; transform: translate(0, -50%); }
+@media (hover: hover) {
+  .pill[data-color-picker-open="false"]:hover::after { opacity: 1; transform: translate(0, -50%); }
+}
 .pill[data-color-picker-open="true"] .title { cursor: default; }
 @media (prefers-reduced-motion: reduce) {
-  .pill::after, .title { transition: none; }
+  .pill::after { transition: none; }
 }
 .thumbButton {
   position: absolute;
