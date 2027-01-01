@@ -43,33 +43,20 @@
   align-items: center;
   text-align: center;
   gap: 12px;
-  padding-inline: var(--page-gutter, 32px);
+  padding-inline: max(0px, 24px - var(--page-gutter, 16px));
   box-sizing: border-box;
-  margin-bottom: 96px;
+  margin-bottom: 64px;
 }
 
 .heroTitle {
-  position: relative;
   margin: 0;
-  font-size: 64px;
-  font-weight: var(--weight-semibold);
-  line-height: 1.05;
-  letter-spacing: -0.015em;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-size: clamp(56px, 7.5vw, 144px);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
   color: var(--color-text);
-}
-
-.heroTitleSizer {
-  display: block;
-  visibility: hidden;
-  pointer-events: none;
-  user-select: none;
-}
-
-.heroTitleLive {
-  position: absolute;
-  inset: 0;
-  display: block;
-  text-align: center;
 }
 
 .heroSubtitle {
@@ -78,10 +65,22 @@
   font-weight: var(--weight-regular);
   line-height: 24px;
   color: var(--color-field-placeholder);
-  transition: opacity 120ms ease-out;
+  text-wrap: balance;
 }
 
+.heroTitle,
+.heroSubtitle {
+  transition: opacity 200ms ease-out 100ms, transform 320ms cubic-bezier(.22, .75, .24, 1) 60ms;
+}
+
+.hero[data-scrolled="true"] .heroTitle {
+  transform: scale(.92);
+}
+
+.hero[data-scrolled="true"] .heroTitle,
 .hero[data-scrolled="true"] .heroSubtitle {
+  transition-delay: 0ms;
+  transition-duration: 120ms, 200ms;
   opacity: 0;
   pointer-events: none;
 }
@@ -111,24 +110,8 @@
   opacity: 0;
 }
 
-@media (max-width: 1439px) {
-  .heroTitle { font-size: 56px; }
-}
-
-@media (max-width: 1200px) {
-  .heroTitle { font-size: 52px; }
-}
-
-@media (max-width: 1024px) {
-  .heroTitle { font-size: 48px; }
-}
-
 @media (max-width: 767px) {
-  .heroTitle { font-size: 40px; }
-}
-
-@media (max-width: 480px) {
-  .heroTitle { font-size: 32px; }
+  .heroTitle { font-size: clamp(44px, 13vw, 56px); }
 }
 
 .container {
@@ -559,6 +542,7 @@
   .dot::before,
   .cta,
   .backButton,
+  .heroTitle,
   .heroSubtitle,
   .bottomFade,
   .cardsGroup {

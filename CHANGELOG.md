@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Pricing hero
+- **Responsible AI:** ChatGPT
+- **Affected Files:** PricingHero.jsx, pricing.module.css, TASKS.md, CHANGELOG.md
+- **Commit Reference:** Follow-up to 3c73137 on main
+- **Summary:** Use responsive uppercase Vayn typography. Replace letter deletion with a fade and 8% shrink while cards glide into view. Preserve the centered subtitle and reduced-motion behavior.
+
 ## 2027-01-01 — Vayn styling bags and launch badge
 - **Responsible AI:** ChatGPT
 - **Affected Files:** ar-harness.js, ar-objects.mjs, tests/plus-orbit.test.mjs, tests/style-pricing.test.mjs, TASKS.md, CHANGELOG.md

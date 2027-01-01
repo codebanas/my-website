@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] ChatGPT on `main` (2027-01-01) — Match the pricing title to Vayn’s hero, scale and fade on scroll. 14 pricing tests passed. Physical phone check pending.
+
 - [x] ChatGPT on `main` (2027-01-01) — Start with the badge hidden and show the waist bag for Plus and backpack for Pro while styling. 30 checks passed. Visual and device checks pending.
 
 - [x] ChatGPT on `main` (2027-01-01) — Adapt pricing to three Vayn plans and remove coming-soon labels. Confirmed display rates are Free $0, Plus $12/month and Pro $25/month.
