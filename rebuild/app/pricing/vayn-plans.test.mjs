@@ -23,3 +23,9 @@ test("cards only show included features and preserve the swipe wrapper", () => {
   assert.doesNotMatch(page + JSON.stringify(PLANS), /coming\s*soon|CrossIcon|template|auto-?play|2 min|120 seconds|unlimited saved notes|styled banner|webhook|custom reward|MCP/i);
   assert.doesNotMatch(css, /\.badge\b|\.iconCross|\.featureExcluded/);
 });
+
+test("the three published prices match the confirmed monthly rates", () => {
+  assert.deepEqual(PLANS.map(({name,price,cadence})=>[name,price,cadence]), [
+    ["Free","$0",null], ["Pro","$12","/month"], ["Ultra","$25","/month"],
+  ]);
+});

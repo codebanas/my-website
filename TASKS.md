@@ -12,7 +12,7 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
-- [x] ChatGPT on `main` (2027-01-01) — Adapt pricing to three Vayn plans and remove coming-soon labels. Kept current pricing pending final rates.
+- [x] ChatGPT on `main` (2027-01-01) — Adapt pricing to three Vayn plans and remove coming-soon labels. Confirmed display rates are Free $0, Pro $12/month and Ultra $25/month.
 
 - [x] ChatGPT on `main` (2027-01-01) — Swipeable pricing plans with bottom pagination and 95–100% scaling on smaller screens. 37 focused checks passed. Physical phone testing pending.
 

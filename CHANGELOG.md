@@ -25,6 +25,9 @@ Each entry records:
 
 ---
 
+## 2027-01-01 — ChatGPT — Confirmed Vayn display rates
+- Based on edb03d4. Updated vayn-plans.mjs, vayn-plans.test.mjs and TASKS.md. Free $0, Pro $12/month and Ultra $25/month. Removed quarterly copy. Billing backend unchanged.
+
 ## 2027-01-01 — ChatGPT — Three Vayn pricing cards
 - Based on 076e0ec. Updated rebuild/app/pricing/page.js, rebuild/app/pricing/pricing.module.css, rebuild/app/pricing/vayn-plans.mjs, rebuild/app/pricing/vayn-plans.test.mjs, TASKS.md.
 - Replaced template copy with the annotated Vayn benefits, combined upper tiers, kept 50+ voice clips and removed crossed-out extras and coming-soon badges. Preserved current plan names, rates and billing cadence. Display copy only. No changes to billing or entitlements.
