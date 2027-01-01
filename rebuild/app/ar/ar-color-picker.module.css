@@ -61,16 +61,16 @@
 .thumbButton:disabled { opacity: 1; cursor: default; }
 .thumbButton[data-active="true"] { z-index: 3; }
 .thumbButton:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-/* Match nav icon buttons exactly: 24px icon inside 36px pill wrapper. */
+/* Match nav icon buttons exactly: 24px icon inside 28px wrapper with 16px radius. */
 .iconButton {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 28px;
+  height: 28px;
   flex-shrink: 0;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-pill, 999px);
+  border-radius: 16px;
   cursor: var(--cursor-clickable);
   color: var(--color-text);
   background: transparent;

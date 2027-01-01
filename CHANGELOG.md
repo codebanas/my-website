@@ -71,6 +71,12 @@ Each entry records:
 - **Commit Reference:** Follow-up to `4e88774` on main
 - **Summary:** Renamed the $12 tier to Plus and the $25 tier to Pro across cards, buttons and pagination. Kept features and prices unchanged.
 
+## 2027-01-01 — Shrink icon button highlights to 28×28 (16px radius)
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/navigation.module.css`, `rebuild/app/ar/ar-color-picker.module.css`, `rebuild/app/pricing/pricing.module.css`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `3916cd5` on `main` (auto-deploy via Vercel)
+- **Summary:** Updated icon button highlight wrappers on page/nav surfaces (`.menuToggle`, `.controlToggle`, `.iconButton`, `.backButton`) from `36px × 36px` pills to `28px × 28px` with `border-radius: 16px`, keeping `24px × 24px` icons inside. Updated `AGENTS.md`. Pending Figma link or exported `.svg` files to swap the exact icon vectors.
+
 ## 2027-01-01 — Use CG's custom scrollbar across all pages
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/globals.css`, `TASKS.md`, `CHANGELOG.md`

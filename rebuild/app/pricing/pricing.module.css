@@ -120,9 +120,9 @@
   left: max(var(--page-gutter, 32px), env(safe-area-inset-left, 0px));
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-pill, 999px);
+  width: 28px;
+  height: 28px;
+  border-radius: 16px;
   background: transparent;
   color: var(--color-text);
   cursor: var(--cursor-clickable);
