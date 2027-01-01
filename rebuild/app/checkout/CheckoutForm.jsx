@@ -3,13 +3,6 @@
 import { useState } from "react";
 import styles from "./checkout.module.css";
 
-const METHODS = [
-  { id: "card", label: "Card" },
-  { id: "bank", label: "Bank" },
-  { id: "gpay", label: "Google Pay" },
-  { id: "cashapp", label: "Cash App Pay" },
-];
-
 const COUNTRIES = [
   "United States",
   "Canada",
@@ -20,41 +13,6 @@ const COUNTRIES = [
   "Jamaica",
   "Other",
 ];
-
-function MethodIcon({ id }) {
-  if (id === "card") {
-    return (
-      <svg className={styles.methodIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-        <rect x="2" y="5" width="20" height="14" rx="2" />
-        <line x1="2" y1="10" x2="22" y2="10" />
-      </svg>
-    );
-  }
-  if (id === "bank") {
-    return (
-      <svg className={styles.methodIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-        <path d="M3 10l9-6 9 6" />
-        <path d="M5 10v8M9 10v8M15 10v8M19 10v8" />
-        <line x1="3" y1="19" x2="21" y2="19" />
-      </svg>
-    );
-  }
-  if (id === "gpay") {
-    return (
-      <svg className={styles.methodIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-        <rect x="2" y="6" width="20" height="12" rx="3" />
-        <circle cx="9" cy="12" r="2.2" />
-        <path d="M14 14v-4h1.5a1.25 1.25 0 0 1 0 2.5H14" />
-      </svg>
-    );
-  }
-  return (
-    <svg className={styles.methodIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-      <rect x="4" y="4" width="16" height="16" rx="4" />
-      <path d="M12 7.5v9M14.5 9.8c0-.9-1.1-1.6-2.5-1.6s-2.5.7-2.5 1.6c0 1 .9 1.4 2.5 1.8s2.5.8 2.5 1.9c0 1-1.1 1.7-2.5 1.7s-2.5-.7-2.5-1.7" />
-    </svg>
-  );
-}
 
 function formatCardNumber(value) {
   const digits = value.replace(/\D/g, "").slice(0, 16);
@@ -68,7 +26,6 @@ function formatExpiry(value) {
 }
 
 export default function CheckoutForm({ plan, initialName = "", initialEmail = "" }) {
-  const [method, setMethod] = useState("card");
   const [fullName, setFullName] = useState(initialName);
   const [email, setEmail] = useState(initialEmail);
   const [cardNumber, setCardNumber] = useState("");
@@ -98,21 +55,19 @@ export default function CheckoutForm({ plan, initialName = "", initialEmail = ""
       if (!value) return "Enter your email address.";
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return "Enter a valid email address.";
     }
-    if (method === "card") {
-      if (field === "cardNumber") {
-        const digits = value.replace(/\D/g, "");
-        if (digits.length < 13) return "Enter a valid card number.";
-      }
-      if (field === "expiry") {
-        const match = value.match(/^(\d{2})\s*\/\s*(\d{2})$/);
-        if (!match) return "Use MM / YY format.";
-        const month = Number(match[1]);
-        if (month < 1 || month > 12) return "Enter a valid month (01–12).";
-      }
-      if (field === "cvc") {
-        const digits = value.replace(/\D/g, "");
-        if (digits.length < 3) return "Enter a 3- or 4-digit code.";
-      }
+    if (field === "cardNumber") {
+      const digits = value.replace(/\D/g, "");
+      if (digits.length < 13) return "Enter a valid card number.";
+    }
+    if (field === "expiry") {
+      const match = value.match(/^(\d{2})\s*\/\s*(\d{2})$/);
+      if (!match) return "Use MM / YY format.";
+      const month = Number(match[1]);
+      if (month < 1 || month > 12) return "Enter a valid month (01–12).";
+    }
+    if (field === "cvc") {
+      const digits = value.replace(/\D/g, "");
+      if (digits.length < 3) return "Enter a 3- or 4-digit code.";
     }
     if (field === "zip" && !value) {
       return "Enter your ZIP or postal code.";
@@ -135,10 +90,7 @@ export default function CheckoutForm({ plan, initialName = "", initialEmail = ""
 
   function handleSubmit(event) {
     event.preventDefault();
-    const fields =
-      method === "card"
-        ? { email, cardNumber, expiry, cvc, zip }
-        : { email, zip };
+    const fields = { email, cardNumber, expiry, cvc, zip };
 
     const nextErrors = {};
     for (const [key, value] of Object.entries(fields)) {
@@ -212,142 +164,107 @@ export default function CheckoutForm({ plan, initialName = "", initialEmail = ""
       </div>
 
       <div className={styles.fieldGroup}>
-        <span className={styles.label} id="checkout-method-label">
-          Payment method
-        </span>
-        <div className={styles.methodGrid} role="radiogroup" aria-labelledby="checkout-method-label">
-          {METHODS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="radio"
-              aria-checked={method === item.id}
-              className={styles.methodTile}
-              onClick={() => {
-                setMethod(item.id);
-                setErrors({});
-                setStatusMessage("");
-              }}
-            >
-              <MethodIcon id={item.id} />
-              <span>{item.label}</span>
-            </button>
-          ))}
+        <label className={styles.label} htmlFor="checkout-card-number">
+          Card number
+        </label>
+        <div className={styles.inputWrap} data-invalid={Boolean(errors.cardNumber)}>
+          <input
+            id="checkout-card-number"
+            name="cardNumber"
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            placeholder="1234 1234 1234 1234"
+            className={`${styles.input} ${styles.inputWithNetworks}`}
+            value={cardNumber}
+            onChange={(e) => {
+              setCardNumber(formatCardNumber(e.target.value));
+              clearError("cardNumber");
+            }}
+            onBlur={(e) => handleBlur("cardNumber", e.target.value)}
+            aria-invalid={Boolean(errors.cardNumber)}
+            aria-describedby={errors.cardNumber ? "checkout-card-error" : undefined}
+          />
+          <div className={styles.cardNetworks} aria-hidden="true">
+            <span className={styles.networkChip}>VISA</span>
+            <span className={styles.networkChip}>MC</span>
+            <span className={styles.networkChip}>AMEX</span>
+            <span className={styles.networkChip}>DISC</span>
+          </div>
         </div>
+        {errors.cardNumber && (
+          <p id="checkout-card-error" className={styles.errorText} role="alert">
+            {errors.cardNumber}
+          </p>
+        )}
       </div>
 
-      {method === "card" ? (
-        <>
-          <div className={styles.fieldGroup}>
-            <label className={styles.label} htmlFor="checkout-card-number">
-              Card number
-            </label>
-            <div className={styles.inputWrap} data-invalid={Boolean(errors.cardNumber)}>
-              <input
-                id="checkout-card-number"
-                name="cardNumber"
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                placeholder="1234 1234 1234 1234"
-                className={`${styles.input} ${styles.inputWithNetworks}`}
-                value={cardNumber}
-                onChange={(e) => {
-                  setCardNumber(formatCardNumber(e.target.value));
-                  clearError("cardNumber");
-                }}
-                onBlur={(e) => handleBlur("cardNumber", e.target.value)}
-                aria-invalid={Boolean(errors.cardNumber)}
-                aria-describedby={errors.cardNumber ? "checkout-card-error" : undefined}
-              />
-              <div className={styles.cardNetworks} aria-hidden="true">
-                <span className={styles.networkChip}>VISA</span>
-                <span className={styles.networkChip}>MC</span>
-                <span className={styles.networkChip}>AMEX</span>
-                <span className={styles.networkChip}>DISC</span>
-              </div>
-            </div>
-            {errors.cardNumber && (
-              <p id="checkout-card-error" className={styles.errorText} role="alert">
-                {errors.cardNumber}
-              </p>
-            )}
+      <div className={styles.row}>
+        <div className={styles.fieldGroup}>
+          <label className={styles.label} htmlFor="checkout-expiry">
+            Expiration date
+          </label>
+          <div className={styles.inputWrap} data-invalid={Boolean(errors.expiry)}>
+            <input
+              id="checkout-expiry"
+              name="expiry"
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="MM / YY"
+              className={styles.input}
+              value={expiry}
+              onChange={(e) => {
+                setExpiry(formatExpiry(e.target.value));
+                clearError("expiry");
+              }}
+              onBlur={(e) => handleBlur("expiry", e.target.value)}
+              aria-invalid={Boolean(errors.expiry)}
+              aria-describedby={errors.expiry ? "checkout-expiry-error" : undefined}
+            />
           </div>
+          {errors.expiry && (
+            <p id="checkout-expiry-error" className={styles.errorText} role="alert">
+              {errors.expiry}
+            </p>
+          )}
+        </div>
 
-          <div className={styles.row}>
-            <div className={styles.fieldGroup}>
-              <label className={styles.label} htmlFor="checkout-expiry">
-                Expiration date
-              </label>
-              <div className={styles.inputWrap} data-invalid={Boolean(errors.expiry)}>
-                <input
-                  id="checkout-expiry"
-                  name="expiry"
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  placeholder="MM / YY"
-                  className={styles.input}
-                  value={expiry}
-                  onChange={(e) => {
-                    setExpiry(formatExpiry(e.target.value));
-                    clearError("expiry");
-                  }}
-                  onBlur={(e) => handleBlur("expiry", e.target.value)}
-                  aria-invalid={Boolean(errors.expiry)}
-                  aria-describedby={errors.expiry ? "checkout-expiry-error" : undefined}
-                />
-              </div>
-              {errors.expiry && (
-                <p id="checkout-expiry-error" className={styles.errorText} role="alert">
-                  {errors.expiry}
-                </p>
-              )}
-            </div>
-
-            <div className={styles.fieldGroup}>
-              <label className={styles.label} htmlFor="checkout-cvc">
-                Security code
-              </label>
-              <div className={styles.inputWrap} data-invalid={Boolean(errors.cvc)}>
-                <input
-                  id="checkout-cvc"
-                  name="cvc"
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  placeholder="CVC"
-                  className={`${styles.input} ${styles.inputWithIcon}`}
-                  value={cvc}
-                  onChange={(e) => {
-                    setCvc(e.target.value.replace(/\D/g, "").slice(0, 4));
-                    clearError("cvc");
-                  }}
-                  onBlur={(e) => handleBlur("cvc", e.target.value)}
-                  aria-invalid={Boolean(errors.cvc)}
-                  aria-describedby={errors.cvc ? "checkout-cvc-error" : undefined}
-                />
-                <svg className={styles.cvcIcon} viewBox="0 0 24 18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                  <rect x="1" y="1" width="22" height="16" rx="2.5" />
-                  <line x1="1" y1="6" x2="23" y2="6" />
-                  <text x="12" y="13.5" fontSize="6" fill="currentColor" stroke="none" textAnchor="middle">123</text>
-                </svg>
-              </div>
-              {errors.cvc && (
-                <p id="checkout-cvc-error" className={styles.errorText} role="alert">
-                  {errors.cvc}
-                </p>
-              )}
-            </div>
+        <div className={styles.fieldGroup}>
+          <label className={styles.label} htmlFor="checkout-cvc">
+            Security code
+          </label>
+          <div className={styles.inputWrap} data-invalid={Boolean(errors.cvc)}>
+            <input
+              id="checkout-cvc"
+              name="cvc"
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="CVC"
+              className={`${styles.input} ${styles.inputWithIcon}`}
+              value={cvc}
+              onChange={(e) => {
+                setCvc(e.target.value.replace(/\D/g, "").slice(0, 4));
+                clearError("cvc");
+              }}
+              onBlur={(e) => handleBlur("cvc", e.target.value)}
+              aria-invalid={Boolean(errors.cvc)}
+              aria-describedby={errors.cvc ? "checkout-cvc-error" : undefined}
+            />
+            <svg className={styles.cvcIcon} viewBox="0 0 24 18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+              <rect x="1" y="1" width="22" height="16" rx="2.5" />
+              <line x1="1" y1="6" x2="23" y2="6" />
+              <text x="12" y="13.5" fontSize="6" fill="currentColor" stroke="none" textAnchor="middle">123</text>
+            </svg>
           </div>
-        </>
-      ) : (
-        <p className={styles.walletNote}>
-          {method === "bank" && "You’ll securely link your bank account when live Stripe billing is enabled."}
-          {method === "gpay" && "Google Pay will open securely when live Stripe billing is enabled."}
-          {method === "cashapp" && "Cash App Pay will open securely when live Stripe billing is enabled."}
-        </p>
-      )}
+          {errors.cvc && (
+            <p id="checkout-cvc-error" className={styles.errorText} role="alert">
+              {errors.cvc}
+            </p>
+          )}
+        </div>
+      </div>
 
       <div className={styles.row}>
         <div className={styles.fieldGroup}>

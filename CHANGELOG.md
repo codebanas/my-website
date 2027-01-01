@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Simplify `/checkout` to card-only (remove payment method selector)
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `216bf0c` on `main`
+- **Summary:** Removed the Payment Method Selector (Card, Bank, Google Pay, Cash App Pay) and unused styles/handlers from `/checkout` so the form displays card fields directly.
+
 ## 2027-01-01 — Build `/checkout` monthly subscription UI using theme tokens
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/page.js`, `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `rebuild/app/pricing/page.js`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`

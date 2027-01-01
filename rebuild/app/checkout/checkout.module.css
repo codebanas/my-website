@@ -232,68 +232,6 @@
   color: var(--color-feedback-accent);
 }
 
-.methodGrid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.methodTile {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 76px;
-  padding: 12px;
-  border-radius: 12px;
-  border: 1px solid var(--neutral-border-strong);
-  background: var(--surface-popup);
-  color: var(--color-secondary-text);
-  font-family: inherit;
-  font-size: var(--font-size-14);
-  font-weight: var(--weight-medium);
-  line-height: 16px;
-  text-align: left;
-  cursor: var(--cursor-clickable);
-  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
-}
-
-.methodTile:hover {
-  background: var(--surface-popup-control);
-  border-color: var(--neutral-focus);
-  color: var(--color-text);
-}
-
-.methodTile:focus-visible {
-  outline: 2px solid var(--brand-blue);
-  outline-offset: 2px;
-}
-
-.methodTile[aria-checked="true"] {
-  border-color: var(--brand-blue);
-  background: var(--brand-blue);
-  color: var(--color-on-brand);
-}
-
-.methodIcon {
-  width: 20px;
-  height: 20px;
-  flex: none;
-}
-
-.walletNote {
-  margin: 0;
-  padding: 16px;
-  border-radius: 12px;
-  border: 1px solid var(--neutral-border-strong);
-  background: var(--surface-popup);
-  font-size: var(--font-size-14);
-  font-weight: var(--weight-regular);
-  line-height: 20px;
-  color: var(--color-secondary-text);
-}
-
 .summary {
   display: flex;
   flex-direction: column;
@@ -403,10 +341,6 @@
     padding-bottom: 48px;
   }
 
-  .methodGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .row {
     grid-template-columns: 1fr;
   }
@@ -423,7 +357,6 @@
 @media (prefers-reduced-motion: reduce) {
   .backButton,
   .inputWrap,
-  .methodTile,
   .submitButton {
     transition: none;
   }
