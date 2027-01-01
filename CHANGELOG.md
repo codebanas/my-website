@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Constrain Banas horizontal walk rails 16px inside hero typography bounds
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-stage-boundary.mjs`, `rebuild/app/ar/ar-desktop-preview.mjs`, `rebuild/app/ar/ar-harness.js`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `fccff25` on `main`
+- **Summary:** Added `HERO_SIDE_GAP = 16` and `heroSideRails()` in `ar-stage-boundary.mjs`, exposed `studio.heroRails(heroLeft, heroRight)` in `ar-desktop-preview.mjs`, and recorded `heroLeft` / `heroRight` in `overlayBoundsRef` in `ar-harness.js` so Banas cannot walk past `16px` inside the hero typography's left and right edges at any screen width. Preserved `stageRails` for `speakerRails`.
+
 ## 2027-01-01 — Cycle `/ar` styles deterministically through FREE → PLUS → PRO → FREE
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-studio-hero.mjs`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/tests/motion-style.test.mjs`, `TASKS.md`, `CHANGELOG.md`

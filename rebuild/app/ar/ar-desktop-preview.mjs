@@ -2,7 +2,7 @@ import * as THREE from "three";
 import {isLargeStudioFrame,isCompactStudioFrame,studioContentFrame} from "./ar-studio-layout.mjs";
 import {studioComposerAvatarFrame} from "./ar-studio-composer.mjs";
 import {createDesktopQuality,desktopRenderRatio,lowEndDesktop} from "./ar-desktop-quality.mjs";
-import {COMPACT_POSE_WIDTH,stageRails,heroWalkDepthRails,VAYN_SIDE_PADDING} from "./ar-stage-boundary.mjs";
+import {COMPACT_POSE_WIDTH,stageRails,heroSideRails,heroWalkDepthRails,VAYN_SIDE_PADDING} from "./ar-stage-boundary.mjs";
 export const DESKTOP_PREVIEW_QUERY="(min-width: 1024px) and (hover: hover) and (pointer: fine)";
 export const DEFAULT_PREVIEW_ZOOM=100;
 // The previous aerial camera settled at 68% of the original framing.
@@ -185,5 +185,11 @@ export function createDesktopPreview(canvas){
     for(const g of geometries)g.dispose();for(const m of materials)m.dispose();for(const t of textures)t.dispose();
     scene.environment?.dispose();renderer.dispose();
   }
-  return {scene,camera,trackingCamera,renderer,fit,resetView,start,dispose,setTheme,walkingDepth,get rails(){return stageRails(layoutCamera,width);},get speakerRails(){return stageRails(layoutCamera,width);},get quality(){return quality.tier;},get disposed(){return disposed;}};
+  function heroRails(heroLeft,heroRight){
+    const originLeft=canvas.getBoundingClientRect().left;
+    const left=Number.isFinite(heroLeft)?heroLeft-originLeft:NaN;
+    const right=Number.isFinite(heroRight)?heroRight-originLeft:NaN;
+    return heroSideRails(layoutCamera,width,left,right);
+  }
+  return {scene,camera,trackingCamera,renderer,fit,resetView,start,dispose,setTheme,walkingDepth,heroRails,get rails(){return stageRails(layoutCamera,width);},get speakerRails(){return stageRails(layoutCamera,width);},get quality(){return quality.tier;},get disposed(){return disposed;}};
 }

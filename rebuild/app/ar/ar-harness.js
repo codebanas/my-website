@@ -206,7 +206,11 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,styleTier=null,
         const cap=musicCapRef.current?.getBoundingClientRect();
         if(cap&&cap.height>0){
           const bounds=title.getBoundingClientRect();
-          if(overlayBoundsRef?.current)overlayBoundsRef.current.heroBottom=bounds.bottom;
+          if(overlayBoundsRef?.current){
+            overlayBoundsRef.current.heroBottom=bounds.bottom;
+            overlayBoundsRef.current.heroLeft=bounds.left;
+            overlayBoundsRef.current.heroRight=bounds.right;
+          }
           // The normal greeting remains the only walk-rail reference.
           // Read its real cap baselines AFTER adjusting normal line spacing.
           // The alternate cap markers use the same font metrics, not the
@@ -372,7 +376,7 @@ export default function ArHarness() {
   const mobileLookRef = useRef(null);
   const fartEffectRef = useRef(null);
   const fartImgRef = useRef(null);
-  const overlayBoundsRef = useRef({heroBottom:null});
+  const overlayBoundsRef = useRef({heroBottom:null,heroLeft:null,heroRight:null});
   useEffect(() => watchSystemAppearance(appearance => {
     desktopSessionRef.current?.setTheme(appearance);
     mobileLookRef.current?.setTheme(appearance);
@@ -1172,7 +1176,7 @@ export default function ArHarness() {
                   idlePersonality: true,
                   onStep: contact => footstepsRef.current?.step(contact),
                   onJumpWhoosh: () => footstepsRef.current?.jump(),
-                  limitStride:desktop?(at,dir,sign,stride)=>limitDepthStride(at,studio.walkingDepth(overlayBoundsRef.current.heroBottom),dir,sign,limitStageStride(stageBounds,studio.rails,dir,sign,stride)):null,
+                  limitStride:desktop?(at,dir,sign,stride)=>{const sideRails=studio.heroRails(overlayBoundsRef.current.heroLeft,overlayBoundsRef.current.heroRight);return limitDepthStride(at,studio.walkingDepth(overlayBoundsRef.current.heroBottom),dir,sign,limitStageStride(stageBounds,sideRails,dir,sign,stride));}:null,
                   onState: ({ animation, state }) => {
                     setWalking(state === "walking");
                     if (state === "walking") facingIdxRef.current = 0;
@@ -1407,11 +1411,12 @@ export default function ArHarness() {
           // Constrain the complete, final posed robot after all animation layers,
           // before the contact shadows and actual WebGL render. This is not a
           // CSS crop: the model/foot targets move together inside the screen.
-          if(desktop&&placedRef.current&&studio.rails&&robotModelRef.current&&botRootRef.current){
+          const sideRails=desktop?studio.heroRails(overlayBoundsRef.current.heroLeft,overlayBoundsRef.current.heroRight):null;
+          if(desktop&&placedRef.current&&sideRails&&robotModelRef.current&&botRootRef.current){
             const bot=botRootRef.current;
             if(!stageBoundary||stageEyeStyle!==eyeSelectionRef.current){stageBoundary=createRobotHorizontalBounds(robotModelRef.current);stageEyeStyle=eyeSelectionRef.current;}
             stageBounds=stageBoundary.sample();
-            const dx=stageCorrection(stageBounds,studio.rails);
+            const dx=stageCorrection(stageBounds,sideRails);
             if(Math.abs(dx)>1e-8){
               bot.position.x+=dx;
               personalityRef.current?.translateWalkX(dx);

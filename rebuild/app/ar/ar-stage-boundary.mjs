@@ -1,5 +1,6 @@
 import {Matrix4,Vector3} from "three";
 export const VAYN_SIDE_PADDING=24;
+export const HERO_SIDE_GAP=16;
 // Maximum safe posed width for the studio's fixed framing. Includes
 // the conservative full morph/skin and shaggy-fur envelope.
 export const COMPACT_POSE_WIDTH=.31;
@@ -8,6 +9,16 @@ export function stageRails(camera,width){
   if(width<=VAYN_SIDE_PADDING*2)return null;
   const inset=(camera.right-camera.left)*(VAYN_SIDE_PADDING+1)/width;
   return {left:camera.position.x+camera.left+inset,right:camera.position.x+camera.right-inset};
+}
+export function heroSideRails(camera,width,heroLeft,heroRight,gap=HERO_SIDE_GAP){
+  if(!(width>0&&Number.isFinite(heroLeft)&&Number.isFinite(heroRight)))return stageRails(camera,width);
+  const leftPx=heroLeft+gap,rightPx=heroRight-gap;
+  if(rightPx<=leftPx)return null;
+  const span=camera.right-camera.left;
+  return {
+    left:camera.position.x+camera.left+(span*leftPx)/width,
+    right:camera.position.x+camera.left+(span*rightPx)/width,
+  };
 }
 // Compute only horizontal support, not a full deformed mesh or CPU raycast.
 // Prepack the base/morph intervals and weights once. Each frame uses four
