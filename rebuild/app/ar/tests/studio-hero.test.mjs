@@ -204,18 +204,16 @@ assert.match(hero,/data-style-cap/);
 assert.match(hero,/\},\[gridLayout,touchHints,requiresPurchase\]\);/);
 console.log("PASS exact visible baseline, equal measured cap gaps, and upward-only expansion without changing the walk rail");
 
-// The visible hero uses only 4px sizes; wrap before shrinking.
-assert.equal(gridHeroFontSize(390),64);
-assert.equal(gridHeroFontSize(1920),160);
-assert.equal(gridHeroFontSize(1440),160);
-assert.equal(gridHeroFontSize(1024),100);
-for(let w=320;w<=2400;w+=4)assert.equal(gridHeroFontSize(w)%4,0);
+// Match the pricing scale, including fractional sizes and both caps.
+for(const [width,expected] of [[320,44],[390,50.7],[430,55.9],[767,56],[768,57.6],[1024,76.8],[1440,108],[1920,144],[2560,144]]){
+  assert.ok(Math.abs(gridHeroFontSize(width)-expected)<1e-6);
+}
 const measure=(word,font)=>word.length*font*.53;
 for(const [w,h] of [[1920,600],[1440,600],[1024,450],[768,450],[390,480],[320,320],[844,180]]){
  const pair=fitGridHeroPair(w-48,w,h,measure,.73,.15,24,16);
  assert.ok(pair);
  assert.equal(pair.normal.font,pair.style.font);
- assert.equal(pair.normal.font%4,0);
+ assert.ok(pair.normal.font<=gridHeroFontSize(w));
  for(const layout of [pair.normal,pair.style]){
   assert.ok(layout.height<=h);
   assert.ok(layout.rows.every(row=>row.length>0));
@@ -225,9 +223,11 @@ for(const [w,h] of [[1920,600],[1440,600],[1024,450],[768,450],[390,480],[320,32
  }
  if(w===390||w===1920)assert.equal(pair.normal.font,gridHeroFontSize(w));
 }
+// A fractional preferred size must still reach the minimum on short screens.
+assert.equal(fitGridHeroPair(342,390,36,measure,.73,.15,16,16,true).normal.font,16);
 const wrapped=layoutGridHero(250,64,["TAP ME","DIFFERENT STYLES"],measure,.73,true);
 assert.ok(wrapped.rows.flat().some(t=>t.hyphen));
 assert.equal(wrapped.rows.flat().map(t=>t.text.replace(/-$/,"")).join(""),"TAPMEDIFFERENTSTYLES");
 assert.match(hero,/data-fixed-heading/);
 assert.match(hero,/fitGridHeroPair\(width,window.innerWidth/);
-console.log("PASS discrete 4px sizes, whole-word wrapping, hyphenation, shared baseline and text fit");
+console.log("PASS responsive pricing sizes, whole-word wrapping, hyphenation, shared baseline and text fit");

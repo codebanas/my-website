@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Responsive Vayn hero sizes
+- **Responsible AI:** ChatGPT
+- **Affected Files:** ar-studio-hero.mjs, tests/studio-hero.test.mjs, tests/studio-composer.test.mjs, AGENTS.md, TASKS.md, CHANGELOG.md
+- **Commit Reference:** Follow-up to b03914e on main
+- **Summary:** Match the preferred studio heading size to Pricing. Retain phrase wrapping, shared baseline, word gaps, and fitting for restricted heights.
+
 ## 2027-01-01 — Pricing hero
 - **Responsible AI:** ChatGPT
 - **Affected Files:** PricingHero.jsx, pricing.module.css, TASKS.md, CHANGELOG.md

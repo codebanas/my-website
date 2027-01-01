@@ -80,9 +80,11 @@ export function nextStylePattern(current,random=Math.random){
   return candidates[Math.floor(random()*candidates.length)];
 }
 
-// Fixed 4px type scale. Spacing and word breaks absorb width changes first.
-export const gridHeroFontSize=width=>Math.max(64,Math.min(160,64+4*Math.round((width-767)*24/(1440-767))));
-// Proportional minimum word gap, rounded to the same 4px grid as the type.
+// Same preferred sizes as Pricing. Fit longer phrases below this ceiling.
+export const gridHeroFontSize=width=>width<=767
+  ? Math.max(44,Math.min(56,width*.13))
+  : Math.max(56,Math.min(144,width*.075));
+// Keep the minimum word gap on the existing 4px spacing grid.
 export const gridHeroWordGap=font=>Math.max(4,4*Math.round(font*.2/4));
 export function layoutGridHero(width,font,parts,measure,cap=.73,compact=false,firstGap=16,nextGap=16){
   const gap=gridHeroWordGap(font);
@@ -129,11 +131,11 @@ export function layoutAppearanceGridHero(width,font,measure,cap=.73,compact=fals
 }
 
 export function fitGridHeroPair(width,viewportWidth,available,measure,cap,comma,firstGap,nextGap,requiresPurchase=false){
-  for(let font=gridHeroFontSize(viewportWidth);font>=16;font-=4){
+  for(let font=gridHeroFontSize(viewportWidth);;font=Math.max(16,font-4)){
     const gap=Math.max(firstGap,heroFirstGap(comma*font));
     const normal=layoutGridHero(width,font,["HELLO, I'M VAYN","NICE TO MEET YOU"],measure,cap,viewportWidth<=1024,gap,nextGap);
     const style=layoutAppearanceGridHero(width,font,measure,cap,viewportWidth<=1024,gap,nextGap,requiresPurchase);
     if(normal&&style&&(Math.max(normal.height,style.height)<=available||font===16))return {normal,style,gap,nextGap};
+    if(font===16)return null;
   }
-  return null;
 }

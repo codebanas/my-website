@@ -38,8 +38,9 @@ test("Ask Vayn hides the home notice including in results without reserving its 
  assert.ok(css.includes("--command-results-top: calc(24px + max(0px, env(safe-area-inset-top"));
  assert.match(css,/\.dock\[data-studio="true"\]\[data-results="true"\] \.results \{[^}]*overflow-y: auto; padding-block: var\(--command-results-top\)/);
 });
-test("single-row headings share a four-grid size and fit phone widths",()=>{
+test("single-row headings retain fluid hero sizes when they fit",()=>{
  const measure=(t,n)=>t.length*n*.6;
+ assert.equal(studioComposerFont(343,50.7,measure),50.7);
  for(const w of [288,343,390,768,1600]){
   const font=studioComposerFont(w, w<768?64:160,measure);
   assert.equal(font%4,0);
