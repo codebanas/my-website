@@ -71,6 +71,12 @@ Each entry records:
 - **Commit Reference:** Follow-up to `4e88774` on main
 - **Summary:** Renamed the $12 tier to Plus and the $25 tier to Pro across cards, buttons and pagination. Kept features and prices unchanged.
 
+## 2027-01-01 — Move "ALMOST THERE" to color wheel pill; restore "GET VAYN" nav button
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-color-picker.jsx`, `rebuild/app/ar/ar-color-picker.module.css`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `0b44de9` on `main` (auto-deploy via Vercel)
+- **Summary:** Reverted the blue nav button back to `"GET VAYN"` (`width: 104px`, `92px` at `<= 359px`) and updated the curved color wheel label while editing (`open === true`) to `"ALMOST THERE"`.
+
 ## 2027-01-01 — Change editing nav button text to "ALMOST THERE"
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-color-picker.jsx`, `rebuild/app/ar/ar-color-picker.module.css`, `CHANGELOG.md`
