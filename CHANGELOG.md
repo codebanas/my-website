@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Remove `will-change: transform` from `/pricing` Plus and Crown icons
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `9b01677` on `main`
+- **Summary:** Removed `will-change: transform` from `.planSymbol` so Chrome stops caching the filtered Plus and Crown icons as low-resolution GPU layers.
+
 ## 2027-01-01 — Restore razor-sharp text during `/pricing` scroll glide
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`

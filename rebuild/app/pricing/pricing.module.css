@@ -430,13 +430,6 @@
   background-image: url("/vayn/pricing-crown.webp");
 }
 
-@media (hover: hover) and (pointer: fine) and (min-width: 961px) {
-  .planSymbol[data-plan="plus"],
-  .planSymbol[data-plan="pro"] {
-    will-change: transform;
-  }
-}
-
 .pagination {
   display: none;
 }
