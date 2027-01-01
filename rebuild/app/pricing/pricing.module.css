@@ -250,13 +250,89 @@
   color: var(--color-field-placeholder);
 }
 
+.slide {
+  min-width: 0;
+  display: flex;
+}
+
+.card {
+  width: 100%;
+  min-width: 0;
+}
+
+.pagination {
+  display: none;
+}
+
 @media (max-width: 960px) {
-  .grid {
-    grid-template-columns: 1fr;
-    max-width: 440px;
-    width: 100%;
-    margin: 0 auto;
+  .plans {
+    align-self: center;
+    width: min(488px, calc(100% + 64px));
   }
+
+  .grid {
+    box-sizing: border-box;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 100%;
+    gap: 8px;
+    padding: 4px 24px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .grid::-webkit-scrollbar { display: none; }
+
+  .slide {
+    scroll-snap-align: center;
+    --plan-scale: .95;
+  }
+
+  .slide:first-child { --plan-scale: 1; }
+
+  .card {
+    transform: scale(var(--plan-scale));
+    transform-origin: center;
+  }
+
+  .pagination {
+    display: flex;
+    justify-content: center;
+    margin-top: 8px;
+  }
+
+  .dot {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 44px;
+    background: transparent;
+    color: var(--color-text);
+    border: 0;
+    padding: 0;
+    border-radius: 12px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .dot::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: currentColor;
+    opacity: .3;
+    transition: width 160ms ease-out, opacity 160ms ease-out;
+  }
+
+  .dot[aria-current="true"]::before {
+    width: 24px;
+    opacity: 1;
+  }
+
+  .dot:focus-visible { outline: 2px solid currentColor; }
 
   .topRow,
   .footerNote {
@@ -272,9 +348,13 @@
     justify-content: flex-start;
   }
 
-  .card {
-    padding: 24px 20px;
-  }
+  .plans { width: min(488px, calc(100% + 32px)); }
+  .container { gap: 12px; }
+  .card { padding: 20px; }
+  .priceRow, .featuresSection { margin-top: 16px; }
+  .featuresList, .featuresSection { gap: 8px; }
+  .pagination { margin-top: 4px; }
+  .topRow, .footerNote { width: calc(100% - 16px); }
 }
 
 @media (prefers-color-scheme: light) {
@@ -290,6 +370,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .card { transform: none; }
+  .dot::before,
   .cta,
   .backLink {
     transition: none;

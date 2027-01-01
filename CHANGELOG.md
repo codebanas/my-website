@@ -25,6 +25,11 @@ Each entry records:
 
 ---
 
+## 2027-01-01 — ChatGPT — Swipeable pricing plans
+- Based on aafc0c4. Updated rebuild/app/pricing/page.js, rebuild/app/pricing/pricing.module.css, rebuild/app/pricing/PlanCarousel.jsx, rebuild/app/pricing/pricing-swipe.mjs, rebuild/app/pricing/pricing-swipe.test.mjs, TASKS.md.
+- At 960px and below, center one plan at a time with native horizontal snapping. Scale each plan by distance from the center and provide pagination buttons, arrow navigation and reduced motion. Preserve the desktop grid.
+- 2 pricing and 35 studio checks passed. Phone verification pending.
+
 ## 2027-01-01 — ChatGPT — Movement during styling
 - Based on f290937. Updated rebuild/app/ar/ar-harness.js, rebuild/app/ar/ar-color-picker.jsx, rebuild/app/ar/ar-desktop-input.mjs, rebuild/app/ar/ar-personality-controller.mjs, rebuild/app/ar/tests/styling-movement.test.mjs, TASKS.md, AGENTS.md.
 - Allow keyboard, touch, wheel and head movement during styling. Preserve style taps, slider keys, focused button activation and composer guards. Wait for movement to settle before the short styling idle begins.

@@ -1,3 +1,4 @@
+import PlanCarousel from "./PlanCarousel";
 import Link from "next/link";
 import styles from "./pricing.module.css";
 
@@ -98,54 +99,55 @@ export default function PricingPage() {
           </Link>
         </div>
 
-        <section className={styles.grid} aria-label="Pricing plans">
+        <PlanCarousel names={PLANS.map((plan) => plan.name)}>
           {PLANS.map((plan) => (
-            <article
-              key={plan.id}
-              className={`${styles.card} ${plan.featured ? styles.cardFeatured : ""}`}
-            >
-              <header className={styles.header}>
-                <h2 className={styles.planName}>{plan.name}</h2>
-                <p className={styles.subtitle}>{plan.subtitle}</p>
-              </header>
-
-              <div className={styles.priceRow}>
-                <span className={styles.price}>{plan.price}</span>
-                {plan.cadence && <span className={styles.cadence}>{plan.cadence}</span>}
-              </div>
-
-              <p className={styles.note}>{plan.note}</p>
-
-              <button
-                type="button"
-                className={`${styles.cta} ${styles[`cta_${plan.variant}`]}`}
+            <div key={plan.id} className={styles.slide}>
+              <article
+                className={`${styles.card} ${plan.featured ? styles.cardFeatured : ""}`}
               >
-                <span>{plan.cta}</span>
-                <ArrowIcon />
-              </button>
+                <header className={styles.header}>
+                  <h2 className={styles.planName}>{plan.name}</h2>
+                  <p className={styles.subtitle}>{plan.subtitle}</p>
+                </header>
 
-              <div className={styles.featuresSection}>
-                <p className={styles.featuresLabel}>YOU&apos;LL GET</p>
-                <ul className={styles.featuresList}>
-                  {plan.features.map((feature, index) => (
-                    <li
-                      key={index}
-                      className={`${styles.featureItem} ${!feature.included ? styles.featureExcluded : ""}`}
-                    >
-                      {feature.included ? <CheckIcon /> : <CrossIcon />}
-                      <span className={styles.featureText}>
-                        {feature.text}
-                        {feature.comingSoon && (
-                          <span className={styles.badge}>coming soon</span>
-                        )}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </article>
+                <div className={styles.priceRow}>
+                  <span className={styles.price}>{plan.price}</span>
+                  {plan.cadence && <span className={styles.cadence}>{plan.cadence}</span>}
+                </div>
+
+                <p className={styles.note}>{plan.note}</p>
+
+                <button
+                  type="button"
+                  className={`${styles.cta} ${styles[`cta_${plan.variant}`]}`}
+                >
+                  <span>{plan.cta}</span>
+                  <ArrowIcon />
+                </button>
+
+                <div className={styles.featuresSection}>
+                  <p className={styles.featuresLabel}>YOU&apos;LL GET</p>
+                  <ul className={styles.featuresList}>
+                    {plan.features.map((feature, index) => (
+                      <li
+                        key={index}
+                        className={`${styles.featureItem} ${!feature.included ? styles.featureExcluded : ""}`}
+                      >
+                        {feature.included ? <CheckIcon /> : <CrossIcon />}
+                        <span className={styles.featureText}>
+                          {feature.text}
+                          {feature.comingSoon && (
+                            <span className={styles.badge}>coming soon</span>
+                          )}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </article>
+            </div>
           ))}
-        </section>
+        </PlanCarousel>
 
         <p className={styles.footerNote}>
           Prices in USD. Local taxes may apply at checkout. Secure checkout by Blink, major cards accepted.
