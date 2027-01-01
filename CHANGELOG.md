@@ -71,6 +71,12 @@ Each entry records:
 - **Commit Reference:** Follow-up to `4e88774` on main
 - **Summary:** Renamed the $12 tier to Plus and the $25 tier to Pro across cards, buttons and pagination. Kept features and prices unchanged.
 
+## 2027-01-01 — Add margin-sized inner horizontal padding to `/ar` studio hero
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `92d8f02` on `main` (auto-deploy via Vercel)
+- **Summary:** Updated `.studioHero` `padding-inline` to `max(calc(2 * var(--page-gutter, 32px)), env(safe-area-inset-left/right, 0px))` so `/ar` matches `/pricing`: screen margin plus an equal margin-sized inner padding (`32px`/`48px`/`64px` total across small/medium/large viewports).
+
 ## 2027-01-01 — Add margin-sized inner horizontal padding to `/pricing` hero
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
