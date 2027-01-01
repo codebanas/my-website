@@ -150,7 +150,7 @@ html { background: var(--theme-background); }
 @media (max-width: 640px) {
   :root {
     --page-gutter: 16px;
-    --page-edge-gutter: calc(var(--page-gutter) - 4px);
+    --page-edge-gutter: var(--page-gutter);
     --screen-edge-y: 16px;
     --text-size-32: var(--font-size-28);
     scrollbar-width: none;

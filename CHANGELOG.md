@@ -71,6 +71,12 @@ Each entry records:
 - **Commit Reference:** Follow-up to `4e88774` on main
 - **Summary:** Renamed the $12 tier to Plus and the $25 tier to Pro across cards, buttons and pagination. Kept features and prices unchanged.
 
+## 2027-01-01 — Normalize site-wide horizontal margins (16/24/32px) and edge highlights
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/globals.css`, `rebuild/app/navigation.module.css`, `rebuild/app/pricing/pricing.module.css`, `rebuild/app/ar/ar.module.css`, `AGENTS.md`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `d4f83cc` on `main` (auto-deploy via Vercel)
+- **Summary:** Unified `--page-edge-gutter` to match `--page-gutter` (`16px` on `<= 640px`, `24px` on `641–1024px`, `32px` on `> 1024px`). Zeroed `--nav-hit-inset` and removed the `-6px` left offset on `.backButton` so rounded hover/active highlights and standalone edge elements sit flush on the margin line across all screens. Aligned `/ar` `.studioMotionAccess` and `.studioLegalNote` horizontal padding to `var(--page-gutter)`. Saved the rule permanently in `AGENTS.md`.
+
 ## 2027-01-01 — Align `/pricing` 3D card icons and fix `MOST POPULAR` contrast
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
