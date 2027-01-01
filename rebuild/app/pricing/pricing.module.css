@@ -146,12 +146,12 @@
   padding: 28px 24px;
   border-radius: 16px;
   background: transparent;
-  border: 1px solid var(--neutral-focus);
+  border: 1px solid var(--neutral-border-strong);
   box-sizing: border-box;
 }
 
 .cardFeatured {
-  border-color: var(--brand-blue-light);
+  border-color: #4d70f5;
 }
 
 .header {
@@ -499,9 +499,11 @@
 }
 
 @media (prefers-color-scheme: light) {
+  .card { border-color: var(--neutral-border-soft); }
+
   .cardFeatured {
-    border-color: var(--brand-blue);
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand-blue) 20%, transparent);
+    border-color: #2848c4;
+    box-shadow: 0 0 0 1px rgba(40, 72, 196, 0.2);
   }
 
   .card[data-plan="plus"]::before {

@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Restore previous `/pricing` card borders
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `5eeb098` on `main`
+- **Summary:** Reverted only the `/pricing` card border changes from `5eeb098` back to their previous values (`var(--neutral-border-strong)` on `.card`, `#4d70f5` on `.cardFeatured`, light-mode `var(--neutral-border-soft)` on `.card`, and light-mode `#2848c4` + `rgba(40, 72, 196, 0.2)` on `.cardFeatured`). Kept the uppercase `/ PRICING` label, fade/chevron removal, and light-mode Plus icon contrast boost.
+
 ## 2027-01-01 — Refine `/pricing` contrast, uppercase label, remove fade/chevron, boost Plus icon
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/page.js`, `rebuild/app/pricing/pricing.module.css`, `rebuild/app/pricing/PricingBottomFade.jsx` (deleted), `TASKS.md`, `CHANGELOG.md`
