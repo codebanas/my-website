@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-01) — Make `POWER UP BANAS` the `/pricing` hero heading (no `/ ` prefix) at exact half of `.price`: `clamp(28px, 3.75vw, 72px)` desktop / `clamp(22px, 6.5vw, 28px)` mobile.
+
 - [x] Antigravity on `main` (2027-01-01) — Revert `Get Banas Plus` CTA button back from brand blue to high-contrast neutral white/black (`76f557c` reverted).
 
 - [x] Antigravity on `main` (2027-01-01) — Switch `Get Banas Plus` CTA button (`.cta_primary`) to `var(--brand-blue)` / `var(--color-on-brand)` in both light and dark modes.

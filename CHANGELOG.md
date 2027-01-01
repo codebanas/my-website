@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Set `POWER UP BANAS` heading to half the `.price` font size
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/PricingHero.jsx`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `b196442` on `main`
+- **Summary:** Removed the `/ ` prefix from `PricingHero.jsx` so the heading reads `POWER UP BANAS` directly. Updated `.heroTitle` to exact half of `.price`: `clamp(28px, 3.75vw, 72px)` on desktop and `clamp(22px, 6.5vw, 28px)` at `<= 767px` (`font-weight: var(--weight-bold)`, `line-height: 1`, `letter-spacing: -0.045em`). Removed the older `16px` coarse/narrow override.
+
 ## 2027-01-01 — Revert `Get Banas Plus` button back from brand blue
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
