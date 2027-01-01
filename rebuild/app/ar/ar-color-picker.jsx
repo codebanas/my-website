@@ -1,4 +1,5 @@
 "use client";
+import { savePricingStyle } from "./pricing-style.mjs";
 import { useRouter } from "next/navigation";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { hueColor, hslToHex, createPickerColorDraft, pickerDraftColor, editPickerColorDraft } from "./ar-color-picker.mjs";
@@ -118,7 +119,9 @@ export function ArColorPicker({value,onChange,onPreview,onCancel,onOpen,open,ena
   function swap(){setNext({colorA:draftRef.current.colorB,colorB:draftRef.current.colorA});}
   function getVayn(){
     const d=draftRef.current;
-    if(dirtyRef.current)onChange({...value,colorA:getColor(d.colorA),colorB:getColor(d.colorB)});
+    const style=dirtyRef.current?{...value,colorA:getColor(d.colorA),colorB:getColor(d.colorB)}:value;
+    if(dirtyRef.current)onChange(style);
+    savePricingStyle(style);
     router.push("/pricing");
   }
   const pill=showPill&&<div className={styles.pill} ref={surfaceRef} data-color-picker-open={open} data-vayn-cursor-solid

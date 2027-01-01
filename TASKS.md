@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] ChatGPT on `main` (2027-01-01) — Add a standalone skinned Banas arm to pricing, keep the studio material, avoid active cards and retract on touch. 20 checks passed. Vercel and visual review pending after build rate limit.
+
 - [x] Antigravity on `main` (2027-01-01) — Remove payment method selector from `/checkout`; card-only checkout form. Build check next.
 
 - [x] Antigravity on `main` (2027-01-01) — Create `/checkout` Stripe subscription UI (theme tokens only, light/dark modes, monthly summary wired to `?plan=plus`/`pro`, no discount/Tax ID/Link, preview-only with no card transmission) and wire `/pricing` Plus/Pro CTAs. Build passed (13/13). Visual/device check pending.

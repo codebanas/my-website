@@ -263,7 +263,7 @@ function loadMotionAtlas(onLoad,onError,url){
   if(typeof document==="undefined")return;
   new THREE.TextureLoader().load(url,onLoad,undefined,onError);
 }
-export function createArAppearance(model,initial=DEFAULT_APPEARANCE,{layerLimit=maxLayers,motionLoader=loadMotionAtlas}={}){
+export function createArAppearance(model,initial=DEFAULT_APPEARANCE,{layerLimit=maxLayers,motionLoader=loadMotionAtlas,restBounds=null}={}){
   if(!model)throw new Error("Appearance needs the loaded robot model");
   // Only the two red meshes; never recolor eyes, visor, vent holes, reticle,
   // shadow blobs or any of the original collision/hit-test geometry.
@@ -276,7 +276,9 @@ export function createArAppearance(model,initial=DEFAULT_APPEARANCE,{layerLimit=
     if(o.name.startsWith("Back_Hole_"))vents.push(o);
   });
   const inv=model.matrixWorld.clone().invert(),records=sources.map(mesh=>({mesh,original:mesh.material,...localBounds(mesh,inv),shells:[],base:null}));
-  const bounds=new THREE.Box3();for(const r of records)bounds.union(r.box);
+  // Isolated limbs use the same pattern coordinates and fur scale as the full suit.
+  const bounds=restBounds?.clone()??new THREE.Box3();
+  for(const r of records)bounds.union(r.box);
   if(bounds.isEmpty())return {set(){},setLayerLimit(){},update(){},dispose(){},get layers(){return 0;},get ready(){return false;}};
   const size=bounds.getSize(new THREE.Vector3());size.set(Math.max(size.x,.001),Math.max(size.y,.001),Math.max(size.z,.001));
   const norm=p=>p.clone().sub(bounds.min).divide(size);

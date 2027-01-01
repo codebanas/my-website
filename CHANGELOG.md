@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Banas pricing arm
+- **Responsible AI:** ChatGPT
+- **Affected Files:** pricing/PricingArm.jsx, pricing/pricing-arm.mjs, pricing/page.js, pricing/pricing.module.css, pricing tests, ar/ar-color-picker.jsx, ar/pricing-style.mjs, ar/ar-appearance.mjs, public/banas/pricing-arm.gltf, TASKS.md, CHANGELOG.md
+- **Commit Reference:** Follow-up to bde8078 on main
+- **Summary:** Extract the left arm from Body_Suit with three joints and use the studio shader with original rest bounds. Carry only material parameters in session storage. Avoid hovered and focused cards, retract for touch, and skip rendering for reduced motion. Refresh stale pricing assertions to match the existing layout. Live visual check pending.
+
 ## 2027-01-01 — Simplify `/checkout` to card-only (remove payment method selector)
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`

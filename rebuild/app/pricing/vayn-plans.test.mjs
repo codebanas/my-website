@@ -51,16 +51,16 @@ test("paid cards carry the studio symbols and the carousel leaves room above", (
 
 test("pricing ticks use the muted neutral foreground in both themes", () => {
   const css = readFileSync(new URL("./pricing.module.css", import.meta.url), "utf8");
-  assert.match(css, /\.iconCheck\s*\{[^}]*background-color:\s*color-mix\(in srgb, var\(--theme-foreground\) 55%, transparent\)/);
+  assert.match(css, /\.iconCheck\s*\{[^}]*background-color:\s*color-mix\(in srgb, var\(--theme-foreground\) 85%, transparent\)/);
 });
 
-test("pricing uses the interaction label and reserves hero type for amounts", () => {
+test("pricing centers the plan title and reserves hero type for amounts", () => {
   const css = readFileSync(new URL("./pricing.module.css", import.meta.url), "utf8");
   const hero = readFileSync(new URL("./PricingHero.jsx", import.meta.url), "utf8");
-  assert.ok(hero.includes('<span aria-hidden="true">/ </span>{HEADING_TEXT}'));
-  assert.match(css, /\.hero\s*\{[^}]*text-align: left;[^}]*gap: 16px;/);
-  assert.match(css, /\.heroTitle\s*\{[^}]*var\(--weight-medium\)[^}]*opacity: \.75/);
-  assert.match(css, /\.price\s*\{[^}]*clamp\(56px, 7\.5vw, 144px\)[^}]*var\(--weight-bold\)[^}]*letter-spacing: -0\.045em/);
-  assert.match(css, /\.price\s*\{[^}]*clamp\(44px, 13vw, 56px\)/);
+  assert.ok(hero.includes('const HEADING_TEXT = "Pricing Plans"'));
+  assert.match(css, /\.hero\s*\{[^}]*text-align: center;[^}]*gap: 16px;/);
+  assert.match(css, /\.heroTitle\s*\{[^}]*var\(--weight-semibold\)[^}]*opacity: 1/);
+  assert.match(css, /\.price\s*\{[^}]*clamp\(48px, 6vw, 112px\)[^}]*var\(--weight-bold\)[^}]*letter-spacing: -0\.045em/);
+  assert.match(css, /\.price\s*\{[^}]*clamp\(36px, 10\.5vw, 48px\)/);
   assert.match(css, /\.cadence\s*\{[^}]*font-size: var\(--font-size-16\)/);
 });

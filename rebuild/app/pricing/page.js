@@ -1,3 +1,4 @@
+import PricingArm from "./PricingArm";
 import PlanCarousel from "./PlanCarousel";
 import PricingBottomFade from "./PricingBottomFade";
 import PricingHero from "./PricingHero";
@@ -102,6 +103,7 @@ export default function PricingPage() {
         </div>
       </div>
       <PricingBottomFade />
+      <PricingArm />
     </main>
   );
 }

@@ -44,7 +44,7 @@ test("vertical glide uses pixel-aligned layout without compositing the entire gr
   assert.doesNotMatch(group, /will-change|transform|translate|filter/);
   assert.match(group, /transition: --pricing-group-shift 420ms/);
   assert.match(css, /top: round\(nearest, [^;]*1px\)/);
-  assert.match(css, /height: 25dvh/);
+  assert.match(css, /height: 15dvh/);
 });
 
 test("horizontal snap rounding leaves the active card exactly full size", () => {

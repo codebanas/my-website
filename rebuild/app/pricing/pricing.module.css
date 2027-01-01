@@ -557,3 +557,23 @@
     transition: none;
   }
 }
+
+.pricingArm {
+  position: fixed;
+  z-index: 7;
+  left: 0;
+  bottom: 0;
+  pointer-events: none;
+  user-select: none;
+  width: min(460px, 48vw, 55svh);
+  height: auto;
+  aspect-ratio: 46 / 30;
+}
+
+@media (max-width: 960px), (pointer: coarse) {
+  .pricingArm { width: min(54vw, 240px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pricingArm { display: none; }
+}
