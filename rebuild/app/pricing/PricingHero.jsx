@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { pricingPosition, SCROLL_THRESHOLD } from "./pricing-scroll.mjs";
 import styles from "./pricing.module.css";
 
-const HEADING_TEXT = "PRICING PLANS";
+const HEADING_TEXT = "Pricing Plans";
 const SUBTITLE_TEXT = "Start free with the essentials. Upgrade when you want more.";
 
 export default function PricingHero() {

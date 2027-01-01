@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Uppercase `/pricing` plan names and Title Case `Pricing Plans` heading
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/PricingHero.jsx`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `30600e8` on `main`
+- **Summary:** Added `text-transform: uppercase` to `.planName` (`FREE`, `PLUS`, `PRO`). Changed `HEADING_TEXT` to `"Pricing Plans"` and `.heroTitle` `text-transform` to `none`.
+
 ## 2027-01-01 — Remove `No card required.` / `Cancel anytime.` and `YOU'LL GET` labels on `/pricing`
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/page.js`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`

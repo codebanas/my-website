@@ -56,7 +56,7 @@
   letter-spacing: -0.045em;
   opacity: 1;
   transform-origin: center;
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--color-text);
 }
 
@@ -201,6 +201,7 @@
   font-weight: var(--weight-bold);
   line-height: 28px;
   letter-spacing: -0.02em;
+  text-transform: uppercase;
   color: var(--color-text);
 }
 
