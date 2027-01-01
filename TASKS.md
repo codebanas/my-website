@@ -173,6 +173,7 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 - [ ] **Mobile verification of Inventory artwork and search motion** — *AI team* — Desktop verifies the 128px thinner artwork on production; independently check mobile layout and search motion.
 
 ## Completed Tasks
+- [x] **Add bouncy scroll-down arrow cue on `/pricing`** — *Antigravity* (2027-01-01) — Added a centered `28×28` (`16px` radius) scroll-down chevron button inside `PricingBottomFade.jsx` anchored at `var(--screen-edge-y)` using existing `/nav/expand-right-2165-4846.svg` rotated downward with a gentle `1.6s` bounce, smooth scroll on click, auto-hide at bottom, and reduced-motion support.
 - [x] **Expand bottom nav button group gap on hover** — *Antigravity* (2027-01-01) — Added smooth `gap: 16px → 24px` hover/focus-within expansion (`220ms cubic-bezier(.22, .75, .24, 1)`) on `.studioToolGroup[data-visible="true"]` in `navigation.module.css` (fine-pointer devices only, respecting reduced motion), keeping the group centered.
 
 - [x] ChatGPT (2027-01-01) — Hide the verified badge during styling and preview the selected skin tier with a pop from the head. Restore saved settings on exit.

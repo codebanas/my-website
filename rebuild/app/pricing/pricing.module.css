@@ -107,6 +107,59 @@
 .page[data-centered="true"] .bottomFade,
 .bottomFade[data-hidden="true"] {
   opacity: 0;
+  pointer-events: none;
+}
+
+.scrollCue {
+  position: absolute;
+  left: 50%;
+  bottom: var(--screen-edge-y, 24px);
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--color-text);
+  opacity: 0.75;
+  pointer-events: auto;
+  cursor: var(--cursor-clickable);
+  transition: background-color 160ms ease, opacity 160ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bottomFade[data-hidden="true"] .scrollCue {
+  pointer-events: none;
+}
+
+.scrollCue:hover,
+.scrollCue:focus-visible {
+  background: var(--typebox-tint);
+  opacity: 1;
+}
+
+.scrollCue:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 0;
+}
+
+.scrollCueIcon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  background-color: currentColor;
+  mask: url("/nav/expand-right-2165-4846.svg") center / contain no-repeat;
+  -webkit-mask: url("/nav/expand-right-2165-4846.svg") center / contain no-repeat;
+  transform: rotate(90deg);
+  animation: pricingScrollBounce 1.6s ease-in-out infinite;
+}
+
+@keyframes pricingScrollBounce {
+  0%, 100% { transform: rotate(90deg) translateX(0); }
+  50% { transform: rotate(90deg) translateX(4px); }
 }
 
 @media (pointer: coarse), (max-width: 480px) {
@@ -551,7 +604,11 @@
   .heroTitle,
   .heroSubtitle,
   .bottomFade,
+  .scrollCue,
   .cardsGroup {
     transition: none;
+  }
+  .scrollCueIcon {
+    animation: none;
   }
 }

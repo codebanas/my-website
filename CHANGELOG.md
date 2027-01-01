@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Add bouncy scroll-down arrow cue on `/pricing`
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/PricingBottomFade.jsx`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `7a538e3` on `main` (auto-deploy via Vercel)
+- **Summary:** Added a centered bouncy downward chevron button inside `PricingBottomFade.jsx` at `bottom: var(--screen-edge-y)` (`28×28`, `16px` radius, `var(--typebox-tint)` hover, existing `/nav/expand-right-2165-4846.svg` rotated 90°). Clicking scrolls smoothly to the bottom; both the arrow and gradient hide once scrolled down and respect `prefers-reduced-motion`.
+
 ## 2027-01-01 — Expand bottom nav button group gap on hover
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/navigation.module.css`, `TASKS.md`, `CHANGELOG.md`

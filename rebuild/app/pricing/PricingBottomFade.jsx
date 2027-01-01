@@ -20,5 +20,25 @@ export default function PricingBottomFade() {
     };
   }, []);
 
-  return <div className={styles.bottomFade} data-hidden={hidden} aria-hidden="true" />;
+  function scrollDown() {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({
+      top: document.documentElement.scrollHeight,
+      behavior: reduce ? "instant" : "smooth",
+    });
+  }
+
+  return (
+    <div className={styles.bottomFade} data-hidden={hidden} aria-hidden={hidden}>
+      <button
+        type="button"
+        className={styles.scrollCue}
+        onClick={scrollDown}
+        tabIndex={hidden ? -1 : 0}
+        aria-label="Scroll down to view full plans"
+      >
+        <span className={styles.scrollCueIcon} aria-hidden="true" />
+      </button>
+    </div>
+  );
 }
