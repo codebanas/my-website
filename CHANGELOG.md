@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Fix invalid CSS rotate calc() on `/pricing` Plus and Crown bounce
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/PricingHero.jsx`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `bef8c4c` on `main`
+- **Summary:** Fixed `rotate(calc(var(--pricing-plus-y) * 0.4deg))` which was invalid CSS (`<length> * <angle>`) and caused the browser to drop the entire `transform` (including `translateY(-100%)`), displacing both icons and disabling the bounce. Now sets explicit `--pricing-plus-r` / `--pricing-crown-r` degree properties directly in `PricingHero.jsx`.
+
 ## 2027-01-01 — Lift `/pricing` cards 12px on hover without resizing layout
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`

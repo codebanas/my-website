@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-01) — Fix invalid CSS `rotate(calc(px * deg))` on `/pricing` Plus and Crown icons using explicit `--pricing-plus-r` / `--pricing-crown-r` properties so both icons sit back on their card corners and bounce smoothly on scroll.
+
 - [x] Antigravity on `main` (2027-01-01) — Lift `/pricing` cards `12px` on hover (`translateY(-12px)`, desktop hover only, reduced-motion safe) without changing card or wrapper size.
 
 - [x] Antigravity on `main` (2027-01-01) — Add damped-spring bounce (dip → overshoot → settle + subtle tilt) to `/pricing` Plus and Crown icons on scroll up/down, respecting reduced motion. Build check next.

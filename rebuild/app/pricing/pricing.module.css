@@ -415,7 +415,7 @@
 .card[data-plan="plus"]::before {
   top: 20px;
   background-image: url("/vayn/pricing-plus.webp");
-  transform: translateY(calc(-100% + var(--pricing-plus-y, 0px))) rotate(calc(var(--pricing-plus-y, 0px) * 0.4deg));
+  transform: translateY(calc(-100% + var(--pricing-plus-y, 0px))) rotate(var(--pricing-plus-r, 0deg));
   will-change: transform;
 }
 
@@ -424,7 +424,7 @@
   width: 72px;
   height: 72px;
   background-image: url("/vayn/pricing-crown.webp");
-  transform: translateY(calc(-100% + var(--pricing-crown-y, 0px))) rotate(calc(var(--pricing-crown-y, 0px) * -0.35deg));
+  transform: translateY(calc(-100% + var(--pricing-crown-y, 0px))) rotate(var(--pricing-crown-r, 0deg));
   will-change: transform;
 }
 

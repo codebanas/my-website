@@ -40,8 +40,8 @@ export default function PricingHero() {
     let lastTime = performance.now();
     let rafId = 0;
     const springs = {
-      plus: { y: 0, v: 0, k: 260, d: 11, prop: "--pricing-plus-y", impulse: 1.0 },
-      crown: { y: 0, v: 0, k: 210, d: 10, prop: "--pricing-crown-y", impulse: 1.15 },
+      plus: { y: 0, v: 0, k: 260, d: 11, prop: "--pricing-plus-y", rot: "--pricing-plus-r", tilt: 0.4, impulse: 1.0 },
+      crown: { y: 0, v: 0, k: 210, d: 10, prop: "--pricing-crown-y", rot: "--pricing-crown-r", tilt: -0.35, impulse: 1.15 },
     };
 
     function stepSprings(now) {
@@ -60,6 +60,7 @@ export default function PricingHero() {
           s.v = 0;
         }
         page?.style.setProperty(s.prop, s.y.toFixed(2) + "px");
+        page?.style.setProperty(s.rot, (s.y * s.tilt).toFixed(2) + "deg");
       }
       if (active) rafId = requestAnimationFrame(stepSprings);
     }
@@ -105,7 +106,9 @@ export default function PricingHero() {
       if (page) {
         delete page.dataset.centered;
         page.style.removeProperty("--pricing-plus-y");
+        page.style.removeProperty("--pricing-plus-r");
         page.style.removeProperty("--pricing-crown-y");
+        page.style.removeProperty("--pricing-crown-r");
       }
     };
   }, []);
