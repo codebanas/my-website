@@ -62,7 +62,7 @@ export default function PricingHero() {
 
   return (
     <header className={styles.hero} data-scrolled={scrolled}>
-      <h1 className={styles.heroTitle}>{HEADING_TEXT}</h1>
+      <h1 className={styles.heroTitle}><span aria-hidden="true">/ </span>{HEADING_TEXT}</h1>
       <p className={styles.heroSubtitle}>{SUBTITLE_TEXT}</p>
     </header>
   );

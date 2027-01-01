@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] ChatGPT on `main` (2027-01-01) — Use hero typography for amounts and a left-aligned / PRICING label with 16px subtitle spacing. 15 pricing tests passed. Device review pending.
+
 - [x] ChatGPT on `main` (2027-01-01) — Move SEE PRICING to the styling wheel with a hover arrow. Keep GET VAYN in the blue nav button. 46 checks passed. Device review pending.
 
 - [x] ChatGPT on `main` (2027-01-01) — Show the included skin tiers for Pro styling only. 32 checks passed. Device review pending.

@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Pricing typography
+- **Responsible AI:** ChatGPT
+- **Affected Files:** PricingHero.jsx, pricing.module.css, vayn-plans.test.mjs, TASKS.md, CHANGELOG.md
+- **Commit Reference:** Follow-up to 8f2b1e8 on main
+- **Summary:** Give all three amounts the responsive Vayn hero scale. Align the interaction-style label and subtitle with the cards and keep a 16px gap.
+
 ## 2027-01-01 — Styling pricing actions
 - **Responsible AI:** ChatGPT
 - **Affected Files:** ar-harness.js, ar-color-picker.jsx, ar-color-picker.module.css, tests/color-picker.test.mjs, tests/style-pricing.test.mjs, TASKS.md, CHANGELOG.md, AGENTS.md
