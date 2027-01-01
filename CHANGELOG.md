@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Theme-aware pricing ticks
+- **Responsible AI:** ChatGPT
+- **Affected Files:** pricing.module.css, vayn-plans.test.mjs, TASKS.md, CHANGELOG.md
+- **Commit Reference:** Follow-up to 071f779 on main
+- **Summary:** Reused --color-vayn-ink for every plan's feature checks. Calculated contrast against page backgrounds is 14.08:1 in dark mode and approximately 10.44:1 in light mode. All 14 pricing tests passed.
+
 ## 2027-01-01 — Pricing text clarity
 - **Responsible AI:** ChatGPT
 - **Affected Files:** pricing.module.css, pricing-swipe.mjs, pricing-scroll.test.mjs, TASKS.md, CHANGELOG.md
