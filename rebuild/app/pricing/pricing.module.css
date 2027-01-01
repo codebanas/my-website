@@ -65,7 +65,7 @@
   font-size: var(--font-size-16);
   font-weight: var(--weight-regular);
   line-height: 24px;
-  color: var(--color-field-placeholder);
+  color: var(--color-secondary-text);
 }
 
 .heroTitle,

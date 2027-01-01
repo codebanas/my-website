@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Brighten `/pricing` hero subtitle contrast
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `1a10af9` on `main`
+- **Summary:** Changed `.heroSubtitle` color from `var(--color-field-placeholder)` to `var(--color-secondary-text)` so it reads more clearly in both dark and light modes.
+
 ## 2027-01-01 — Expand `/pricing` CTA button gap on hover while staying centered
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`

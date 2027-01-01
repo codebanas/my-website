@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-01) — Brighten `/pricing` hero subtitle (`var(--color-field-placeholder)` → `var(--color-secondary-text)`).
+
 - [x] Antigravity on `main` (2027-01-01) — Expand `/pricing` CTA button gap from `8px` to `16px` on hover/focus-visible while staying centered.
 
 - [x] Antigravity on `main` (2027-01-01) — Reduce `/pricing` Plus and Crown drop-shadow opacity to `5%` in both dark and light modes.
