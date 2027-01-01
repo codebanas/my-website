@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Lift `/pricing` cards 12px on hover without resizing layout
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `33fda04` on `main`
+- **Summary:** Added smooth `translateY(-12px)` hover lift on `.card` (`@media (hover: hover) and (min-width: 961px)`) with `220ms cubic-bezier(0.22, 0.75, 0.24, 1)` transition and reduced-motion support so hovered cards rise 12px out of the wrapper without altering card or wrapper dimensions or interfering with the mobile carousel scale.
+
 ## 2027-01-01 — Add smooth damped-spring bounce to `/pricing` Plus and Crown icons on scroll
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/PricingHero.jsx`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
