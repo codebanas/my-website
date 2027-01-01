@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { planProgress } from "./pricing-swipe.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { pricingPosition } from "./pricing-scroll.mjs";
@@ -33,5 +35,20 @@ test("a full scroll keeps the cards centered even beyond the initial travel dist
   for (const y of [26, 80, 144, 190, 144, 32]) {
     const { lift, compensation } = pricingPosition({top: 340, height: 660, viewport: 900, back: 52}, y);
     assert.equal(340 - y + compensation - lift, 146);
+  }
+});
+
+test("vertical glide uses pixel-aligned layout without compositing the entire group", () => {
+  const css = readFileSync(new URL("./pricing.module.css", import.meta.url), "utf8");
+  const group = css.match(/\.cardsGroup\s*\{([^}]+)\}/)[1];
+  assert.doesNotMatch(group, /will-change|transform|translate|filter/);
+  assert.match(group, /transition: --pricing-group-shift 420ms/);
+  assert.match(css, /top: round\(nearest, [^;]*1px\)/);
+  assert.match(css, /height: 25dvh/);
+});
+
+test("horizontal snap rounding leaves the active card exactly full size", () => {
+  for (const offset of [-0.45, 0, 0.45]) {
+    assert.deepEqual(planProgress(350.5 + offset, 350.5, 3).scales, [.95, 1, .95]);
   }
 });

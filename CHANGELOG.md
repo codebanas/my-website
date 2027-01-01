@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Pricing text clarity
+- **Responsible AI:** ChatGPT
+- **Affected Files:** pricing.module.css, pricing-swipe.mjs, pricing-scroll.test.mjs, TASKS.md, CHANGELOG.md
+- **Commit Reference:** Follow-up to 9c6ffa7 on main
+- **Summary:** Move pricing content with rounded layout offsets instead of a permanent transform layer. Keep 420ms easing, 25% fade and 5% swipe scale. Snap subpixel carousel endpoints to full scale. All 13 pricing tests passed.
+
 ## 2027-01-01 — Pricing scroll and borders
 - **Responsible AI:** ChatGPT
 - **Affected Files:** PricingHero.jsx, pricing-scroll.mjs, pricing-scroll.test.mjs, pricing.module.css, TASKS.md, CHANGELOG.md

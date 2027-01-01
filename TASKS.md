@@ -162,6 +162,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Completed Tasks
 
+- [x] ChatGPT (2027-01-01) — Keep pricing text sharp during the vertical glide and resolve fractional swipe snap offsets.
+
 - [x] ChatGPT (2027-01-01) — Transparent pricing cards, stronger dark borders, smooth group centering below back button, 25% fade and centered mobile tax note.
 
 - [x] ChatGPT (2027-01-01) — Show the purchase headline and See Pricing action while styling static prints or animated skins. Leave interaction hints and gradients unchanged.

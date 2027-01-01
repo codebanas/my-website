@@ -15,15 +15,26 @@
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
 }
 
+@property --pricing-group-shift {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 .cardsGroup {
   display: flex;
   flex-direction: column;
   gap: 20px;
-  /* Follow the viewport immediately, easing only the change of destination. */
-  translate: 0 var(--pricing-scroll-offset, 0px);
-  transform: translateY(var(--pricing-group-shift, 0px));
-  transition: transform 420ms cubic-bezier(.22, .75, .24, 1);
-  will-change: transform;
+  transition: --pricing-group-shift 420ms cubic-bezier(.22, .75, .24, 1);
+}
+
+/* Keep the measured group stationary. Move its two children in layout so
+   Chrome paints text at its native resolution throughout the glide. */
+.cardsGroup > * {
+  position: relative;
+  --pricing-y: calc(var(--pricing-scroll-offset, 0px) + var(--pricing-group-shift, 0px));
+  top: var(--pricing-y);
+  top: round(nearest, var(--pricing-y), 1px);
 }
 
 .hero {
