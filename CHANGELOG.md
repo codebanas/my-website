@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Halve `/pricing` `PRICING PLANS` heading size
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `b4cb999` on `main`
+- **Summary:** Halved `.heroTitle` (`PRICING PLANS`) from `clamp(28px, 3.75vw, 72px)` to `clamp(14px, 1.875vw, 36px)` on desktop and from `clamp(22px, 6.5vw, 28px)` to `clamp(11px, 3.25vw, 14px)` at `<= 767px`.
+
 ## 2027-01-01 — Remove `will-change: transform` from `/pricing` Plus and Crown icons
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`

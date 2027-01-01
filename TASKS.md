@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-01) — Halve `/pricing` `PRICING PLANS` heading size (`clamp(14px, 1.875vw, 36px)` desktop / `clamp(11px, 3.25vw, 14px)` mobile).
+
 - [x] Antigravity on `main` (2027-01-01) — Remove `will-change: transform` from `/pricing` `.planSymbol` icons to keep Plus and Crown crisp; source assets are `9.2 KB` / `15.1 KB` WebPs.
 
 - [x] Antigravity on `main` (2027-01-01) — Restore `top: round(nearest, var(--pricing-y), 1px)` on `.cardsGroup > *` to eliminate blurry text during desktop scroll glide (mobile still skips scroll-offset updates).
