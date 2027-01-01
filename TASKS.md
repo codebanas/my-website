@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-01) — Remove `.page[data-centered="true"] .bottomFade` so `/pricing` 15% bottom fade stays visible while scrolling until the bottom is reached.
+
 - [x] Antigravity on `main` (2027-01-01) — Remove mobile `el.animate()` bounce trigger on `/pricing` so mobile scroll stays purely native; keep desktop spring on `.planSymbol` nodes.
 
 - [x] Antigravity on `main` (2027-01-01) — Convert `/pricing` Plus and Crown to real `.planSymbol` nodes with direct-transform spring on desktop and compositor-only `el.animate()` bounce on mobile scroll settle. Build passed. Phone check pending.

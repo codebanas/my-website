@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Keep `/pricing` 15% bottom fade visible while scrolling
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `0b14677` on `main`
+- **Summary:** Removed `.page[data-centered="true"] .bottomFade` so the 15% bottom fade stays visible while scrolling instead of vanishing as soon as `scrollY > 24px`. It still fades out at the bottom of the page via `data-hidden="true"`.
+
 ## 2027-01-01 — Keep `/pricing` icon bounce desktop-only for smooth mobile scroll
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/PricingHero.jsx`, `TASKS.md`, `CHANGELOG.md`
