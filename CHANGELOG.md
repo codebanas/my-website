@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Centered Plus motion
+- **Responsible AI:** ChatGPT
+- **Affected Files:** ar-plus-orbit.mjs, ar-harness.js, tests/plus-orbit.test.mjs, TASKS.md, CHANGELOG.md
+- **Commit Reference:** Follow-up to 1f01e85 on main
+- **Summary:** Increased width from 21% to 34% of the head. Fixed the pivot above the center and combined a clockwise spin with a counterclockwise tilt. All 18 related tests passed.
+
 ## 2027-01-01 — Plus orbit clearance
 - **Responsible AI:** ChatGPT
 - **Affected Files:** ar-plus-orbit.mjs, tests/plus-orbit.test.mjs, TASKS.md, CHANGELOG.md

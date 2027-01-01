@@ -5,7 +5,7 @@ import {Group,Mesh,BoxGeometry,OrthographicCamera,Quaternion,Vector3} from "thre
 import {createVaynObjects} from "../ar-objects.mjs";
 import {BADGE_SILVER} from "../ar-verified-badge.mjs";
 
-test("Plus replaces only the crown, orbits in depth and stays upright through head turns",()=>{
+test("Plus replaces only the crown, spins and tilts in place above the center of the head",()=>{
   const head=new Group(),face=new Mesh(new BoxGeometry()),camera=new OrthographicCamera();
   head.add(face);
   const objects=createVaynObjects(head,face);
@@ -16,19 +16,23 @@ test("Plus replaces only the crown, orbits in depth and stays upright through he
   assert.ok(plus.visible&&!crown.visible);
   assert.equal(plus.material.color.getHex(),BADGE_SILVER);
   const size=plus.geometry.boundingBox.getSize(new Vector3());
-  assert.ok(Math.abs(size.x-size.y)<1e-6&&size.x>.17&&size.x<.24&&size.z>.03);
-  const pos=[],rotation=new Quaternion();
-  for(let i=0;i<=120;i++){
-    head.rotation.y=i*.01;
-    objects.update(i?1/20:0,camera);
+  assert.ok(Math.abs(size.x-size.y)<1e-6&&size.x>.32&&size.x<.36&&size.z>.07);
+  const first=new Quaternion(),previous=new Quaternion(),center=new Vector3(0,.82,0);
+  for(let i=0;i<=480;i++){
+    head.rotation.set(.18*Math.sin(i*.01),i*.01,.16*Math.cos(i*.02));
+    objects.update(i?1/60:0,camera);
+    assert.ok(plus.getWorldPosition(new Vector3()).distanceTo(center)<1e-6);
     const q=plus.getWorldQuaternion(new Quaternion());
-    if(!i)rotation.copy(q);
-    assert.ok(rotation.angleTo(q)<1e-6);
-    pos.push(plus.getWorldPosition(new Vector3()));
+    if(!i)first.copy(q);
+    else assert.ok(previous.angleTo(q)>.005&&previous.angleTo(q)<.03);
+    if(i===60){
+      const normal=new Vector3(0,0,1).applyQuaternion(q);
+      const arm=new Vector3(1,0,0).applyQuaternion(q);
+      assert.ok(normal.y>.4&&arm.y<-.5);
+    }
+    previous.copy(q);
   }
-  assert.ok(pos[0].distanceTo(pos[120])<1e-5);
-  assert.ok(pos[0].x-pos[60].x>.6&&pos[30].z-pos[90].z>.6);
-  assert.ok(pos.every(v=>v.y>.73&&v.y<.88));
+  assert.ok(first.angleTo(previous)<1e-6);
   objects.select("off",{immediate:true});
   objects.setPlus(false);
   assert.ok(!plus.visible&&!crown.visible);

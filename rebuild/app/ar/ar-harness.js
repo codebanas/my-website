@@ -2080,11 +2080,11 @@ export default function ArHarness() {
                   className={styles.animChip} data-active={badgeOn} onClick={toggleBadge}>{badgeOn?"On":"Off"}</button>
               </div>
             </div>}
-            <div className={styles.danceRow} role="group" aria-label="Plus orbit">
-              <span className={styles.sliderLabel}>Plus orbit</span>
+            <div className={styles.danceRow} role="group" aria-label="Plus motion">
+              <span className={styles.sliderLabel}>Plus motion</span>
               <div className={styles.animRow}>
                 {activePlus?<span className={styles.sliderLabel}>Active</span>:
-                  <button type="button" role="switch" aria-label="Preview Plus orbit" aria-checked={previewPlus}
+                  <button type="button" role="switch" aria-label="Preview Plus motion" aria-checked={previewPlus}
                     className={styles.animChip} data-active={previewPlus} disabled={!placed||!modelReady||!objectsReady}
                     onClick={()=>setPreviewPlus(on=>!on)}>{previewPlus?"Preview on":"Preview off"}</button>}
               </div>
