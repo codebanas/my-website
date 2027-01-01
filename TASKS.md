@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-01) — Scope `/pricing` icon spring CSS vars to individual cards and restrict scroll-velocity bounce / `will-change` to desktop fine-pointer viewports (`>= 961px`) to fix mobile scroll jank.
+
 - [x] Antigravity on `main` (2027-01-01) — Sharpen `/pricing` font-weight hierarchy: `.heroTitle` `700 → 600` (`var(--weight-semibold)`), `.cta` `500 → 600` (`var(--weight-semibold)`). Build passed. Visual check pending.
 
 - [x] Antigravity on `main` (2027-01-01) — Make `POWER UP BANAS` the `/pricing` hero heading (no `/ ` prefix) at exact half of `.price`: `clamp(28px, 3.75vw, 72px)` desktop / `clamp(22px, 6.5vw, 28px)` mobile.

@@ -36,12 +36,15 @@ export default function PricingHero() {
     }
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const desktopSpring = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 961px)");
+    const plusCard = page?.querySelector('[data-plan="plus"]');
+    const crownCard = page?.querySelector('[data-plan="pro"]');
     let lastScrollY = window.scrollY;
     let lastTime = performance.now();
     let rafId = 0;
     const springs = {
-      plus: { y: 0, v: 0, k: 260, d: 11, prop: "--pricing-plus-y", rot: "--pricing-plus-r", tilt: 0.4, impulse: 1.0 },
-      crown: { y: 0, v: 0, k: 210, d: 10, prop: "--pricing-crown-y", rot: "--pricing-crown-r", tilt: -0.35, impulse: 1.15 },
+      plus: { y: 0, v: 0, k: 260, d: 11, el: plusCard, prop: "--pricing-plus-y", rot: "--pricing-plus-r", tilt: 0.4, impulse: 1.0 },
+      crown: { y: 0, v: 0, k: 210, d: 10, el: crownCard, prop: "--pricing-crown-y", rot: "--pricing-crown-r", tilt: -0.35, impulse: 1.15 },
     };
 
     function stepSprings(now) {
@@ -59,14 +62,14 @@ export default function PricingHero() {
           s.y = 0;
           s.v = 0;
         }
-        page?.style.setProperty(s.prop, s.y.toFixed(2) + "px");
-        page?.style.setProperty(s.rot, (s.y * s.tilt).toFixed(2) + "deg");
+        s.el?.style.setProperty(s.prop, s.y.toFixed(2) + "px");
+        s.el?.style.setProperty(s.rot, (s.y * s.tilt).toFixed(2) + "deg");
       }
       if (active) rafId = requestAnimationFrame(stepSprings);
     }
 
     function nudgeSprings(dy) {
-      if (reduceMotion.matches || !page || Math.abs(dy) < 0.5) return;
+      if (reduceMotion.matches || !desktopSpring.matches || Math.abs(dy) < 0.5) return;
       const clamped = Math.max(-48, Math.min(48, dy));
       for (const s of Object.values(springs)) {
         s.v = Math.max(-320, Math.min(320, s.v + clamped * 5.2 * s.impulse));
@@ -103,12 +106,10 @@ export default function PricingHero() {
       observer.disconnect();
       group?.style.removeProperty("--pricing-group-shift");
       group?.style.removeProperty("--pricing-scroll-offset");
-      if (page) {
-        delete page.dataset.centered;
-        page.style.removeProperty("--pricing-plus-y");
-        page.style.removeProperty("--pricing-plus-r");
-        page.style.removeProperty("--pricing-crown-y");
-        page.style.removeProperty("--pricing-crown-r");
+      if (page) delete page.dataset.centered;
+      for (const s of Object.values(springs)) {
+        s.el?.style.removeProperty(s.prop);
+        s.el?.style.removeProperty(s.rot);
       }
     };
   }, []);

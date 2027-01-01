@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Scope `/pricing` icon bounce CSS vars and disable scroll spring on mobile
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/PricingHero.jsx`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `6936fe6` on `main`
+- **Summary:** Moved `--pricing-plus-y`/`--pricing-plus-r` and `--pricing-crown-y`/`--pricing-crown-r` off `[data-pricing-page]` directly onto the individual `[data-plan="plus"]` and `[data-plan="pro"]` cards to avoid full-page style recalcs during scroll. Gated the scroll-velocity spring and `will-change: transform` to `(hover: hover) and (pointer: fine) and (min-width: 961px)` so mobile/touch scrolling stays 100% native and smooth.
+
 ## 2027-01-01 — Sharpen `/pricing` font-weight hierarchy (`POWER UP BANAS` & CTAs)
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
