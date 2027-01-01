@@ -122,19 +122,20 @@ export function layoutGridHero(width,font,parts,measure,cap=.73,compact=false,fi
   return {rows,font,wordGap:gap,
     height:rows.length*font*cap+firstGap+Math.max(0,rows.length-2)*nextGap};
 }
-export function styleHeadingParts(requiresPurchase){
-  return requiresPurchase?["THIS VAYN STYLE","REQUIRES A PURCHASE"]:["TAP ME TO SEE","DIFFERENT STYLES"];
+export function styleHeadingParts(styleTier){
+  if(styleTier==="pro")return ["PRO INCLUDES ALL","FREE AND PLUS SKINS"];
+  return styleTier==="plus"?["THIS VAYN STYLE","REQUIRES A PURCHASE"]:["TAP ME TO SEE","DIFFERENT STYLES"];
 }
 
-export function layoutAppearanceGridHero(width,font,measure,cap=.73,compact=false,firstGap=16,nextGap=16,requiresPurchase=false){
-  return layoutGridHero(width,font,styleHeadingParts(requiresPurchase),measure,cap,compact,firstGap,nextGap);
+export function layoutAppearanceGridHero(width,font,measure,cap=.73,compact=false,firstGap=16,nextGap=16,styleTier="free"){
+  return layoutGridHero(width,font,styleHeadingParts(styleTier),measure,cap,compact,firstGap,nextGap);
 }
 
-export function fitGridHeroPair(width,viewportWidth,available,measure,cap,comma,firstGap,nextGap,requiresPurchase=false){
+export function fitGridHeroPair(width,viewportWidth,available,measure,cap,comma,firstGap,nextGap,styleTier="free"){
   for(let font=gridHeroFontSize(viewportWidth);;font=Math.max(16,font-4)){
     const gap=Math.max(firstGap,heroFirstGap(comma*font));
     const normal=layoutGridHero(width,font,["HELLO, I'M VAYN","NICE TO MEET YOU"],measure,cap,viewportWidth<=1024,gap,nextGap);
-    const style=layoutAppearanceGridHero(width,font,measure,cap,viewportWidth<=1024,gap,nextGap,requiresPurchase);
+    const style=layoutAppearanceGridHero(width,font,measure,cap,viewportWidth<=1024,gap,nextGap,styleTier);
     if(normal&&style&&(Math.max(normal.height,style.height)<=available||font===16))return {normal,style,gap,nextGap};
     if(font===16)return null;
   }

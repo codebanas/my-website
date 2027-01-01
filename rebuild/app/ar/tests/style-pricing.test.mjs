@@ -17,14 +17,17 @@ test("all active skins have the intended tier",()=>{
   assert.equal(skinPlanTier(undefined),"free");
 });
 
-test("paid and free typography fits both desktop and phone layouts",()=>{
+test("Free, Plus and Pro typography fits both desktop and phone layouts",()=>{
   const measure=(word,font)=>word.length*font*.64;
-  for(const paid of [false,true]){
-    const label=paid?"THIS VAYN STYLE REQUIRES A PURCHASE":"TAP ME TO SEE DIFFERENT STYLES";
-    assert.equal(styleHeadingParts(paid).join(" "),label);
+  for(const [tier,label] of [
+    ["free","TAP ME TO SEE DIFFERENT STYLES"],
+    ["plus","THIS VAYN STYLE REQUIRES A PURCHASE"],
+    ["pro","PRO INCLUDES ALL FREE AND PLUS SKINS"],
+  ]){
+    assert.equal(styleHeadingParts(tier).join(" "),label);
     for(const viewport of [320,375,430,768,1024,1440,1920]){
       const width=viewport-48;
-      const {style}=fitGridHeroPair(width,viewport,360,measure,.73,.15,20,16,paid);
+      const {style}=fitGridHeroPair(width,viewport,360,measure,.73,.15,20,16,tier);
       assert.ok(style.height<=360);
       for(const row of style.rows){
         assert.ok(row.reduce((n,w)=>n+measure(w.text,style.font),0)+(row.length-1)*style.wordGap<=width);
@@ -43,7 +46,7 @@ test("only styling changes the blue button and hero, leaving interaction hints a
   assert.doesNotMatch(harness,/getItem\(BADGE_KEY\)/);
   assert.ok(harness.includes('badgeRef.current?.show(badgeOn&&styleTier===null)'));
   assert.match(harness,/objectsRef.current\?\.setStyleTier\(styleTier,/);
-  assert.match(harness,/styleMode=\{appearanceOpen\} requiresPurchase=\{requiresPurchase\}/);
+  assert.match(harness,/styleMode=\{appearanceOpen\} styleTier=\{styleTier\}/);
   assert.match(harness,/styleRevision,value:appearanceSettings,requiresPurchase,/);
   assert.doesNotMatch(harness,/showTierNotice|STYLE_TIER_IDLE_MS|NO PURCHASE REQUIRED/);
 });

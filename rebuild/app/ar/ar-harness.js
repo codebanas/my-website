@@ -114,7 +114,7 @@ function StudioInteractionHints({touch,appearance,motion,music}){
   </div>;
 }
 
-function StudioHero({musicState,overlayBoundsRef,styleMode=false,requiresPurchase=false,motionPermission,interactionReady=true,musicActive=false,composerOpen=false,composerTyping=false,composerResults=false,composerClock}){
+function StudioHero({musicState,overlayBoundsRef,styleMode=false,styleTier=null,motionPermission,interactionReady=true,musicActive=false,composerOpen=false,composerTyping=false,composerResults=false,composerClock}){
   const titleRef=useRef(null),topMeasureRef=useRef(null),bottomMeasureRef=useRef(null);
   const measureCapRef=useRef(null),firstCapRef=useRef(null);
   const firstMeasureRef=useRef(null),secondMeasureRef=useRef(null);
@@ -124,7 +124,7 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,requiresPurchas
   const visibleModeRef=useRef("normal");
   const composerRefs=useRef({});
   const heroMode=composerOpen?(composerTyping?"typing":"ready"):(styleMode?"style":"normal");
-  const headings={normal:"HELLO, I'M VAYN NICE TO MEET YOU",style:styleHeadingParts(requiresPurchase).join(" "),ready:"I'M READY",typing:"TYPING..."};
+  const headings={normal:"HELLO, I'M VAYN NICE TO MEET YOU",style:styleHeadingParts(styleTier).join(" "),ready:"I'M READY",typing:"TYPING..."};
   const [touchHints,setTouchHints]=useState(false);
   useEffect(()=>{
     const query=window.matchMedia(TOUCH_HINT_QUERY);
@@ -168,7 +168,7 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,requiresPurchas
     };
     tick(performance.now());
     return ()=>{cancelAnimationFrame(raf);clear();};
-  },[heroMode,composerResults,requiresPurchase]);
+  },[heroMode,composerResults,styleTier]);
 
   useLayoutEffect(()=>{
     const title=titleRef.current;
@@ -229,7 +229,7 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,requiresPurchas
                 ctx.font=computed.fontWeight+" "+font+"px "+computed.fontFamily;
                 return ctx.measureText(word).width-.045*font*word.length+1;
               };
-              const pair=fitGridHeroPair(width,window.innerWidth,available,measure,capRatio,metrics.comma,firstGap,nextGap,requiresPurchase);
+              const pair=fitGridHeroPair(width,window.innerWidth,available,measure,capRatio,metrics.comma,firstGap,nextGap,styleTier);
               // React renders only the word rows. Fractional gap measurements
               // can fluctuate between passes and are applied directly below.
               const signature=pair&&JSON.stringify([pair.normal.rows,pair.style.rows]);
@@ -293,7 +293,7 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,requiresPurchas
       shell?.removeEventListener("vayn-studio-frame",fit);
       document.fonts?.removeEventListener?.("loadingdone",fit);
     };
-  },[gridLayout,touchHints,requiresPurchase]);
+  },[gridLayout,touchHints,styleTier]);
   return (
     <>
     <div className={styles.studioHero}>
@@ -1902,7 +1902,7 @@ export default function ArHarness() {
           styleRevision,value:appearanceSettings,requiresPurchase,onChange:changeAppearance,onPreview:value=>changeAppearance(value,{preview:true}),onCancel:cancelAppearance
         } : null}
       />
-      {desktopPreview && <StudioHero musicState={musicState} overlayBoundsRef={overlayBoundsRef} styleMode={appearanceOpen} requiresPurchase={requiresPurchase} motionPermission={motionPermission} interactionReady={hudHidden&&placed&&modelReady} musicActive={musicActive} composerOpen={composerOpen} composerTyping={composerState.typing} composerResults={composerResults} composerClock={composerClock} />}
+      {desktopPreview && <StudioHero musicState={musicState} overlayBoundsRef={overlayBoundsRef} styleMode={appearanceOpen} styleTier={styleTier} motionPermission={motionPermission} interactionReady={hudHidden&&placed&&modelReady} musicActive={musicActive} composerOpen={composerOpen} composerTyping={composerState.typing} composerResults={composerResults} composerClock={composerClock} />}
       {desktopPreview&&composerMounted&&<HomePage studio studioActive={composerOpen} onStudioState={onStudioState} />}
       <img ref={fartImgRef} className={styles.studioFartOverlay} hidden alt="" aria-hidden="true" />
       <canvas

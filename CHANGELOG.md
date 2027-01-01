@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Pro styling headline
+- **Responsible AI:** ChatGPT
+- **Affected Files:** ar-harness.js, ar-studio-hero.mjs, tests/studio-hero.test.mjs, tests/style-pricing.test.mjs, TASKS.md, CHANGELOG.md
+- **Commit Reference:** Follow-up to 73382ba on main
+- **Summary:** Display “PRO INCLUDES ALL FREE AND PLUS SKINS” on crown styles and keep existing Free and Plus messages and pricing controls.
+
 ## 2027-01-01 — Responsive Vayn hero sizes
 - **Responsible AI:** ChatGPT
 - **Affected Files:** ar-studio-hero.mjs, tests/studio-hero.test.mjs, tests/studio-composer.test.mjs, AGENTS.md, TASKS.md, CHANGELOG.md

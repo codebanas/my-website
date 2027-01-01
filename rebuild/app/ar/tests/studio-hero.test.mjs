@@ -201,7 +201,7 @@ assert.match(hero,/nextGap=compact\?Math.max\(0,originalLast.top-originalFirst.b
 assert.match(hero,/heroBaselineInset\(priorInset,measuredStyleBaseline,originalLast.bottom\)/);
 assert.match(hero,/heading.style.setProperty\("--studio-style-bottom",correctedInset\+"px"\)/);
 assert.match(hero,/data-style-cap/);
-assert.match(hero,/\},\[gridLayout,touchHints,requiresPurchase\]\);/);
+assert.match(hero,/\},\[gridLayout,touchHints,styleTier\]\);/);
 console.log("PASS exact visible baseline, equal measured cap gaps, and upward-only expansion without changing the walk rail");
 
 // Match the pricing scale, including fractional sizes and both caps.
@@ -224,7 +224,7 @@ for(const [w,h] of [[1920,600],[1440,600],[1024,450],[768,450],[390,480],[320,32
  if(w===390||w===1920)assert.equal(pair.normal.font,gridHeroFontSize(w));
 }
 // A fractional preferred size must still reach the minimum on short screens.
-assert.equal(fitGridHeroPair(342,390,36,measure,.73,.15,16,16,true).normal.font,16);
+assert.equal(fitGridHeroPair(342,390,36,measure,.73,.15,16,16,"pro").normal.font,16);
 const wrapped=layoutGridHero(250,64,["TAP ME","DIFFERENT STYLES"],measure,.73,true);
 assert.ok(wrapped.rows.flat().some(t=>t.hyphen));
 assert.equal(wrapped.rows.flat().map(t=>t.text.replace(/-$/,"")).join(""),"TAPMEDIFFERENTSTYLES");
