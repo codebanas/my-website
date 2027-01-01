@@ -224,8 +224,33 @@
 }
 
 .card {
+  position: relative;
   width: 100%;
   min-width: 0;
+}
+
+.card[data-plan="plus"]::before,
+.card[data-plan="pro"]::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: 22px;
+  width: 56px;
+  height: 56px;
+  transform: translateY(-50%);
+  background: center / contain no-repeat;
+  filter: drop-shadow(0 3px 3px rgb(0 0 0 / 16%));
+  pointer-events: none;
+}
+
+.card[data-plan="plus"]::before {
+  background-image: url("/vayn/pricing-plus.webp");
+}
+
+.card[data-plan="pro"]::before {
+  width: 72px;
+  height: 72px;
+  background-image: url("/vayn/pricing-crown.webp");
 }
 
 .pagination {
@@ -244,7 +269,9 @@
     grid-auto-flow: column;
     grid-auto-columns: 100%;
     gap: 8px;
-    padding: 4px 24px;
+    /* Give the symbols room inside the scrollport without shifting the cards. */
+    margin-top: -32px;
+    padding: 36px 24px 4px;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
@@ -301,6 +328,9 @@
   }
 
   .dot:focus-visible { outline: 2px solid currentColor; }
+
+  .topRow { position: relative; z-index: 1; pointer-events: none; }
+  .backLink { pointer-events: auto; }
 
   .topRow,
   .footerNote {

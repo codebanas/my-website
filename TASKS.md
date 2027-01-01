@@ -162,6 +162,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Completed Tasks
 
+- [x] ChatGPT (2027-01-01) — Place tilted Vayn renders on the top-right borders of Plus and Pro cards. Physical mobile check pending.
+
 - [x] ChatGPT (2027-01-01) — Enlarge the silver Plus and center its pivot over Vayn while spinning and tilting in opposite directions. Preview under Plus motion.
 
 - [x] ChatGPT (2027-01-01) — Silver Plus orbit and session-only control panel preview. Desktop preview checked and orbit raised for fur clearance. Verify on mobile and with a paid account when billing supplies active plan metadata.

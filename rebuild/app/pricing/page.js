@@ -38,6 +38,7 @@ export default function PricingPage() {
           {PLANS.map((plan) => (
             <div key={plan.id} className={styles.slide}>
               <article
+                data-plan={plan.id}
                 className={`${styles.card} ${plan.featured ? styles.cardFeatured : ""}`}
               >
                 <header className={styles.header}>

@@ -37,3 +37,13 @@ test("paid buttons match their plan names", () => {
     assert.equal(plan.id, plan.name.toLowerCase());
   }
 });
+
+test("only paid cards carry the studio symbols and the carousel leaves room above", () => {
+  const read = file => readFileSync(new URL(file, import.meta.url), "utf8");
+  const css = read("pricing.module.css");
+  assert.ok(read("page.js").includes("data-plan={plan.id}"));
+  assert.match(css, /data-plan="plus"[^{}]*\{[^}]*plus\.webp/);
+  assert.match(css, /data-plan="pro"[^{}]*\{[^}]*crown\.webp/);
+  assert.doesNotMatch(css, /data-plan="free"/);
+  assert.match(css, /padding: 36px 24px 4px/);
+});

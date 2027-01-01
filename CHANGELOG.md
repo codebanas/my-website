@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Pricing plan symbols
+- **Responsible AI:** ChatGPT
+- **Affected Files:** pricing/page.js, pricing.module.css, vayn-plans.test.mjs, public/vayn/pricing-plus.webp, public/vayn/pricing-crown.webp, TASKS.md, CHANGELOG.md
+- **Commit Reference:** Follow-up to c9b8746 on main
+- **Summary:** Rendered Vayn's silver Plus and Pro crown at fixed clockwise angles for the pricing card borders. Added clearance for mobile swiping and kept Free unchanged.
+
 ## 2027-01-01 — Centered Plus motion
 - **Responsible AI:** ChatGPT
 - **Affected Files:** ar-plus-orbit.mjs, ar-harness.js, tests/plus-orbit.test.mjs, TASKS.md, CHANGELOG.md
