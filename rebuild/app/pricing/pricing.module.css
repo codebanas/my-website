@@ -200,9 +200,9 @@
   font-weight: var(--weight-semibold);
   line-height: 16px;
   letter-spacing: 0.04em;
-  color: var(--brand-blue-light, #8ea2ff);
-  background: color-mix(in srgb, var(--brand-blue) 20%, transparent);
-  border: 1px solid color-mix(in srgb, var(--brand-blue) 45%, transparent);
+  color: #9db0ff;
+  background: color-mix(in srgb, var(--brand-blue) 22%, transparent);
+  border: 1px solid color-mix(in srgb, var(--brand-blue) 50%, transparent);
   white-space: nowrap;
 }
 
@@ -392,6 +392,7 @@
 }
 
 .card[data-plan="free"]::before {
+  top: 28px;
   width: 60px;
   height: 60px;
   /* Back the transparent visor with the page color across the card border. */
@@ -400,10 +401,12 @@
 }
 
 .card[data-plan="plus"]::before {
+  top: 20px;
   background-image: url("/vayn/pricing-plus.webp");
 }
 
 .card[data-plan="pro"]::before {
+  top: 24px;
   width: 72px;
   height: 72px;
   background-image: url("/vayn/pricing-crown.webp");
@@ -516,6 +519,12 @@
   .cardFeatured {
     border-color: #2848c4;
     box-shadow: 0 0 0 1px rgba(40, 72, 196, 0.2);
+  }
+
+  .popularPill {
+    color: #1d38a0;
+    background: color-mix(in srgb, var(--brand-blue) 12%, transparent);
+    border-color: color-mix(in srgb, var(--brand-blue) 36%, transparent);
   }
 
   .cta_primary {

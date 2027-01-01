@@ -71,6 +71,12 @@ Each entry records:
 - **Commit Reference:** Follow-up to `4e88774` on main
 - **Summary:** Renamed the $12 tier to Plus and the $25 tier to Pro across cards, buttons and pagination. Kept features and prices unchanged.
 
+## 2027-01-01 — Align `/pricing` 3D card icons and fix `MOST POPULAR` contrast
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `8a09176` on `main` (auto-deploy via Vercel)
+- **Summary:** Nudged the Free green head (`top: 28px`) and Pro gold crown (`top: 24px`) down to line up cleanly with the Plus silver plus (`top: 20px`) across a single horizontal top line. Improved `.popularPill` contrast for both dark mode (`#9db0ff` on 22% blue tint) and light mode (`#1d38a0` on 12% blue tint).
+
 ## 2027-01-01 — Give `/pricing` hero generous breathing room
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
