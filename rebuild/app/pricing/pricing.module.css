@@ -50,7 +50,7 @@
 .heroTitle {
   margin: 0;
   font-family: var(--font-geist-sans), system-ui, sans-serif;
-  font-size: clamp(14px, 1.875vw, 36px);
+  font-size: 36px;
   font-weight: var(--weight-semibold);
   line-height: 1;
   letter-spacing: -0.045em;
@@ -108,10 +108,6 @@
 .bottomFade[data-hidden="true"] {
   opacity: 0;
   pointer-events: none;
-}
-
-@media (max-width: 767px) {
-  .heroTitle { font-size: clamp(11px, 3.25vw, 14px); }
 }
 
 .container {

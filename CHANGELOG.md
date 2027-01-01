@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Set `/pricing` `PRICING PLANS` heading to 36px on all screens
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `ceed14e` on `main`
+- **Summary:** Set `.heroTitle` (`PRICING PLANS`) to fixed `font-size: 36px` and removed the `<= 767px` size override so it renders at `36px` on all screen sizes.
+
 ## 2027-01-01 — Halve `/pricing` `PRICING PLANS` heading size
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
