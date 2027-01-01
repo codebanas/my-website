@@ -9,30 +9,20 @@ export const metadata = {
 };
 
 function CheckIcon() {
-  return (
-    <svg className={styles.iconCheck} width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path d="M3 8.5L6.25 11.75L13 4.5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
+  return <span className={styles.iconCheck} aria-hidden="true" />;
 }
 
 function ArrowIcon() {
-  return (
-    <svg className={styles.arrow} width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path d="M3 8H13M9.5 4.5L13 8L9.5 11.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
+  return <span className={styles.arrow} aria-hidden="true" />;
 }
 
 export default function PricingPage() {
   return (
     <main className={styles.page}>
+      <Link href="/ar" className={styles.backButton} aria-label="Back to Vayn" title="Back to Vayn">
+        <span className={styles.backIcon} aria-hidden="true" />
+      </Link>
       <div className={styles.container}>
-        <div className={styles.topRow}>
-          <Link href="/ar" className={styles.backLink}>
-            ← Back to Vayn
-          </Link>
-        </div>
 
         <PlanCarousel names={PLANS.map((plan) => plan.name)}>
           {PLANS.map((plan) => (

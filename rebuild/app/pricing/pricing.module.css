@@ -20,22 +20,40 @@
   gap: 20px;
 }
 
-.topRow {
-  display: flex;
-  align-items: center;
-}
-
-.backLink {
-  color: var(--color-field-placeholder);
-  text-decoration: none;
-  font-size: var(--font-size-16);
-  line-height: 24px;
-  transition: color 160ms ease;
-}
-
-.backLink:hover,
-.backLink:focus-visible {
+.backButton {
+  position: fixed;
+  z-index: 10;
+  top: calc(var(--screen-edge-y, 24px) + var(--nav-safe-top, 0px));
+  left: max(calc(var(--page-edge-gutter, 32px) - 6px), env(safe-area-inset-left, 0px));
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill, 999px);
+  background: transparent;
   color: var(--color-text);
+  cursor: var(--cursor-clickable);
+  transition: background-color 160ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.backButton:hover,
+.backButton:focus-visible {
+  background: var(--typebox-tint);
+}
+
+.backButton:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 0;
+}
+
+.backIcon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  background-color: currentColor;
+  mask: url("/cli/inventory/back.svg") center / contain no-repeat;
+  -webkit-mask: url("/cli/inventory/back.svg") center / contain no-repeat;
 }
 
 .grid {
@@ -165,7 +183,13 @@
 }
 
 .arrow {
+  display: block;
   flex: none;
+  width: 20px;
+  height: 20px;
+  background-color: currentColor;
+  mask: url("/cli/continue.svg") center / contain no-repeat;
+  -webkit-mask: url("/cli/continue.svg") center / contain no-repeat;
 }
 
 .featuresSection {
@@ -205,9 +229,14 @@
 }
 
 .iconCheck {
+  display: block;
   flex: none;
+  width: 16px;
+  height: 16px;
   margin-top: 4px;
-  color: #3cc96e;
+  background-color: #3cc96e;
+  mask: url("/cli/yes.svg") center / contain no-repeat;
+  -webkit-mask: url("/cli/yes.svg") center / contain no-repeat;
 }
 
 .footerNote {
@@ -338,10 +367,6 @@
 
   .dot:focus-visible { outline: 2px solid currentColor; }
 
-  .topRow { position: relative; z-index: 1; pointer-events: none; }
-  .backLink { pointer-events: auto; }
-
-  .topRow,
   .footerNote {
     max-width: 440px;
     width: 100%;
@@ -351,7 +376,7 @@
 
 @media (max-width: 640px) {
   .page {
-    padding: 16px;
+    padding: 72px 16px 16px;
     justify-content: flex-start;
   }
 
@@ -361,7 +386,7 @@
   .priceRow, .featuresSection { margin-top: 16px; }
   .featuresList, .featuresSection { gap: 8px; }
   .pagination { margin-top: 4px; }
-  .topRow, .footerNote { width: calc(100% - 16px); }
+  .footerNote { width: calc(100% - 16px); }
 }
 
 @media (prefers-color-scheme: light) {
@@ -380,7 +405,7 @@
   .card { transform: none; }
   .dot::before,
   .cta,
-  .backLink {
+  .backButton {
     transition: none;
   }
 }

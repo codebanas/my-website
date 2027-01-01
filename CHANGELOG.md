@@ -71,6 +71,12 @@ Each entry records:
 - **Commit Reference:** Follow-up to `4e88774` on main
 - **Summary:** Renamed the $12 tier to Plus and the $25 tier to Pro across cards, buttons and pagination. Kept features and prices unchanged.
 
+## 2027-01-01 — Use existing circular back button, arrows, and ticks on `/pricing`
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/page.js`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `c339bb1` on `main` (auto-deploy via Vercel)
+- **Summary:** Moved the Back to Vayn link to the fixed top-left corner as a shared `36px` circular icon button (`var(--typebox-tint)` hover, `24px` `/cli/inventory/back.svg`). Replaced inline CTA right arrows with `/cli/continue.svg` and inline feature checkmarks with `/cli/yes.svg` (keeping `#3cc96e`). Left all card sizing, copy, 3D renders, and carousel behavior intact.
+
 ## 2027-01-01 — Update `/pricing` body typography to 16px
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
