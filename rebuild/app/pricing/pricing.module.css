@@ -204,42 +204,10 @@
   color: var(--color-secondary-text);
 }
 
-.featureExcluded {
-  color: var(--color-field-placeholder);
-}
-
-.featureText {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
 .iconCheck {
   flex: none;
   margin-top: 4px;
   color: #3cc96e;
-}
-
-.iconCross {
-  flex: none;
-  margin-top: 4px;
-  color: var(--color-field-placeholder);
-}
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 0 8px;
-  height: 20px;
-  border-radius: var(--radius-pill, 999px);
-  font-size: 11px;
-  font-weight: var(--weight-regular);
-  line-height: 16px;
-  color: var(--color-field-placeholder);
-  background: color-mix(in srgb, var(--theme-foreground) 5%, transparent);
-  border: 1px solid var(--neutral-border-soft);
-  white-space: nowrap;
 }
 
 .footerNote {

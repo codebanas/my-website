@@ -25,6 +25,11 @@ Each entry records:
 
 ---
 
+## 2027-01-01 — ChatGPT — Three Vayn pricing cards
+- Based on 076e0ec. Updated rebuild/app/pricing/page.js, rebuild/app/pricing/pricing.module.css, rebuild/app/pricing/vayn-plans.mjs, rebuild/app/pricing/vayn-plans.test.mjs, TASKS.md.
+- Replaced template copy with the annotated Vayn benefits, combined upper tiers, kept 50+ voice clips and removed crossed-out extras and coming-soon badges. Preserved current plan names, rates and billing cadence. Display copy only. No changes to billing or entitlements.
+- 4 pricing and 35 studio checks passed. Phone verification pending.
+
 ## 2027-01-01 — ChatGPT — Swipeable pricing plans
 - Based on aafc0c4. Updated rebuild/app/pricing/page.js, rebuild/app/pricing/pricing.module.css, rebuild/app/pricing/PlanCarousel.jsx, rebuild/app/pricing/pricing-swipe.mjs, rebuild/app/pricing/pricing-swipe.test.mjs, TASKS.md.
 - At 960px and below, center one plan at a time with native horizontal snapping. Scale each plan by distance from the center and provide pagination buttons, arrow navigation and reduced motion. Preserve the desktop grid.

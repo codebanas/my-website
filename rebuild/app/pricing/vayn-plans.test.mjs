@@ -1,0 +1,25 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { PLANS } from "./vayn-plans.mjs";
+
+test("three distinct Vayn plans cover the same five categories", () => {
+  assert.equal(PLANS.length, 3);
+  assert.equal(new Set(PLANS.map(plan => plan.id)).size, 3);
+  assert.equal(new Set(PLANS.map(plan => plan.name)).size, 3);
+  for (const plan of PLANS) {
+    assert.equal(plan.features.length, 5);
+    for (const [index, pattern] of [/face|mood|skin/i, /voice/i, /note/i, /treat/i, /expire|sync|storage/i].entries()) {
+      assert.match(plan.features[index], pattern);
+    }
+  }
+});
+
+test("cards only show included features and preserve the swipe wrapper", () => {
+  const page = readFileSync(new URL("./page.js", import.meta.url), "utf8");
+  const css = readFileSync(new URL("./pricing.module.css", import.meta.url), "utf8");
+  assert.match(page, /<PlanCarousel names=/);
+  assert.match(page, /<CheckIcon \/>/);
+  assert.doesNotMatch(page + JSON.stringify(PLANS), /coming\s*soon|CrossIcon|template|auto-?play|2 min|120 seconds|unlimited saved notes|styled banner|webhook|custom reward|MCP/i);
+  assert.doesNotMatch(css, /\.badge\b|\.iconCross|\.featureExcluded/);
+});
