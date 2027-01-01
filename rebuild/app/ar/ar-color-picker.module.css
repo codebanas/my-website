@@ -31,8 +31,7 @@
   width: 24px;
   height: 24px;
   background: var(--color-text);
-  -webkit-mask: url("/nav/expand-right-2165-4846.svg") center / contain no-repeat;
-  mask: url("/nav/expand-right-2165-4846.svg") center / contain no-repeat;
+  clip-path: polygon(8.293px 6.707px, 9.707px 5.293px, 16.414px 12px, 9.707px 18.707px, 8.293px 17.293px, 13.586px 12px);
   transform: translate(-8px, -50%);
   opacity: 0;
   pointer-events: none;

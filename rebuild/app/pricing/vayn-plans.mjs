@@ -9,7 +9,7 @@ export const PLANS = [
     cta: "Try Vayn for free",
     variant: "secondary",
     features: [
-      "1 static face photo (512 × 512 WebP)",
+      "1 static face photo (WebP)",
       "1 active voice clip, up to 15 seconds",
       "1 overhead note, up to 60 characters",
       "3 active treats per day",

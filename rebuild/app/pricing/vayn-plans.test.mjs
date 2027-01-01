@@ -5,6 +5,7 @@ import { PLANS } from "./vayn-plans.mjs";
 
 test("three distinct Vayn plans cover the same five categories", () => {
   assert.equal(PLANS.length, 3);
+  assert.doesNotMatch(JSON.stringify(PLANS), /\d+\s*[×x]\s*\d+/i);
   assert.equal(new Set(PLANS.map(plan => plan.id)).size, 3);
   assert.equal(new Set(PLANS.map(plan => plan.name)).size, 3);
   for (const plan of PLANS) {

@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Pricing photo copy and studio chevron
+- **Responsible AI:** ChatGPT
+- **Affected Files:** `vayn-plans.mjs`, `vayn-plans.test.mjs`, `ar-color-picker.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `e776bcf` on main
+- **Summary:** Omit photo dimensions from pricing. Use the same chevron outline in CSS to avoid an external mask dependency.
+
 ## 2027-01-01 — Center the Vayn CTA
 - **Responsible AI:** ChatGPT
 - **Affected Files:** `rebuild/app/ar/ar-color-picker.module.css`, `rebuild/app/ar/tests/color-picker.test.mjs`, `TASKS.md`, `CHANGELOG.md`
