@@ -30,7 +30,8 @@ import { STUDIO_COMPOSER_MS, studioComposerFont, studioResultsVisible, studioCom
 import { createMobileRobotLook } from "./ar-mobile-realism.mjs";
 import {createRobotHorizontalBounds,stageCorrection,limitStageStride,depthCorrection,limitDepthStride} from "./ar-stage-boundary.mjs";
 import { createDesktopPreview, isDesktopPreviewViewport, DEFAULT_PREVIEW_ZOOM } from "./ar-desktop-preview.mjs";
-import { fitStudioHeroTypography,measureHeroFont,heroRowOffset,heroFirstGap,heroBaselineInset,fitGridHeroPair,studioHeadingFrames,nextStylePattern } from "./ar-studio-hero.mjs";
+import {skinPlanTier} from "./ar-color-patterns.mjs";
+import { styleHeadingParts,fitStudioHeroTypography,measureHeroFont,heroRowOffset,heroFirstGap,heroBaselineInset,fitGridHeroPair,studioHeadingFrames,nextStylePattern } from "./ar-studio-hero.mjs";
 import { HINT_CYCLE_MS, TOUCH_HINT_QUERY, studioInteractionHints, studioHintTop } from "./ar-interaction-hints.mjs";
 import { createStudioMusicPlayer } from "./ar-music-player.mjs";
 import { MUSIC_TRACKS } from "./ar-music-tracks.mjs";
@@ -113,7 +114,7 @@ function StudioInteractionHints({touch,appearance,motion,music}){
   </div>;
 }
 
-function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermission,interactionReady=true,musicActive=false,composerOpen=false,composerTyping=false,composerResults=false,composerClock}){
+function StudioHero({musicState,overlayBoundsRef,styleMode=false,requiresPurchase=false,motionPermission,interactionReady=true,musicActive=false,composerOpen=false,composerTyping=false,composerResults=false,composerClock}){
   const titleRef=useRef(null),topMeasureRef=useRef(null),bottomMeasureRef=useRef(null);
   const measureCapRef=useRef(null),firstCapRef=useRef(null);
   const firstMeasureRef=useRef(null),secondMeasureRef=useRef(null);
@@ -123,7 +124,7 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermissio
   const visibleModeRef=useRef("normal");
   const composerRefs=useRef({});
   const heroMode=composerOpen?(composerTyping?"typing":"ready"):(styleMode?"style":"normal");
-  const headings={normal:"HELLO, I'M VAYN NICE TO MEET YOU",style:"TAP ME TO SEE DIFFERENT STYLES",ready:"I'M READY",typing:"TYPING..."};
+  const headings={normal:"HELLO, I'M VAYN NICE TO MEET YOU",style:styleHeadingParts(requiresPurchase).join(" "),ready:"I'M READY",typing:"TYPING..."};
   const [touchHints,setTouchHints]=useState(false);
   useEffect(()=>{
     const query=window.matchMedia(TOUCH_HINT_QUERY);
@@ -167,7 +168,7 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermissio
     };
     tick(performance.now());
     return ()=>{cancelAnimationFrame(raf);clear();};
-  },[heroMode,composerResults]);
+  },[heroMode,composerResults,requiresPurchase]);
 
   useLayoutEffect(()=>{
     const title=titleRef.current;
@@ -228,7 +229,7 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermissio
                 ctx.font=computed.fontWeight+" "+font+"px "+computed.fontFamily;
                 return ctx.measureText(word).width-.045*font*word.length+1;
               };
-              const pair=fitGridHeroPair(width,window.innerWidth,available,measure,capRatio,metrics.comma,firstGap,nextGap);
+              const pair=fitGridHeroPair(width,window.innerWidth,available,measure,capRatio,metrics.comma,firstGap,nextGap,requiresPurchase);
               // React renders only the word rows. Fractional gap measurements
               // can fluctuate between passes and are applied directly below.
               const signature=pair&&JSON.stringify([pair.normal.rows,pair.style.rows]);
@@ -292,7 +293,7 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,motionPermissio
       shell?.removeEventListener("vayn-studio-frame",fit);
       document.fonts?.removeEventListener?.("loadingdone",fit);
     };
-  },[gridLayout,touchHints]);
+  },[gridLayout,touchHints,requiresPurchase]);
   return (
     <>
     <div className={styles.studioHero}>
@@ -616,6 +617,7 @@ export default function ArHarness() {
 
   const [appearanceReady, setAppearanceReady] = useState(false);
   const [appearanceSettings, setAppearanceSettings] = useState({...DEFAULT_APPEARANCE});
+  const requiresPurchase=appearanceOpen&&skinPlanTier(appearanceSettings.gradientStyle)!=="free";
   // Retained for the future standalone play/stop control. No hero glyph control.
   function toggleStudioMusic(event){
     if(!musicPlayerRef.current){
@@ -1895,10 +1897,10 @@ export default function ArHarness() {
         musicReady={mode === "slam" && modelReady && !appearanceOpen && !composerOpen}
         onMusicToggle={toggleStudioMusic}
         pickerProps={desktopPreview && mode === "slam" ? {
-          styleRevision,value:appearanceSettings,onChange:changeAppearance,onPreview:value=>changeAppearance(value,{preview:true}),onCancel:cancelAppearance
+          styleRevision,value:appearanceSettings,requiresPurchase,onChange:changeAppearance,onPreview:value=>changeAppearance(value,{preview:true}),onCancel:cancelAppearance
         } : null}
       />
-      {desktopPreview && <StudioHero musicState={musicState} overlayBoundsRef={overlayBoundsRef} styleMode={appearanceOpen} motionPermission={motionPermission} interactionReady={hudHidden&&placed&&modelReady} musicActive={musicActive} composerOpen={composerOpen} composerTyping={composerState.typing} composerResults={composerResults} composerClock={composerClock} />}
+      {desktopPreview && <StudioHero musicState={musicState} overlayBoundsRef={overlayBoundsRef} styleMode={appearanceOpen} requiresPurchase={requiresPurchase} motionPermission={motionPermission} interactionReady={hudHidden&&placed&&modelReady} musicActive={musicActive} composerOpen={composerOpen} composerTyping={composerState.typing} composerResults={composerResults} composerClock={composerClock} />}
       {desktopPreview&&composerMounted&&<HomePage studio studioActive={composerOpen} onStudioState={onStudioState} />}
       <img ref={fartImgRef} className={styles.studioFartOverlay} hidden alt="" aria-hidden="true" />
       <canvas

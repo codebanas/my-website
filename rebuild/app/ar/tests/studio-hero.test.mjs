@@ -26,7 +26,7 @@ const heroStyle = css.match(/\.studioHero\s*\{([^}]+)\}/)[1];
 const titleStyle = css.match(/\.studioHeroTitle\s*\{([^}]+)\}/)[1];
 assert.match(heroStyle,/position: fixed;\s*inset: 0;\s*z-index: 0;/);
 assert.match(heroStyle,/place-items: center stretch;/);
-assert.match(heroStyle,/padding-inline: max\(var\(--studio-inline-gutter\), env\(safe-area-inset-left, 0px\)\) max\(var\(--studio-inline-gutter\), env\(safe-area-inset-right, 0px\)\)/);
+assert.match(heroStyle,/padding-inline: max\(calc\(2 \* var\(--page-gutter, 32px\)\), env\(safe-area-inset-left, 0px\)\) max\(calc\(2 \* var\(--page-gutter, 32px\)\), env\(safe-area-inset-right, 0px\)\)/);
 assert.match(heroStyle,/--studio-hero-height: max\(36px, calc\(\(var\(--studio-hero-shadow-y, 76dvh\) - var\(--studio-center-y\) - 24px\) \* 2\)\)/);
 assert.match(titleStyle,/margin: 0;/);
 assert.doesNotMatch(css,/--studio-original-font|--studio-hero-top:|96px\)/);
@@ -201,7 +201,7 @@ assert.match(hero,/nextGap=compact\?Math.max\(0,originalLast.top-originalFirst.b
 assert.match(hero,/heroBaselineInset\(priorInset,measuredStyleBaseline,originalLast.bottom\)/);
 assert.match(hero,/heading.style.setProperty\("--studio-style-bottom",correctedInset\+"px"\)/);
 assert.match(hero,/data-style-cap/);
-assert.match(hero,/\},\[gridLayout,touchHints\]\);/);
+assert.match(hero,/\},\[gridLayout,touchHints,requiresPurchase\]\);/);
 console.log("PASS exact visible baseline, equal measured cap gaps, and upward-only expansion without changing the walk rail");
 
 // The visible hero uses only 4px sizes; wrap before shrinking.

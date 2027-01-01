@@ -38,6 +38,14 @@ export const MOTION_STYLES=Object.freeze({
   cow:atlas("/vayn/pattern-cow.png",1,1,1,1,256,true),
   camouflage:atlas("/vayn/pattern-camouflage.png",1,1,1,1,256,true),
 });
+// Single-frame atlases are static prints, just like procedural stripes and plaid.
+export function skinPlanTier(style){
+  const frames=MOTION_STYLES[style]?.count;
+  if(frames>1)return "pro";
+  if(frames===1||style==="stripes"||style==="plaid")return "plus";
+  return "free";
+}
+
 export function motionFrameAt(seconds,style="animated"){
   const a=MOTION_STYLES[style];
   if(!a||a.count===1)return 0;

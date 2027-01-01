@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Paid style heading and pricing action
+- **Responsible AI:** ChatGPT
+- **Affected Files:** ar-color-picker.jsx, ar-studio-hero.mjs, ar-harness.js, ar-color-patterns.mjs, tests/style-pricing.test.mjs, tests/studio-hero.test.mjs, tests/color-picker.test.mjs, TASKS.md, CHANGELOG.md
+- **Commit Reference:** Follow-up to 5c9c4fd on main
+- **Summary:** Gradients keep the styling prompt. Plus static patterns and Pro motion styles show THIS VAYN STYLE REQUIRES A PURCHASE and See Pricing. Kept /pricing, interaction hints, idle behavior and color wheel unchanged. Updated stale assertions for existing layout and icon changes. 23 tests passed. Mobile visual check pending.
+
 ## 2027-01-01 — Theme-aware Free visor
 - **Responsible AI:** ChatGPT
 - **Affected Files:** pricing.module.css, vayn-plans.test.mjs, public/vayn/pricing-head.webp, TASKS.md, CHANGELOG.md
