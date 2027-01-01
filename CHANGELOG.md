@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Restore razor-sharp text during `/pricing` scroll glide
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `561f070` on `main`
+- **Summary:** Restored `top: round(nearest, var(--pricing-y), 1px)` (removing `translate3d` and `will-change: transform`) on `.cardsGroup > *` so Chrome renders card text sharply at native resolution during the desktop scroll glide. Mobile remains unaffected because `PricingHero.jsx` already skips scroll-offset updates on mobile/touch.
+
 ## 2027-01-01 — Brighten `/pricing` feature bullets and check ticks
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`

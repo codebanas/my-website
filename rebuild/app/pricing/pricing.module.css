@@ -28,13 +28,13 @@
   transition: --pricing-group-shift 420ms cubic-bezier(.22, .75, .24, 1);
 }
 
-/* Keep the measured group stationary. Move its children on the GPU compositor
-   so mobile vertical scroll stays smooth without per-frame layout work. */
+/* Keep the measured group stationary. Move its children in layout so Chrome
+   paints text at native resolution during the glide (mobile skips this). */
 .cardsGroup > * {
   position: relative;
   --pricing-y: calc(var(--pricing-scroll-offset, 0px) + var(--pricing-group-shift, 0px));
-  transform: translate3d(0, var(--pricing-y), 0);
-  will-change: transform;
+  top: var(--pricing-y);
+  top: round(nearest, var(--pricing-y), 1px);
 }
 
 .hero {
