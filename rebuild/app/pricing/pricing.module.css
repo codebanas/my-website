@@ -247,7 +247,9 @@
 .card[data-plan="free"]::before {
   width: 60px;
   height: 60px;
-  background-image: url("/vayn/pricing-head.webp");
+  /* Back the transparent visor with the page color across the card border. */
+  background-image: url("/vayn/pricing-head.webp?v=2"),
+    radial-gradient(ellipse 32% 27% at 46% 45%, var(--theme-background) 99%, transparent 100%);
 }
 
 .card[data-plan="plus"]::before {

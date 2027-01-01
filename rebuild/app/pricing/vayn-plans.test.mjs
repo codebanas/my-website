@@ -44,6 +44,6 @@ test("all three cards carry the studio symbols and the carousel leaves room abov
   assert.ok(read("page.js").includes("data-plan={plan.id}"));
   assert.match(css, /data-plan="plus"[^{}]*\{[^}]*plus\.webp/);
   assert.match(css, /data-plan="pro"[^{}]*\{[^}]*crown\.webp/);
-  assert.match(css, /data-plan="free"[^{}]*\{[^}]*head\.webp/);
+  assert.match(css, /data-plan="free"[^{}]*\{[^}]*head\.webp[^}]*var\(--theme-background\)/);
   assert.match(css, /padding: 36px 24px 4px/);
 });

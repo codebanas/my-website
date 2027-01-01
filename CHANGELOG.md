@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-01 — Theme-aware Free visor
+- **Responsible AI:** ChatGPT
+- **Affected Files:** pricing.module.css, vayn-plans.test.mjs, public/vayn/pricing-head.webp, TASKS.md, CHANGELOG.md
+- **Commit Reference:** Follow-up to 4a27bbd on main
+- **Summary:** Re-rendered the Free head with a transparent visor. The theme background fills the opening so the card edge stays hidden.
+
 ## 2027-01-01 — Free plan head
 - **Responsible AI:** ChatGPT
 - **Affected Files:** pricing.module.css, vayn-plans.test.mjs, public/vayn/pricing-head.webp, TASKS.md, CHANGELOG.md

@@ -162,6 +162,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Completed Tasks
 
+- [x] ChatGPT (2027-01-01) — Make the Free visor transparent and back it with the page theme to conceal the border.
+
 - [x] ChatGPT (2027-01-01) — Add a green head with blank white face to Free, without accessories.
 
 - [x] ChatGPT (2027-01-01) — Place tilted Vayn renders on the top-right borders of Plus and Pro cards. Physical mobile check pending.
