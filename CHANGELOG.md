@@ -71,6 +71,12 @@ Each entry records:
 - **Commit Reference:** Follow-up to `4e88774` on main
 - **Summary:** Renamed the $12 tier to Plus and the $25 tier to Pro across cards, buttons and pagination. Kept features and prices unchanged.
 
+## 2027-01-01 — Cache-bust cleaned Figma icon URLs (`?v=2`)
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-navbar.jsx`, `rebuild/app/ar/ar-color-picker.jsx`, `rebuild/app/pricing/pricing.module.css`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `8977734` on `main` (auto-deploy via Vercel)
+- **Summary:** Appended `?v=2` to all cleaned Figma SVG icon URLs so browsers and CDN immediately fetch the transparent-background versions instead of the cached `#E5E5E5`-backed exports.
+
 ## 2027-01-01 — Strip opaque `#E5E5E5` background rects from exported Figma SVGs
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/public/nav/*-49*.svg`, `CHANGELOG.md`

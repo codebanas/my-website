@@ -18,7 +18,7 @@ function VaynTitle({open,enabled,onOpen}){
 }
 
 // Exact 24x24 icons exported from Figma.
-const iconMap={close:"/nav/close-4954-22.svg",swap:"/nav/swap-4950-164.svg",done:"/nav/tick-4954-19.svg"};
+const iconMap={close:"/nav/close-4954-22.svg?v=2",swap:"/nav/swap-4950-164.svg?v=2",done:"/nav/tick-4954-19.svg?v=2"};
 const icon=name=><span aria-hidden="true" style={{display:"block",width:24,height:24,backgroundColor:"currentColor",mask:`url("${iconMap[name]}") center / contain no-repeat`,WebkitMask:`url("${iconMap[name]}") center / contain no-repeat`}}/>;
 const toDrafts=value=>({colorA:createPickerColorDraft(value.colorA),colorB:createPickerColorDraft(value.colorB)});
 const getColor=pickerDraftColor;

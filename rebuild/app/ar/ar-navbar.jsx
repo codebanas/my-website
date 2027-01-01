@@ -19,10 +19,10 @@ function MaskIcon({ src }) {
 }
 
 function ToolIcon({ name, drawerOpen, musicActive }) {
-  if (name === "color-picker") return <MaskIcon src="/nav/color-picker-4950-104.svg" />;
-  if (name === "music") return <MaskIcon src={musicActive ? "/nav/stop-4949-49.svg" : "/nav/play-4950-58.svg"} />;
-  if (name === "drawer") return <MaskIcon src={drawerOpen ? "/nav/drawer-close-4921-19.svg" : "/nav/drawer-open-4921-16.svg"} />;
-  if (name === "world") return <MaskIcon src="/nav/world-4950-72.svg" />;
+  if (name === "color-picker") return <MaskIcon src="/nav/color-picker-4950-104.svg?v=2" />;
+  if (name === "music") return <MaskIcon src={musicActive ? "/nav/stop-4949-49.svg?v=2" : "/nav/play-4950-58.svg?v=2"} />;
+  if (name === "drawer") return <MaskIcon src={drawerOpen ? "/nav/drawer-close-4921-19.svg?v=2" : "/nav/drawer-open-4921-16.svg?v=2"} />;
+  if (name === "world") return <MaskIcon src="/nav/world-4950-72.svg?v=2" />;
   return null;
 }
 
