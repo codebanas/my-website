@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] ChatGPT on `main` (2027-01-02) — Checkout plan switch, one-use contact draft and responsive card logos. Local Chromium passed 16 transitions in both themes. Physical devices untested.
+
 - [x] Antigravity on `main` (2027-01-02) — Promote Pro yellow `#f6ab55` to `--brand-pro` in `globals.css` and derive light-mode `--color-feedback-ink` from it (`58%` `--brand-pro` + `--neutral-black`). Build passed; visual check pending.
 
 - [x] Antigravity on `main` (2027-01-02) — Shift light-mode `--color-feedback-ink` to dark amber/ochre (`hsl(36 86% 32%)`) and align `/checkout` light-mode `--field-error` to it on top of ChatGPT's `9291f7b` (dark mode unchanged at `#EADB99`). Build passed; visual check pending.

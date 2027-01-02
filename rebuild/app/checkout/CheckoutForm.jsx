@@ -1,7 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import styles from "./checkout.module.css";
+
+const DRAFT_KEY = "banas:checkout:plan-switch";
 
 const COUNTRIES = [
   "United States",
@@ -35,6 +38,35 @@ export default function CheckoutForm({ plan, initialName = "", initialEmail = ""
   const [zip, setZip] = useState("");
   const [errors, setErrors] = useState({});
   const [statusMessage, setStatusMessage] = useState("");
+
+  // Consume the draft once. The second Strict Mode effect sees an empty key.
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      sessionStorage.removeItem(DRAFT_KEY);
+      const draft = JSON.parse(raw);
+      if (typeof draft.fullName === "string") setFullName(draft.fullName);
+      if (typeof draft.email === "string") setEmail(draft.email);
+      if (COUNTRIES.includes(draft.country)) setCountry(draft.country);
+      if (typeof draft.zip === "string") setZip(draft.zip);
+    } catch {
+      // Storage may be disabled. Checkout still works without a draft.
+    }
+  }, []);
+
+  function switchPlan() {
+    setCardNumber("");
+    setExpiry("");
+    setCvc("");
+    setErrors({});
+    setStatusMessage("");
+    try {
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ fullName, email, country, zip }));
+    } catch {
+      // Never block navigation when the browser disallows storage.
+    }
+  }
 
   const numericPrice = Number(String(plan.price).replace(/[^0-9.]/g, "")) || 0;
   const formattedAmount = `$${numericPrice.toFixed(2)}`;
@@ -111,232 +143,253 @@ export default function CheckoutForm({ plan, initialName = "", initialEmail = ""
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit} noValidate>
-      <div className={styles.fieldGroup}>
-        <label className={styles.label} htmlFor="checkout-name">
-          Full name <span className={styles.optional}>(optional)</span>
-        </label>
-        <div className={styles.inputWrap}>
-          <input
-            id="checkout-name"
-            name="fullName"
-            type="text"
-            autoComplete="name"
-            placeholder="John Doe"
-            className={styles.input}
-            value={fullName}
-            onChange={(e) => {
-              setFullName(e.target.value);
-              clearError("fullName");
-            }}
-          />
-        </div>
-      </div>
+    <>
+      <Link href="/pricing" onNavigate={switchPlan} className={styles.backButton} aria-label="Back to Pricing" title="Back to Pricing">
+        <span className={styles.backIcon} aria-hidden="true" />
+      </Link>
 
-      <div className={styles.fieldGroup}>
-        <label className={styles.label} htmlFor="checkout-email">
-          Email
-        </label>
-        <div className={styles.inputWrap} data-invalid={Boolean(errors.email)}>
-          <input
-            id="checkout-email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            placeholder="you@example.com"
-            className={styles.input}
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              clearError("email");
-            }}
-            onBlur={(e) => handleBlur("email", e.target.value)}
-            aria-invalid={Boolean(errors.email)}
-            aria-describedby={errors.email ? "checkout-email-error" : undefined}
-          />
-        </div>
-        {errors.email && (
-          <p id="checkout-email-error" className={styles.errorText} role="alert">
-            {errors.email}
+      <div className={styles.container}>
+        <header className={styles.header}>
+          <h1 className={styles.title}>Checkout</h1>
+          <Link
+            className={styles.planBadge}
+            href="/pricing"
+            onNavigate={switchPlan}
+            aria-label={`Banas ${plan.name} · ${plan.price} / mo — Switch plans`}
+            title="Switch plans"
+          >
+            Banas {plan.name} · {plan.price} / mo
+          </Link>
+        </header>
+
+        <form className={styles.form} onSubmit={handleSubmit} noValidate>
+          <div className={styles.fieldGroup}>
+            <label className={styles.label} htmlFor="checkout-name">
+              Full name <span className={styles.optional}>(optional)</span>
+            </label>
+            <div className={styles.inputWrap}>
+              <input
+                id="checkout-name"
+                name="fullName"
+                type="text"
+                autoComplete="name"
+                placeholder="John Doe"
+                className={styles.input}
+                value={fullName}
+                onChange={(e) => {
+                  setFullName(e.target.value);
+                  clearError("fullName");
+                }}
+              />
+            </div>
+          </div>
+
+          <div className={styles.fieldGroup}>
+            <label className={styles.label} htmlFor="checkout-email">
+              Email
+            </label>
+            <div className={styles.inputWrap} data-invalid={Boolean(errors.email)}>
+              <input
+                id="checkout-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                placeholder="you@example.com"
+                className={styles.input}
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  clearError("email");
+                }}
+                onBlur={(e) => handleBlur("email", e.target.value)}
+                aria-invalid={Boolean(errors.email)}
+                aria-describedby={errors.email ? "checkout-email-error" : undefined}
+              />
+            </div>
+            {errors.email && (
+              <p id="checkout-email-error" className={styles.errorText} role="alert">
+                {errors.email}
+              </p>
+            )}
+          </div>
+
+          <div className={styles.fieldGroup}>
+            <label className={styles.label} htmlFor="checkout-card-number">
+              Card number
+            </label>
+            <div className={styles.inputWrap} data-invalid={Boolean(errors.cardNumber)}>
+              <input
+                id="checkout-card-number"
+                name="cardNumber"
+                type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                placeholder="1234 1234 1234 1234"
+                className={`${styles.input} ${styles.inputWithNetworks}`}
+                value={cardNumber}
+                onChange={(e) => {
+                  setCardNumber(formatCardNumber(e.target.value));
+                  clearError("cardNumber");
+                }}
+                onBlur={(e) => handleBlur("cardNumber", e.target.value)}
+                aria-invalid={Boolean(errors.cardNumber)}
+                aria-describedby={errors.cardNumber ? "checkout-card-error" : undefined}
+              />
+              <div className={styles.cardNetworks} role="group" aria-label="Card networks">
+                <img src="/cards/visa.svg" alt="Visa" />
+                <img src="/cards/mastercard.svg" alt="Mastercard" />
+                <img src="/cards/american-express.svg" alt="American Express" />
+                <img src="/cards/discover.svg" alt="Discover" />
+              </div>
+            </div>
+            {errors.cardNumber && (
+              <p id="checkout-card-error" className={styles.errorText} role="alert">
+                {errors.cardNumber}
+              </p>
+            )}
+          </div>
+
+          <div className={styles.row}>
+            <div className={styles.fieldGroup}>
+              <label className={styles.label} htmlFor="checkout-expiry">
+                Expiration date
+              </label>
+              <div className={styles.inputWrap} data-invalid={Boolean(errors.expiry)}>
+                <input
+                  id="checkout-expiry"
+                  name="expiry"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  placeholder="MM / YY"
+                  className={styles.input}
+                  value={expiry}
+                  onChange={(e) => {
+                    setExpiry(formatExpiry(e.target.value));
+                    clearError("expiry");
+                  }}
+                  onBlur={(e) => handleBlur("expiry", e.target.value)}
+                  aria-invalid={Boolean(errors.expiry)}
+                  aria-describedby={errors.expiry ? "checkout-expiry-error" : undefined}
+                />
+              </div>
+              {errors.expiry && (
+                <p id="checkout-expiry-error" className={styles.errorText} role="alert">
+                  {errors.expiry}
+                </p>
+              )}
+            </div>
+
+            <div className={styles.fieldGroup}>
+              <label className={styles.label} htmlFor="checkout-cvc">
+                Security code
+              </label>
+              <div className={styles.inputWrap} data-invalid={Boolean(errors.cvc)}>
+                <input
+                  id="checkout-cvc"
+                  name="cvc"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  placeholder="CVC"
+                  className={`${styles.input} ${styles.inputWithIcon}`}
+                  value={cvc}
+                  onChange={(e) => {
+                    setCvc(e.target.value.replace(/\D/g, "").slice(0, 4));
+                    clearError("cvc");
+                  }}
+                  onBlur={(e) => handleBlur("cvc", e.target.value)}
+                  aria-invalid={Boolean(errors.cvc)}
+                  aria-describedby={errors.cvc ? "checkout-cvc-error" : undefined}
+                />
+                <svg className={styles.cvcIcon} viewBox="0 0 24 18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                  <rect x="1" y="1" width="22" height="16" rx="2.5" />
+                  <line x1="1" y1="6" x2="23" y2="6" />
+                  <text x="12" y="13.5" fontSize="6" fill="currentColor" stroke="none" textAnchor="middle">123</text>
+                </svg>
+              </div>
+              {errors.cvc && (
+                <p id="checkout-cvc-error" className={styles.errorText} role="alert">
+                  {errors.cvc}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className={styles.row}>
+            <div className={styles.fieldGroup}>
+              <label className={styles.label} htmlFor="checkout-country">
+                Country
+              </label>
+              <div className={styles.inputWrap}>
+                <select
+                  id="checkout-country"
+                  name="country"
+                  className={styles.select}
+                  value={country}
+                  onChange={(e) => setCountry(e.target.value)}
+                >
+                  {COUNTRIES.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+                <svg className={styles.selectChevron} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+                  <path d="M5 7.5L10 12.5L15 7.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </div>
+            </div>
+
+            <div className={styles.fieldGroup}>
+              <label className={styles.label} htmlFor="checkout-zip">
+                ZIP code
+              </label>
+              <div className={styles.inputWrap} data-invalid={Boolean(errors.zip)}>
+                <input
+                  id="checkout-zip"
+                  name="zip"
+                  type="text"
+                  autoComplete="postal-code"
+                  placeholder="12345"
+                  className={styles.input}
+                  value={zip}
+                  onChange={(e) => {
+                    setZip(e.target.value);
+                    clearError("zip");
+                  }}
+                  onBlur={(e) => handleBlur("zip", e.target.value)}
+                  aria-invalid={Boolean(errors.zip)}
+                  aria-describedby={errors.zip ? "checkout-zip-error" : undefined}
+                />
+              </div>
+              {errors.zip && (
+                <p id="checkout-zip-error" className={styles.errorText} role="alert">
+                  {errors.zip}
+                </p>
+              )}
+            </div>
+          </div>
+
+          {statusMessage && (
+            <p className={styles.feedbackBanner} role="status">
+              {statusMessage}
+            </p>
+          )}
+
+          <button type="submit" className={styles.submitButton}>
+            Subscribe to Banas {plan.name}
+          </button>
+
+          <p className={styles.previewNote}>
+            Tax: $0.00 · Total: {formattedAmount} / month. Local taxes may apply at checkout.
           </p>
-        )}
-      </div>
-
-      <div className={styles.fieldGroup}>
-        <label className={styles.label} htmlFor="checkout-card-number">
-          Card number
-        </label>
-        <div className={styles.inputWrap} data-invalid={Boolean(errors.cardNumber)}>
-          <input
-            id="checkout-card-number"
-            name="cardNumber"
-            type="text"
-            inputMode="numeric"
-            autoComplete="off"
-            placeholder="1234 1234 1234 1234"
-            className={`${styles.input} ${styles.inputWithNetworks}`}
-            value={cardNumber}
-            onChange={(e) => {
-              setCardNumber(formatCardNumber(e.target.value));
-              clearError("cardNumber");
-            }}
-            onBlur={(e) => handleBlur("cardNumber", e.target.value)}
-            aria-invalid={Boolean(errors.cardNumber)}
-            aria-describedby={errors.cardNumber ? "checkout-card-error" : undefined}
-          />
-          <div className={styles.cardNetworks} aria-hidden="true">
-            <span className={styles.networkChip}>VISA</span>
-            <span className={styles.networkChip}>MC</span>
-            <span className={styles.networkChip}>AMEX</span>
-            <span className={styles.networkChip}>DISC</span>
-          </div>
-        </div>
-        {errors.cardNumber && (
-          <p id="checkout-card-error" className={styles.errorText} role="alert">
-            {errors.cardNumber}
+          <p className={styles.previewNote}>
+            Preview checkout UI — test data only. Card fields are never sent or saved.
           </p>
-        )}
+        </form>
       </div>
-
-      <div className={styles.row}>
-        <div className={styles.fieldGroup}>
-          <label className={styles.label} htmlFor="checkout-expiry">
-            Expiration date
-          </label>
-          <div className={styles.inputWrap} data-invalid={Boolean(errors.expiry)}>
-            <input
-              id="checkout-expiry"
-              name="expiry"
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
-              placeholder="MM / YY"
-              className={styles.input}
-              value={expiry}
-              onChange={(e) => {
-                setExpiry(formatExpiry(e.target.value));
-                clearError("expiry");
-              }}
-              onBlur={(e) => handleBlur("expiry", e.target.value)}
-              aria-invalid={Boolean(errors.expiry)}
-              aria-describedby={errors.expiry ? "checkout-expiry-error" : undefined}
-            />
-          </div>
-          {errors.expiry && (
-            <p id="checkout-expiry-error" className={styles.errorText} role="alert">
-              {errors.expiry}
-            </p>
-          )}
-        </div>
-
-        <div className={styles.fieldGroup}>
-          <label className={styles.label} htmlFor="checkout-cvc">
-            Security code
-          </label>
-          <div className={styles.inputWrap} data-invalid={Boolean(errors.cvc)}>
-            <input
-              id="checkout-cvc"
-              name="cvc"
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
-              placeholder="CVC"
-              className={`${styles.input} ${styles.inputWithIcon}`}
-              value={cvc}
-              onChange={(e) => {
-                setCvc(e.target.value.replace(/\D/g, "").slice(0, 4));
-                clearError("cvc");
-              }}
-              onBlur={(e) => handleBlur("cvc", e.target.value)}
-              aria-invalid={Boolean(errors.cvc)}
-              aria-describedby={errors.cvc ? "checkout-cvc-error" : undefined}
-            />
-            <svg className={styles.cvcIcon} viewBox="0 0 24 18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-              <rect x="1" y="1" width="22" height="16" rx="2.5" />
-              <line x1="1" y1="6" x2="23" y2="6" />
-              <text x="12" y="13.5" fontSize="6" fill="currentColor" stroke="none" textAnchor="middle">123</text>
-            </svg>
-          </div>
-          {errors.cvc && (
-            <p id="checkout-cvc-error" className={styles.errorText} role="alert">
-              {errors.cvc}
-            </p>
-          )}
-        </div>
-      </div>
-
-      <div className={styles.row}>
-        <div className={styles.fieldGroup}>
-          <label className={styles.label} htmlFor="checkout-country">
-            Country
-          </label>
-          <div className={styles.inputWrap}>
-            <select
-              id="checkout-country"
-              name="country"
-              className={styles.select}
-              value={country}
-              onChange={(e) => setCountry(e.target.value)}
-            >
-              {COUNTRIES.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
-            <svg className={styles.selectChevron} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
-              <path d="M5 7.5L10 12.5L15 7.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </div>
-        </div>
-
-        <div className={styles.fieldGroup}>
-          <label className={styles.label} htmlFor="checkout-zip">
-            ZIP code
-          </label>
-          <div className={styles.inputWrap} data-invalid={Boolean(errors.zip)}>
-            <input
-              id="checkout-zip"
-              name="zip"
-              type="text"
-              autoComplete="postal-code"
-              placeholder="12345"
-              className={styles.input}
-              value={zip}
-              onChange={(e) => {
-                setZip(e.target.value);
-                clearError("zip");
-              }}
-              onBlur={(e) => handleBlur("zip", e.target.value)}
-              aria-invalid={Boolean(errors.zip)}
-              aria-describedby={errors.zip ? "checkout-zip-error" : undefined}
-            />
-          </div>
-          {errors.zip && (
-            <p id="checkout-zip-error" className={styles.errorText} role="alert">
-              {errors.zip}
-            </p>
-          )}
-        </div>
-      </div>
-
-      {statusMessage && (
-        <p className={styles.feedbackBanner} role="status">
-          {statusMessage}
-        </p>
-      )}
-
-      <button type="submit" className={styles.submitButton}>
-        Subscribe to Banas {plan.name}
-      </button>
-
-      <p className={styles.previewNote}>
-        Tax: $0.00 · Total: {formattedAmount} / month. Local taxes may apply at checkout.
-      </p>
-      <p className={styles.previewNote}>
-        Preview checkout UI — test data only. Card fields are never sent or saved.
-      </p>
-    </form>
+    </>
   );
 }

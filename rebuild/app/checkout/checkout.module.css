@@ -57,7 +57,8 @@
 
 .header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 16px;
 }
@@ -74,8 +75,11 @@
 .planBadge {
   display: inline-flex;
   align-items: center;
-  height: 24px;
+  min-height: 28px;
   padding: 0 12px;
+  text-decoration: none;
+  cursor: var(--cursor-clickable);
+  transition: border-color 160ms ease, background-color 160ms ease;
   border-radius: var(--radius-pill);
   border: 1px solid var(--neutral-border-strong);
   background: var(--surface-popup-control);
@@ -85,6 +89,18 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;
+}
+
+.planBadge:hover,
+.planBadge:focus-visible {
+  background: color-mix(in srgb, var(--brand-blue) 12%, var(--surface-popup-control));
+  border-color: var(--color-secondary-text);
+  color: var(--color-text);
+}
+
+.planBadge:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 3px;
 }
 
 .fieldGroup {
@@ -168,7 +184,7 @@
 }
 
 .inputWithNetworks {
-  padding-right: 136px;
+  padding-right: 164px;
 }
 
 .inputWithIcon {
@@ -205,19 +221,15 @@
   pointer-events: none;
 }
 
-.networkChip {
-  display: grid;
-  place-items: center;
-  height: 20px;
-  padding: 0 4px;
-  border-radius: 4px;
+.cardNetworks img {
+  display: block;
+  width: 32px;
+  height: 22px;
+  object-fit: contain;
+  background: var(--neutral-white);
   border: 1px solid var(--neutral-border-strong);
-  background: var(--surface-popup-control);
-  color: var(--color-secondary-text);
-  font-size: 9px;
-  font-weight: var(--weight-bold);
-  letter-spacing: 0.02em;
-  line-height: 1;
+  box-sizing: border-box;
+  border-radius: 4px;
 }
 
 .cvcIcon {
@@ -303,16 +315,30 @@
     grid-template-columns: 1fr;
   }
 
+  .planBadge {
+    min-height: 32px;
+  }
+}
+
+/* Keep all four marks visible without covering entered digits. */
+@media (max-width: 440px) {
+  .inputWrap:has(.cardNetworks) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
   .inputWithNetworks {
     padding-right: 16px;
   }
 
   .cardNetworks {
-    display: none;
+    position: static;
+    margin: 0 16px 12px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .planBadge,
   .backButton,
   .inputWrap,
   .submitButton {

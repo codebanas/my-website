@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { PLANS } from "../pricing/vayn-plans.mjs";
 import CheckoutForm from "./CheckoutForm";
 import styles from "./checkout.module.css";
@@ -17,20 +16,7 @@ export default async function CheckoutPage({ searchParams }) {
 
   return (
     <main className={styles.page}>
-      <Link href="/pricing" className={styles.backButton} aria-label="Back to Pricing" title="Back to Pricing">
-        <span className={styles.backIcon} aria-hidden="true" />
-      </Link>
-
-      <div className={styles.container}>
-        <header className={styles.header}>
-          <h1 className={styles.title}>Checkout</h1>
-          <span className={styles.planBadge}>
-            Banas {selectedPlan.name} · {selectedPlan.price} / mo
-          </span>
-        </header>
-
-        <CheckoutForm plan={selectedPlan} />
-      </div>
+      <CheckoutForm key={selectedPlan.id} plan={selectedPlan} />
     </main>
   );
 }

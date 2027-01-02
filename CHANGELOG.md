@@ -11,6 +11,13 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Switch plans from checkout
+- **Responsible AI** ChatGPT
+- **Affected Files** rebuild/app/checkout/{page.js,CheckoutForm.jsx,checkout.module.css}, rebuild/public/cards/*.svg, TASKS.md, CHANGELOG.md
+- **Commit Reference** This commit on main after 56c2d85
+- **Summary** The plan pill and back arrow open pricing without confirmation. Only full name, email, country and ZIP survive the switch via a single-use session draft. Card fields reset. Four local SVGs from https://github.com/payrexx/payment-logos (CC0, assets/card-icons) replace text chips and move below the number on narrow screens.
+- **Checks** Chromium component harness with a local router substitute passed Plus ↔ Pro at 320, 375, 441 and 1280 px, light and dark. Checked keyboard focus, icon loading, layout, storage contents and clearing. No payment submitted. Physical devices untested.
+
 ## 2027-01-02 — Derive light-mode `--color-feedback-ink` from Pro yellow token (`--brand-pro`)
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/globals.css`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
