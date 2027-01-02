@@ -15,7 +15,7 @@
   position: fixed;
   z-index: 10;
   top: calc(var(--screen-edge-y, 24px) + var(--nav-safe-top, 0px));
-  left: max(var(--page-gutter, 32px), env(safe-area-inset-left, 0px));
+  right: max(var(--page-gutter, 32px), env(safe-area-inset-right, 0px));
   display: grid;
   place-items: center;
   width: 28px;
@@ -43,8 +43,8 @@
   width: 24px;
   height: 24px;
   background-color: currentColor;
-  mask: url("/cli/inventory/back.svg") center / contain no-repeat;
-  -webkit-mask: url("/cli/inventory/back.svg") center / contain no-repeat;
+  mask: url("/nav/close-4954-22.svg?v=2") center / contain no-repeat;
+  -webkit-mask: url("/nav/close-4954-22.svg?v=2") center / contain no-repeat;
 }
 
 .container {

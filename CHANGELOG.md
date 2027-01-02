@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Move `/checkout` close control to top-right with Figma X icon (`4954-22`)
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `09432a4` on `main`
+- **Summary:** Moved the `/checkout` back link from top-left to top-right aligned to `--page-gutter`, swapped its icon mask from the back arrow to the existing Figma X icon (`/nav/close-4954-22.svg?v=2`, node `4954-22`), and updated its label to `Close checkout`.
+
 ## 2027-01-02 — Remove `Banas` prefix from `/checkout` plan pills
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `TASKS.md`, `CHANGELOG.md`
