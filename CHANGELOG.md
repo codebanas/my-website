@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Shift light-mode warning/validation token to dark amber/ochre
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/globals.css`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `9291f7b` on `main`
+- **Summary:** Reconciled with ChatGPT's `9291f7b` (preserving neutral/hover borders and blue focus outline). Shifted light-mode `--color-feedback-ink` from muted olive (`72%` black + `#EADB99`) to warm saturated dark amber/ochre (`hsl(36 86% 32%)`) with zero hardcoded hex values, and pointed light-mode `--field-error` on `/checkout` to `var(--color-feedback-ink)` so invalid 1px borders and helper text match across all five required fields (`Email`, `Card number`, `Expiration date`, `Security code`, `ZIP code`). Dark mode stays `#EADB99`.
+
 ## 2027-01-02 — Checkout field borders
 - Responsible AI: ChatGPT
 - Affected Files: rebuild/app/checkout/checkout.module.css

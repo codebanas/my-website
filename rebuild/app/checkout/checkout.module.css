@@ -116,7 +116,7 @@
 @media (prefers-color-scheme: light) {
   .form {
     --field-focus: var(--brand-blue);
-    --field-error: color-mix(in srgb, var(--color-feedback-accent) 55%, var(--neutral-black));
+    --field-error: var(--color-feedback-ink);
   }
 }
 

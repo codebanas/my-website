@@ -135,7 +135,7 @@
     --neutral-focus: color-mix(in srgb, var(--theme-foreground) 48%, transparent);
     --color-control-border: color-mix(in srgb, var(--theme-foreground) 20%, transparent);
     --color-vayn-ink: color-mix(in srgb, var(--neutral-black) 72%, var(--color-vayn-accent));
-    --color-feedback-ink: color-mix(in srgb, var(--neutral-black) 72%, var(--color-feedback-accent));
+    --color-feedback-ink: hsl(36 86% 32%);
     --color-error-ink: color-mix(in srgb, var(--neutral-black) 72%, var(--color-error-accent));
   }
 }
