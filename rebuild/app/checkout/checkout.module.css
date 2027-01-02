@@ -79,14 +79,14 @@
 .planCol {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 52px;
   width: 100%;
 }
 
 .planList {
   display: grid;
-  grid-template-rows: repeat(3, 172px);
-  gap: 20px;
+  grid-template-rows: repeat(3, 144px);
+  gap: 48px;
   width: 100%;
 }
 

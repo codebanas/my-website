@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Match `/checkout` left card distribution exactly to right input boxes
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `1e81b8c` on `main`
+- **Summary:** Matched `.planCol` heading-to-first-card gap to `52px` (`24 + 20 + 8`) and `.planList` to `grid-template-rows: repeat(3, 144px); gap: 48px` (`20 + 20 + 8`) so the top/bottom edges of `FREE` and `PLUS` align pixel-for-pixel with the `John Doe → Email` and `Card number → Expiry/CVC` input pairs, and `PRO` matches the exact same `144px` height and `48px` rhythm.
+
 ## 2027-01-02 — Top-align `/checkout` layout and make all 3 plan cards equal height (`172px`)
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
