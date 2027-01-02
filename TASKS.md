@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Add `/[code]` signed-in studio route (6-char uppercase alphanumeric, placeholder `A7K9M2`) rendering `ArHarness` and route valid `/checkout` submit to `/A7K9M2`. Real per-user code generation & auth/Stripe wiring next.
+
 - [x] Antigravity on `main` (2027-01-02) — Restored original navbar `BrandMark` logo (`/nav/logo-4950-100.svg?v=2`) and removed `logo-4974-73.svg`; favicon left unchanged.
 
 - [x] Antigravity on `main` (2027-01-02) — Add required `Date of birth` (`MM / DD / YYYY`) field with `18+` validation to all `/checkout` plan forms (`FREE`, `PLUS`, `PRO`).

@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { PREVIEW_USER_CODE } from "../[code]/user-code.mjs";
 import styles from "./checkout.module.css";
 
 const DRAFT_KEY = "banas:checkout:plan-switch";
@@ -47,6 +49,7 @@ function formatDob(value) {
 }
 
 export default function CheckoutForm({ plan, plans = [], from = "pricing", initialName = "", initialEmail = "" }) {
+  const router = useRouter();
   const [fullName, setFullName] = useState(initialName);
   const [email, setEmail] = useState(initialEmail);
   const [dob, setDob] = useState("");
@@ -189,9 +192,11 @@ export default function CheckoutForm({ plan, plans = [], from = "pricing", initi
     }
 
     // Preview-only UI: never transmit or persist card details.
-    setStatusMessage(
-      `Checkout UI preview ready for Banas ${plan.name} (${formattedAmount} / month). Live Stripe billing is not connected yet, and no card data was sent or saved.`
-    );
+    setCardNumber("");
+    setExpiry("");
+    setCvc("");
+    setStatusMessage("");
+    router.push(`/${PREVIEW_USER_CODE}`);
   }
 
   function closeCheckout() {

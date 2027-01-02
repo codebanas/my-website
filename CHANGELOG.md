@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Add signed-in `/XXXXXX` studio route after checkout
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/[code]/user-code.mjs`, `rebuild/app/[code]/page.js`, `rebuild/app/checkout/CheckoutForm.jsx`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `6804fee` on `main`
+- **Summary:** Created the dynamic root route `/[code]` validating strict 6-character uppercase alphanumeric codes (`/^[A-Z0-9]{6}$/`, returning 404 otherwise) and rendering the current Banas 3D studio (`ArHarness`). Added placeholder `PREVIEW_USER_CODE = "A7K9M2"` and updated valid `/checkout` submit to clear sensitive card state and navigate to `/A7K9M2` without transmitting or persisting card details.
+
 ## 2027-01-02 — Restore original navbar logo mark
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/brand-mark.js`, `rebuild/public/nav/logo-4974-73.svg` (removed), `TASKS.md`, `CHANGELOG.md`
