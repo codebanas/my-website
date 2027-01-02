@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Append `Must be 18+.` to the end of the home/AR studio terms notice.
+
 - [x] Antigravity on `main` (2027-01-02) — Return checkout `X` button to `/` and restore the saved style and open Appearance editor when checkout was opened from the home `GET BANAS` button.
 
 - [x] Antigravity on `main` (2027-01-02) — Route home/AR studio `GET BANAS` button to `/checkout?plan=<tier>` based on `skinPlanTier(style.gradientStyle)` so the chosen style's plan is selected and ticked.

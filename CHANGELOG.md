@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Add `Must be 18+.` to end of studio terms notice
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `746dd39` on `main`
+- **Summary:** Appended `Must be 18+.` to the end of `.studioLegalNote` in the home/AR studio.
+
 ## 2027-01-02 — Return checkout X button to home studio with saved style restored
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-color-picker.jsx`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/tests/color-picker.test.mjs`, `rebuild/app/checkout/page.js`, `rebuild/app/checkout/CheckoutForm.jsx`, `TASKS.md`, `CHANGELOG.md`
