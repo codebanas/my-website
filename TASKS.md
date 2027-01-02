@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Expand `/checkout` dancer headroom (`inset: -120px 0 -32px 0`, `fitHeight = size.y * 1.48`) to prevent top fur clipping.
+
 - [x] Antigravity on `main` (2027-01-02) — Split `/checkout` stack into 4 equal-gap rows (`HURRAY / YOU'RE / ALMOST / THERE`, `16px` gap) and fix Banas headroom + foot placement below the typography.
 
 - [x] Antigravity on `main` (2027-01-02) — Center `/checkout` two-column layout along the viewport's middle horizontal axis (`justify-content: center`, `align-items: center`).

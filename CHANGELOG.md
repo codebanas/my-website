@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Expand `/checkout` dancer headroom to prevent top fur clipping
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `rebuild/app/checkout/checkout-dancer.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `50e3263` on `main`
+- **Summary:** Expanded `.dancerHost` insets to `-120px 0 -32px 0` and bumped `fitHeight` to `size.y * 1.48` so Banas's head fur and bouncing dances never touch or clip the canvas edge.
+
 ## 2027-01-02 — Fix `/checkout` stack row gap and Banas head/foot framing
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/page.js`, `rebuild/app/checkout/checkout.module.css`, `rebuild/app/checkout/checkout-dancer.mjs`, `TASKS.md`, `CHANGELOG.md`

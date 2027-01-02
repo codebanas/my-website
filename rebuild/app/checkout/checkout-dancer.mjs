@@ -89,7 +89,7 @@ export async function mountCheckoutDancer(canvas, signal) {
 
   const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 40);
   const vFovRad = THREE.MathUtils.degToRad(camera.fov);
-  const fitHeight = size.y * 1.28;
+  const fitHeight = size.y * 1.48;
   const fitWidth = size.x * 1.35;
 
   function resize() {
