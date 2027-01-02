@@ -100,6 +100,41 @@
   width: 100%;
 }
 
+.planFeatures {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.planFeatureItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: var(--font-size-16);
+  font-weight: var(--weight-regular);
+  line-height: 24px;
+  color: var(--color-text);
+}
+
+.planFeatureBold {
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+}
+
+.planFeatureTick {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 4px;
+  background-color: color-mix(in srgb, var(--theme-foreground) 85%, transparent);
+  mask: url("/nav/tick-4954-19.svg?v=2") center / contain no-repeat;
+  -webkit-mask: url("/nav/tick-4954-19.svg?v=2") center / contain no-repeat;
+}
+
 .footerNote {
   margin: 0;
   text-align: left;

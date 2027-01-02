@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Show selected plan feature bullets with ticks below `/checkout` selector
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `d762ca7` on `main`
+- **Summary:** Added the selected plan's `features` list with matching Figma ticks (`/nav/tick-4954-19.svg?v=2`, `85%` foreground, `16px / 24px` `var(--color-text)`) directly underneath the `FREE | PLUS | PRO` selector row on `/checkout`.
+
 ## 2027-01-02 — Use light button with dark text for Free CTA in dark mode
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`

@@ -210,6 +210,27 @@ export default function CheckoutForm({ plan, plans = [], initialName = "", initi
               );
             })}
           </div>
+
+          <ul className={styles.planFeatures} aria-label={`${plan.name} plan features`}>
+            {(plan.features ?? []).map((feature, index) => {
+              const isObj = typeof feature === "object" && feature !== null;
+              return (
+                <li key={index} className={styles.planFeatureItem}>
+                  <span className={styles.planFeatureTick} aria-hidden="true" />
+                  <span>
+                    {isObj ? (
+                      <>
+                        {feature.text}
+                        <strong className={styles.planFeatureBold}>{feature.bold}</strong>
+                      </>
+                    ) : (
+                      feature
+                    )}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
         </section>
 
         <div className={styles.container}>

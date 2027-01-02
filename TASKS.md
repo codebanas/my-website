@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Show selected plan's feature bullets with Figma ticks directly below the `/checkout` `FREE | PLUS | PRO` selector row.
+
 - [x] Antigravity on `main` (2027-01-02) — Switch dark-mode `/checkout` `FREE` CTA button to `--neutral-white` with `--neutral-black` text.
 
 - [x] Antigravity on `main` (2027-01-02) — Match `/checkout` CTA button color to selected plan (`FREE` dark, `PLUS` `--brand-blue`, `PRO` `--brand-pro`).
