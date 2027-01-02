@@ -236,14 +236,6 @@
   white-space: nowrap;
 }
 
-.planCardSubtitle {
-  margin: 0;
-  font-size: var(--font-size-12);
-  font-weight: var(--weight-regular);
-  line-height: 16px;
-  color: var(--color-field-placeholder);
-}
-
 .planCardPriceRow {
   display: flex;
   align-items: baseline;

@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Remove subtitles inside `/checkout` plan selector cards
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `7488577` on `main`
+- **Summary:** Removed `.planCardSubtitle` (`Give Banas a face and a voice`, `Match Banas to your mood`, `Bring Banas to life in AR`) from the 3 `/checkout` selector cards so each box shows only the bold price, cadence, and select circle.
+
 ## 2027-01-02 — Restore 24px column rhythm on `/checkout` (`Change Plan` & `ALMOST`/`THERE`)
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
