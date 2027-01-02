@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Convert `/checkout` `Change Plan` cards to 3-column top row with labels above
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `2e5fd5c` on `main`
+- **Summary:** Arranged `FREE`, `PLUS`, and `PRO` side-by-side in one `144px`-tall 3-column row aligned with `John Doe → Email`, moved the plan names above each card (like input labels), and removed the 3D Plus and Crown icons from the selector cards.
+
 ## 2027-01-02 — Match `/checkout` left card distribution exactly to right input boxes
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`

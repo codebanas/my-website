@@ -179,46 +179,30 @@ export default function CheckoutForm({ plan, plans = [], initialName = "", initi
       <div className={styles.layout} data-free={isFree}>
         <section className={styles.planCol} aria-label="Change Plan">
           <h2 className={styles.title}>Change Plan</h2>
-          <div className={styles.planList}>
+          <div className={styles.planGrid}>
             {plans.map((item) => {
               const active = item.id === plan.id;
-              const symbolSrc =
-                item.id === "plus"
-                  ? "/vayn/pricing-plus.webp"
-                  : item.id === "pro"
-                  ? "/vayn/pricing-crown.webp"
-                  : null;
               return (
-                <Link
-                  key={item.id}
-                  href={`/checkout?plan=${item.id}`}
-                  onNavigate={switchPlan}
-                  className={styles.planCard}
-                  data-plan={item.id}
-                  data-active={active}
-                  aria-current={active ? "true" : undefined}
-                >
-                  {symbolSrc && (
-                    <img
-                      src={symbolSrc}
-                      alt=""
-                      width={48}
-                      height={48}
-                      className={styles.planCardSymbol}
-                      data-plan={item.id}
-                      aria-hidden="true"
-                    />
-                  )}
-                  <div className={styles.planCardHead}>
-                    <span className={styles.planCardName}>{item.name}</span>
+                <div key={item.id} className={styles.planItem}>
+                  <div className={styles.planLabelRow}>
+                    <span className={styles.planLabel}>{item.name}</span>
                     {item.popular && <span className={styles.popularPill}>MOST POPULAR</span>}
                   </div>
-                  <p className={styles.planCardSubtitle}>{item.subtitle}</p>
-                  <div className={styles.planCardPriceRow}>
-                    <span className={styles.planCardPrice}>{item.price}</span>
-                    {item.cadence && <span className={styles.planCardCadence}>{item.cadence}</span>}
-                  </div>
-                </Link>
+                  <Link
+                    href={`/checkout?plan=${item.id}`}
+                    onNavigate={switchPlan}
+                    className={styles.planCard}
+                    data-plan={item.id}
+                    data-active={active}
+                    aria-current={active ? "true" : undefined}
+                  >
+                    <div className={styles.planCardPriceRow}>
+                      <span className={styles.planCardPrice}>{item.price}</span>
+                      {item.cadence && <span className={styles.planCardCadence}>{item.cadence}</span>}
+                    </div>
+                    <p className={styles.planCardSubtitle}>{item.subtitle}</p>
+                  </Link>
+                </div>
               );
             })}
           </div>
