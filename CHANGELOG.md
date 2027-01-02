@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Remove `/month` and enlarge prices inside `/checkout` plan cards
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `4b07bf5` on `main`
+- **Summary:** Removed `/month` (`cadence`) inside the 3 `/checkout` selector cards and enlarged `.planCardPrice` from `var(--text-size-32)` to `clamp(40px, 3.6vw, 52px)`.
+
 ## 2027-01-02 — Remove subtitles inside `/checkout` plan selector cards
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`

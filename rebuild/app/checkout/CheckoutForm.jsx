@@ -202,7 +202,6 @@ export default function CheckoutForm({ plan, plans = [], initialName = "", initi
                     </span>
                     <div className={styles.planCardPriceRow}>
                       <span className={styles.planCardPrice}>{item.price}</span>
-                      {item.cadence && <span className={styles.planCardCadence}>{item.cadence}</span>}
                     </div>
                   </Link>
                 </div>

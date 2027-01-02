@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Remove `/month` and enlarge `$0` / `$12` / `$25` (`clamp(40px, 3.6vw, 52px)`) inside `/checkout` `Change Plan` cards.
+
 - [x] Antigravity on `main` (2027-01-02) — Remove subtitle lines inside the 3 `/checkout` `Change Plan` cards.
 
 - [x] Antigravity on `main` (2027-01-02) — Restore `24px` `.planCol` gap on `/checkout` so plan labels/cards align with `Full name` / `John Doe → Email` and `ALMOST` / `THERE` sits `24px` directly below the boxes.
