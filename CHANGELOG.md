@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Attach `DRACOLoader` to `/checkout` Banas dancer loader
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/checkout-dancer.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `e69324e` on `main`
+- **Summary:** Fixed `THREE.GLTFLoader: No DRACOLoader instance provided.` by configuring `DRACOLoader` with the same decoder path used in `ar-harness.js` (`https://www.gstatic.com/draco/versioned/decoders/1.5.6/`) and disposing it cleanly after load.
+
 ## 2027-01-02 — Limit `/checkout` repeat stack to 4 `CHECKOUT` rows and match hero bounds
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/page.js`, `rebuild/app/checkout/checkout.module.css`, `rebuild/app/checkout/checkout-dancer.mjs`, `TASKS.md`, `CHANGELOG.md`

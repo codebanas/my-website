@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { createArAppearance, normalizeRobotGradient } from "../ar/ar-appearance.mjs";
 import { createDanceClips } from "../ar/ar-dances.mjs";
@@ -13,7 +14,15 @@ export async function mountCheckoutDancer(canvas, signal) {
   if (!gl || gl.isContextLost?.()) return false;
 
   const loader = new GLTFLoader();
-  const gltf = await loader.loadAsync("/cli/ar-robot.glb");
+  const dracoLoader = new DRACOLoader();
+  dracoLoader.setDecoderPath("https://www.gstatic.com/draco/versioned/decoders/1.5.6/");
+  loader.setDRACOLoader(dracoLoader);
+  let gltf;
+  try {
+    gltf = await loader.loadAsync("/cli/ar-robot.glb");
+  } finally {
+    dracoLoader.dispose();
+  }
   if (signal.aborted) return false;
 
   const model = gltf.scene;

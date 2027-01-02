@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Attach `DRACOLoader` to `/checkout` Banas dancer so `/cli/ar-robot.glb` loads and dances. Visual check pending.
+
 - [x] Antigravity on `main` (2027-01-02) — Show exactly 4 `CHECKOUT` rows in `/checkout` left column and fit dancing Banas strictly within the hero typography bounds.
 
 - [x] Antigravity on `main` (2027-01-02) — Update `/checkout` to `1280px` two-column layout (`32px` gap) with repeated `CHECKOUT` hero stack and dancing 3D Banas (selected studio style, random dance from all 12 options, no controls/speaker/music) on the left. Build passed (13/13); visual check pending.
