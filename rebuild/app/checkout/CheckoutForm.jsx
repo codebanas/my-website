@@ -176,7 +176,7 @@ export default function CheckoutForm({ plan, plans = [], initialName = "", initi
         <span className={styles.backIcon} aria-hidden="true" />
       </Link>
 
-      <div className={styles.layout}>
+      <div className={styles.layout} data-free={isFree}>
         <section className={styles.planCol} aria-label="Change Plan">
           <h2 className={styles.title}>Change Plan</h2>
           <div className={styles.planList}>

@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Align `/checkout` `Change Plan` cards directly to form group heights
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `f0e0fb8` on `main`
+- **Summary:** Aligned `Change Plan` and `Checkout` headings identically (`align-items: stretch`). Sized `.planList` rows to match the exact desktop right-column form groups (`172px 172px 144px` with `20px` gap) and centered card content vertically. Uses natural `auto` heights on Free (`data-free="true"`) and mobile (`<= 960px`).
+
 ## 2027-01-02 — Replace `/checkout` left column with `Change Plan` cards and center footer note
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/page.js`, `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`

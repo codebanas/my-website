@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Align `/checkout` `Change Plan` cards to exact form group heights (`172px / 172px / 144px`, `20px` gap) and lock both headings on the same line.
+
 - [x] Antigravity on `main` (2027-01-02) — Replace `/checkout` left column with `Change Plan` stack (`FREE`, `PLUS`, `PRO` full-width cards, keeping `CheckoutDancer` files nearby), remove pill beside `Checkout`, and center the tax/upgrade note at the bottom of the page. Build passed (13/13); visual check pending.
 
 - [x] Antigravity on `main` (2027-01-02) — Expand `/checkout` dancer headroom (`inset: -120px 0 -32px 0`, `fitHeight = size.y * 1.48`) to prevent top fur clipping.
