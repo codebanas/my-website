@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Make `/checkout` input fields borderless shaded surfaces by default (borders only on focus or error) in both light and dark modes.
+
 - [x] Antigravity on `main` (2027-01-02) — Remove `ALMOST` / `THERE` animation from `/checkout`.
 
 - [x] Antigravity on `main` (2027-01-02) — Center `$0` / `$12` / `$25` horizontally and vertically inside `/checkout` `Change Plan` cards.

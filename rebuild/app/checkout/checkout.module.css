@@ -480,7 +480,11 @@
   }
 
   .inputWrap {
-    background: var(--surface-popup-control);
+    background: var(--surface-popup-control-hover);
+  }
+
+  .inputWrap:hover {
+    background: var(--typebox-tint);
   }
 }
 
@@ -491,13 +495,13 @@
   width: 100%;
   box-sizing: border-box;
   border-radius: 12px;
-  border: 1px solid color-mix(in srgb, var(--color-text) 46%, var(--surface-popup));
-  background: var(--surface-popup);
+  border: 1px solid transparent;
+  background: var(--surface-popup-control);
   transition: border-color 160ms ease, background-color 160ms ease;
 }
 
 .inputWrap:hover {
-  border-color: color-mix(in srgb, var(--color-text) 65%, var(--surface-popup));
+  background: var(--surface-popup-control-hover);
 }
 
 .inputWrap:focus-within {

@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Use borderless shaded `/checkout` fields (border only on focus/error)
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `403dcec` on `main`
+- **Summary:** Made `.inputWrap` borderless by default (`border: 1px solid transparent`) with subtle surface shading in both dark (`--surface-popup-control`, hover `--surface-popup-control-hover`) and light (`--surface-popup-control-hover`, hover `--typebox-tint`) modes. Borders now appear strictly on focus (`:focus-within`) or validation error (`[data-invalid="true"]`).
+
 ## 2027-01-02 — Remove `ALMOST` / `THERE` animation from `/checkout`
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/CheckoutAlmostThere.jsx` (deleted), `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
