@@ -39,9 +39,17 @@ function formatExpiry(value) {
   return `${digits.slice(0, 2)} / ${digits.slice(2)}`;
 }
 
+function formatDob(value) {
+  const digits = value.replace(/\D/g, "").slice(0, 8);
+  if (digits.length <= 2) return digits;
+  if (digits.length <= 4) return `${digits.slice(0, 2)} / ${digits.slice(2)}`;
+  return `${digits.slice(0, 2)} / ${digits.slice(2, 4)} / ${digits.slice(4)}`;
+}
+
 export default function CheckoutForm({ plan, plans = [], from = "pricing", initialName = "", initialEmail = "" }) {
   const [fullName, setFullName] = useState(initialName);
   const [email, setEmail] = useState(initialEmail);
+  const [dob, setDob] = useState("");
   const [cardNumber, setCardNumber] = useState("");
   const [expiry, setExpiry] = useState("");
   const [cvc, setCvc] = useState("");
@@ -59,6 +67,7 @@ export default function CheckoutForm({ plan, plans = [], from = "pricing", initi
       const draft = JSON.parse(raw);
       if (typeof draft.fullName === "string") setFullName(draft.fullName);
       if (typeof draft.email === "string") setEmail(draft.email);
+      if (typeof draft.dob === "string") setDob(draft.dob);
       if (COUNTRIES.includes(draft.country)) setCountry(draft.country);
       if (typeof draft.zip === "string") setZip(draft.zip);
     } catch {
@@ -73,7 +82,7 @@ export default function CheckoutForm({ plan, plans = [], from = "pricing", initi
     setErrors({});
     setStatusMessage("");
     try {
-      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ fullName, email, country, zip }));
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ fullName, email, dob, country, zip }));
     } catch {
       // Never block navigation when the browser disallows storage.
     }
@@ -102,6 +111,29 @@ export default function CheckoutForm({ plan, plans = [], from = "pricing", initi
     if (field === "email") {
       if (!value) return "Enter your email address.";
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return "Enter a valid email address.";
+    }
+    if (field === "dob") {
+      if (!value) return "Enter your date of birth.";
+      const match = value.match(/^(\d{2})\s*\/\s*(\d{2})\s*\/\s*(\d{4})$/);
+      if (!match) return "Use MM / DD / YYYY format.";
+      const month = Number(match[1]);
+      const day = Number(match[2]);
+      const year = Number(match[3]);
+      const date = new Date(year, month - 1, day);
+      const today = new Date();
+      if (
+        year < 1900 ||
+        month < 1 ||
+        month > 12 ||
+        date.getFullYear() !== year ||
+        date.getMonth() !== month - 1 ||
+        date.getDate() !== day ||
+        date > today
+      ) {
+        return "Enter a valid date of birth.";
+      }
+      const cutoff = new Date(today.getFullYear() - 18, today.getMonth(), today.getDate());
+      if (date > cutoff) return "You must be 18 or older to continue.";
     }
     if (!isFree) {
       if (field === "cardNumber") {
@@ -141,8 +173,8 @@ export default function CheckoutForm({ plan, plans = [], from = "pricing", initi
   function handleSubmit(event) {
     event.preventDefault();
     const fields = isFree
-      ? { fullName, email, zip }
-      : { fullName, email, cardNumber, expiry, cvc, zip };
+      ? { fullName, email, dob, zip }
+      : { fullName, email, dob, cardNumber, expiry, cvc, zip };
 
     const nextErrors = {};
     for (const [key, value] of Object.entries(fields)) {
@@ -306,6 +338,37 @@ export default function CheckoutForm({ plan, plans = [], from = "pricing", initi
             {errors.email && (
               <p id="checkout-email-error" className={styles.errorText} role="alert">
                 {errors.email}
+              </p>
+            )}
+          </div>
+
+          <div className={styles.fieldGroup}>
+            <label className={styles.label} htmlFor="checkout-dob">
+              Date of birth
+            </label>
+            <div className={styles.inputWrap} data-invalid={Boolean(errors.dob)}>
+              <input
+                id="checkout-dob"
+                name="dob"
+                type="text"
+                inputMode="numeric"
+                autoComplete="bday"
+                required
+                placeholder="MM / DD / YYYY"
+                className={styles.input}
+                value={dob}
+                onChange={(e) => {
+                  setDob(formatDob(e.target.value));
+                  clearError("dob");
+                }}
+                onBlur={(e) => handleBlur("dob", e.target.value)}
+                aria-invalid={Boolean(errors.dob)}
+                aria-describedby={errors.dob ? "checkout-dob-error" : undefined}
+              />
+            </div>
+            {errors.dob && (
+              <p id="checkout-dob-error" className={styles.errorText} role="alert">
+                {errors.dob}
               </p>
             )}
           </div>

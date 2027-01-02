@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Add Date of Birth field with 18+ validation to checkout
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `f293627` on `main`
+- **Summary:** Added a required `Date of birth` (`MM / DD / YYYY`) field below `Email` for all `/checkout` plans (`FREE`, `PLUS`, `PRO`). Formats input numerically, persists across plan switches in `sessionStorage`, validates calendar dates and enforces the `18+` requirement with the shared validation feedback styling.
+
 ## 2027-01-02 — Match checkout `MOST POPULAR` pill size to pricing
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
