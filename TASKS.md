@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Fix duplicate `<canvas>` touch props overwriting `sceneMode` swipe handlers and move debounced touch swipe listeners onto `window` for mobile `/[code]`.
+
 - [x] Antigravity on `main` (2027-01-02) — Ensure Banas (`.arCanvas`) renders in front of all writing (including `.studioLegalLayer`) on `/[code]` (`sceneMode`).
 
 - [x] Antigravity on `main` (2027-01-02) — Show device-specific scene switching instructions in the top notice on `/[code]` (`sceneMode`).

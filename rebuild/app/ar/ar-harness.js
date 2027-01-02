@@ -809,10 +809,41 @@ export default function ArHarness({ sceneMode = false } = {}) {
     setActiveClip(entry.name);
   },[sceneMode,sceneIndex,modelReady]);
 
-  // Scene preview: allow ArrowLeft/ArrowRight and mouse wheel to cycle animations on desktop.
+  // Scene preview: allow ArrowLeft/ArrowRight, mouse wheel, and touch swipe to cycle animations.
   useEffect(()=>{
     if(!sceneMode||!modelReady)return;
-    let lastWheelAt=0;
+    let lastWheelAt=0,lastSwipeAt=0,swipeStart=null;
+    const isInteractive=target=>target instanceof Element&&!!target.closest("button,a,input,textarea,select,[role='slider']");
+    const commitSwipe=(endX,endY)=>{
+      const start=swipeStart;
+      swipeStart=null;
+      if(!start)return;
+      const dx=endX-start.x,dy=endY-start.y;
+      if(Math.abs(dx)<32||Math.abs(dx)<=Math.abs(dy)*0.8)return;
+      const now=performance.now();
+      if(now-lastSwipeAt<180)return;
+      lastSwipeAt=now;
+      setSceneIndex(curr=>nextSceneIndex(curr,dx<0?1:-1));
+    };
+    const onTouchStart=e=>{
+      if(e.touches.length!==1||isInteractive(e.target)){swipeStart=null;return;}
+      const t=e.touches[0];
+      swipeStart={x:t.clientX,y:t.clientY};
+    };
+    const onTouchEnd=e=>{
+      const t=e.changedTouches[0];
+      if(!t){swipeStart=null;return;}
+      commitSwipe(t.clientX,t.clientY);
+    };
+    const onTouchCancel=()=>{swipeStart=null;};
+    const onPointerDown=e=>{
+      if(e.pointerType!=="touch"||isInteractive(e.target))return;
+      swipeStart={x:e.clientX,y:e.clientY};
+    };
+    const onPointerUp=e=>{
+      if(e.pointerType!=="touch")return;
+      commitSwipe(e.clientX,e.clientY);
+    };
     const onKeyDown=e=>{
       if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
       const target=e.target;
@@ -835,9 +866,21 @@ export default function ArHarness({ sceneMode = false } = {}) {
       lastWheelAt=now;
       setSceneIndex(curr=>nextSceneIndex(curr,delta>0?1:-1));
     };
+    window.addEventListener("touchstart",onTouchStart,{passive:true});
+    window.addEventListener("touchend",onTouchEnd,{passive:true});
+    window.addEventListener("touchcancel",onTouchCancel,{passive:true});
+    window.addEventListener("pointerdown",onPointerDown,{passive:true});
+    window.addEventListener("pointerup",onPointerUp,{passive:true});
+    window.addEventListener("pointercancel",onTouchCancel,{passive:true});
     window.addEventListener("keydown",onKeyDown);
     window.addEventListener("wheel",onWheel,{passive:false});
     return()=>{
+      window.removeEventListener("touchstart",onTouchStart);
+      window.removeEventListener("touchend",onTouchEnd);
+      window.removeEventListener("touchcancel",onTouchCancel);
+      window.removeEventListener("pointerdown",onPointerDown);
+      window.removeEventListener("pointerup",onPointerUp);
+      window.removeEventListener("pointercancel",onTouchCancel);
       window.removeEventListener("keydown",onKeyDown);
       window.removeEventListener("wheel",onWheel);
     };
@@ -2034,8 +2077,6 @@ export default function ArHarness({ sceneMode = false } = {}) {
         tabIndex={desktopPreview?0:undefined}
         className={styles.arCanvas}
         onContextMenu={event=>{if(desktopSessionRef.current&&touchDeviceRef.current)event.preventDefault();}}
-        onTouchStart={sceneMode?event=>{const t=event.touches[0];if(t)sceneTouchRef.current={x:t.clientX,y:t.clientY};}:undefined}
-        onTouchEnd={sceneMode?event=>{const s=sceneTouchRef.current;sceneTouchRef.current=null;const t=event.changedTouches[0];if(!s||!t)return;const dx=t.clientX-s.x,dy=t.clientY-s.y;if(Math.abs(dx)>=40&&Math.abs(dx)>Math.abs(dy))setSceneIndex(curr=>nextSceneIndex(curr,dx<0?1:-1));}:undefined}
         onClick={sceneMode?undefined:(event=>{if(!desktopSessionRef.current||(event.nativeEvent.pointerType!=="touch"&&!event.nativeEvent.sourceCapabilities?.firesTouchEvents))handleCanvasClick(event);})}
         onPointerDown={sceneMode?undefined:handleDesktopPointerDown}
         onPointerMove={sceneMode?undefined:handleDesktopPointerMove}
@@ -2044,9 +2085,9 @@ export default function ArHarness({ sceneMode = false } = {}) {
         onPointerUp={handleDesktopPointerEnd}
         onPointerCancel={handleDesktopPointerEnd}
         onLostPointerCapture={handleDesktopPointerEnd}
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
+        onTouchStart={sceneMode?undefined:handleTouchStart}
+        onTouchMove={sceneMode?undefined:handleTouchMove}
+        onTouchEnd={sceneMode?undefined:handleTouchEnd}
         onTouchCancel={() => {
           if(desktopSessionRef.current)return;
           pinchRef.current.cancel();

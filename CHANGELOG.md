@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Fix touch swipe animation switching on mobile scene mode
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `2ab78f3` on `main`
+- **Summary:** Fixed duplicate `onTouchStart`/`onTouchEnd` props on `<canvas>` where the default handlers overwrote the `sceneMode` swipe handlers. Moved touch swipe handling (`touchstart`/`touchend` + `pointerType === "touch"`, `32px` threshold, debounced, ignoring interactive controls) onto `window` inside the `sceneMode` effect and disabled the standard canvas touch handlers when `sceneMode` is true.
+
 ## 2027-01-02 — Keep Banas in front of top scene notice writing
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar.module.css`, `TASKS.md`, `CHANGELOG.md`
