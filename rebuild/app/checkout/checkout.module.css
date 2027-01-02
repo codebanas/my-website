@@ -3,7 +3,8 @@
   --checkout-control-size: 28px;
   --checkout-fade: 24px;
   --checkout-top-solid: calc(var(--checkout-nav-top) + var(--checkout-control-size) + 4px);
-  height: 100dvh;
+  position: fixed;
+  inset: 0;
   width: 100%;
   overflow: hidden;
   box-sizing: border-box;
@@ -21,6 +22,7 @@
   width: 100%;
   height: var(--checkout-top-solid);
   background-color: var(--theme-background);
+  touch-action: none;
 }
 
 .scrollWrap {

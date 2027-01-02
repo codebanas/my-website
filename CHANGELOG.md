@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Pin checkout shell with `position: fixed; inset: 0` so close button stays stationary
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `163a25f` on `main`
+- **Summary:** Changed `.page` from `height: 100dvh` to `position: fixed; inset: 0; overflow: hidden;` and added `touch-action: none` on `.topBar` so iOS Safari can no longer scroll the outer page and move the `X` close button with it. Physical Safari verification pending.
+
 ## 2027-01-02 — Put checkout scrolling content inside clipped overflow container
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`

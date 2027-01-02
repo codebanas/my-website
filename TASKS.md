@@ -12,7 +12,9 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
-- [~] Antigravity on `main` (2027-01-02) — Move `/checkout` content into a clipped `.scrollArea` (`100dvh; overflow: hidden` shell + non-scrolling `.topBar` + `.topFade`) so scrolled content can never pass behind the `X` button or Safari top bar. Pending physical Safari verification.
+- [~] Antigravity on `main` (2027-01-02) — Pin `/checkout` `.page` shell with `position: fixed; inset: 0` and `touch-action: none` on `.topBar` so the `X` button stays stationary when scrolling in Safari. Pending physical Safari verification.
+
+- [x] Antigravity on `main` (2027-01-02) — Move `/checkout` content into a clipped `.scrollArea` (`100dvh; overflow: hidden` shell + non-scrolling `.topBar` + `.topFade`). Needed `position: fixed; inset: 0` on `.page` so Safari doesn't scroll the outer document and move `.topBar`/`X`.
 
 - [x] Antigravity on `main` (2027-01-02) — Replace `/checkout` `::before`/`::after` top mask with real fixed `.topMask` (`120px` solid overscroll bleed, no `transform: translateZ(0)`) and `.topFade` DOM elements for Safari. Superseded by clipped scroll container above.
 
