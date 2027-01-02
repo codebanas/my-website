@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Checkout field borders
+- Responsible AI: ChatGPT
+- Affected Files: rebuild/app/checkout/checkout.module.css
+- Commit Reference: This commit
+- Summary: Strengthen neutral borders, preserve a blue focus outline on invalid fields and adapt gold feedback to both themes. Static state and contrast checks passed. Device testing pending.
+
 ## 2027-01-02 — Remove `/checkout` summary box and move tax details below button
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`

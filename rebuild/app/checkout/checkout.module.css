@@ -87,12 +87,6 @@
   white-space: nowrap;
 }
 
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
 .fieldGroup {
   display: flex;
   flex-direction: column;
@@ -111,6 +105,21 @@
   color: var(--color-field-placeholder);
 }
 
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  --field-focus: var(--brand-blue-light);
+  --field-error: var(--color-feedback-accent);
+}
+
+@media (prefers-color-scheme: light) {
+  .form {
+    --field-focus: var(--brand-blue);
+    --field-error: color-mix(in srgb, var(--color-feedback-accent) 55%, var(--neutral-black));
+  }
+}
+
 .inputWrap {
   position: relative;
   display: flex;
@@ -118,21 +127,23 @@
   width: 100%;
   box-sizing: border-box;
   border-radius: 12px;
-  border: 1px solid var(--neutral-border-strong);
+  border: 1px solid color-mix(in srgb, var(--color-text) 46%, var(--surface-popup));
   background: var(--surface-popup);
   transition: border-color 160ms ease, background-color 160ms ease;
 }
 
 .inputWrap:hover {
-  border-color: var(--neutral-focus);
+  border-color: color-mix(in srgb, var(--color-text) 65%, var(--surface-popup));
 }
 
 .inputWrap:focus-within {
-  border-color: var(--brand-blue);
+  border-color: var(--field-focus);
+  outline: 2px solid var(--field-focus);
+  outline-offset: 2px;
 }
 
 .inputWrap[data-invalid="true"] {
-  border-color: var(--color-feedback-accent);
+  border-color: var(--field-error);
 }
 
 .input,
@@ -229,7 +240,7 @@
   font-size: var(--font-size-14);
   font-weight: var(--weight-regular);
   line-height: 20px;
-  color: var(--color-feedback-accent);
+  color: var(--color-feedback-ink);
 }
 
 .submitButton {
@@ -275,9 +286,9 @@
   margin: 0;
   padding: 12px 16px;
   border-radius: 12px;
-  border: 1px solid var(--color-feedback-accent);
+  border: 1px solid var(--field-error);
   background: color-mix(in srgb, var(--color-feedback-accent) 12%, transparent);
-  color: var(--color-feedback-accent);
+  color: var(--color-feedback-ink);
   font-size: var(--font-size-14);
   line-height: 20px;
 }

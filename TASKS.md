@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] ChatGPT on `main` (2027-01-02) — Improve checkout field borders and error contrast in both themes. Visual check pending.
+
 - [x] Antigravity on `main` (2027-01-02) — Remove `/checkout` summary box and move tax/total details below the Subscribe button. Build check next.
 
 - [x] Antigravity on `main` (2027-01-01) — Add mobile WebGL retry + `webglcontextlost` + `pageshow` recovery to `/pricing` 3D arm. Tests passed; phone verification pending.
