@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Limit checkout Country options to United States only
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `74978ed` on `main`
+- **Summary:** Restricted `COUNTRIES` in `/checkout` to `["United States"]`.
+
 ## 2027-01-02 — Add billing sublabels under checkout plan card prices
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`

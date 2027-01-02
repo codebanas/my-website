@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Restrict `/checkout` Country dropdown to `United States` only.
+
 - [x] Antigravity on `main` (2027-01-02) — Add centered `12px` dim `/no purchase` (`FREE`) and `/billed monthly` (`PLUS`/`PRO`) sublabels under prices in `/checkout` plan cards.
 
 - [~] Antigravity on `main` (2027-01-02) — Pin `/checkout` `.page` shell with `position: fixed; inset: 0` and `touch-action: none` on `.topBar` so the `X` button stays stationary when scrolling in Safari. Pending physical Safari verification.

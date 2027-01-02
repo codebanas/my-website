@@ -6,16 +6,7 @@ import styles from "./checkout.module.css";
 
 const DRAFT_KEY = "banas:checkout:plan-switch";
 
-const COUNTRIES = [
-  "United States",
-  "Canada",
-  "United Kingdom",
-  "Australia",
-  "Germany",
-  "France",
-  "Jamaica",
-  "Other",
-];
+const COUNTRIES = ["United States"];
 
 // Match partial prefixes for immediate feedback, without treating a logo as validation.
 const NETWORKS = [
