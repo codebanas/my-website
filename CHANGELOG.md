@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Move mobile `Change Plan` link beside `Checkout` heading
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `11dc4fa` on `main`
+- **Summary:** Moved the mobile underlined `Change Plan` link (`<= 960px`) from the fixed top-left corner into the `.header` row beside `Checkout` on the right (`justify-content: space-between`).
+
 ## 2027-01-02 — Make Banas 3D Studio (`/ar`) the site root (`/`)
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/page.js`, `TASKS.md`, `CHANGELOG.md`

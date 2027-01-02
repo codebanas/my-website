@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Move mobile `Change Plan` underlined link beside `Checkout` on the right (`<= 960px`).
+
 - [x] Antigravity on `main` (2027-01-02) — Make Banas 3D Studio (`/ar`) the root page (`/`, `www.codebanas.com`) while keeping `/ar` and `home-page.js` intact. Build check next.
 
 - [x] Antigravity on `main` (2027-01-02) — Show selected plan's feature bullets with Figma ticks directly below the `/checkout` `FREE | PLUS | PRO` selector row.

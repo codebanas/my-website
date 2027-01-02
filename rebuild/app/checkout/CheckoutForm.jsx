@@ -172,9 +172,6 @@ export default function CheckoutForm({ plan, plans = [], initialName = "", initi
 
   return (
     <>
-      <Link href="/pricing" onNavigate={switchPlan} className={styles.mobileChangePlan}>
-        Change Plan
-      </Link>
       <Link href="/pricing" onNavigate={switchPlan} className={styles.backButton} aria-label="Close checkout" title="Close checkout">
         <span className={styles.backIcon} aria-hidden="true" />
       </Link>
@@ -236,6 +233,9 @@ export default function CheckoutForm({ plan, plans = [], initialName = "", initi
         <div className={styles.container}>
           <header className={styles.header}>
             <h1 className={styles.title}>Checkout</h1>
+            <Link href="/pricing" onNavigate={switchPlan} className={styles.mobileChangePlan}>
+              Change Plan
+            </Link>
           </header>
 
           <form className={styles.form} onSubmit={handleSubmit} noValidate>
