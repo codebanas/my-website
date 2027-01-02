@@ -10,7 +10,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import styles from "./ar.module.css";
 import { ArHeadControls, useArHeadControls } from "./ar-head-controls";
 import { DANCE_OPTIONS, isDanceClip, createDanceClips } from "./ar-dances.mjs";
-import { SCENE_HEADING_PARTS, SCENE_ANIMATIONS, nextSceneIndex } from "./ar-scene-list.mjs";
+import { SCENE_HEADING_PARTS, SCENE_ANIMATIONS, nextSceneIndex, createTurnPoseClip } from "./ar-scene-list.mjs";
 import { createPersonalityController } from "./ar-personality-controller.mjs";
 import { createDesktopKeyboard, createDesktopWheel } from "./ar-desktop-input.mjs";
 import { createTouchInput, createStudioGestures, createStudioMotion } from "./ar-touch-input.mjs";
@@ -802,9 +802,10 @@ export default function ArHarness({ sceneMode = false } = {}) {
     const entry=SCENE_ANIMATIONS[sceneIndex];
     const clip=entry&&sceneClipsRef.current.get(entry.name);
     if(!clip)return;
+    const fadeDuration=entry.name==="Turn_Front"||entry.name==="Turn_Back"?0.35:(previous?0.2:0);
     const next=mixer.clipAction(clip);
-    next.reset().setLoop(THREE.LoopRepeat,Infinity).fadeIn(previous?0.2:0).play();
-    if(previous&&previous!==next)previous.fadeOut(0.2);
+    next.reset().setLoop(THREE.LoopRepeat,Infinity).fadeIn(fadeDuration).play();
+    if(previous&&previous!==next)previous.fadeOut(fadeDuration);
     sceneActionRef.current=next;
     setActiveClip(entry.name);
   },[sceneMode,sceneIndex,modelReady]);
@@ -1307,6 +1308,11 @@ export default function ArHarness({ sceneMode = false } = {}) {
                     } catch (err) {
                       console.warn("Scene dance clips unavailable", err);
                     }
+                  }
+                  const idleBase = clipMap.get("Idle_Soft");
+                  if (idleBase) {
+                    clipMap.set("Turn_Front", createTurnPoseClip(idleBase, "Turn_Front", 0));
+                    clipMap.set("Turn_Back", createTurnPoseClip(idleBase, "Turn_Back", Math.PI));
                   }
                   sceneClipsRef.current = clipMap;
                   sceneActionRef.current = null;

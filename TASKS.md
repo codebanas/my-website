@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Add `TURN FRONT` and `TURN BACK` to `/[code]` scene list (24 total) without modifying `ar-personality-controller.mjs` or public `/` / `/ar`.
+
 - [x] Antigravity on `main` (2027-01-02) — Fix duplicate `<canvas>` touch props overwriting `sceneMode` swipe handlers and move debounced touch swipe listeners onto `window` for mobile `/[code]`.
 
 - [x] Antigravity on `main` (2027-01-02) — Ensure Banas (`.arCanvas`) renders in front of all writing (including `.studioLegalLayer`) on `/[code]` (`sceneMode`).

@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Add `TURN FRONT` and `TURN BACK` to scene list
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-scene-list.mjs`, `rebuild/app/ar/ar-harness.js`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `acd9cb4` on `main`
+- **Summary:** Added `TURN FRONT` and `TURN BACK` entries to `SCENE_ANIMATIONS` (now 24 total) using a cloned `Idle_Soft` root yaw pose helper (`createTurnPoseClip`) with a smooth `0.35s` mixer crossfade in `sceneMode`. Left `ar-personality-controller.mjs` and the public `/` and `/ar` pages untouched.
+
 ## 2027-01-02 — Fix touch swipe animation switching on mobile scene mode
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-harness.js`, `TASKS.md`, `CHANGELOG.md`
