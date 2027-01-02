@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Remove `/checkout` summary box and move tax details below button
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `c7c7a22` on `main`
+- **Summary:** Removed the boxed Subtotal/Tax/Total order summary above the submit button on `/checkout` and moved concise tax & total details (`Tax: $0.00 · Total: $XX.XX / month. Local taxes may apply at checkout.`) beneath the button. Cleaned up unused `.summary*` styles.
+
 ## 2027-01-01 — Retry `/pricing` arm mount on mobile WebGL context loss / bfcache
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/PricingArm.jsx`, `rebuild/app/pricing/pricing-arm.mjs`, `TASKS.md`, `CHANGELOG.md`

@@ -232,59 +232,6 @@
   color: var(--color-feedback-accent);
 }
 
-.summary {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 20px;
-  border-radius: 12px;
-  border: 1px solid var(--neutral-border-strong);
-  background: var(--surface-popup);
-}
-
-.summaryRow {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  font-size: var(--font-size-16);
-  line-height: 24px;
-}
-
-.summaryLabel {
-  color: var(--color-field-placeholder);
-  font-weight: var(--weight-regular);
-}
-
-.summaryValue {
-  color: var(--color-text);
-  font-weight: var(--weight-semibold);
-  font-variant-numeric: tabular-nums;
-}
-
-.summaryDivider {
-  height: 1px;
-  width: 100%;
-  background: var(--neutral-border-soft);
-}
-
-.summaryTotalLabel {
-  color: var(--color-text);
-  font-weight: var(--weight-semibold);
-}
-
-.summaryTotalValue {
-  color: var(--color-text);
-  font-weight: var(--weight-bold);
-  font-variant-numeric: tabular-nums;
-}
-
-.summaryCadence {
-  font-size: var(--font-size-14);
-  font-weight: var(--weight-regular);
-  color: var(--color-field-placeholder);
-}
-
 .submitButton {
   width: 100%;
   height: 48px;

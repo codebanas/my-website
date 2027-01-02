@@ -321,24 +321,6 @@ export default function CheckoutForm({ plan, initialName = "", initialEmail = ""
         </div>
       </div>
 
-      <section className={styles.summary} aria-label="Order summary">
-        <div className={styles.summaryRow}>
-          <span className={styles.summaryLabel}>Subtotal</span>
-          <span className={styles.summaryValue}>{formattedAmount}</span>
-        </div>
-        <div className={styles.summaryRow}>
-          <span className={styles.summaryLabel}>Tax</span>
-          <span className={styles.summaryValue}>$0.00</span>
-        </div>
-        <div className={styles.summaryDivider} />
-        <div className={styles.summaryRow}>
-          <span className={styles.summaryTotalLabel}>Total</span>
-          <span className={styles.summaryTotalValue}>
-            {formattedAmount} <span className={styles.summaryCadence}>/ month</span>
-          </span>
-        </div>
-      </section>
-
       {statusMessage && (
         <p className={styles.feedbackBanner} role="status">
           {statusMessage}
@@ -349,6 +331,9 @@ export default function CheckoutForm({ plan, initialName = "", initialEmail = ""
         Subscribe to Banas {plan.name}
       </button>
 
+      <p className={styles.previewNote}>
+        Tax: $0.00 · Total: {formattedAmount} / month. Local taxes may apply at checkout.
+      </p>
       <p className={styles.previewNote}>
         Preview checkout UI — test data only. Card fields are never sent or saved.
       </p>
