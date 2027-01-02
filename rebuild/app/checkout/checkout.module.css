@@ -152,12 +152,12 @@
 
 .planCard[data-plan="pro"] {
   background: color-mix(in srgb, var(--brand-pro) 10%, var(--surface-popup));
-  border-color: color-mix(in srgb, var(--brand-pro) 32%, transparent);
+  border-color: color-mix(in srgb, var(--brand-pro) 60%, transparent);
 }
 
 .planCard[data-plan="pro"]:hover {
   background: color-mix(in srgb, var(--brand-pro) 16%, var(--surface-popup));
-  border-color: color-mix(in srgb, var(--brand-pro) 52%, transparent);
+  border-color: color-mix(in srgb, var(--brand-pro) 82%, transparent);
 }
 
 .planCard[data-plan="pro"][data-active="true"] {
@@ -264,12 +264,12 @@
 
   .planCard[data-plan="pro"] {
     background: color-mix(in srgb, var(--brand-pro) 12%, var(--surface-popup));
-    border-color: color-mix(in srgb, var(--brand-pro) 36%, transparent);
+    border-color: color-mix(in srgb, var(--brand-pro) 64%, transparent);
   }
 
   .planCard[data-plan="pro"]:hover {
     background: color-mix(in srgb, var(--brand-pro) 18%, var(--surface-popup));
-    border-color: color-mix(in srgb, var(--brand-pro) 56%, transparent);
+    border-color: color-mix(in srgb, var(--brand-pro) 85%, transparent);
   }
 
   .planCard[data-plan="pro"][data-active="true"] {

@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Brighten default `/checkout` Pro card border
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `ddd390b` on `main`
+- **Summary:** Brightened the default unselected `PRO` selector card border from `32%` / `36%` to `60%` / `64%` of `var(--brand-pro)` (hover `82%` / `85%`) in dark and light modes.
+
 ## 2027-01-02 — Add subtle `--brand-pro` tint to `/checkout` Pro plan box
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
