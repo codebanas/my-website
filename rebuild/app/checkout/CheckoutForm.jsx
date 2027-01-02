@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { saveProfileStyle } from "../ar/profile-style.mjs";
 import { PREVIEW_USER_CODE } from "../[code]/user-code.mjs";
 import styles from "./checkout.module.css";
 
@@ -196,6 +197,7 @@ export default function CheckoutForm({ plan, plans = [], from = "pricing", initi
     setExpiry("");
     setCvc("");
     setStatusMessage("");
+    saveProfileStyle(PREVIEW_USER_CODE, plan.id);
     router.push(`/${PREVIEW_USER_CODE}`);
   }
 

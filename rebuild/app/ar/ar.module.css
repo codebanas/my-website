@@ -28,8 +28,11 @@
   z-index: 9;
   pointer-events: none;
 }
-.shell[data-scene-mode="true"] .studioLegalLayer {
-  z-index: 0;
+.shell[data-scene-mode="true"] .studioInteractionHints {
+  visibility: visible;
+}
+.shell[data-scene-mode="true"] .studioHintFrame {
+  animation: none;
 }
 .studioMotionAccess {
   position: absolute;

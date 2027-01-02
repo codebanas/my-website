@@ -32,6 +32,7 @@ import { createMobileRobotLook } from "./ar-mobile-realism.mjs";
 import {createRobotHorizontalBounds,stageCorrection,limitStageStride,depthCorrection,limitDepthStride} from "./ar-stage-boundary.mjs";
 import { createDesktopPreview, isDesktopPreviewViewport, DEFAULT_PREVIEW_ZOOM } from "./ar-desktop-preview.mjs";
 import {skinPlanTier} from "./ar-color-patterns.mjs";
+import {readProfileStyle} from "./profile-style.mjs";
 import {readPricingStyle} from "./pricing-style.mjs";
 import { styleHeadingParts,fitStudioHeroTypography,measureHeroFont,heroRowOffset,heroFirstGap,heroBaselineInset,fitGridHeroPair,studioHeadingFrames,nextStylePattern } from "./ar-studio-hero.mjs";
 import { HINT_CYCLE_MS, TOUCH_HINT_QUERY, studioInteractionHints, studioHintTop } from "./ar-interaction-hints.mjs";
@@ -110,7 +111,7 @@ function StudioInteractionHints({touch,appearance,motion,music,sceneLabel=null,s
       <span className={styles.studioHintScreenReader}>{sceneLabel} {sceneCounter}</span>
       <span key={sceneLabel+":"+sceneCounter} className={styles.studioHintFrame} aria-hidden="true">
         <span className={styles.studioHintText}><strong>/ {sceneLabel}</strong></span>
-        <span className={styles.studioHintCount}>({sceneCounter})</span>
+        <span className={styles.studioHintCount}>/ {sceneCounter}</span>
       </span>
     </div>;
   }
@@ -126,7 +127,7 @@ function StudioInteractionHints({touch,appearance,motion,music,sceneLabel=null,s
   </div>;
 }
 
-function StudioHero({musicState,overlayBoundsRef,styleMode=false,styleTier=null,motionPermission,interactionReady=true,musicActive=false,composerOpen=false,composerTyping=false,composerResults=false,composerClock,sceneMode=false,sceneIndex=-1}){
+function StudioHero({musicState,overlayBoundsRef,styleMode=false,styleTier=null,motionPermission,interactionReady=true,musicActive=false,composerOpen=false,composerTyping=false,composerResults=false,composerClock,sceneMode=false,profile=false,sceneIndex=-1}){
   const titleRef=useRef(null),topMeasureRef=useRef(null),bottomMeasureRef=useRef(null);
   const measureCapRef=useRef(null),firstCapRef=useRef(null);
   const firstMeasureRef=useRef(null),secondMeasureRef=useRef(null);
@@ -136,7 +137,7 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,styleTier=null,
   const visibleModeRef=useRef("normal");
   const composerRefs=useRef({});
   const heroMode=composerOpen?(composerTyping?"typing":"ready"):(styleMode?"style":"normal");
-  const headings={normal:sceneMode?SCENE_HEADING_PARTS.join(" "):"HELLO, I'M BANAS NICE TO MEET YOU",style:styleHeadingParts(styleTier).join(" "),ready:"I'M READY",typing:"TYPING..."};
+  const headings={normal:profile||sceneMode?SCENE_HEADING_PARTS.join(" "):"HELLO, I'M BANAS NICE TO MEET YOU",style:styleHeadingParts(styleTier).join(" "),ready:"I'M READY",typing:"TYPING..."};
   const [touchHints,setTouchHints]=useState(false);
   useEffect(()=>{
     const query=window.matchMedia(TOUCH_HINT_QUERY);
@@ -245,7 +246,7 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,styleTier=null,
                 ctx.font=computed.fontWeight+" "+font+"px "+computed.fontFamily;
                 return ctx.measureText(word).width-.045*font*word.length+1;
               };
-              const pair=fitGridHeroPair(width,window.innerWidth,available,measure,capRatio,metrics.comma,firstGap,nextGap,styleTier,sceneMode?SCENE_HEADING_PARTS:undefined);
+              const pair=fitGridHeroPair(width,window.innerWidth,available,measure,capRatio,metrics.comma,firstGap,nextGap,styleTier,profile||sceneMode?SCENE_HEADING_PARTS:undefined);
               // React renders only the word rows. Fractional gap measurements
               // can fluctuate between passes and are applied directly below.
               const signature=pair&&JSON.stringify([pair.normal.rows,pair.style.rows]);
@@ -272,7 +273,7 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,styleTier=null,
                 // Read the visible first cap only after the baseline is pinned.
                 const hintTop=studioHintTop(caps[0].getBoundingClientRect().top,stageTop,legal,hintLineHeight);
                 const key=heading===styleRef.current?"style":"normal";
-                title.parentElement.style.setProperty("--studio-hint-"+key+"-top",hintTop===null?"0px":hintTop+"px");
+                title.parentElement.style.setProperty("--studio-hint-"+key+"-top",hintTop===null&&sceneMode?Math.max(0,legal-stageTop+4)+"px":(hintTop??0)+"px");
                 title.parentElement.dataset[key+"HintFit"]=String(hintTop!==null);
               }
               if(pair){
@@ -349,12 +350,13 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,styleTier=null,
   );
 }
 
-export default function ArHarness({ sceneMode = false } = {}) {
+export default function ArHarness({ sceneMode = false, userCode = null } = {}) {
+  const [profilePlan, setProfilePlan] = useState(null);
   const headControls = useArHeadControls();
   const canvasRef = useRef(null);
   const scenePlayerRef = useRef(null);
   const sceneTouchRef = useRef(null);
-  const [sceneIndex, setSceneIndex] = useState(-1);
+  const [sceneIndex, setSceneIndex] = useState(sceneMode ? 0 : -1);
   const desktopSessionRef = useRef(null);
   const desktopSessionIdRef = useRef(0);
   const desktopAutoStartedRef=useRef(false);
@@ -633,7 +635,7 @@ export default function ArHarness({ sceneMode = false } = {}) {
 
   const [appearanceReady, setAppearanceReady] = useState(false);
   const [appearanceSettings, setAppearanceSettings] = useState({...DEFAULT_APPEARANCE});
-  const styleTier=appearanceOpen?skinPlanTier(appearanceSettings.gradientStyle):null;
+  const styleTier=profilePlan ?? (appearanceOpen?skinPlanTier(appearanceSettings.gradientStyle):null);
   const styleTierRef=useRef(null);
   useLayoutEffect(()=>{
     styleTierRef.current=styleTier;
@@ -708,6 +710,7 @@ export default function ArHarness({ sceneMode = false } = {}) {
     }
   }
   function randomizeColors(){
+    if(userCode)return false;
     if(!placedRef.current||!appearanceRef.current?.ready||settingsOpenRef.current||gestureRef.current?.active)return false;
     changeAppearance({...appearanceSettingsRef.current,...randomGradientColors()},{transition:true});
     return true;
@@ -736,6 +739,7 @@ export default function ArHarness({ sceneMode = false } = {}) {
     }
   }
   function openAppearance(){
+    if(userCode)return;
     if(settingsOpenRef.current||musicActiveRef.current||!placedRef.current||!appearanceRef.current?.ready)return;
     appearanceEntryRef.current={...appearanceSettingsRef.current};
     settingsOpenRef.current=true;
@@ -770,7 +774,7 @@ export default function ArHarness({ sceneMode = false } = {}) {
 
   // Restore the exact style and editor state when closing checkout opened from GET BANAS.
   useEffect(()=>{
-    if(sceneMode||!desktopPreview||!placed||!modelReady||!appearanceReady)return;
+    if(userCode||sceneMode||!desktopPreview||!placed||!modelReady||!appearanceReady)return;
     let shouldRestore=false;
     try{
       if(sessionStorage.getItem("banas:studio:restore-appearance")==="1"){
@@ -1109,7 +1113,12 @@ export default function ArHarness({ sceneMode = false } = {}) {
     const desktop = !CAMERA_AR_ENABLED || isDesktopPreviewViewport();
     setDesktopPreview(desktop);
     launchPaletteRef.current=desktop?studioLaunchColors(readSystemAppearance()):null;
-    const initialAppearance = {...robotAppearanceDefaults(desktop),...launchPaletteRef.current};
+    const savedProfile = readProfileStyle(userCode);
+    setProfilePlan(savedProfile?.plan ?? null);
+    const initialAppearance = savedProfile
+      ? normalizeRobotGradient(savedProfile, desktop)
+      : {...robotAppearanceDefaults(desktop),...launchPaletteRef.current};
+    if(savedProfile)launchPaletteRef.current=null;
     appearanceSettingsRef.current = initialAppearance;
     setAppearanceSettings(initialAppearance);
     setPreviewZoom(DEFAULT_PREVIEW_ZOOM);
@@ -1996,7 +2005,7 @@ export default function ArHarness({ sceneMode = false } = {}) {
     } else setStatus("Placement reset. Aim at desk and tap to place.");
   }
 
-  const motionAccessVisible=desktopPreview&&mode==="slam"&&placed&&modelReady&&hudHidden&&
+  const motionAccessVisible=!userCode&&desktopPreview&&mode==="slam"&&placed&&modelReady&&hudHidden&&
     !appearanceOpen&&!composerOpen&&!motionDismissed&&
     (motionPermission==="requesting"||showStudioMotionAccess(motionPermission));
   useEffect(()=>{
@@ -2009,7 +2018,7 @@ export default function ArHarness({ sceneMode = false } = {}) {
   return (
     <main className={styles.shell} data-scene-mode={sceneMode ? "true" : undefined} data-studio-results={composerResults} data-studio-composer={composerOpen} onPointerDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}} onKeyDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}}>
       {desktopPreview && !motionAccessVisible && <div className={styles.studioStatusBarSurface} aria-hidden="true" />}
-      {desktopPreview && (
+      {desktopPreview && (!userCode || sceneMode) && (
         <div className={styles.studioLegalLayer}>
           <p aria-hidden={composerOpen} className={styles.studioLegalNote} data-studio-legal="">
             {sceneMode ? (
@@ -2045,16 +2054,16 @@ export default function ArHarness({ sceneMode = false } = {}) {
         drawerReady={!sceneMode && mode === "slam" && modelReady && !appearanceOpen && !musicActive}
         onDrawerToggle={sceneMode?()=>{}:(desktopPreview?toggleComposer:()=>{if(!musicActiveRef.current)setHudHidden(hidden=>!hidden);})}
         colorPickerOpen={appearanceOpen}
-        colorPickerReady={!sceneMode && mode === "slam" && modelReady && appearanceReady && !musicActive && !composerOpen}
-        onColorPickerOpen={sceneMode?()=>{}:(desktopPreview?openAppearance:()=>{setHudHidden(true);setAppearanceOpen(true);})}
+        colorPickerReady={!userCode && !sceneMode && mode === "slam" && modelReady && appearanceReady && !musicActive && !composerOpen}
+        onColorPickerOpen={userCode||sceneMode?()=>{}:(desktopPreview?openAppearance:()=>{setHudHidden(true);setAppearanceOpen(true);})}
         musicActive={musicActive}
         musicReady={!sceneMode && mode === "slam" && modelReady && !appearanceOpen && !composerOpen}
         onMusicToggle={sceneMode?()=>{}:toggleStudioMusic}
         pickerProps={desktopPreview && mode === "slam" ? {
-          styleRevision,value:appearanceSettings,onChange:sceneMode?()=>{}:changeAppearance,onPreview:sceneMode?()=>{}:(value=>changeAppearance(value,{preview:true})),onCancel:sceneMode?()=>{}:cancelAppearance
+          userCode,sceneMode,styleRevision,value:appearanceSettings,onChange:sceneMode?()=>{}:changeAppearance,onPreview:sceneMode?()=>{}:(value=>changeAppearance(value,{preview:true})),onCancel:sceneMode?()=>{}:cancelAppearance
         } : null}
       />
-      {desktopPreview && <StudioHero musicState={musicState} overlayBoundsRef={overlayBoundsRef} styleMode={appearanceOpen} styleTier={styleTier} motionPermission={motionPermission} interactionReady={hudHidden&&placed&&modelReady} musicActive={musicActive} composerOpen={composerOpen} composerTyping={composerState.typing} composerResults={composerResults} composerClock={composerClock} sceneMode={sceneMode} sceneIndex={sceneIndex} />}
+      {desktopPreview && <StudioHero musicState={musicState} overlayBoundsRef={overlayBoundsRef} styleMode={appearanceOpen} styleTier={userCode ? null : styleTier} motionPermission={motionPermission} interactionReady={sceneMode||(!userCode&&hudHidden&&placed&&modelReady)} musicActive={musicActive} composerOpen={composerOpen} composerTyping={composerState.typing} composerResults={composerResults} composerClock={composerClock} sceneMode={sceneMode} profile={!!userCode} sceneIndex={sceneIndex} />}
       {desktopPreview&&composerMounted&&<HomePage studio studioActive={composerOpen} onStudioState={onStudioState} />}
       <img ref={fartImgRef} className={styles.studioFartOverlay} hidden alt="" aria-hidden="true" />
       <canvas

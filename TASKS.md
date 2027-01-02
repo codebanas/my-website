@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] ChatGPT on `main` (2027-01-02) — Split interactive Banas profiles from scene personalization, keep scene labels visible and restore the preview checkout style per code. Visual and touch checks pending.
+
 - [x] ChatGPT on `main` (2027-01-02) — Fix signed-in scene turns with baked quarter steps and directional idle. AG handoff: test scenes 19–22 on /A7K9M2 in both directions and rapidly reverse while stepping. Device verification pending.
 
 - [x] Antigravity on `main` (2027-01-02) — Add `TURN FRONT` and `TURN BACK` to `/[code]` scene list (24 total) without modifying `ar-personality-controller.mjs` or public `/` / `/ar`.

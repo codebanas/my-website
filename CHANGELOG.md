@@ -11,6 +11,13 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Banas profiles and scene personalization
+- **Responsible AI** ChatGPT
+- **Affected Files** rebuild/app/[code]/page.js, [code]/personalize/page.js, checkout/CheckoutForm.jsx, ar/ar-harness.js, ar/ar.module.css, ar/ar-color-picker.jsx, ar/ar-color-picker.module.css, ar/profile-style.mjs and its tests, TASKS.md, CHANGELOG.md
+- **Commit Reference** This commit after d9657ed
+- **Summary** Restore idle and interaction controls on profiles. PERSONALIZE opens a dedicated scene player with persistent instructions, move and counter. Refresh the emoji trio independently of the plan and material saved locally at preview checkout. Account sync and device verification remain pending.
+- **Checks** Six profile and scene tests passed, esbuild syntax checks.
+
 ## 2027-01-02 — Stepped directional scenes
 - **Responsible AI** ChatGPT
 - **Affected Files** rebuild/app/ar/ar-harness.js, ar-scene-list.mjs, ar-scene-list.test.mjs, TASKS.md, CHANGELOG.md

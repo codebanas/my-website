@@ -101,3 +101,21 @@
 @media (prefers-reduced-motion: reduce) { .iconButton { transition: none; } }
 
 @media (max-height: 480px) { .pill { height: 48px; } .title { inset: 12px 24px; } }
+
+.pill .profileLink {
+  inset: 0;
+  border-radius: var(--radius-pill);
+}
+.emotion {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--face-ring);
+  box-shadow: 0 0 0 1px var(--neutral-border-strong);
+  font: 17px/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+}

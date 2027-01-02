@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+import { pickFaces } from "./profile-style.mjs";
 import { savePricingStyle } from "./pricing-style.mjs";
 import { skinPlanTier } from "./ar-color-patterns.mjs";
 import { useRouter } from "next/navigation";
@@ -45,8 +47,12 @@ function Thumb({geometry,ratio,half,color,active,label,value,max,enabled,onPoint
     aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} aria-valuetext={color}
     onPointerDown={onPointerDown} onKeyDown={onKeyDown} onFocus={onFocus}/>;
 }
-export function ArColorPicker({value,onChange,onPreview,onCancel,onOpen,open,enabled,showPill,styleRevision=0,children}){
+export function ArColorPicker({userCode,sceneMode,value,onChange,onPreview,onCancel,onOpen,open,enabled,showPill,styleRevision=0,children}){
   const router=useRouter();
+  const [faces,setFaces]=useState([]);
+  useEffect(()=>{
+    if(userCode)setFaces(pickFaces());
+  },[userCode]);
   const [draft,setDraft]=useState(()=>toDrafts(value));
   const draftRef=useRef(draft);
   const [activeKey,setActiveKey]=useState("colorA");
@@ -132,6 +138,27 @@ export function ArColorPicker({value,onChange,onPreview,onCancel,onOpen,open,ena
   function openCheckout(){
     const style=commitStyle();
     router.push(`/checkout?plan=${skinPlanTier(style.gradientStyle)}&from=studio`);
+  }
+  if(userCode){
+    const href=sceneMode ? `/${userCode}` : `/${userCode}/personalize`;
+    const pill=showPill&&(
+      <div className={styles.pill} ref={surfaceRef} data-color-picker-open="false" data-vayn-cursor-solid="">
+        <svg className={styles.tracks} viewBox={`0 0 ${geometry.width} ${geometry.height}`} aria-hidden="true">
+          <Track geometry={geometry} half="hue"/>
+          <Track geometry={geometry} half="light" hue={activeDraft.h} neutral={activeDraft.neutral}/>
+        </svg>
+        <Link className={`${styles.title} ${styles.profileLink}`} data-cta="" href={href}>
+          {sceneMode ? "PROFILE" : "PERSONALIZE"}
+        </Link>
+        {faces.map((face,i)=>(
+          <span key={i} aria-hidden="true" className={styles.emotion}
+            style={{...geometry.thumbStyle(i/2,"hue"),"--face-ring":i===1?value.colorB:value.colorA}}>
+            {face}
+          </span>
+        ))}
+      </div>
+    );
+    return children({pill});
   }
   const pill=showPill&&<div className={styles.pill} ref={surfaceRef} data-color-picker-open={open} data-vayn-cursor-solid
       onPointerDown={e=>{if(enabled&&e.button===0&&!open)onOpen();}} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={e=>{if(e.target===surfaceRef.current)end(e);}}>

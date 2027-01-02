@@ -13,5 +13,5 @@ export default async function UserStudioPage({ params }) {
     notFound();
   }
 
-  return <ArHarness sceneMode />;
+  return <ArHarness userCode={code} />;
 }
