@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Remove yellow styling from checkout PRO plan card
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `d277f09` on `main`
+- **Summary:** Removed the `--brand-pro` tint and border overrides from `.planCard[data-plan="pro"]` in both dark and light modes so the `PRO` card matches the neutral styling of the other plan cards on `/checkout`.
+
 ## 2027-01-02 — Add `Must be 18+.` to end of studio terms notice
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-harness.js`, `TASKS.md`, `CHANGELOG.md`

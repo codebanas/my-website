@@ -232,20 +232,6 @@
   border-color: var(--brand-blue-light);
 }
 
-.planCard[data-plan="pro"] {
-  background: color-mix(in srgb, var(--brand-pro) 10%, var(--surface-popup));
-  border-color: color-mix(in srgb, var(--brand-pro) 60%, transparent);
-}
-
-.planCard[data-plan="pro"]:hover {
-  background: color-mix(in srgb, var(--brand-pro) 16%, var(--surface-popup));
-  border-color: color-mix(in srgb, var(--brand-pro) 82%, transparent);
-}
-
-.planCard[data-plan="pro"][data-active="true"] {
-  border-color: var(--brand-pro);
-}
-
 .planSelectCircle {
   position: absolute;
   top: 12px;
@@ -333,20 +319,6 @@
   .planCard[data-plan="plus"][data-active="true"] {
     border-color: var(--brand-blue);
     box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand-blue) 20%, transparent);
-  }
-
-  .planCard[data-plan="pro"] {
-    background: color-mix(in srgb, var(--brand-pro) 12%, var(--surface-popup));
-    border-color: color-mix(in srgb, var(--brand-pro) 64%, transparent);
-  }
-
-  .planCard[data-plan="pro"]:hover {
-    background: color-mix(in srgb, var(--brand-pro) 18%, var(--surface-popup));
-    border-color: color-mix(in srgb, var(--brand-pro) 85%, transparent);
-  }
-
-  .planCard[data-plan="pro"][data-active="true"] {
-    border-color: var(--color-feedback-ink);
   }
 
   .popularPill {

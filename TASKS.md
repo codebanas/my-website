@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Remove yellow `--brand-pro` tint and border from the `/checkout` `PRO` plan card so it matches the neutral styling of the other plan cards.
+
 - [x] Antigravity on `main` (2027-01-02) — Append `Must be 18+.` to the end of the home/AR studio terms notice.
 
 - [x] Antigravity on `main` (2027-01-02) — Return checkout `X` button to `/` and restore the saved style and open Appearance editor when checkout was opened from the home `GET BANAS` button.
