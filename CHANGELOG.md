@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Add billing sublabels under checkout plan card prices
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `ddc4bb6` on `main`
+- **Summary:** Added centered `12px` dim sublabels (`--color-field-placeholder`) under the price inside `/checkout` `Change Plan` cards: `/no purchase` for `FREE` and `/billed monthly` for `PLUS` and `PRO`.
+
 ## 2027-01-02 — Pin checkout shell with `position: fixed; inset: 0` so close button stays stationary
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`

@@ -306,6 +306,14 @@
   color: var(--color-text);
 }
 
+.planCardBilling {
+  font-size: var(--font-size-12);
+  font-weight: var(--weight-regular);
+  line-height: 16px;
+  text-align: center;
+  color: var(--color-field-placeholder);
+}
+
 .pageFooterNote {
   margin: 32px auto 0;
   width: 100%;

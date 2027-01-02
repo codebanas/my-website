@@ -207,6 +207,9 @@ export default function CheckoutForm({ plan, plans = [], initialName = "", initi
                     <div className={styles.planCardPriceRow}>
                       <span className={styles.planCardPrice}>{item.price}</span>
                     </div>
+                    <span className={styles.planCardBilling}>
+                      {item.id === "free" ? "/no purchase" : "/billed monthly"}
+                    </span>
                   </Link>
                 </div>
               );
