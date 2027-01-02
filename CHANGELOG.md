@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Limit `/checkout` repeat stack to 4 `CHECKOUT` rows and match hero bounds
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/page.js`, `rebuild/app/checkout/checkout.module.css`, `rebuild/app/checkout/checkout-dancer.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `cef732a` on `main`
+- **Summary:** Reduced `REPEAT_COUNT` from `8` to `4` in `checkout/page.js`. Made `.repeatStack` size `.showcaseCol` naturally (auto height, centered vertically against the form) and updated `checkout-dancer.mjs` camera fitting to keep Banas cleanly bounded inside the 4-row `CHECKOUT` frame both horizontally and vertically, matching the hero section limits.
+
 ## 2027-01-02 — Two-column `/checkout` layout with dancing Banas and repeated `CHECKOUT` hero stack
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/page.js`, `rebuild/app/checkout/checkout.module.css`, `rebuild/app/checkout/CheckoutDancer.jsx`, `rebuild/app/checkout/checkout-dancer.mjs`, `TASKS.md`, `CHANGELOG.md`
