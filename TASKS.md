@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Route home/AR studio `GET BANAS` button to `/checkout?plan=<tier>` based on `skinPlanTier(style.gradientStyle)` so the chosen style's plan is selected and ticked.
+
 - [x] Antigravity on `main` (2027-01-02) — Restrict `/checkout` Country dropdown to `United States` only.
 
 - [x] Antigravity on `main` (2027-01-02) — Add centered `12px` dim `/no purchase` (`FREE`) and `/billed monthly` (`PLUS`/`PRO`) sublabels under prices in `/checkout` plan cards.

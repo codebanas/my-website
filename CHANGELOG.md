@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Route home `GET BANAS` button to matching checkout plan
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-color-picker.jsx`, `rebuild/app/ar/tests/color-picker.test.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `326cd7e` on `main`
+- **Summary:** Updated the home/AR studio `GET BANAS` button to save the current style, map `style.gradientStyle` via `skinPlanTier()` (`free`, `plus`, or `pro`), and navigate directly to `/checkout?plan=<tier>` where the corresponding plan card is selected and ticked. Kept `SEE PRICING` routed to `/pricing`.
+
 ## 2027-01-02 — Limit checkout Country options to United States only
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `TASKS.md`, `CHANGELOG.md`

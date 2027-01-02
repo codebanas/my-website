@@ -1,5 +1,6 @@
 "use client";
 import { savePricingStyle } from "./pricing-style.mjs";
+import { skinPlanTier } from "./ar-color-patterns.mjs";
 import { useRouter } from "next/navigation";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { hueColor, hslToHex, createPickerColorDraft, pickerDraftColor, editPickerColorDraft } from "./ar-color-picker.mjs";
@@ -117,12 +118,20 @@ export function ArColorPicker({value,onChange,onPreview,onCancel,onOpen,open,ena
     e.preventDefault();setActiveKey(key);change(key,half,next);
   }
   function swap(){setNext({colorA:draftRef.current.colorB,colorB:draftRef.current.colorA});}
-  function getVayn(){
+  function commitStyle(){
     const d=draftRef.current;
     const style=dirtyRef.current?{...value,colorA:getColor(d.colorA),colorB:getColor(d.colorB)}:value;
     if(dirtyRef.current)onChange(style);
     savePricingStyle(style);
+    return style;
+  }
+  function getVayn(){
+    commitStyle();
     router.push("/pricing");
+  }
+  function openCheckout(){
+    const style=commitStyle();
+    router.push(`/checkout?plan=${skinPlanTier(style.gradientStyle)}`);
   }
   const pill=showPill&&<div className={styles.pill} ref={surfaceRef} data-color-picker-open={open} data-vayn-cursor-solid
       onPointerDown={e=>{if(enabled&&e.button===0&&!open)onOpen();}} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={e=>{if(e.target===surfaceRef.current)end(e);}}>
@@ -139,6 +148,6 @@ export function ArColorPicker({value,onChange,onPreview,onCancel,onOpen,open,ena
     pill,
     cancel:<button type="button" className={`${styles.iconButton} ${styles.close}`} aria-label="Close color picker" title="Cancel colors" onClick={close}>{icon("close")}</button>,
     swap:<button type="button" className={`${styles.iconButton} ${styles.swap}`} onClick={swap} aria-label="Swap colors" title="Swap colors">{icon("swap")}</button>,
-    pricing:<button type="button" className={`${styles.iconButton} ${styles.getVayn}`} onClick={getVayn}>GET BANAS</button>,
+    pricing:<button type="button" className={`${styles.iconButton} ${styles.getVayn}`} onClick={openCheckout}>GET BANAS</button>,
   });
 }

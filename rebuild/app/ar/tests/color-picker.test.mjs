@@ -75,7 +75,8 @@ assert.doesNotMatch(css,/padding-inline-end|\.pill\[data-color-picker-open="fals
 assert.match(css,/\.pill::after\s*\{[^}]*translate\(-8px, -50%\)[^}]*opacity: 0/);
 assert.ok(css.includes('.pill[data-color-picker-open="false"]:hover::after'));
 assert.ok(css.includes('.pill[data-color-picker-open="true"]:has(.title:hover)::after'));
-assert.ok(src.includes('onClick={getVayn}>GET BANAS</button>'));
+assert.ok(src.includes('onClick={openCheckout}>GET BANAS</button>'));
+assert.match(src,/router\.push\(`\/checkout\?plan=\$\{skinPlanTier\(style\.gradientStyle\)\}`\)/);
 assert.match(src,/router\.push\("\/pricing"\)/);
 assert.doesNotMatch(src,/icon\("done"\)|idle\.|createPickerIdleTimer|setTimeout|saveRef/);
 assert.match(css,/\.getVayn\s*\{[^}]*width: 104px;[^}]*12px[^}]*var\(--brand-blue\)/);
