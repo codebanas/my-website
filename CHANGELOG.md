@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Update navbar logo mark to Figma node `4974:73`
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/public/nav/logo-4974-73.svg`, `rebuild/app/brand-mark.js`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `69a7292` on `main`
+- **Summary:** Downloaded the new logo SVG from Figma node `4974:73` to `rebuild/public/nav/logo-4974-73.svg` and updated `BrandMark` to use it as the nav mask icon. Left the favicon untouched.
+
 ## 2027-01-02 — Add Date of Birth field with 18+ validation to checkout
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `TASKS.md`, `CHANGELOG.md`

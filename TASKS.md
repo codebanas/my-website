@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Update navbar `BrandMark` logo to Figma node `4974:73` (`rebuild/public/nav/logo-4974-73.svg`); favicon left unchanged.
+
 - [x] Antigravity on `main` (2027-01-02) — Add required `Date of birth` (`MM / DD / YYYY`) field with `18+` validation to all `/checkout` plan forms (`FREE`, `PLUS`, `PRO`).
 
 - [x] Antigravity on `main` (2027-01-02) — Match `/checkout` `MOST POPULAR` pill dimensions (`20px` height, `0 8px` padding, `10px` font) to `/pricing`.
