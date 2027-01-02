@@ -28,6 +28,9 @@
   z-index: 9;
   pointer-events: none;
 }
+.shell[data-scene-mode="true"] .studioLegalLayer {
+  z-index: 0;
+}
 .studioMotionAccess {
   position: absolute;
   z-index: 11;

@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Keep Banas in front of top scene notice writing
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/ar.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `649b59f` on `main`
+- **Summary:** Added `data-scene-mode="true"` on the `/[code]` shell and lowered `.studioLegalLayer` to `z-index: 0` in scene mode so Banas (`.arCanvas` at `z-index: 1`) always renders in front of both the hero typography and the top instruction notice. Public `/` and `/ar` layering is unchanged.
+
 ## 2027-01-02 — Show device-specific scene switching instructions in top notice
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-harness.js`, `TASKS.md`, `CHANGELOG.md`

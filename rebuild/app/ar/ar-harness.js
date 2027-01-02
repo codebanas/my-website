@@ -1979,7 +1979,7 @@ export default function ArHarness({ sceneMode = false } = {}) {
     return ()=>window.clearTimeout(timer);
   },[motionAccessVisible,motionBannerRetained]);
   return (
-    <main className={styles.shell} data-studio-results={composerResults} data-studio-composer={composerOpen} onPointerDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}} onKeyDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}}>
+    <main className={styles.shell} data-scene-mode={sceneMode ? "true" : undefined} data-studio-results={composerResults} data-studio-composer={composerOpen} onPointerDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}} onKeyDownCapture={()=>{if(!settingsOpenRef.current)personalityRef.current?.noteActivity();}}>
       {desktopPreview && !motionAccessVisible && <div className={styles.studioStatusBarSurface} aria-hidden="true" />}
       {desktopPreview && (
         <div className={styles.studioLegalLayer}>
