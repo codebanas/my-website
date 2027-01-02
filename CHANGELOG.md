@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Split checkout top mask into solid bar and fade for Safari
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `d9ee3d1` on `main`
+- **Summary:** Replaced the single gradient `.page::before` (which extended to a negative `top` with no solid `background-color`) with a solid `background-color: var(--theme-background)` `.page::before` anchored at `top: 0` (plus upward `box-shadow` for rubber-band overscroll and `transform: translateZ(0)`) and a separate 24px fading `.page::after` overlapping by 1px below it so iOS Safari properly masks scrolled checkout content behind the top bar/status bar. Physical iPhone Safari verification pending.
+
 ## 2027-01-02 — Checkout top fade on Safari
 - **Responsible AI** ChatGPT
 - **Affected Files** rebuild/app/checkout/checkout.module.css, TASKS.md, CHANGELOG.md

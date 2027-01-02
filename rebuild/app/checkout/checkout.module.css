@@ -2,7 +2,7 @@
   --checkout-nav-top: calc(var(--screen-edge-y, 24px) + var(--nav-safe-top, 0px));
   --checkout-control-size: 28px;
   --checkout-fade: 24px;
-  --checkout-overscroll: 48px;
+  --checkout-top-solid: calc(var(--checkout-nav-top) + var(--checkout-control-size) + 4px);
   min-height: 100svh;
   width: 100%;
   box-sizing: border-box;
@@ -20,18 +20,29 @@
   content: "";
   position: fixed;
   z-index: 9;
-  /* Cover Safari overscroll and the entire close button before fading. */
-  inset: calc(0px - var(--checkout-overscroll)) 0 auto;
-  height: calc(var(--checkout-overscroll) + var(--checkout-nav-top) + var(--checkout-control-size) + 4px + var(--checkout-fade));
+  /* Solid background-color anchored at top: 0 so Safari masks scrolled content
+     behind the top bar/status bar; upward box-shadow covers overscroll. */
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--checkout-top-solid);
   pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    var(--theme-background) 0%,
-    var(--theme-background) calc(100% - var(--checkout-fade)),
-    color-mix(in srgb, var(--theme-background) 85%, transparent) calc(100% - 16px),
-    color-mix(in srgb, var(--theme-background) 44%, transparent) calc(100% - 8px),
-    transparent 100%
-  );
+  background-color: var(--theme-background);
+  box-shadow: 0 -64px 0 0 var(--theme-background);
+  transform: translateZ(0);
+}
+
+.page::after {
+  content: "";
+  position: fixed;
+  z-index: 9;
+  top: calc(var(--checkout-top-solid) - 1px);
+  left: 0;
+  right: 0;
+  height: calc(var(--checkout-fade) + 1px);
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--theme-background) 0%, transparent 100%);
+  transform: translateZ(0);
 }
 
 .mobileChangePlan {

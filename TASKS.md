@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [~] Antigravity on `main` (2027-01-02) — Split `/checkout` top mask into solid `background-color` `.page::before` (anchored at `top: 0` + upward `box-shadow` + `translateZ(0)`) and fading `.page::after` for iOS Safari scroll bleed. Pending iPhone Safari verification.
+
 - [x] ChatGPT on `main` (2027-01-02) — Keep checkout top controls fully opaque through Safari scroll. Safe-area geometry checked, iPhone verification pending.
 
 - [x] Antigravity on `main` (2027-01-02) — Move mobile `Change Plan` underlined link beside `Checkout` on the right (`<= 960px`).
