@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Inline checkout card recognition
+- **Responsible AI** ChatGPT
+- **Affected Files** rebuild/app/checkout/CheckoutForm.jsx, rebuild/app/checkout/checkout.module.css, TASKS.md, CHANGELOG.md
+- **Commit Reference** This commit after 33930fc
+- **Summary** Display a single matching logo on the right from the first supported prefix. Hide it for empty and unmatched input. Reserve a 16px gap with native horizontal text scrolling. Chromium checks passed at 320, 375, 441 and 1280px in light and dark modes, with overflow forced at 235px. No payment or storage changes.
+
 ## 2027-01-02 — Switch plans from checkout
 - **Responsible AI** ChatGPT
 - **Affected Files** rebuild/app/checkout/{page.js,CheckoutForm.jsx,checkout.module.css}, rebuild/public/cards/*.svg, TASKS.md, CHANGELOG.md

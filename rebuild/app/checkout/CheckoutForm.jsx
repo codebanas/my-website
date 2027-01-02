@@ -17,6 +17,25 @@ const COUNTRIES = [
   "Other",
 ];
 
+// Match partial prefixes for immediate feedback, without treating a logo as validation.
+const NETWORKS = [
+  { id: "visa", name: "Visa", ranges: [["4"]] },
+  { id: "mastercard", name: "Mastercard", ranges: [["51", "55"], ["2221", "2720"]] },
+  { id: "american-express", name: "American Express", ranges: [["34"], ["37"]] },
+  { id: "discover", name: "Discover", ranges: [["6011"], ["622126", "622925"], ["644", "649"], ["65"]] },
+];
+
+function matchingNetwork(value) {
+  const digits = value.replace(/\D/g, "");
+  if (!digits) return null;
+  return NETWORKS.find(({ ranges }) =>
+    ranges.some(([start, end = start]) => {
+      const prefix = digits.slice(0, start.length);
+      return prefix >= start.slice(0, prefix.length) && prefix <= end.slice(0, prefix.length);
+    })
+  );
+}
+
 function formatCardNumber(value) {
   const digits = value.replace(/\D/g, "").slice(0, 16);
   return digits.replace(/(\d{4})(?=\d)/g, "$1 ");
@@ -68,6 +87,7 @@ export default function CheckoutForm({ plan, initialName = "", initialEmail = ""
     }
   }
 
+  const network = matchingNetwork(cardNumber);
   const numericPrice = Number(String(plan.price).replace(/[^0-9.]/g, "")) || 0;
   const formattedAmount = `$${numericPrice.toFixed(2)}`;
 
@@ -226,7 +246,7 @@ export default function CheckoutForm({ plan, initialName = "", initialEmail = ""
                 inputMode="numeric"
                 autoComplete="off"
                 placeholder="1234 1234 1234 1234"
-                className={`${styles.input} ${styles.inputWithNetworks}`}
+                className={`${styles.input} ${styles.cardInput}`}
                 value={cardNumber}
                 onChange={(e) => {
                   setCardNumber(formatCardNumber(e.target.value));
@@ -236,12 +256,15 @@ export default function CheckoutForm({ plan, initialName = "", initialEmail = ""
                 aria-invalid={Boolean(errors.cardNumber)}
                 aria-describedby={errors.cardNumber ? "checkout-card-error" : undefined}
               />
-              <div className={styles.cardNetworks} role="group" aria-label="Card networks">
-                <img src="/cards/visa.svg" alt="Visa" />
-                <img src="/cards/mastercard.svg" alt="Mastercard" />
-                <img src="/cards/american-express.svg" alt="American Express" />
-                <img src="/cards/discover.svg" alt="Discover" />
-              </div>
+              {network && (
+                <img
+                  className={styles.cardLogo}
+                  src={`/cards/${network.id}.svg`}
+                  alt={network.name}
+                  width="32"
+                  height="22"
+                />
+              )}
             </div>
             {errors.cardNumber && (
               <p id="checkout-card-error" className={styles.errorText} role="alert">

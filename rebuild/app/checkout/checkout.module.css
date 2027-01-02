@@ -183,8 +183,11 @@
   color: var(--color-field-placeholder);
 }
 
-.inputWithNetworks {
-  padding-right: 164px;
+.cardInput {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-right: 0;
+  margin-right: 16px;
 }
 
 .inputWithIcon {
@@ -212,16 +215,10 @@
   color: var(--color-field-placeholder);
 }
 
-.cardNetworks {
-  position: absolute;
-  right: 12px;
-  display: flex;
-  align-items: center;
-  gap: 4px;
+.cardLogo {
+  flex: none;
+  margin-right: 16px;
   pointer-events: none;
-}
-
-.cardNetworks img {
   display: block;
   width: 32px;
   height: 22px;
@@ -317,23 +314,6 @@
 
   .planBadge {
     min-height: 32px;
-  }
-}
-
-/* Keep all four marks visible without covering entered digits. */
-@media (max-width: 440px) {
-  .inputWrap:has(.cardNetworks) {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .inputWithNetworks {
-    padding-right: 16px;
-  }
-
-  .cardNetworks {
-    position: static;
-    margin: 0 16px 12px;
   }
 }
 

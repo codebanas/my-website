@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] ChatGPT on `main` (2027-01-02) — Show one matching checkout logo inline. Chromium checks passed in both modes, including narrow overflow.
+
 - [x] ChatGPT on `main` (2027-01-02) — Checkout plan switch, one-use contact draft and responsive card logos. Local Chromium passed 16 transitions in both themes. Physical devices untested.
 
 - [x] Antigravity on `main` (2027-01-02) — Promote Pro yellow `#f6ab55` to `--brand-pro` in `globals.css` and derive light-mode `--color-feedback-ink` from it (`58%` `--brand-pro` + `--neutral-black`). Build passed; visual check pending.
