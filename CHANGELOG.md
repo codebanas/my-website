@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Slightly darken light-mode `/checkout` input field shade
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `e40b22b` on `main`
+- **Summary:** Increased light-mode `.inputWrap` fill from `6%` (`--surface-popup-control-hover`) to `9%` black over `--neutral-white` (`12%` on hover) for clearer separation without borders.
+
 ## 2027-01-02 — Use borderless shaded `/checkout` fields (border only on focus/error)
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`

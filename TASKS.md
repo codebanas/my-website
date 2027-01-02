@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Slightly deepen light-mode `/checkout` input fill shade (`9%` black / `12%` hover over `--neutral-white`).
+
 - [x] Antigravity on `main` (2027-01-02) — Make `/checkout` input fields borderless shaded surfaces by default (borders only on focus or error) in both light and dark modes.
 
 - [x] Antigravity on `main` (2027-01-02) — Remove `ALMOST` / `THERE` animation from `/checkout`.

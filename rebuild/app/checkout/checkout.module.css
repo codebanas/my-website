@@ -480,11 +480,11 @@
   }
 
   .inputWrap {
-    background: var(--surface-popup-control-hover);
+    background: color-mix(in srgb, var(--neutral-black) 9%, var(--neutral-white));
   }
 
   .inputWrap:hover {
-    background: var(--typebox-tint);
+    background: color-mix(in srgb, var(--neutral-black) 12%, var(--neutral-white));
   }
 }
 
