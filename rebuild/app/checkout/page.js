@@ -8,7 +8,7 @@ export const metadata = {
   description: "Complete your monthly Banas subscription checkout.",
 };
 
-const STACK_LINES = ["HURRAY", "YOU'RE", "ALMOST THERE"];
+const STACK_LINES = ["HURRAY", "YOU'RE", "ALMOST", "THERE"];
 
 export default async function CheckoutPage({ searchParams }) {
   const params = await searchParams;

@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Split `/checkout` stack into 4 equal-gap rows (`HURRAY / YOU'RE / ALMOST / THERE`, `16px` gap) and fix Banas headroom + foot placement below the typography.
+
 - [x] Antigravity on `main` (2027-01-02) — Center `/checkout` two-column layout along the viewport's middle horizontal axis (`justify-content: center`, `align-items: center`).
 
 - [x] Antigravity on `main` (2027-01-02) — Keep full hero font size (`clamp(48px, 6vw, 112px)`) on `/checkout` stack and wrap `ALMOST THERE` instead of shrinking.

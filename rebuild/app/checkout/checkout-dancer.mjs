@@ -89,8 +89,8 @@ export async function mountCheckoutDancer(canvas, signal) {
 
   const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 40);
   const vFovRad = THREE.MathUtils.degToRad(camera.fov);
-  const fitHeight = size.y * 1.12;
-  const fitWidth = size.x * 1.3;
+  const fitHeight = size.y * 1.28;
+  const fitWidth = size.x * 1.35;
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
@@ -103,7 +103,7 @@ export async function mountCheckoutDancer(canvas, signal) {
     const distW = fitWidth / (2 * Math.tan(vFovRad * 0.5) * aspect);
     const dist = Math.max(distH, distW);
     const halfWorldH = dist * Math.tan(vFovRad * 0.5);
-    const footPad = size.y * 0.08;
+    const footPad = size.y * 0.04;
     camera.position.set(0, halfWorldH - footPad, dist);
     camera.lookAt(0, halfWorldH - footPad, 0);
     camera.updateProjectionMatrix();

@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Fix `/checkout` stack row gap and Banas head/foot framing
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/page.js`, `rebuild/app/checkout/checkout.module.css`, `rebuild/app/checkout/checkout-dancer.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `6c13159` on `main`
+- **Summary:** Split `ALMOST THERE` into separate rows (`HURRAY`, `YOU'RE`, `ALMOST`, `THERE`) so every row uses the exact same `16px` `.repeatStack` gap. Increased `fitHeight` to `size.y * 1.28`, tightened `footPad` to `size.y * 0.04`, and set `.dancerHost` to `inset: -48px 0 -24px 0` so Banas's head never cuts off and his feet stand cleanly below the typography.
+
 ## 2027-01-02 — Center `/checkout` two-column layout along the middle horizontal axis
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
