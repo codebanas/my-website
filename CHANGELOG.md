@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Show device-specific scene switching instructions in top notice
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `b0cf68c` on `main`
+- **Summary:** On `/[code]` (`sceneMode`), replaced the top terms notice with screen-specific instructions: `Swipe left or right to switch scenes.` on touch screens and `Scroll or press the left and right arrow keys to switch scenes.` on larger screens. Left `/` and `/ar` terms untouched.
+
 ## 2027-01-02 — Add mouse wheel and arrow key controls to scene mode
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-harness.js`, `TASKS.md`, `CHANGELOG.md`

@@ -1984,9 +1984,19 @@ export default function ArHarness({ sceneMode = false } = {}) {
       {desktopPreview && (
         <div className={styles.studioLegalLayer}>
           <p aria-hidden={composerOpen} className={styles.studioLegalNote} data-studio-legal="">
-            By continuing, you agree to Codebanas’s <strong>Terms of Use</strong>.
-            {" "}Our <strong>Privacy Policy</strong> explains how we handle your information.
-            {" "}Must be 18+.
+            {sceneMode ? (
+              touchControls ? (
+                <><strong>Swipe left or right</strong> to switch scenes.</>
+              ) : (
+                <><strong>Scroll</strong> or press the <strong>left and right arrow keys</strong> to switch scenes.</>
+              )
+            ) : (
+              <>
+                By continuing, you agree to Codebanas’s <strong>Terms of Use</strong>.
+                {" "}Our <strong>Privacy Policy</strong> explains how we handle your information.
+                {" "}Must be 18+.
+              </>
+            )}
           </p>
           {(motionAccessVisible||motionBannerRetained) && (
             <div className={styles.studioMotionAccess} inert={!motionAccessVisible} aria-hidden={!motionAccessVisible} data-vayn-cursor-solid="">
