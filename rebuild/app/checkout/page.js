@@ -8,7 +8,7 @@ export const metadata = {
   description: "Complete your monthly Banas subscription checkout.",
 };
 
-const REPEAT_COUNT = 3;
+const STACK_LINES = ["HURRAY", "YOU'RE", "ALMOST THERE"];
 
 export default async function CheckoutPage({ searchParams }) {
   const params = await searchParams;
@@ -22,9 +22,9 @@ export default async function CheckoutPage({ searchParams }) {
       <div className={styles.layout}>
         <section className={styles.showcaseCol} aria-hidden="true">
           <div className={styles.repeatStack}>
-            {Array.from({ length: REPEAT_COUNT }).map((_, index) => (
-              <span key={index} className={styles.repeatWord}>
-                CHECKOUT
+            {STACK_LINES.map((line) => (
+              <span key={line} className={styles.repeatWord}>
+                {line}
               </span>
             ))}
           </div>

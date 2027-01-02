@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Update `/checkout` hero stack text to `HURRAY / YOU'RE / ALMOST THERE`
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/page.js`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `64235e6` on `main`
+- **Summary:** Replaced the 3 repeated `CHECKOUT` rows with `HURRAY`, `YOU'RE`, `ALMOST THERE` keeping the exact 3-row geometry and dancing Banas alignment.
+
 ## 2027-01-02 — Add foot/fur padding so `/checkout` Banas feet never clip
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `rebuild/app/checkout/checkout-dancer.mjs`, `TASKS.md`, `CHANGELOG.md`
