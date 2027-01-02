@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Fix Safari top fade bleed on `/pricing` and `/checkout` (`inset: -48px 0 auto`, solid top band, `z-index: 9`).
+
 - [x] Antigravity on `main` (2027-01-02) — Hide `Change Plan` boxes on mobile (`<= 960px`) and add underlined `Change Plan` link at top-left across from the X.
 
 - [x] Antigravity on `main` (2027-01-02) — Slightly deepen light-mode `/checkout` input fill shade (`9%` black / `12%` hover over `--neutral-white`).

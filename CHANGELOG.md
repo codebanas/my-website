@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Fix Safari top fade bleed on `/pricing` and `/checkout`
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `c3195c8` on `main`
+- **Summary:** Extended `.page::before` above the viewport (`inset: -48px 0 auto`, `+48px` height), raised `z-index` to `9` (under `z-index: 10` controls), and kept `0%–56%` solid `var(--theme-background)` so scrolled content never peeks above the top fade on Safari.
+
 ## 2027-01-02 — Show underlined `Change Plan` link at top-left on mobile `/checkout`
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`

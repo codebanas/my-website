@@ -18,17 +18,16 @@
 .page::before {
   content: "";
   position: fixed;
-  z-index: 8;
-  inset: 0 0 auto;
-  height: calc(var(--screen-edge-y, 24px) + var(--nav-safe-top, 0px) + 56px);
+  z-index: 9;
+  inset: -48px 0 auto;
+  height: calc(var(--screen-edge-y, 24px) + var(--nav-safe-top, 0px) + 104px);
   pointer-events: none;
   background: linear-gradient(
     to bottom,
     var(--theme-background) 0%,
-    color-mix(in srgb, var(--theme-background) 95%, transparent) 28%,
-    color-mix(in srgb, var(--theme-background) 78%, transparent) 52%,
-    color-mix(in srgb, var(--theme-background) 44%, transparent) 74%,
-    color-mix(in srgb, var(--theme-background) 14%, transparent) 90%,
+    var(--theme-background) 56%,
+    color-mix(in srgb, var(--theme-background) 85%, transparent) 72%,
+    color-mix(in srgb, var(--theme-background) 44%, transparent) 86%,
     transparent 100%
   );
 }
