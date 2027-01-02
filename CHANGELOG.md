@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Mobile checkout card details
+- **Responsible AI** ChatGPT
+- **Affected Files** rebuild/app/checkout/CheckoutForm.jsx, rebuild/app/checkout/checkout.module.css, TASKS.md, CHANGELOG.md
+- **Commit Reference** This commit after f6aeba0
+- **Summary** Only stack the billing row on mobile. Expiry and CVC retain two equal columns and 12px spacing. Static layout and text width checks passed. Device review pending.
+
 ## 2027-01-02 — Responsive checkout logos
 - **Responsible AI** ChatGPT
 - **Affected Files** rebuild/app/checkout/CheckoutForm.jsx, rebuild/app/checkout/checkout.module.css, TASKS.md, CHANGELOG.md

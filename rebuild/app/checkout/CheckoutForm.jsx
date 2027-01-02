@@ -356,7 +356,7 @@ export default function CheckoutForm({ plan, initialName = "", initialEmail = ""
             </div>
           </div>
 
-          <div className={styles.row}>
+          <div className={`${styles.row} ${styles.billingRow}`}>
             <div className={styles.fieldGroup}>
               <label className={styles.label} htmlFor="checkout-country">
                 Country

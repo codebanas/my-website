@@ -374,7 +374,12 @@
     padding-bottom: 48px;
   }
 
-  .row {
+  .row > .fieldGroup,
+  .row .input {
+    min-width: 0;
+  }
+
+  .billingRow {
     grid-template-columns: 1fr;
   }
 
