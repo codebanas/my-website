@@ -83,22 +83,6 @@
   width: 100%;
 }
 
-.almostThere {
-  margin-top: 0;
-  padding-top: 0;
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
-  font-size: clamp(48px, 5.5vw, 96px);
-  font-weight: var(--weight-bold);
-  line-height: 0.9;
-  letter-spacing: -0.045em;
-  text-transform: uppercase;
-  text-align: left;
-  color: var(--color-text);
-  white-space: nowrap;
-  user-select: none;
-  pointer-events: none;
-}
-
 .footerNote {
   margin: 0;
   text-align: left;
@@ -323,10 +307,6 @@
   }
 
   .popularPill {
-    display: none;
-  }
-
-  .almostThere {
     display: none;
   }
 

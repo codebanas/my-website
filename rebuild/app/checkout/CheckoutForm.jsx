@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import styles from "./checkout.module.css";
-import CheckoutAlmostThere from "./CheckoutAlmostThere";
 
 const DRAFT_KEY = "banas:checkout:plan-switch";
 
@@ -208,7 +207,6 @@ export default function CheckoutForm({ plan, plans = [], initialName = "", initi
               );
             })}
           </div>
-          <CheckoutAlmostThere />
         </section>
 
         <div className={styles.container}>

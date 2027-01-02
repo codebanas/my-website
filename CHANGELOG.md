@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Remove `ALMOST` / `THERE` animation from `/checkout`
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/CheckoutAlmostThere.jsx` (deleted), `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `5b34c85` on `main`
+- **Summary:** Removed the looping `ALMOST` / `THERE` animation component and its unused styles from `/checkout`.
+
 ## 2027-01-02 — Center prices inside `/checkout` plan selector cards
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
