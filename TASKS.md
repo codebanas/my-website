@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Update `/checkout` to `1280px` two-column layout (`32px` gap) with repeated `CHECKOUT` hero stack and dancing 3D Banas (selected studio style, random dance from all 12 options, no controls/speaker/music) on the left. Build passed (13/13); visual check pending.
+
 - [x] Antigravity on `main` (2027-01-02) — Give light-mode `/checkout` inputs the same subtle fill shade as dark mode (`var(--surface-popup-control)`).
 
 - [x] Antigravity on `main` (2027-01-02) — Update Free `/checkout` note below button to `Upgrade anytime to unlock more ways to personalize Banas.`.

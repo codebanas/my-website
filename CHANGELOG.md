@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Two-column `/checkout` layout with dancing Banas and repeated `CHECKOUT` hero stack
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/page.js`, `rebuild/app/checkout/checkout.module.css`, `rebuild/app/checkout/CheckoutDancer.jsx`, `rebuild/app/checkout/checkout-dancer.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `5a3ca10` on `main`
+- **Summary:** Expanded `/checkout` to match the hero wrapper width (`max-width: 1280px`, auto height) with a two-column grid (`32px` gap): checkout form on the right, and a repeated vertical stack of `CHECKOUT` in the hero display typography (`16px` gap) on the left with a centered 3D Banas dancer overlay (`CheckoutDancer`). Banas loads `/cli/ar-robot.glb` with `RoomEnvironment` PMREM, applies the selected studio material from `readPricingStyle()`, loops a random dance picked from all 12 routines (`Dance` + `createDanceClips`), and disables all controls, music, and 3D speaker. Stacks cleanly on `<= 960px`.
+
 ## 2027-01-02 — Match light-mode `/checkout` field fill shade to dark mode
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
