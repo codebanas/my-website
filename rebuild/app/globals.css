@@ -58,6 +58,7 @@
   --surface-border: 1px solid var(--neutral-border-soft);
   --color-dark-text: var(--neutral-black);
   --brand-blue: #2848c4;
+  --brand-pro: #f6ab55;
   --brand-blue-light: color-mix(in srgb, var(--brand-blue) 55%, var(--neutral-white));
   --command-blue: color-mix(in srgb, var(--brand-blue) 90%, #181818);
   --color-on-brand: var(--neutral-white);
@@ -135,7 +136,7 @@
     --neutral-focus: color-mix(in srgb, var(--theme-foreground) 48%, transparent);
     --color-control-border: color-mix(in srgb, var(--theme-foreground) 20%, transparent);
     --color-vayn-ink: color-mix(in srgb, var(--neutral-black) 72%, var(--color-vayn-accent));
-    --color-feedback-ink: hsl(36 86% 32%);
+    --color-feedback-ink: color-mix(in srgb, var(--brand-pro) 58%, var(--neutral-black));
     --color-error-ink: color-mix(in srgb, var(--neutral-black) 72%, var(--color-error-accent));
   }
 }

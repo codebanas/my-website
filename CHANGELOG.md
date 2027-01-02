@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Derive light-mode `--color-feedback-ink` from Pro yellow token (`--brand-pro`)
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/globals.css`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `4be75e9` on `main`
+- **Summary:** Promoted the existing Pro button color (`#f6ab55`) to `--brand-pro` in `globals.css`, reused it on `.cta_accent` in `/pricing`, and updated light-mode `--color-feedback-ink` to `color-mix(in srgb, var(--brand-pro) 58%, var(--neutral-black))` so `/checkout` light-mode error borders and helper text come directly from the site's own Pro palette. Dark mode remains `#EADB99`.
+
 ## 2027-01-02 — Shift light-mode warning/validation token to dark amber/ochre
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/globals.css`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`

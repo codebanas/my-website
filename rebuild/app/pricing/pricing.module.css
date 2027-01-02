@@ -306,7 +306,7 @@
 }
 
 .cta_accent {
-  background: #f6ab55;
+  background: var(--brand-pro);
   color: #030303;
 }
 
