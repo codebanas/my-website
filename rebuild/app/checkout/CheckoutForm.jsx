@@ -87,6 +87,7 @@ export default function CheckoutForm({ plan, initialName = "", initialEmail = ""
     }
   }
 
+  const isFree = plan.id === "free";
   const network = matchingNetwork(cardNumber);
   const numericPrice = Number(String(plan.price).replace(/[^0-9.]/g, "")) || 0;
   const formattedAmount = `$${numericPrice.toFixed(2)}`;
@@ -103,23 +104,28 @@ export default function CheckoutForm({ plan, initialName = "", initialEmail = ""
 
   function validateField(field, rawValue) {
     const value = String(rawValue ?? "").trim();
+    if (field === "fullName" && !value) {
+      return "Enter your full name.";
+    }
     if (field === "email") {
       if (!value) return "Enter your email address.";
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return "Enter a valid email address.";
     }
-    if (field === "cardNumber") {
-      const digits = value.replace(/\D/g, "");
-      if (digits.length < 13) return "Enter a valid card number.";
-    }
-    if (field === "expiry") {
-      const match = value.match(/^(\d{2})\s*\/\s*(\d{2})$/);
-      if (!match) return "Use MM / YY format.";
-      const month = Number(match[1]);
-      if (month < 1 || month > 12) return "Enter a valid month (01–12).";
-    }
-    if (field === "cvc") {
-      const digits = value.replace(/\D/g, "");
-      if (digits.length < 3) return "Enter a 3- or 4-digit code.";
+    if (!isFree) {
+      if (field === "cardNumber") {
+        const digits = value.replace(/\D/g, "");
+        if (digits.length < 13) return "Enter a valid card number.";
+      }
+      if (field === "expiry") {
+        const match = value.match(/^(\d{2})\s*\/\s*(\d{2})$/);
+        if (!match) return "Use MM / YY format.";
+        const month = Number(match[1]);
+        if (month < 1 || month > 12) return "Enter a valid month (01–12).";
+      }
+      if (field === "cvc") {
+        const digits = value.replace(/\D/g, "");
+        if (digits.length < 3) return "Enter a 3- or 4-digit code.";
+      }
     }
     if (field === "zip" && !value) {
       return "Enter your ZIP or postal code.";
@@ -142,7 +148,9 @@ export default function CheckoutForm({ plan, initialName = "", initialEmail = ""
 
   function handleSubmit(event) {
     event.preventDefault();
-    const fields = { email, cardNumber, expiry, cvc, zip };
+    const fields = isFree
+      ? { fullName, email, zip }
+      : { fullName, email, cardNumber, expiry, cvc, zip };
 
     const nextErrors = {};
     for (const [key, value] of Object.entries(fields)) {
@@ -199,14 +207,15 @@ export default function CheckoutForm({ plan, initialName = "", initialEmail = ""
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
           <div className={styles.fieldGroup}>
             <label className={styles.label} htmlFor="checkout-name">
-              Full name <span className={styles.optional}>(optional)</span>
+              Full name
             </label>
-            <div className={styles.inputWrap}>
+            <div className={styles.inputWrap} data-invalid={Boolean(errors.fullName)}>
               <input
                 id="checkout-name"
                 name="fullName"
                 type="text"
                 autoComplete="name"
+                required
                 placeholder="John Doe"
                 className={styles.input}
                 value={fullName}
@@ -214,8 +223,16 @@ export default function CheckoutForm({ plan, initialName = "", initialEmail = ""
                   setFullName(e.target.value);
                   clearError("fullName");
                 }}
+                onBlur={(e) => handleBlur("fullName", e.target.value)}
+                aria-invalid={Boolean(errors.fullName)}
+                aria-describedby={errors.fullName ? "checkout-name-error" : undefined}
               />
             </div>
+            {errors.fullName && (
+              <p id="checkout-name-error" className={styles.errorText} role="alert">
+                {errors.fullName}
+              </p>
+            )}
           </div>
 
           <div className={styles.fieldGroup}>
@@ -248,6 +265,8 @@ export default function CheckoutForm({ plan, initialName = "", initialEmail = ""
             )}
           </div>
 
+          {!isFree && (
+          <>
           <div className={styles.fieldGroup}>
             <label className={styles.label} htmlFor="checkout-card-number">
               Card number
@@ -355,6 +374,8 @@ export default function CheckoutForm({ plan, initialName = "", initialEmail = ""
               )}
             </div>
           </div>
+          </>
+          )}
 
           <div className={`${styles.row} ${styles.billingRow}`}>
             <div className={styles.fieldGroup}>
@@ -418,11 +439,13 @@ export default function CheckoutForm({ plan, initialName = "", initialEmail = ""
           )}
 
           <button type="submit" className={styles.submitButton}>
-            Subscribe to Banas {plan.name}
+            {isFree ? "Start with Banas Free" : `Subscribe to Banas ${plan.name}`}
           </button>
 
           <p className={styles.previewNote}>
-            Tax: $0.00 · Total: {formattedAmount} / month. Local taxes may apply at checkout.
+            {isFree
+              ? "No card required · Total: $0.00 / month."
+              : `Tax: $0.00 · Total: ${formattedAmount} / month. Local taxes may apply at checkout.`}
           </p>
         </form>
       </div>

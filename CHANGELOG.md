@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Require Full name and add Free plan support to `/checkout`
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/page.js`, `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/pricing/page.js`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `72457bd` on `main`
+- **Summary:** Made `Full name` required on `/checkout` (removed `(optional)`, added blur/submit validation with inline error using `--field-error` / `--color-feedback-ink`). Enabled `/checkout?plan=free` and wired `/pricing`'s `Try Banas for free` button to it. On Free, card fields (Card number, Expiration date, Security code) are omitted, the submit button reads `Start with Banas Free`, and the footer line reads `No card required · Total: $0.00 / month.`.
+
 ## 2027-01-02 — Add fixed top gradient fade on `/pricing` and `/checkout`
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`

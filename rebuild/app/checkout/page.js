@@ -11,7 +11,7 @@ export default async function CheckoutPage({ searchParams }) {
   const params = await searchParams;
   const requested = typeof params?.plan === "string" ? params.plan.toLowerCase() : "plus";
   const selectedPlan =
-    PLANS.find((plan) => plan.id === requested && plan.id !== "free") ??
+    PLANS.find((plan) => plan.id === requested) ??
     PLANS.find((plan) => plan.id === "plus");
 
   return (
