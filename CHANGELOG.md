@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Use real fixed DOM elements for checkout top mask on Safari
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `0b84cb5` on `main`
+- **Summary:** Replaced `.page::before`/`.page::after` (and removed `box-shadow` overscroll and `transform: translateZ(0)`) with real fixed `<div className={styles.topMask} />` (solid `background-color: var(--theme-background)` extending `120px` above the viewport to cover rubber-band overscroll) and `<div className={styles.topFade} />` (24px fade overlapping by 1px below it) for better iOS/macOS Safari WebKit compatibility. Physical Safari verification pending.
+
 ## 2027-01-02 — Split checkout top mask into solid bar and fade for Safari
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`

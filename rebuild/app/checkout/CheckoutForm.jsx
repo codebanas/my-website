@@ -172,6 +172,8 @@ export default function CheckoutForm({ plan, plans = [], initialName = "", initi
 
   return (
     <>
+      <div className={styles.topMask} aria-hidden="true" />
+      <div className={styles.topFade} aria-hidden="true" />
       <Link href="/pricing" onNavigate={switchPlan} className={styles.backButton} aria-label="Close checkout" title="Close checkout">
         <span className={styles.backIcon} aria-hidden="true" />
       </Link>

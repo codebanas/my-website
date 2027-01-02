@@ -2,6 +2,7 @@
   --checkout-nav-top: calc(var(--screen-edge-y, 24px) + var(--nav-safe-top, 0px));
   --checkout-control-size: 28px;
   --checkout-fade: 24px;
+  --checkout-overscroll: 120px;
   --checkout-top-solid: calc(var(--checkout-nav-top) + var(--checkout-control-size) + 4px);
   min-height: 100svh;
   width: 100%;
@@ -16,24 +17,18 @@
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
 }
 
-.page::before {
-  content: "";
+.topMask {
   position: fixed;
   z-index: 9;
-  /* Solid background-color anchored at top: 0 so Safari masks scrolled content
-     behind the top bar/status bar; upward box-shadow covers overscroll. */
-  top: 0;
+  top: calc(0px - var(--checkout-overscroll));
   left: 0;
   right: 0;
-  height: var(--checkout-top-solid);
+  height: calc(var(--checkout-overscroll) + var(--checkout-top-solid));
   pointer-events: none;
   background-color: var(--theme-background);
-  box-shadow: 0 -64px 0 0 var(--theme-background);
-  transform: translateZ(0);
 }
 
-.page::after {
-  content: "";
+.topFade {
   position: fixed;
   z-index: 9;
   top: calc(var(--checkout-top-solid) - 1px);
@@ -42,7 +37,6 @@
   height: calc(var(--checkout-fade) + 1px);
   pointer-events: none;
   background: linear-gradient(to bottom, var(--theme-background) 0%, transparent 100%);
-  transform: translateZ(0);
 }
 
 .mobileChangePlan {
