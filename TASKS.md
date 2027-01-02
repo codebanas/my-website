@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] ChatGPT on `main` (2027-01-02) — Keep checkout top controls fully opaque through Safari scroll. Safe-area geometry checked, iPhone verification pending.
+
 - [x] Antigravity on `main` (2027-01-02) — Move mobile `Change Plan` underlined link beside `Checkout` on the right (`<= 960px`).
 
 - [x] Antigravity on `main` (2027-01-02) — Make Banas 3D Studio (`/ar`) the root page (`/`, `www.codebanas.com`) while keeping `/ar` and `home-page.js` intact. Build check next.

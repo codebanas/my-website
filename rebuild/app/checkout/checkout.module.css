@@ -1,4 +1,8 @@
 .page {
+  --checkout-nav-top: calc(var(--screen-edge-y, 24px) + var(--nav-safe-top, 0px));
+  --checkout-control-size: 28px;
+  --checkout-fade: 24px;
+  --checkout-overscroll: 48px;
   min-height: 100svh;
   width: 100%;
   box-sizing: border-box;
@@ -6,7 +10,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  padding: 96px max(var(--page-gutter, 32px), env(safe-area-inset-right, 0px)) 64px max(var(--page-gutter, 32px), env(safe-area-inset-left, 0px));
+  padding: calc(96px + var(--nav-safe-top, 0px)) max(var(--page-gutter, 32px), env(safe-area-inset-right, 0px)) 64px max(var(--page-gutter, 32px), env(safe-area-inset-left, 0px));
   background: var(--theme-background);
   color: var(--color-text);
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
@@ -16,15 +20,16 @@
   content: "";
   position: fixed;
   z-index: 9;
-  inset: -48px 0 auto;
-  height: calc(var(--screen-edge-y, 24px) + var(--nav-safe-top, 0px) + 104px);
+  /* Cover Safari overscroll and the entire close button before fading. */
+  inset: calc(0px - var(--checkout-overscroll)) 0 auto;
+  height: calc(var(--checkout-overscroll) + var(--checkout-nav-top) + var(--checkout-control-size) + 4px + var(--checkout-fade));
   pointer-events: none;
   background: linear-gradient(
     to bottom,
     var(--theme-background) 0%,
-    var(--theme-background) 56%,
-    color-mix(in srgb, var(--theme-background) 85%, transparent) 72%,
-    color-mix(in srgb, var(--theme-background) 44%, transparent) 86%,
+    var(--theme-background) calc(100% - var(--checkout-fade)),
+    color-mix(in srgb, var(--theme-background) 85%, transparent) calc(100% - 16px),
+    color-mix(in srgb, var(--theme-background) 44%, transparent) calc(100% - 8px),
     transparent 100%
   );
 }
@@ -45,12 +50,12 @@
 .backButton {
   position: fixed;
   z-index: 10;
-  top: calc(var(--screen-edge-y, 24px) + var(--nav-safe-top, 0px));
+  top: var(--checkout-nav-top);
   right: max(var(--page-gutter, 32px), env(safe-area-inset-right, 0px));
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: var(--checkout-control-size);
+  height: var(--checkout-control-size);
   border-radius: 16px;
   background: transparent;
   color: var(--color-text);
@@ -745,7 +750,7 @@
   }
 
   .page {
-    padding-top: 80px;
+    padding-top: calc(80px + var(--nav-safe-top, 0px));
     padding-bottom: 48px;
   }
 

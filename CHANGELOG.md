@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Checkout top fade on Safari
+- **Responsible AI** ChatGPT
+- **Affected Files** rebuild/app/checkout/checkout.module.css, TASKS.md, CHANGELOG.md
+- **Commit Reference** This commit after 5e4703e
+- **Summary** Keep the gradient opaque until 4px below the close control, retain the overscroll cover, and offset the initial heading by the same safe-area inset. Checked 42 width/inset combinations statically. Physical Safari verification pending.
+
 ## 2027-01-02 — Move mobile `Change Plan` link beside `Checkout` heading
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
