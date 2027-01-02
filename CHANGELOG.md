@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Refresh navbar logo SVG from Figma node `4974:73`
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/public/nav/logo-4974-73.svg`, `rebuild/app/brand-mark.js`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `ea5c26e` on `main`
+- **Summary:** Re-exported the updated logo SVG from Figma node `4974:73` (sharper inner cutout corners) and bumped the cache-busting query in `BrandMark` to `?v=3`. Favicon remains unchanged.
+
 ## 2027-01-02 — Update navbar logo mark to Figma node `4974:73`
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/public/nav/logo-4974-73.svg`, `rebuild/app/brand-mark.js`, `TASKS.md`, `CHANGELOG.md`
