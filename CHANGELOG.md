@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Make Banas 3D Studio (`/ar`) the site root (`/`)
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/page.js`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `da72dd0` on `main`
+- **Summary:** Updated `rebuild/app/page.js` to re-export `default` and `metadata` from `./ar/page` so `www.codebanas.com` (`/`) renders the Banas 3D Studio directly. Preserved `/ar` and `home-page.js` so no existing links, bookmarks, or tests break.
+
 ## 2027-01-02 — Show selected plan feature bullets with ticks below `/checkout` selector
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
