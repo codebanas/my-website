@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Increase `/checkout` two-column gap from 32px to 96px
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `1873d5d` on `main`
+- **Summary:** Increased `.layout` column gap from `32px` to `96px` for extra breathing room between the dancing Banas column and the checkout form.
+
 ## 2027-01-02 — Left-align hugging 3-row `CHECKOUT` + Banas column; expand right form
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/page.js`, `rebuild/app/checkout/checkout.module.css`, `rebuild/app/checkout/checkout-dancer.mjs`, `TASKS.md`, `CHANGELOG.md`
