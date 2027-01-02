@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Center `/checkout` two-column layout along the middle horizontal axis
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `ddb72ec` on `main`
+- **Summary:** Added `justify-content: center` on `.page` and changed `.layout` from `align-items: start` to `align-items: center` so both the left `HURRAY / YOU'RE / ALMOST THERE` + Banas column and the right checkout form sit centered along the viewport's horizontal centerline.
+
 ## 2027-01-02 — Keep full hero font size on `/checkout` stack and wrap instead of shrinking
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`

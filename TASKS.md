@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Center `/checkout` two-column layout along the viewport's middle horizontal axis (`justify-content: center`, `align-items: center`).
+
 - [x] Antigravity on `main` (2027-01-02) — Keep full hero font size (`clamp(48px, 6vw, 112px)`) on `/checkout` stack and wrap `ALMOST THERE` instead of shrinking.
 
 - [x] Antigravity on `main` (2027-01-02) — Equal-width `/checkout` columns (`repeat(2, minmax(0, 1fr))`, `96px` gap), aligned flush to left/right edges, with `ALMOST THERE` fitted inside its column.
