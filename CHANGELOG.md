@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Add mouse wheel and arrow key controls to scene mode
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-harness.js`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `583a91a` on `main`
+- **Summary:** Added `ArrowLeft` / `ArrowRight` keyboard controls and debounced mouse wheel (`260ms` cooldown, `8px` deadzone) to cycle through all 22 animations on `/[code]` (`sceneMode`), and guarded the standard studio keyboard/wheel listener when `sceneMode` is active.
+
 ## 2027-01-02 — Add signed-in scene mode with swipe animation switching
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-scene-list.mjs`, `rebuild/app/ar/ar-studio-hero.mjs`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/[code]/page.js`, `TASKS.md`, `CHANGELOG.md`

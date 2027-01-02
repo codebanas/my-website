@@ -809,7 +809,42 @@ export default function ArHarness({ sceneMode = false } = {}) {
     setActiveClip(entry.name);
   },[sceneMode,sceneIndex,modelReady]);
 
+  // Scene preview: allow ArrowLeft/ArrowRight and mouse wheel to cycle animations on desktop.
   useEffect(()=>{
+    if(!sceneMode||!modelReady)return;
+    let lastWheelAt=0;
+    const onKeyDown=e=>{
+      if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
+      const target=e.target;
+      if(target instanceof HTMLElement&&(target.matches("input,textarea,select")||target.isContentEditable))return;
+      if(e.key==="ArrowRight"){
+        e.preventDefault();
+        setSceneIndex(curr=>nextSceneIndex(curr,1));
+      }else if(e.key==="ArrowLeft"){
+        e.preventDefault();
+        setSceneIndex(curr=>nextSceneIndex(curr,-1));
+      }
+    };
+    const onWheel=e=>{
+      if(e.ctrlKey||e.metaKey||e.altKey)return;
+      const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+      if(Math.abs(delta)<8)return;
+      const now=performance.now();
+      e.preventDefault();
+      if(now-lastWheelAt<260)return;
+      lastWheelAt=now;
+      setSceneIndex(curr=>nextSceneIndex(curr,delta>0?1:-1));
+    };
+    window.addEventListener("keydown",onKeyDown);
+    window.addEventListener("wheel",onWheel,{passive:false});
+    return()=>{
+      window.removeEventListener("keydown",onKeyDown);
+      window.removeEventListener("wheel",onWheel);
+    };
+  },[sceneMode,modelReady]);
+
+  useEffect(()=>{
+    if(sceneMode)return;
     const keyboard=keyboardRef.current,canvas=canvasRef.current,wheel=wheelRef.current;
     const onWheel=e=>{
       if(!desktopSessionRef.current||!placedRef.current||composerGateRef.current||gestureRef.current.active||e.ctrlKey||e.metaKey||e.shiftKey)return;
