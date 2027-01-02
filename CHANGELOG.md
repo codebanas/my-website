@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Replace `/checkout` left column with `Change Plan` cards and center footer note
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/page.js`, `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `e2c1605` on `main`
+- **Summary:** Replaced the left `HURRAY / YOU'RE / ALMOST / THERE` + dancing Banas showcase on `/checkout` with a `Change Plan` column displaying full-width clickable `FREE`, `PLUS`, and `PRO` cards (preserving `CheckoutDancer.jsx` and `checkout-dancer.mjs` in the repo for quick reuse). Removed the pill/icon next to the `Checkout` heading. Moved the tax/total/upgrade note to sit centered at the bottom of the page below both columns.
+
 ## 2027-01-02 — Expand `/checkout` dancer headroom to prevent top fur clipping
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `rebuild/app/checkout/checkout-dancer.mjs`, `TASKS.md`, `CHANGELOG.md`

@@ -47,7 +47,7 @@ function formatExpiry(value) {
   return `${digits.slice(0, 2)} / ${digits.slice(2)}`;
 }
 
-export default function CheckoutForm({ plan, initialName = "", initialEmail = "" }) {
+export default function CheckoutForm({ plan, plans = [], initialName = "", initialEmail = "" }) {
   const [fullName, setFullName] = useState(initialName);
   const [email, setEmail] = useState(initialEmail);
   const [cardNumber, setCardNumber] = useState("");
@@ -176,35 +176,60 @@ export default function CheckoutForm({ plan, initialName = "", initialEmail = ""
         <span className={styles.backIcon} aria-hidden="true" />
       </Link>
 
-      <div className={styles.container}>
-        <header className={styles.header}>
-          <h1 className={styles.title}>Checkout</h1>
-          <div className={styles.planBadgeWrap}>
-            {(plan.id === "plus" || plan.id === "pro") && (
-              <img
-                src={plan.id === "plus" ? "/vayn/pricing-plus.webp" : "/vayn/pricing-crown.webp"}
-                alt=""
-                width={24}
-                height={24}
-                className={styles.planBadgeIcon}
-                data-plan={plan.id}
-                aria-hidden="true"
-              />
-            )}
-            <Link
-              className={styles.planBadge}
-              data-plan={plan.id}
-              href="/pricing"
-              onNavigate={switchPlan}
-              aria-label={`${plan.name} · ${plan.price} / mo — Switch plans`}
-              title="Switch plans"
-            >
-              {plan.name} · {plan.price} / mo
-            </Link>
+      <div className={styles.layout}>
+        <section className={styles.planCol} aria-label="Change Plan">
+          <h2 className={styles.title}>Change Plan</h2>
+          <div className={styles.planList}>
+            {plans.map((item) => {
+              const active = item.id === plan.id;
+              const symbolSrc =
+                item.id === "plus"
+                  ? "/vayn/pricing-plus.webp"
+                  : item.id === "pro"
+                  ? "/vayn/pricing-crown.webp"
+                  : null;
+              return (
+                <Link
+                  key={item.id}
+                  href={`/checkout?plan=${item.id}`}
+                  onNavigate={switchPlan}
+                  className={styles.planCard}
+                  data-plan={item.id}
+                  data-active={active}
+                  aria-current={active ? "true" : undefined}
+                >
+                  {symbolSrc && (
+                    <img
+                      src={symbolSrc}
+                      alt=""
+                      width={48}
+                      height={48}
+                      className={styles.planCardSymbol}
+                      data-plan={item.id}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <div className={styles.planCardHead}>
+                    <span className={styles.planCardName}>{item.name}</span>
+                    {item.popular && <span className={styles.popularPill}>MOST POPULAR</span>}
+                  </div>
+                  <p className={styles.planCardSubtitle}>{item.subtitle}</p>
+                  <div className={styles.planCardPriceRow}>
+                    <span className={styles.planCardPrice}>{item.price}</span>
+                    {item.cadence && <span className={styles.planCardCadence}>{item.cadence}</span>}
+                  </div>
+                </Link>
+              );
+            })}
           </div>
-        </header>
+        </section>
 
-        <form className={styles.form} onSubmit={handleSubmit} noValidate>
+        <div className={styles.container}>
+          <header className={styles.header}>
+            <h1 className={styles.title}>Checkout</h1>
+          </header>
+
+          <form className={styles.form} onSubmit={handleSubmit} noValidate>
           <div className={styles.fieldGroup}>
             <label className={styles.label} htmlFor="checkout-name">
               Full name
@@ -441,14 +466,15 @@ export default function CheckoutForm({ plan, initialName = "", initialEmail = ""
           <button type="submit" className={styles.submitButton}>
             {isFree ? "Start with Banas Free" : `Subscribe to Banas ${plan.name}`}
           </button>
-
-          <p className={styles.previewNote}>
-            {isFree
-              ? "Upgrade anytime to unlock more ways to personalize Banas."
-              : `Tax: $0.00 · Total: ${formattedAmount} / month. Local taxes may apply at checkout.`}
-          </p>
         </form>
+        </div>
       </div>
+
+      <p className={styles.pageFooterNote}>
+        {isFree
+          ? "Upgrade anytime to unlock more ways to personalize Banas."
+          : `Tax: $0.00 · Total: ${formattedAmount} / month. Local taxes may apply at checkout.`}
+      </p>
     </>
   );
 }
