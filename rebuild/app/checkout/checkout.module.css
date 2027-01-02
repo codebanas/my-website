@@ -174,7 +174,7 @@
   height: 24px;
   border-radius: var(--radius-pill, 999px);
   border: 1px solid var(--neutral-border-strong);
-  background: transparent;
+  background: var(--theme-background);
   color: var(--color-on-brand);
   box-sizing: border-box;
   pointer-events: none;

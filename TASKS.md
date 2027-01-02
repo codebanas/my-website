@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Fill unselected `/checkout` plan select circles with `var(--theme-background)`.
+
 - [x] Antigravity on `main` (2027-01-02) — Brighten default unselected `/checkout` `PRO` card border (`60%` dark / `64%` light `--brand-pro`).
 
 - [x] Antigravity on `main` (2027-01-02) — Add subtle `--brand-pro` shade to `/checkout` `PRO` selector box in both light and dark modes.

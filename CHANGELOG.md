@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Fill unselected `/checkout` plan circles with page background
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `13ed122` on `main`
+- **Summary:** Changed `.planSelectCircle` unselected background from `transparent` to `var(--theme-background)` so it adapts cleanly to both dark and light modes (including on the tinted Pro card).
+
 ## 2027-01-02 — Brighten default `/checkout` Pro card border
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
