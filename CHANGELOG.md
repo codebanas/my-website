@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Keep full hero font size on `/checkout` stack and wrap instead of shrinking
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `13a970e` on `main`
+- **Summary:** Restored `.repeatWord` to full hero size `clamp(48px, 6vw, 112px)` and changed `white-space` from `nowrap` to `normal` so `ALMOST THERE` wraps instead of shrinking.
+
 ## 2027-01-02 — Equal-width two-column `/checkout` grid with 96px gap
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
