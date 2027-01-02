@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Restore `24px` `.planCol` gap on `/checkout` so plan labels/cards align with `Full name` / `John Doe → Email` and `ALMOST` / `THERE` sits `24px` directly below the boxes.
+
 - [x] Antigravity on `main` (2027-01-02) — Add looping `ALMOST` ↔ `THERE` hero scramble animation aligned left at the bottom of `/checkout`'s left column; move tax/upgrade note directly below button (left desktop / center mobile). Build passed (13/13); visual check pending.
 
 - [x] Antigravity on `main` (2027-01-02) — Fill unselected `/checkout` plan select circles with `var(--theme-background)`.

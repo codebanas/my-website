@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Restore 24px column rhythm on `/checkout` (`Change Plan` & `ALMOST`/`THERE`)
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `7f43b47` on `main`
+- **Summary:** Restored `.planCol` `gap` to `24px` (matching `.container` gap `1`) so `FREE` / `PLUS` / `PRO` labels align pixel-for-pixel with `Full name` and the `144px` cards align with `John Doe → Email`. Placed `.almostThere` directly `24px` beneath the boxes (`margin-top: 0; padding-top: 0;`).
+
 ## 2027-01-02 — Add looping `ALMOST` / `THERE` animation and move footer note below button
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/CheckoutAlmostThere.jsx`, `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
