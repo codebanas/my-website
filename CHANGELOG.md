@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Update Free checkout footer copy to encourage upgrading
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `f633b41` on `main`
+- **Summary:** Updated the Free plan note below `Start with Banas Free` to `Upgrade anytime to unlock more ways to personalize Banas.`.
+
 ## 2027-01-02 — Require Full name and add Free plan support to `/checkout`
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/page.js`, `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/pricing/page.js`, `TASKS.md`, `CHANGELOG.md`

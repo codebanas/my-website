@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Update Free `/checkout` note below button to `Upgrade anytime to unlock more ways to personalize Banas.`.
+
 - [x] Antigravity on `main` (2027-01-02) — Make `Full name` required on `/checkout`, wire `Try Banas for free` to `/checkout?plan=free` without card fields, and set Free submit button to `Start with Banas Free`. Build passed; visual check pending.
 
 - [x] Antigravity on `main` (2027-01-02) — Add fixed top gradient fade behind the top arrow/X on both `/pricing` and `/checkout` using `var(--theme-background)` (light & dark modes).

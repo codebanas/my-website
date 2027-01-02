@@ -444,7 +444,7 @@ export default function CheckoutForm({ plan, initialName = "", initialEmail = ""
 
           <p className={styles.previewNote}>
             {isFree
-              ? "No card required · Total: $0.00 / month."
+              ? "Upgrade anytime to unlock more ways to personalize Banas."
               : `Tax: $0.00 · Total: ${formattedAmount} / month. Local taxes may apply at checkout.`}
           </p>
         </form>
