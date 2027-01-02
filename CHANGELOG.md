@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Top-align `/checkout` layout and make all 3 plan cards equal height (`172px`)
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `c70c366` on `main`
+- **Summary:** Switched `.page` back to `justify-content: flex-start` and `.layout` to `align-items: start` so both columns align cleanly from top to bottom. Changed `.planList` to `grid-template-rows: repeat(3, 172px)` so `FREE`, `PLUS`, and `PRO` are all the exact same height (`172px`, `20px` gap).
+
 ## 2027-01-02 — Align `/checkout` `Change Plan` cards directly to form group heights
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`

@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Top-align `/checkout` layout (`justify-content: flex-start`, `align-items: start`) and make all 3 `Change Plan` cards equal height (`repeat(3, 172px)`).
+
 - [x] Antigravity on `main` (2027-01-02) — Align `/checkout` `Change Plan` cards to exact form group heights (`172px / 172px / 144px`, `20px` gap) and lock both headings on the same line.
 
 - [x] Antigravity on `main` (2027-01-02) — Replace `/checkout` left column with `Change Plan` stack (`FREE`, `PLUS`, `PRO` full-width cards, keeping `CheckoutDancer` files nearby), remove pill beside `Checkout`, and center the tax/upgrade note at the bottom of the page. Build passed (13/13); visual check pending.
