@@ -131,24 +131,18 @@
   justify-self: end;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1343px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
   }
 
   .container {
-    order: 1;
     margin: 0 auto;
     justify-self: center;
   }
 
   .showcaseCol {
-    order: 2;
-  }
-
-  .repeatWord {
-    font-size: clamp(36px, 10.5vw, 48px);
+    display: none;
   }
 }
 

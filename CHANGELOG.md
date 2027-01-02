@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Show `/checkout` dancing Banas column only at full hero width (`>= 1344px`)
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `rebuild/app/checkout/CheckoutDancer.jsx`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `c77f7c3` on `main`
+- **Summary:** Hid `.showcaseCol` (4× `CHECKOUT` stack + dancing Banas) below `1344px` (`1280px` wrapper + `2 × 32px` page gutters) so narrower viewports show only the centered checkout form. Guarded `CheckoutDancer.jsx` with `matchMedia("(min-width: 1344px)")` so smaller devices skip loading the 3D model entirely.
+
 ## 2027-01-02 — Attach `DRACOLoader` to `/checkout` Banas dancer loader
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/checkout-dancer.mjs`, `TASKS.md`, `CHANGELOG.md`
