@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] ChatGPT on `main` (2027-01-02) — Fix signed-in scene turns with baked quarter steps and directional idle. AG handoff: test scenes 19–22 on /A7K9M2 in both directions and rapidly reverse while stepping. Device verification pending.
+
 - [x] Antigravity on `main` (2027-01-02) — Add `TURN FRONT` and `TURN BACK` to `/[code]` scene list (24 total) without modifying `ar-personality-controller.mjs` or public `/` / `/ar`.
 
 - [x] Antigravity on `main` (2027-01-02) — Fix duplicate `<canvas>` touch props overwriting `sceneMode` swipe handlers and move debounced touch swipe listeners onto `window` for mobile `/[code]`.

@@ -11,6 +11,13 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Stepped directional scenes
+- **Responsible AI** ChatGPT
+- **Affected Files** rebuild/app/ar/ar-harness.js, ar-scene-list.mjs, ar-scene-list.test.mjs, TASKS.md, CHANGELOG.md
+- **Commit Reference** This commit after 6bd62df
+- **Summary** Idle_Soft lacks Root.quaternion. Added explicit directional idle tracks and a scene player that uses the robot's existing left/right steps to reach absolute headings. A half turn uses two 0.68s steps. Rapid swipes retarget at the next foot plant. The pose holds until another scene is chosen. Public personality controls unchanged.
+- **Checks** Three Node tests passed. Actual GLB bone tracks passed cardinal headings, held idle, 25 rapid changes and exit to Dance. AG can run node --test rebuild/app/ar/ar-scene-list.test.mjs with dependencies installed and check /A7K9M2 in a browser. Live visual review pending.
+
 ## 2027-01-02 — Add `TURN FRONT` and `TURN BACK` to scene list
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-scene-list.mjs`, `rebuild/app/ar/ar-harness.js`, `TASKS.md`, `CHANGELOG.md`
