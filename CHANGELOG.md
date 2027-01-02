@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Equal-width two-column `/checkout` grid with 96px gap
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `57a678a` on `main`
+- **Summary:** Updated `.layout` to `grid-template-columns: repeat(2, minmax(0, 1fr))` with `96px` gap, aligning the left `HURRAY / YOU'RE / ALMOST THERE` + Banas column to the start and the right checkout form to the end. Adjusted `.repeatWord` to `clamp(44px, 4.8vw, 88px)` so `ALMOST THERE` fits cleanly inside the half-width column.
+
 ## 2027-01-02 — Update `/checkout` hero stack text to `HURRAY / YOU'RE / ALMOST THERE`
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/page.js`, `TASKS.md`, `CHANGELOG.md`

@@ -70,7 +70,7 @@
   max-width: 1280px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 96px;
   align-items: start;
 }
@@ -80,7 +80,8 @@
   display: flex;
   align-items: flex-start;
   justify-content: flex-start;
-  width: auto;
+  justify-self: start;
+  width: 100%;
   user-select: none;
   pointer-events: none;
 }
@@ -92,12 +93,13 @@
   justify-content: flex-start;
   align-items: flex-start;
   gap: 16px;
+  width: 100%;
   pointer-events: none;
 }
 
 .repeatWord {
   font-family: var(--font-geist-sans), system-ui, sans-serif;
-  font-size: clamp(48px, 6vw, 112px);
+  font-size: clamp(44px, 4.8vw, 88px);
   font-weight: var(--weight-bold);
   line-height: 0.76;
   letter-spacing: -0.045em;
@@ -122,6 +124,7 @@
 
 .container {
   width: 100%;
+  justify-self: end;
   display: flex;
   flex-direction: column;
   gap: 24px;
