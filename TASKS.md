@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Switch dark-mode `/checkout` `FREE` CTA button to `--neutral-white` with `--neutral-black` text.
+
 - [x] Antigravity on `main` (2027-01-02) — Match `/checkout` CTA button color to selected plan (`FREE` dark, `PLUS` `--brand-blue`, `PRO` `--brand-pro`).
 
 - [x] Antigravity on `main` (2027-01-02) — Fix Safari top fade bleed on `/pricing` and `/checkout` (`inset: -48px 0 auto`, solid top band, `z-index: 9`).

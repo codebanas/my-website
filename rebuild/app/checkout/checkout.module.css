@@ -648,14 +648,14 @@
 }
 
 .submitButton[data-plan="free"] {
-  background: var(--surface-popup-control);
-  border: 1px solid var(--neutral-border-strong);
-  color: var(--color-text);
+  background: var(--neutral-white);
+  border: 1px solid transparent;
+  color: var(--neutral-black);
 }
 
 .submitButton[data-plan="free"]:hover,
 .submitButton[data-plan="free"]:focus-visible {
-  background: var(--surface-popup-control-hover);
+  background: color-mix(in srgb, var(--neutral-white) 88%, var(--neutral-black));
 }
 
 .submitButton[data-plan="pro"] {

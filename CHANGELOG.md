@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Use light button with dark text for Free CTA in dark mode
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `a27ab67` on `main`
+- **Summary:** Updated dark-mode `.submitButton[data-plan="free"]` to `var(--neutral-white)` background with `var(--neutral-black)` text (light mode remains `--neutral-black` with `--neutral-white` text).
+
 ## 2027-01-02 — Match `/checkout` CTA button color to the selected plan
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
