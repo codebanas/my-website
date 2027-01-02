@@ -136,10 +136,10 @@ export function layoutAppearanceGridHero(width,font,measure,cap=.73,compact=fals
   return layoutGridHero(width,font,styleHeadingParts(styleTier),measure,cap,compact,firstGap,nextGap);
 }
 
-export function fitGridHeroPair(width,viewportWidth,available,measure,cap,comma,firstGap,nextGap,styleTier="free"){
+export function fitGridHeroPair(width,viewportWidth,available,measure,cap,comma,firstGap,nextGap,styleTier="free",normalParts=["HELLO, I'M BANAS","NICE TO MEET YOU"]){
   for(let font=gridHeroFontSize(viewportWidth);;font=Math.max(16,font-4)){
     const gap=Math.max(firstGap,heroFirstGap(comma*font));
-    const normal=layoutGridHero(width,font,["HELLO, I'M BANAS","NICE TO MEET YOU"],measure,cap,viewportWidth<=1024,gap,nextGap);
+    const normal=layoutGridHero(width,font,normalParts,measure,cap,viewportWidth<=1024,gap,nextGap);
     const style=layoutAppearanceGridHero(width,font,measure,cap,viewportWidth<=1024,gap,nextGap,styleTier);
     if(normal&&style&&(Math.max(normal.height,style.height)<=available||font===16))return {normal,style,gap,nextGap};
     if(font===16)return null;

@@ -9,7 +9,8 @@ import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import styles from "./ar.module.css";
 import { ArHeadControls, useArHeadControls } from "./ar-head-controls";
-import { DANCE_OPTIONS, isDanceClip } from "./ar-dances.mjs";
+import { DANCE_OPTIONS, isDanceClip, createDanceClips } from "./ar-dances.mjs";
+import { SCENE_HEADING_PARTS, SCENE_ANIMATIONS, nextSceneIndex } from "./ar-scene-list.mjs";
 import { createPersonalityController } from "./ar-personality-controller.mjs";
 import { createDesktopKeyboard, createDesktopWheel } from "./ar-desktop-input.mjs";
 import { createTouchInput, createStudioGestures, createStudioMotion } from "./ar-touch-input.mjs";
@@ -94,15 +95,25 @@ function StudioHello({capRef}={}){
   return <span className={styles.studioHello} data-hero-word>HELLO,{capRef&&<span ref={capRef} className={styles.studioMusicCap} aria-hidden="true" />}</span>;
 }
 
-function StudioInteractionHints({touch,appearance,motion,music}){
+function StudioInteractionHints({touch,appearance,motion,music,sceneLabel=null,sceneCounter=null}){
   const hints=studioInteractionHints({touch,appearance,motion,music});
   const [index,setIndex]=useState(0);
   useEffect(()=>{
+    if(sceneLabel!==null)return;
     setIndex(0);
     if(hints.length<2)return;
     const timer=window.setInterval(()=>setIndex(current=>(current+1)%hints.length),HINT_CYCLE_MS);
     return ()=>window.clearInterval(timer);
-  },[touch,appearance,motion,music,hints.length]);
+  },[touch,appearance,motion,music,hints.length,sceneLabel]);
+  if(sceneLabel!==null){
+    return <div className={styles.studioInteractionHints} data-touch-hints={touch}>
+      <span className={styles.studioHintScreenReader}>{sceneLabel} {sceneCounter}</span>
+      <span key={sceneLabel+":"+sceneCounter} className={styles.studioHintFrame} aria-hidden="true">
+        <span className={styles.studioHintText}><strong>/ {sceneLabel}</strong></span>
+        <span className={styles.studioHintCount}>({sceneCounter})</span>
+      </span>
+    </div>;
+  }
   const activeIndex=hints.length?index%hints.length:0;
   const hint=hints[activeIndex];
   if(!hint)return null;
@@ -115,7 +126,7 @@ function StudioInteractionHints({touch,appearance,motion,music}){
   </div>;
 }
 
-function StudioHero({musicState,overlayBoundsRef,styleMode=false,styleTier=null,motionPermission,interactionReady=true,musicActive=false,composerOpen=false,composerTyping=false,composerResults=false,composerClock}){
+function StudioHero({musicState,overlayBoundsRef,styleMode=false,styleTier=null,motionPermission,interactionReady=true,musicActive=false,composerOpen=false,composerTyping=false,composerResults=false,composerClock,sceneMode=false,sceneIndex=-1}){
   const titleRef=useRef(null),topMeasureRef=useRef(null),bottomMeasureRef=useRef(null);
   const measureCapRef=useRef(null),firstCapRef=useRef(null);
   const firstMeasureRef=useRef(null),secondMeasureRef=useRef(null);
@@ -125,7 +136,7 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,styleTier=null,
   const visibleModeRef=useRef("normal");
   const composerRefs=useRef({});
   const heroMode=composerOpen?(composerTyping?"typing":"ready"):(styleMode?"style":"normal");
-  const headings={normal:"HELLO, I'M BANAS NICE TO MEET YOU",style:styleHeadingParts(styleTier).join(" "),ready:"I'M READY",typing:"TYPING..."};
+  const headings={normal:sceneMode?SCENE_HEADING_PARTS.join(" "):"HELLO, I'M BANAS NICE TO MEET YOU",style:styleHeadingParts(styleTier).join(" "),ready:"I'M READY",typing:"TYPING..."};
   const [touchHints,setTouchHints]=useState(false);
   useEffect(()=>{
     const query=window.matchMedia(TOUCH_HINT_QUERY);
@@ -234,7 +245,7 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,styleTier=null,
                 ctx.font=computed.fontWeight+" "+font+"px "+computed.fontFamily;
                 return ctx.measureText(word).width-.045*font*word.length+1;
               };
-              const pair=fitGridHeroPair(width,window.innerWidth,available,measure,capRatio,metrics.comma,firstGap,nextGap,styleTier);
+              const pair=fitGridHeroPair(width,window.innerWidth,available,measure,capRatio,metrics.comma,firstGap,nextGap,styleTier,sceneMode?SCENE_HEADING_PARTS:undefined);
               // React renders only the word rows. Fractional gap measurements
               // can fluctuate between passes and are applied directly below.
               const signature=pair&&JSON.stringify([pair.normal.rows,pair.style.rows]);
@@ -302,7 +313,7 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,styleTier=null,
   return (
     <>
     <div className={styles.studioHero}>
-      {interactionReady&&!composerOpen&&<StudioInteractionHints touch={touchHints} appearance={styleMode} motion={motionPermission==="enabled"} music={musicActive}/>}
+      {interactionReady&&!composerOpen&&<StudioInteractionHints touch={touchHints} appearance={styleMode} motion={motionPermission==="enabled"} music={musicActive} sceneLabel={sceneMode?(sceneIndex<0?"STANDING":SCENE_ANIMATIONS[sceneIndex].label):null} sceneCounter={sceneMode?`${sceneIndex+1}/${SCENE_ANIMATIONS.length}`:null}/>}
       <h1 ref={titleRef} className={styles.studioHeroTitle} data-composer-results={composerResults} aria-hidden={composerResults} aria-label={headings[heroMode]}>
         <span className={styles.studioHeroTop} data-hero-top><span className={styles.studioHeroGreeting}><StudioHello capRef={topCapRef} />{" "}<span data-hero-word>I&apos;M</span></span></span>
         <span className={styles.studioHeroBottom} data-hero-bottom>
@@ -338,9 +349,13 @@ function StudioHero({musicState,overlayBoundsRef,styleMode=false,styleTier=null,
   );
 }
 
-export default function ArHarness() {
+export default function ArHarness({ sceneMode = false } = {}) {
   const headControls = useArHeadControls();
   const canvasRef = useRef(null);
+  const sceneClipsRef = useRef(new Map());
+  const sceneActionRef = useRef(null);
+  const sceneTouchRef = useRef(null);
+  const [sceneIndex, setSceneIndex] = useState(-1);
   const desktopSessionRef = useRef(null);
   const desktopSessionIdRef = useRef(0);
   const desktopAutoStartedRef=useRef(false);
@@ -756,7 +771,7 @@ export default function ArHarness() {
 
   // Restore the exact style and editor state when closing checkout opened from GET BANAS.
   useEffect(()=>{
-    if(!desktopPreview||!placed||!modelReady||!appearanceReady)return;
+    if(sceneMode||!desktopPreview||!placed||!modelReady||!appearanceReady)return;
     let shouldRestore=false;
     try{
       if(sessionStorage.getItem("banas:studio:restore-appearance")==="1"){
@@ -771,6 +786,28 @@ export default function ArHarness() {
   },[desktopPreview,placed,modelReady,appearanceReady]);
 
   headSelectedRef.current = headControls.selected;
+
+  // Scene preview: play only the swiped animation, looping until the next swipe.
+  useEffect(()=>{
+    if(!sceneMode||!modelReady)return;
+    const mixer=mixerRef.current;
+    if(!mixer)return;
+    const previous=sceneActionRef.current;
+    if(sceneIndex<0){
+      mixer.stopAllAction();
+      sceneActionRef.current=null;
+      setActiveClip("");
+      return;
+    }
+    const entry=SCENE_ANIMATIONS[sceneIndex];
+    const clip=entry&&sceneClipsRef.current.get(entry.name);
+    if(!clip)return;
+    const next=mixer.clipAction(clip);
+    next.reset().setLoop(THREE.LoopRepeat,Infinity).fadeIn(previous?0.2:0).play();
+    if(previous&&previous!==next)previous.fadeOut(0.2);
+    sceneActionRef.current=next;
+    setActiveClip(entry.name);
+  },[sceneMode,sceneIndex,modelReady]);
 
   useEffect(()=>{
     const keyboard=keyboardRef.current,canvas=canvasRef.current,wheel=wheelRef.current;
@@ -1183,29 +1220,44 @@ export default function ArHarness() {
                 const names = gltf.animations.map(c => c.name);
                 setClipNames(names.filter(n => !n.startsWith("Turn_") && n !== "Fall_Back" && n !== "Get_Up" && n !== "Idle_Soft"));
                 lastTimeRef.current = performance.now();
-                personalityRef.current = createPersonalityController({
-                  model,
-                  heading,
-                  anchor: botAnchor,
-                  mixer,
-                  clips: gltf.animations,
-                  desktopOrbitRecovery: desktop,
-                  idlePersonality: true,
-                  onStep: contact => footstepsRef.current?.step(contact),
-                  onJumpWhoosh: () => footstepsRef.current?.jump(),
-                  limitStride:desktop?(at,dir,sign,stride)=>{const sideRails=studio.heroRails(overlayBoundsRef.current.heroLeft,overlayBoundsRef.current.heroRight);return limitDepthStride(at,studio.walkingDepth(overlayBoundsRef.current.heroBottom),dir,sign,limitStageStride(stageBounds,sideRails,dir,sign,stride));}:null,
-                  onState: ({ animation, state }) => {
-                    setWalking(state === "walking");
-                    if (state === "walking") facingIdxRef.current = 0;
-                    if (animation) setActiveClip(animation);
-                    else setActiveClip("");
-                  },
-                  manualHead: {
-                    isSelected: () => headSelectedRef.current !== "neutral",
-                    beforeMixer: () => headControls.beforeMixer(),
-                    afterMixer: d => headControls.afterMixer(d),
-                  },
-                });
+                if (sceneMode) {
+                  const clipMap = new Map(gltf.animations.map(c => [c.name, c]));
+                  const danceBase = clipMap.get("Dance");
+                  if (danceBase) {
+                    try {
+                      for (const clip of createDanceClips(model, danceBase)) clipMap.set(clip.name, clip);
+                    } catch (err) {
+                      console.warn("Scene dance clips unavailable", err);
+                    }
+                  }
+                  sceneClipsRef.current = clipMap;
+                  sceneActionRef.current = null;
+                  personalityRef.current = null;
+                } else {
+                  personalityRef.current = createPersonalityController({
+                    model,
+                    heading,
+                    anchor: botAnchor,
+                    mixer,
+                    clips: gltf.animations,
+                    desktopOrbitRecovery: desktop,
+                    idlePersonality: true,
+                    onStep: contact => footstepsRef.current?.step(contact),
+                    onJumpWhoosh: () => footstepsRef.current?.jump(),
+                    limitStride:desktop?(at,dir,sign,stride)=>{const sideRails=studio.heroRails(overlayBoundsRef.current.heroLeft,overlayBoundsRef.current.heroRight);return limitDepthStride(at,studio.walkingDepth(overlayBoundsRef.current.heroBottom),dir,sign,limitStageStride(stageBounds,sideRails,dir,sign,stride));}:null,
+                    onState: ({ animation, state }) => {
+                      setWalking(state === "walking");
+                      if (state === "walking") facingIdxRef.current = 0;
+                      if (animation) setActiveClip(animation);
+                      else setActiveClip("");
+                    },
+                    manualHead: {
+                      isSelected: () => headSelectedRef.current !== "neutral",
+                      beforeMixer: () => headControls.beforeMixer(),
+                      afterMixer: d => headControls.afterMixer(d),
+                    },
+                  });
+                }
               } else {
                 setClipNames([]);
                 setActiveClip("");
@@ -1295,7 +1347,9 @@ export default function ArHarness() {
             closeHeadAppliedRef.current = false;
           }
 
-          if (placedRef.current && personalityRef.current) {
+          if (placedRef.current && sceneMode) {
+            mixerRef.current?.update(dt);
+          } else if (placedRef.current && personalityRef.current) {
             if(desktop){
               gestureRef.current.update(now);
               keyboardRef.current.update(dt);
@@ -1915,19 +1969,19 @@ export default function ArHarness() {
         controlsDisabled={musicActive||mode==="error"}
         onControlsToggle={toggleControls}
         drawerOpen={desktopPreview?composerOpen:!hudHidden}
-        drawerReady={mode === "slam" && modelReady && !appearanceOpen && !musicActive}
-        onDrawerToggle={desktopPreview?toggleComposer:()=>{if(!musicActiveRef.current)setHudHidden(hidden=>!hidden);}}
+        drawerReady={!sceneMode && mode === "slam" && modelReady && !appearanceOpen && !musicActive}
+        onDrawerToggle={sceneMode?()=>{}:(desktopPreview?toggleComposer:()=>{if(!musicActiveRef.current)setHudHidden(hidden=>!hidden);})}
         colorPickerOpen={appearanceOpen}
-        colorPickerReady={mode === "slam" && modelReady && appearanceReady && !musicActive && !composerOpen}
-        onColorPickerOpen={desktopPreview?openAppearance:()=>{setHudHidden(true);setAppearanceOpen(true);}}
+        colorPickerReady={!sceneMode && mode === "slam" && modelReady && appearanceReady && !musicActive && !composerOpen}
+        onColorPickerOpen={sceneMode?()=>{}:(desktopPreview?openAppearance:()=>{setHudHidden(true);setAppearanceOpen(true);})}
         musicActive={musicActive}
-        musicReady={mode === "slam" && modelReady && !appearanceOpen && !composerOpen}
-        onMusicToggle={toggleStudioMusic}
+        musicReady={!sceneMode && mode === "slam" && modelReady && !appearanceOpen && !composerOpen}
+        onMusicToggle={sceneMode?()=>{}:toggleStudioMusic}
         pickerProps={desktopPreview && mode === "slam" ? {
-          styleRevision,value:appearanceSettings,onChange:changeAppearance,onPreview:value=>changeAppearance(value,{preview:true}),onCancel:cancelAppearance
+          styleRevision,value:appearanceSettings,onChange:sceneMode?()=>{}:changeAppearance,onPreview:sceneMode?()=>{}:(value=>changeAppearance(value,{preview:true})),onCancel:sceneMode?()=>{}:cancelAppearance
         } : null}
       />
-      {desktopPreview && <StudioHero musicState={musicState} overlayBoundsRef={overlayBoundsRef} styleMode={appearanceOpen} styleTier={styleTier} motionPermission={motionPermission} interactionReady={hudHidden&&placed&&modelReady} musicActive={musicActive} composerOpen={composerOpen} composerTyping={composerState.typing} composerResults={composerResults} composerClock={composerClock} />}
+      {desktopPreview && <StudioHero musicState={musicState} overlayBoundsRef={overlayBoundsRef} styleMode={appearanceOpen} styleTier={styleTier} motionPermission={motionPermission} interactionReady={hudHidden&&placed&&modelReady} musicActive={musicActive} composerOpen={composerOpen} composerTyping={composerState.typing} composerResults={composerResults} composerClock={composerClock} sceneMode={sceneMode} sceneIndex={sceneIndex} />}
       {desktopPreview&&composerMounted&&<HomePage studio studioActive={composerOpen} onStudioState={onStudioState} />}
       <img ref={fartImgRef} className={styles.studioFartOverlay} hidden alt="" aria-hidden="true" />
       <canvas
@@ -1935,9 +1989,11 @@ export default function ArHarness() {
         tabIndex={desktopPreview?0:undefined}
         className={styles.arCanvas}
         onContextMenu={event=>{if(desktopSessionRef.current&&touchDeviceRef.current)event.preventDefault();}}
-        onClick={event=>{if(!desktopSessionRef.current||(event.nativeEvent.pointerType!=="touch"&&!event.nativeEvent.sourceCapabilities?.firesTouchEvents))handleCanvasClick(event);}}
-        onPointerDown={handleDesktopPointerDown}
-        onPointerMove={handleDesktopPointerMove}
+        onTouchStart={sceneMode?event=>{const t=event.touches[0];if(t)sceneTouchRef.current={x:t.clientX,y:t.clientY};}:undefined}
+        onTouchEnd={sceneMode?event=>{const s=sceneTouchRef.current;sceneTouchRef.current=null;const t=event.changedTouches[0];if(!s||!t)return;const dx=t.clientX-s.x,dy=t.clientY-s.y;if(Math.abs(dx)>=40&&Math.abs(dx)>Math.abs(dy))setSceneIndex(curr=>nextSceneIndex(curr,dx<0?1:-1));}:undefined}
+        onClick={sceneMode?undefined:(event=>{if(!desktopSessionRef.current||(event.nativeEvent.pointerType!=="touch"&&!event.nativeEvent.sourceCapabilities?.firesTouchEvents))handleCanvasClick(event);})}
+        onPointerDown={sceneMode?undefined:handleDesktopPointerDown}
+        onPointerMove={sceneMode?undefined:handleDesktopPointerMove}
         onPointerEnter={handleDesktopPointerEnter}
         onPointerLeave={handleDesktopPointerLeave}
         onPointerUp={handleDesktopPointerEnd}

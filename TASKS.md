@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Implement `sceneMode` on `/[code]` (`BRING YOUR PERSONALITIES INTO SCENES.`, `/ <NAME> (n/22)`, Banas standing still with no idle/interactive functions, touch swipe left/right through all 22 animations, color-wheel pill kept visible). Larger-screen swipe controls & color-wheel function next.
+
 - [x] Antigravity on `main` (2027-01-02) — Add `/[code]` signed-in studio route (6-char uppercase alphanumeric, placeholder `A7K9M2`) rendering `ArHarness` and route valid `/checkout` submit to `/A7K9M2`. Real per-user code generation & auth/Stripe wiring next.
 
 - [x] Antigravity on `main` (2027-01-02) — Restored original navbar `BrandMark` logo (`/nav/logo-4950-100.svg?v=2`) and removed `logo-4974-73.svg`; favicon left unchanged.

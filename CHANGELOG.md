@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Add signed-in scene mode with swipe animation switching
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-scene-list.mjs`, `rebuild/app/ar/ar-studio-hero.mjs`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/[code]/page.js`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `4a5b43f` on `main`
+- **Summary:** Enabled `sceneMode` exclusively on `/[code]` (leaving `/` and `/ar` unchanged). Sets the hero typography to `BRING YOUR PERSONALITIES INTO SCENES.`, shows `/ <NAME>` and `(n/22)` in the hint row (starting at `/ STANDING (0/22)` with Banas standing still), disables idle/automatic/interactive behaviors, keeps the bottom color-wheel pill visible for future wiring, and adds left/right touch swipe to loop through all 22 Banas animations (12 dances + 10 baked action/idle clips).
+
 ## 2027-01-02 — Add signed-in `/XXXXXX` studio route after checkout
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/[code]/user-code.mjs`, `rebuild/app/[code]/page.js`, `rebuild/app/checkout/CheckoutForm.jsx`, `TASKS.md`, `CHANGELOG.md`
