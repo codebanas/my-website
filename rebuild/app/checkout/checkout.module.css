@@ -647,6 +647,44 @@
   outline-offset: 2px;
 }
 
+.submitButton[data-plan="free"] {
+  background: var(--surface-popup-control);
+  border: 1px solid var(--neutral-border-strong);
+  color: var(--color-text);
+}
+
+.submitButton[data-plan="free"]:hover,
+.submitButton[data-plan="free"]:focus-visible {
+  background: var(--surface-popup-control-hover);
+}
+
+.submitButton[data-plan="pro"] {
+  background: var(--brand-pro);
+  color: var(--neutral-black);
+}
+
+.submitButton[data-plan="pro"]:hover,
+.submitButton[data-plan="pro"]:focus-visible {
+  background: color-mix(in srgb, var(--brand-pro) 88%, var(--neutral-white));
+}
+
+.submitButton[data-plan="pro"]:active {
+  background: color-mix(in srgb, var(--brand-pro) 85%, var(--neutral-black));
+}
+
+@media (prefers-color-scheme: light) {
+  .submitButton[data-plan="free"] {
+    background: var(--neutral-black);
+    border-color: var(--neutral-black);
+    color: var(--neutral-white);
+  }
+
+  .submitButton[data-plan="free"]:hover,
+  .submitButton[data-plan="free"]:focus-visible {
+    background: color-mix(in srgb, var(--neutral-black) 86%, var(--neutral-white));
+  }
+}
+
 .previewNote {
   margin: 0;
   text-align: center;

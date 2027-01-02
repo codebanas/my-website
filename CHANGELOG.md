@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Match `/checkout` CTA button color to the selected plan
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `4cd6c9a` on `main`
+- **Summary:** Added `data-plan={plan.id}` on the `/checkout` submit button so `FREE` uses dark neutral (`--surface-popup-control` in dark mode, `--neutral-black` in light mode), `PLUS` keeps `var(--brand-blue)`, and `PRO` uses `var(--brand-pro)` with dark text (matching `/pricing`).
+
 ## 2027-01-02 — Fix Safari top fade bleed on `/pricing` and `/checkout`
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `rebuild/app/pricing/pricing.module.css`, `TASKS.md`, `CHANGELOG.md`

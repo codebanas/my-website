@@ -451,7 +451,7 @@ export default function CheckoutForm({ plan, plans = [], initialName = "", initi
             </p>
           )}
 
-          <button type="submit" className={styles.submitButton}>
+          <button type="submit" className={styles.submitButton} data-plan={plan.id}>
             {isFree ? "Start with Banas Free" : `Subscribe to Banas ${plan.name}`}
           </button>
 
