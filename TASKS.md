@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Match `/checkout` `MOST POPULAR` pill dimensions (`20px` height, `0 8px` padding, `10px` font) to `/pricing`.
+
 - [x] Antigravity on `main` (2027-01-02) — Remove yellow `--brand-pro` tint and border from the `/checkout` `PRO` plan card so it matches the neutral styling of the other plan cards.
 
 - [x] Antigravity on `main` (2027-01-02) — Append `Must be 18+.` to the end of the home/AR studio terms notice.

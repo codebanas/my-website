@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Match checkout `MOST POPULAR` pill size to pricing
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `c10f536` on `main`
+- **Summary:** Updated `.popularPill` on `/checkout` to match `/pricing` (`height: 20px`, `padding: 0 8px`, `font-size: 10px`, `line-height: 16px`), keeping the existing `--brand-blue-light` / `--brand-blue` tokens.
+
 ## 2027-01-02 — Remove yellow styling from checkout PRO plan card
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
