@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Remove preview disclaimer text below `/checkout` button
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `925c571` on `main`
+- **Summary:** Removed the `Preview checkout UI — test data only. Card fields are never sent or saved.` line below the `/checkout` submit button, keeping the tax/total details line.
+
 ## 2027-01-02 — Move `/checkout` close control to top-right with Figma X icon (`4954-22`)
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`

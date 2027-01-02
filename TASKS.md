@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Remove preview disclaimer line below `/checkout` submit button (keeping tax/total details).
+
 - [x] Antigravity on `main` (2027-01-02) — Replace `/checkout` top-left back arrow with top-right Figma X icon (`/nav/close-4954-22.svg?v=2`, node `4954-22`).
 
 - [x] Antigravity on `main` (2027-01-02) — Remove `Banas` prefix from `/checkout` plan pills (`PLUS · $12 / MO`, `PRO · $25 / MO`).

@@ -424,9 +424,6 @@ export default function CheckoutForm({ plan, initialName = "", initialEmail = ""
           <p className={styles.previewNote}>
             Tax: $0.00 · Total: {formattedAmount} / month. Local taxes may apply at checkout.
           </p>
-          <p className={styles.previewNote}>
-            Preview checkout UI — test data only. Card fields are never sent or saved.
-          </p>
         </form>
       </div>
     </>
