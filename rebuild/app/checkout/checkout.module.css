@@ -93,7 +93,7 @@
 }
 
 .planBadgeIcon[data-plan="pro"] {
-  transform: rotate(-12deg);
+  transform: rotate(-18deg);
 }
 
 .planBadge {

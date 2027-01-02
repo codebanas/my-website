@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Level `/checkout` Crown icon (`rotate(-18deg)`)
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `00585ee` on `main`
+- **Summary:** Adjusted `.planBadgeIcon[data-plan="pro"]` rotation from `rotate(-12deg)` to `rotate(-18deg)` so the crown base sits straight beside the Pro pill.
+
 ## 2027-01-02 — Keep `/checkout` pill hue on hover and straighten Plus icon to `+`
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
