@@ -188,10 +188,10 @@ export default function CheckoutForm({ plan, initialName = "", initialEmail = ""
               data-plan={plan.id}
               href="/pricing"
               onNavigate={switchPlan}
-              aria-label={`Banas ${plan.name} · ${plan.price} / mo — Switch plans`}
+              aria-label={`${plan.name} · ${plan.price} / mo — Switch plans`}
               title="Switch plans"
             >
-              Banas {plan.name} · {plan.price} / mo
+              {plan.name} · {plan.price} / mo
             </Link>
           </div>
         </header>

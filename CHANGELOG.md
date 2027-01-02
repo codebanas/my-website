@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Remove `Banas` prefix from `/checkout` plan pills
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `7f09ce5` on `main`
+- **Summary:** Updated the `/checkout` plan pill text and aria-label from `Banas {plan.name} · {plan.price} / mo` to `{plan.name} · {plan.price} / mo`.
+
 ## 2027-01-02 — Level `/checkout` Crown icon (`rotate(-18deg)`)
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
