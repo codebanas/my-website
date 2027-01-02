@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Add subtle `--brand-pro` tint to `/checkout` Pro plan box
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `e784b4b` on `main`
+- **Summary:** Added a subtle `var(--brand-pro)` background and border tint to the `PRO` selector card on `/checkout` in both dark (`10%` / `16%` hover) and light (`12%` / `18%` hover) modes.
+
 ## 2027-01-02 — Add 24×24 selection circle with Figma tick to `/checkout` plan cards
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
