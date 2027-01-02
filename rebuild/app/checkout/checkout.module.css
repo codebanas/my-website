@@ -73,7 +73,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 96px;
-  align-items: start;
+  align-items: stretch;
 }
 
 .planCol {
@@ -81,6 +81,31 @@
   flex-direction: column;
   gap: 24px;
   width: 100%;
+}
+
+.almostThere {
+  margin-top: auto;
+  padding-top: 24px;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-size: clamp(48px, 5.5vw, 96px);
+  font-weight: var(--weight-bold);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--color-text);
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+}
+
+.footerNote {
+  margin: 0;
+  text-align: left;
+  font-size: var(--font-size-12);
+  font-weight: var(--weight-regular);
+  line-height: 16px;
+  color: var(--color-field-placeholder);
 }
 
 .planGrid {
@@ -315,6 +340,14 @@
 
   .popularPill {
     display: none;
+  }
+
+  .almostThere {
+    display: none;
+  }
+
+  .footerNote {
+    text-align: center;
   }
 }
 

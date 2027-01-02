@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Add looping `ALMOST` / `THERE` animation and move footer note below button
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/CheckoutAlmostThere.jsx`, `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `79cba7e` on `main`
+- **Summary:** Added `CheckoutAlmostThere` anchored flush left at the bottom of the `Change Plan` column, cycling `ALMOST` ↔ `THERE` on loop using the studio's existing `studioHeadingFrames` scramble/erase/type animation (respects reduced motion, hidden at `<= 960px`). Moved the tax/upgrade note directly below the submit button, left-aligned on desktop and centered on `<= 960px`.
+
 ## 2027-01-02 — Fill unselected `/checkout` plan circles with page background
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`

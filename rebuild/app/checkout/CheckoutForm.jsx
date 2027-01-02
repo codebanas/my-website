@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import styles from "./checkout.module.css";
+import CheckoutAlmostThere from "./CheckoutAlmostThere";
 
 const DRAFT_KEY = "banas:checkout:plan-switch";
 
@@ -209,6 +210,7 @@ export default function CheckoutForm({ plan, plans = [], initialName = "", initi
               );
             })}
           </div>
+          <CheckoutAlmostThere />
         </section>
 
         <div className={styles.container}>
@@ -453,15 +455,15 @@ export default function CheckoutForm({ plan, plans = [], initialName = "", initi
           <button type="submit" className={styles.submitButton}>
             {isFree ? "Start with Banas Free" : `Subscribe to Banas ${plan.name}`}
           </button>
+
+          <p className={styles.footerNote}>
+            {isFree
+              ? "Upgrade anytime to unlock more ways to personalize Banas."
+              : `Tax: $0.00 · Total: ${formattedAmount} / month. Local taxes may apply at checkout.`}
+          </p>
         </form>
         </div>
       </div>
-
-      <p className={styles.pageFooterNote}>
-        {isFree
-          ? "Upgrade anytime to unlock more ways to personalize Banas."
-          : `Tax: $0.00 · Total: ${formattedAmount} / month. Local taxes may apply at checkout.`}
-      </p>
     </>
   );
 }

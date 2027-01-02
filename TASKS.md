@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Add looping `ALMOST` ↔ `THERE` hero scramble animation aligned left at the bottom of `/checkout`'s left column; move tax/upgrade note directly below button (left desktop / center mobile). Build passed (13/13); visual check pending.
+
 - [x] Antigravity on `main` (2027-01-02) — Fill unselected `/checkout` plan select circles with `var(--theme-background)`.
 
 - [x] Antigravity on `main` (2027-01-02) — Brighten default unselected `/checkout` `PRO` card border (`60%` dark / `64%` light `--brand-pro`).
