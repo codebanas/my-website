@@ -14,9 +14,11 @@ export default async function CheckoutPage({ searchParams }) {
     PLANS.find((plan) => plan.id === requested) ??
     PLANS.find((plan) => plan.id === "plus");
 
+  const from = params?.from === "studio" ? "studio" : "pricing";
+
   return (
     <main className={styles.page}>
-      <CheckoutForm key={selectedPlan.id} plan={selectedPlan} plans={PLANS} />
+      <CheckoutForm key={selectedPlan.id} plan={selectedPlan} plans={PLANS} from={from} />
     </main>
   );
 }

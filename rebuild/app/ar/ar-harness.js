@@ -31,6 +31,7 @@ import { createMobileRobotLook } from "./ar-mobile-realism.mjs";
 import {createRobotHorizontalBounds,stageCorrection,limitStageStride,depthCorrection,limitDepthStride} from "./ar-stage-boundary.mjs";
 import { createDesktopPreview, isDesktopPreviewViewport, DEFAULT_PREVIEW_ZOOM } from "./ar-desktop-preview.mjs";
 import {skinPlanTier} from "./ar-color-patterns.mjs";
+import {readPricingStyle} from "./pricing-style.mjs";
 import { styleHeadingParts,fitStudioHeroTypography,measureHeroFont,heroRowOffset,heroFirstGap,heroBaselineInset,fitGridHeroPair,studioHeadingFrames,nextStylePattern } from "./ar-studio-hero.mjs";
 import { HINT_CYCLE_MS, TOUCH_HINT_QUERY, studioInteractionHints, studioHintTop } from "./ar-interaction-hints.mjs";
 import { createStudioMusicPlayer } from "./ar-music-player.mjs";
@@ -752,6 +753,22 @@ export default function ArHarness() {
     }
     personalityRef.current?.setSettingsOpen(!!(desktopPreview&&settingsOpenRef.current),appearanceOpen&&!composerBlocked);
   },[desktopPreview,mode,placed,hudHidden,appearanceOpen,composerOpen,composerBlocked]);
+
+  // Restore the exact style and editor state when closing checkout opened from GET BANAS.
+  useEffect(()=>{
+    if(!desktopPreview||!placed||!modelReady||!appearanceReady)return;
+    let shouldRestore=false;
+    try{
+      if(sessionStorage.getItem("banas:studio:restore-appearance")==="1"){
+        sessionStorage.removeItem("banas:studio:restore-appearance");
+        shouldRestore=true;
+      }
+    }catch{}
+    if(!shouldRestore)return;
+    const saved=readPricingStyle();
+    if(saved)changeAppearance({...appearanceSettingsRef.current,...saved});
+    openAppearance();
+  },[desktopPreview,placed,modelReady,appearanceReady]);
 
   headSelectedRef.current = headControls.selected;
 

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import styles from "./checkout.module.css";
 
 const DRAFT_KEY = "banas:checkout:plan-switch";
+const STUDIO_RESTORE_KEY = "banas:studio:restore-appearance";
 
 const COUNTRIES = ["United States"];
 
@@ -38,7 +39,7 @@ function formatExpiry(value) {
   return `${digits.slice(0, 2)} / ${digits.slice(2)}`;
 }
 
-export default function CheckoutForm({ plan, plans = [], initialName = "", initialEmail = "" }) {
+export default function CheckoutForm({ plan, plans = [], from = "pricing", initialName = "", initialEmail = "" }) {
   const [fullName, setFullName] = useState(initialName);
   const [email, setEmail] = useState(initialEmail);
   const [cardNumber, setCardNumber] = useState("");
@@ -161,10 +162,21 @@ export default function CheckoutForm({ plan, plans = [], initialName = "", initi
     );
   }
 
+  function closeCheckout() {
+    switchPlan();
+    if (from === "studio") {
+      try {
+        sessionStorage.setItem(STUDIO_RESTORE_KEY, "1");
+      } catch {
+        // Never block navigation when the browser disallows storage.
+      }
+    }
+  }
+
   return (
     <>
       <div className={styles.topBar}>
-        <Link href="/pricing" onNavigate={switchPlan} className={styles.backButton} aria-label="Close checkout" title="Close checkout">
+        <Link href={from === "studio" ? "/" : "/pricing"} onNavigate={closeCheckout} className={styles.backButton} aria-label="Close checkout" title="Close checkout">
           <span className={styles.backIcon} aria-hidden="true" />
         </Link>
       </div>
@@ -185,7 +197,7 @@ export default function CheckoutForm({ plan, plans = [], initialName = "", initi
                     {item.popular && <span className={styles.popularPill}>MOST POPULAR</span>}
                   </div>
                   <Link
-                    href={`/checkout?plan=${item.id}`}
+                    href={from === "studio" ? `/checkout?plan=${item.id}&from=studio` : `/checkout?plan=${item.id}`}
                     onNavigate={switchPlan}
                     className={styles.planCard}
                     data-plan={item.id}

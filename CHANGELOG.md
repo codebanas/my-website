@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Return checkout X button to home studio with saved style restored
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/ar/ar-color-picker.jsx`, `rebuild/app/ar/ar-harness.js`, `rebuild/app/ar/tests/color-picker.test.mjs`, `rebuild/app/checkout/page.js`, `rebuild/app/checkout/CheckoutForm.jsx`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `ead5af1` on `main`
+- **Summary:** Passed `from=studio` from the home `GET BANAS` button to `/checkout` (and preserved it across plan switches on checkout). When closing checkout opened from `GET BANAS`, the `X` button now returns to `/`, sets `banas:studio:restore-appearance`, and `ar-harness.js` reapplies the saved style from `readPricingStyle()` and reopens the Appearance editor. Checkout opened from `/pricing` still closes back to `/pricing`.
+
 ## 2027-01-02 — Route home `GET BANAS` button to matching checkout plan
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/ar/ar-color-picker.jsx`, `rebuild/app/ar/tests/color-picker.test.mjs`, `TASKS.md`, `CHANGELOG.md`

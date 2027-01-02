@@ -131,7 +131,7 @@ export function ArColorPicker({value,onChange,onPreview,onCancel,onOpen,open,ena
   }
   function openCheckout(){
     const style=commitStyle();
-    router.push(`/checkout?plan=${skinPlanTier(style.gradientStyle)}`);
+    router.push(`/checkout?plan=${skinPlanTier(style.gradientStyle)}&from=studio`);
   }
   const pill=showPill&&<div className={styles.pill} ref={surfaceRef} data-color-picker-open={open} data-vayn-cursor-solid
       onPointerDown={e=>{if(enabled&&e.button===0&&!open)onOpen();}} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={e=>{if(e.target===surfaceRef.current)end(e);}}>
