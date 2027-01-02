@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Add fixed top gradient fade behind the top arrow/X on both `/pricing` and `/checkout` using `var(--theme-background)` (light & dark modes).
+
 - [x] Antigravity on `main` (2027-01-02) — Remove preview disclaimer line below `/checkout` submit button (keeping tax/total details).
 
 - [x] Antigravity on `main` (2027-01-02) — Replace `/checkout` top-left back arrow with top-right Figma X icon (`/nav/close-4954-22.svg?v=2`, node `4954-22`).

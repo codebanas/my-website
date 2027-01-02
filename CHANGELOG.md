@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Add fixed top gradient fade on `/pricing` and `/checkout`
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/pricing/pricing.module.css`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `a0b4bd1` on `main`
+- **Summary:** Added a fixed `.page::before` top gradient fade (`height: calc(var(--screen-edge-y, 24px) + var(--nav-safe-top, 0px) + 56px)`, `z-index: 8`, `pointer-events: none`) using `var(--theme-background)` on both `/pricing` and `/checkout` so scrolling content fades smoothly behind the top back arrow / close X in both light and dark modes.
+
 ## 2027-01-02 — Remove preview disclaimer text below `/checkout` button
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `TASKS.md`, `CHANGELOG.md`
