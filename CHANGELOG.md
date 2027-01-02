@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Restore original navbar logo mark
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/brand-mark.js`, `rebuild/public/nav/logo-4974-73.svg` (removed), `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `c6da445` on `main`
+- **Summary:** Reverted `BrandMark` back to `/nav/logo-4950-100.svg?v=2` and removed the unused `logo-4974-73.svg` asset. Favicon remains unchanged.
+
 ## 2027-01-02 — Refresh navbar logo SVG from Figma node `4974:73`
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/public/nav/logo-4974-73.svg`, `rebuild/app/brand-mark.js`, `TASKS.md`, `CHANGELOG.md`

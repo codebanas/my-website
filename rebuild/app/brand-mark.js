@@ -7,8 +7,8 @@ export default function BrandMark() {
         width: "100%",
         height: "100%",
         backgroundColor: "currentColor",
-        mask: 'url("/nav/logo-4974-73.svg?v=3") center / contain no-repeat',
-        WebkitMask: 'url("/nav/logo-4974-73.svg?v=3") center / contain no-repeat',
+        mask: 'url("/nav/logo-4950-100.svg?v=2") center / contain no-repeat',
+        WebkitMask: 'url("/nav/logo-4950-100.svg?v=2") center / contain no-repeat',
       }}
     />
   );
