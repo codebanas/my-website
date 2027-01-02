@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Show underlined `Change Plan` link at top-left on mobile `/checkout`
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `0ca18ea` on `main`
+- **Summary:** Hid the `Change Plan` column and 3 selector boxes on smaller screens (`<= 960px`). Added an underlined `Change Plan` link (`var(--color-text)`) pinned at the top-left aligned with the top-right close X, returning to `/pricing` while preserving the contact draft.
+
 ## 2027-01-02 — Slightly darken light-mode `/checkout` input field shade
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`

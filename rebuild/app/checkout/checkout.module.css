@@ -30,6 +30,24 @@
   );
 }
 
+.mobileChangePlan {
+  display: none;
+  position: fixed;
+  z-index: 10;
+  top: calc(var(--screen-edge-y, 24px) + var(--nav-safe-top, 0px));
+  left: max(var(--page-gutter, 32px), env(safe-area-inset-left, 0px));
+  height: 28px;
+  align-items: center;
+  font-size: var(--font-size-14);
+  font-weight: var(--weight-medium);
+  line-height: 28px;
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: var(--cursor-clickable);
+  -webkit-tap-highlight-color: transparent;
+}
+
 .backButton {
   position: fixed;
   z-index: 10;
@@ -284,30 +302,22 @@
 }
 
 @media (max-width: 960px) {
+  .mobileChangePlan {
+    display: inline-flex;
+  }
+
+  .planCol {
+    display: none;
+  }
+
   .layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 40px;
   }
 
-  .planCol,
   .container {
     max-width: 520px;
     margin: 0 auto;
-  }
-
-  .planGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .planCard {
-    height: auto;
-    min-height: 112px;
-    padding: 12px;
-  }
-
-  .popularPill {
-    display: none;
   }
 
   .footerNote {
