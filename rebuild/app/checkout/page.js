@@ -8,7 +8,7 @@ export const metadata = {
   description: "Complete your monthly Banas subscription checkout.",
 };
 
-const REPEAT_COUNT = 4;
+const REPEAT_COUNT = 3;
 
 export default async function CheckoutPage({ searchParams }) {
   const params = await searchParams;

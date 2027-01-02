@@ -65,7 +65,9 @@ export async function mountCheckoutDancer(canvas, signal) {
   const box = new THREE.Box3().setFromObject(model);
   const size = box.getSize(new THREE.Vector3());
   const center = box.getCenter(new THREE.Vector3());
-  model.position.sub(center);
+  model.position.x -= center.x;
+  model.position.z -= center.z;
+  model.position.y -= box.min.y;
   scene.add(model);
 
   const style = normalizeRobotGradient(readPricingStyle() ?? studioLaunchColors(), true);
@@ -87,8 +89,8 @@ export async function mountCheckoutDancer(canvas, signal) {
 
   const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 40);
   const vFovRad = THREE.MathUtils.degToRad(camera.fov);
-  const fitHeight = size.y * 1.18;
-  const fitWidth = size.x * 1.35;
+  const fitHeight = size.y * 1.12;
+  const fitWidth = size.x * 1.3;
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
@@ -99,8 +101,10 @@ export async function mountCheckoutDancer(canvas, signal) {
     camera.aspect = aspect;
     const distH = fitHeight / (2 * Math.tan(vFovRad * 0.5));
     const distW = fitWidth / (2 * Math.tan(vFovRad * 0.5) * aspect);
-    camera.position.set(0, size.y * 0.02, Math.max(distH, distW));
-    camera.lookAt(0, 0, 0);
+    const dist = Math.max(distH, distW);
+    const halfWorldH = dist * Math.tan(vFovRad * 0.5);
+    camera.position.set(0, halfWorldH * 0.96, dist);
+    camera.lookAt(0, halfWorldH * 0.96, 0);
     camera.updateProjectionMatrix();
   }
 

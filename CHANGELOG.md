@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Left-align hugging 3-row `CHECKOUT` + Banas column; expand right form
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/page.js`, `rebuild/app/checkout/checkout.module.css`, `rebuild/app/checkout/checkout-dancer.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `932e6e4` on `main`
+- **Summary:** Changed `/checkout` desktop grid to `grid-template-columns: auto minmax(0, 1fr)` with `32px` gap so the left column hugs the left-aligned 3-row `CHECKOUT` stack and Banas while the form fills all remaining width (single-column `< 1344px` keeps `max-width: 520px` centered). Anchored Banas's feet right below the base of the 3rd `CHECKOUT` row (`inset: -48px 0 -16px 0`, `model.position.y -= box.min.y`).
+
 ## 2027-01-02 — Show `/checkout` dancing Banas column only at full hero width (`>= 1344px`)
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `rebuild/app/checkout/CheckoutDancer.jsx`, `TASKS.md`, `CHANGELOG.md`

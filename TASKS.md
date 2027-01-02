@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Left-align hugging 3-row `CHECKOUT` + Banas column (`auto minmax(0, 1fr)`, `32px` gap) with Banas anchored just beneath the 3rd `CHECKOUT` baseline; right checkout form fills remaining width.
+
 - [x] Antigravity on `main` (2027-01-02) — Show `/checkout` dancing Banas column only on screens that fit the full `1280px` hero wrapper (`>= 1344px`); skip 3D load and show centered form only on narrower screens.
 
 - [x] Antigravity on `main` (2027-01-02) — Attach `DRACOLoader` to `/checkout` Banas dancer so `/cli/ar-robot.glb` loads and dances. Visual check pending.
