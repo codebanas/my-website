@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Center prices inside `/checkout` plan selector cards
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `bcff9e8` on `main`
+- **Summary:** Added `align-items: center` to `.planCard` so `$0`, `$12`, and `$25` sit dead-center inside each box.
+
 ## 2027-01-02 — Remove `/month` and enlarge prices inside `/checkout` plan cards
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
