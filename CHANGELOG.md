@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Anchor `/checkout` Banas feet exactly 16px below `CHECKOUT` stack
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `rebuild/app/checkout/checkout-dancer.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `956d561` on `main`
+- **Summary:** Set the `/checkout` dancer camera height to `halfWorldH` (so `y = 0` / Banas's feet project flush onto the bottom edge of `.dancerCanvas`) and expanded `.dancerHost` top inset to `-64px` with `bottom: -16px` so Banas stands cleanly `16px` below the 3rd `CHECKOUT` row.
+
 ## 2027-01-02 — Increase `/checkout` two-column gap from 32px to 96px
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`

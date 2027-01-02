@@ -103,8 +103,8 @@ export async function mountCheckoutDancer(canvas, signal) {
     const distW = fitWidth / (2 * Math.tan(vFovRad * 0.5) * aspect);
     const dist = Math.max(distH, distW);
     const halfWorldH = dist * Math.tan(vFovRad * 0.5);
-    camera.position.set(0, halfWorldH * 0.96, dist);
-    camera.lookAt(0, halfWorldH * 0.96, 0);
+    camera.position.set(0, halfWorldH, dist);
+    camera.lookAt(0, halfWorldH, 0);
     camera.updateProjectionMatrix();
   }
 

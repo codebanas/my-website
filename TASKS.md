@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Anchor `/checkout` Banas feet exactly `16px` below the 3rd `CHECKOUT` baseline (`camera.y = halfWorldH`, `bottom: -16px`).
+
 - [x] Antigravity on `main` (2027-01-02) — Increase `/checkout` two-column gap from `32px` to `96px`.
 
 - [x] Antigravity on `main` (2027-01-02) — Left-align hugging 3-row `CHECKOUT` + Banas column (`auto minmax(0, 1fr)`, `32px` gap) with Banas anchored just beneath the 3rd `CHECKOUT` baseline; right checkout form fills remaining width.
