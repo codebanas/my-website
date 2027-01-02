@@ -2,41 +2,54 @@
   --checkout-nav-top: calc(var(--screen-edge-y, 24px) + var(--nav-safe-top, 0px));
   --checkout-control-size: 28px;
   --checkout-fade: 24px;
-  --checkout-overscroll: 120px;
   --checkout-top-solid: calc(var(--checkout-nav-top) + var(--checkout-control-size) + 4px);
-  min-height: 100svh;
+  height: 100dvh;
   width: 100%;
+  overflow: hidden;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  padding: calc(96px + var(--nav-safe-top, 0px)) max(var(--page-gutter, 32px), env(safe-area-inset-right, 0px)) 64px max(var(--page-gutter, 32px), env(safe-area-inset-left, 0px));
   background: var(--theme-background);
   color: var(--color-text);
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
 }
 
-.topMask {
-  position: fixed;
-  z-index: 9;
-  top: calc(0px - var(--checkout-overscroll));
-  left: 0;
-  right: 0;
-  height: calc(var(--checkout-overscroll) + var(--checkout-top-solid));
-  pointer-events: none;
+.topBar {
+  position: relative;
+  flex: none;
+  z-index: 10;
+  width: 100%;
+  height: var(--checkout-top-solid);
   background-color: var(--theme-background);
 }
 
+.scrollWrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
 .topFade {
-  position: fixed;
-  z-index: 9;
-  top: calc(var(--checkout-top-solid) - 1px);
+  position: absolute;
+  z-index: 2;
+  top: 0;
   left: 0;
   right: 0;
-  height: calc(var(--checkout-fade) + 1px);
+  height: var(--checkout-fade);
   pointer-events: none;
   background: linear-gradient(to bottom, var(--theme-background) 0%, transparent 100%);
+}
+
+.scrollArea {
+  height: 100%;
+  width: 100%;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
+  padding: 40px max(var(--page-gutter, 32px), env(safe-area-inset-right, 0px)) max(64px, env(safe-area-inset-bottom, 0px)) max(var(--page-gutter, 32px), env(safe-area-inset-left, 0px));
 }
 
 .mobileChangePlan {
@@ -53,7 +66,7 @@
 }
 
 .backButton {
-  position: fixed;
+  position: absolute;
   z-index: 10;
   top: var(--checkout-nav-top);
   right: max(var(--page-gutter, 32px), env(safe-area-inset-right, 0px));
@@ -754,9 +767,14 @@
     margin-right: 16px;
   }
 
-  .page {
-    padding-top: calc(80px + var(--nav-safe-top, 0px));
-    padding-bottom: 48px;
+  .scrollArea {
+    padding-top: 32px;
+    padding-bottom: max(48px, env(safe-area-inset-bottom, 0px));
+    scrollbar-width: none;
+  }
+
+  .scrollArea::-webkit-scrollbar {
+    display: none;
   }
 
   .row > .fieldGroup,

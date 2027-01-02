@@ -172,13 +172,16 @@ export default function CheckoutForm({ plan, plans = [], initialName = "", initi
 
   return (
     <>
-      <div className={styles.topMask} aria-hidden="true" />
-      <div className={styles.topFade} aria-hidden="true" />
-      <Link href="/pricing" onNavigate={switchPlan} className={styles.backButton} aria-label="Close checkout" title="Close checkout">
-        <span className={styles.backIcon} aria-hidden="true" />
-      </Link>
+      <div className={styles.topBar}>
+        <Link href="/pricing" onNavigate={switchPlan} className={styles.backButton} aria-label="Close checkout" title="Close checkout">
+          <span className={styles.backIcon} aria-hidden="true" />
+        </Link>
+      </div>
 
-      <div className={styles.layout} data-free={isFree}>
+      <div className={styles.scrollWrap}>
+        <div className={styles.topFade} aria-hidden="true" />
+        <div className={styles.scrollArea}>
+          <div className={styles.layout} data-free={isFree}>
         <section className={styles.planCol} aria-label="Change Plan">
           <h2 className={styles.title}>Change Plan</h2>
           <div className={styles.planGrid}>
@@ -484,6 +487,8 @@ export default function CheckoutForm({ plan, plans = [], initialName = "", initi
               : `Tax: $0.00 · Total: ${formattedAmount} / month. Local taxes may apply at checkout.`}
           </p>
         </form>
+        </div>
+          </div>
         </div>
       </div>
     </>

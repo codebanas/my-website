@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Put checkout scrolling content inside clipped overflow container
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `9036802` on `main`
+- **Summary:** Turned `.page` into a `100dvh; overflow: hidden` flex column with a dedicated non-scrolling `.topBar` (containing the `X` close button) and moved checkout content into an inner `.scrollArea` (`overflow-y: auto; overscroll-behavior-y: contain`) clipped below `.topBar` with a `24px` `.topFade` overlay. Scrollbars remain hidden at `<= 640px`. Initial positions match exactly (`96px` desktop, `80px + safe-top` mobile). Physical Safari verification pending.
+
 ## 2027-01-02 — Use real fixed DOM elements for checkout top mask on Safari
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`

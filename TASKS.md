@@ -12,7 +12,9 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
-- [~] Antigravity on `main` (2027-01-02) — Replace `/checkout` `::before`/`::after` top mask with real fixed `.topMask` (`120px` solid overscroll bleed, no `transform: translateZ(0)`) and `.topFade` DOM elements for Safari. Pending physical Safari verification.
+- [~] Antigravity on `main` (2027-01-02) — Move `/checkout` content into a clipped `.scrollArea` (`100dvh; overflow: hidden` shell + non-scrolling `.topBar` + `.topFade`) so scrolled content can never pass behind the `X` button or Safari top bar. Pending physical Safari verification.
+
+- [x] Antigravity on `main` (2027-01-02) — Replace `/checkout` `::before`/`::after` top mask with real fixed `.topMask` (`120px` solid overscroll bleed, no `transform: translateZ(0)`) and `.topFade` DOM elements for Safari. Superseded by clipped scroll container above.
 
 - [x] Antigravity on `main` (2027-01-02) — Split `/checkout` top mask into solid `background-color` `.page::before` (anchored at `top: 0` + upward `box-shadow` + `translateZ(0)`) and fading `.page::after` for iOS Safari scroll bleed. Superseded by real DOM elements above.
 
