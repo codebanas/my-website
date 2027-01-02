@@ -79,7 +79,7 @@
 .planCol {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 52px;
   width: 100%;
 }
 
