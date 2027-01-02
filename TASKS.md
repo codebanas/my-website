@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Add `24×24px` select circle with white Figma tick (`4954-19`) on blue fill in top-right of `/checkout` plan cards.
+
 - [x] Antigravity on `main` (2027-01-02) — Arrange `/checkout` `Change Plan` selector as a 3-column top row (`FREE | PLUS | PRO`, `144px` tall) with labels above each card and no 3D icons inside.
 
 - [x] Antigravity on `main` (2027-01-02) — Match `/checkout` left `Change Plan` distribution pixel-for-pixel to the right input groups (`52px` heading gap, `144px` cards, `48px` gap).

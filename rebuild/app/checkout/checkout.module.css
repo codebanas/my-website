@@ -154,6 +154,37 @@
   border-color: var(--brand-pro);
 }
 
+.planSelectCircle {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-pill, 999px);
+  border: 1px solid var(--neutral-border-strong);
+  background: transparent;
+  color: var(--color-on-brand);
+  box-sizing: border-box;
+  pointer-events: none;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.planSelectCircle[data-active="true"] {
+  background: var(--brand-blue);
+  border-color: var(--brand-blue);
+}
+
+.planSelectTick {
+  display: block;
+  width: 14px;
+  height: 14px;
+  background-color: currentColor;
+  mask: url("/nav/tick-4954-19.svg?v=2") center / contain no-repeat;
+  -webkit-mask: url("/nav/tick-4954-19.svg?v=2") center / contain no-repeat;
+}
+
 .popularPill {
   display: inline-flex;
   align-items: center;

@@ -196,6 +196,9 @@ export default function CheckoutForm({ plan, plans = [], initialName = "", initi
                     data-active={active}
                     aria-current={active ? "true" : undefined}
                   >
+                    <span className={styles.planSelectCircle} data-active={active} aria-hidden="true">
+                      {active && <span className={styles.planSelectTick} />}
+                    </span>
                     <div className={styles.planCardPriceRow}>
                       <span className={styles.planCardPrice}>{item.price}</span>
                       {item.cadence && <span className={styles.planCardCadence}>{item.cadence}</span>}

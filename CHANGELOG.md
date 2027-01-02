@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Add 24×24 selection circle with Figma tick to `/checkout` plan cards
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `dbccbb1` on `main`
+- **Summary:** Added a `24×24px` circular selection indicator in the top-right corner of each `FREE` / `PLUS` / `PRO` card. On select, the circle fills with `var(--brand-blue)` and shows the white Figma tick (`/nav/tick-4954-19.svg?v=2`, node `4954-19`).
+
 ## 2027-01-02 — Convert `/checkout` `Change Plan` cards to 3-column top row with labels above
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
