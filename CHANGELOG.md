@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Style `/checkout` title and plan pills with straightened Plus/Crown icons
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `3d2b71c` on `main`
+- **Summary:** Reconciled with ChatGPT's `33930fc` and `3d2b71c` (preserving plan switching and inline card network logos). Updated `/checkout` title to `var(--text-size-32)` matching `Pricing Plans` typography (`font-weight: var(--weight-semibold)`, `line-height: 1`, `letter-spacing: -0.045em`). Styled plan pills for both themes: grey for Free, `MOST POPULAR` blue for Plus (`--brand-blue-light` / `--brand-blue`), and Pro amber (`--brand-pro` / `--color-feedback-ink`). Added the 24×24 Plus and Crown 3D icons beside their pills with an `8px` gap and counter-rotated them so they sit level.
+
 ## 2027-01-02 — Inline checkout card recognition
 - **Responsible AI** ChatGPT
 - **Affected Files** rebuild/app/checkout/CheckoutForm.jsx, rebuild/app/checkout/checkout.module.css, TASKS.md, CHANGELOG.md

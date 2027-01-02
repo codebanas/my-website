@@ -65,11 +65,35 @@
 
 .title {
   margin: 0;
-  font-size: var(--font-size-24);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-size: var(--text-size-32);
   font-weight: var(--weight-semibold);
-  line-height: 32px;
-  letter-spacing: -0.02em;
+  line-height: 1;
+  letter-spacing: -0.045em;
   color: var(--color-text);
+}
+
+.planBadgeWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.planBadgeIcon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  flex: none;
+  pointer-events: none;
+}
+
+.planBadgeIcon[data-plan="plus"] {
+  transform: rotate(24deg);
+}
+
+.planBadgeIcon[data-plan="pro"] {
+  transform: rotate(-12deg);
 }
 
 .planBadge {
@@ -89,6 +113,36 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;
+}
+
+.planBadge[data-plan="plus"] {
+  color: var(--brand-blue-light);
+  background: color-mix(in srgb, var(--brand-blue) 22%, transparent);
+  border-color: color-mix(in srgb, var(--brand-blue) 50%, transparent);
+}
+
+.planBadge[data-plan="pro"] {
+  color: var(--brand-pro);
+  background: color-mix(in srgb, var(--brand-pro) 18%, transparent);
+  border-color: color-mix(in srgb, var(--brand-pro) 45%, transparent);
+}
+
+@media (prefers-color-scheme: light) {
+  .planBadgeIcon[data-plan="plus"] {
+    filter: brightness(0.92) contrast(1.08);
+  }
+
+  .planBadge[data-plan="plus"] {
+    color: var(--brand-blue);
+    background: color-mix(in srgb, var(--brand-blue) 12%, transparent);
+    border-color: color-mix(in srgb, var(--brand-blue) 36%, transparent);
+  }
+
+  .planBadge[data-plan="pro"] {
+    color: var(--color-feedback-ink);
+    background: color-mix(in srgb, var(--brand-pro) 18%, transparent);
+    border-color: color-mix(in srgb, var(--brand-pro) 48%, transparent);
+  }
 }
 
 .planBadge:hover,

@@ -171,15 +171,29 @@ export default function CheckoutForm({ plan, initialName = "", initialEmail = ""
       <div className={styles.container}>
         <header className={styles.header}>
           <h1 className={styles.title}>Checkout</h1>
-          <Link
-            className={styles.planBadge}
-            href="/pricing"
-            onNavigate={switchPlan}
-            aria-label={`Banas ${plan.name} · ${plan.price} / mo — Switch plans`}
-            title="Switch plans"
-          >
-            Banas {plan.name} · {plan.price} / mo
-          </Link>
+          <div className={styles.planBadgeWrap}>
+            {(plan.id === "plus" || plan.id === "pro") && (
+              <img
+                src={plan.id === "plus" ? "/vayn/pricing-plus.webp" : "/vayn/pricing-crown.webp"}
+                alt=""
+                width={24}
+                height={24}
+                className={styles.planBadgeIcon}
+                data-plan={plan.id}
+                aria-hidden="true"
+              />
+            )}
+            <Link
+              className={styles.planBadge}
+              data-plan={plan.id}
+              href="/pricing"
+              onNavigate={switchPlan}
+              aria-label={`Banas ${plan.name} · ${plan.price} / mo — Switch plans`}
+              title="Switch plans"
+            >
+              Banas {plan.name} · {plan.price} / mo
+            </Link>
+          </div>
         </header>
 
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
