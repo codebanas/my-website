@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Match light-mode `/checkout` field fill shade to dark mode
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `20bd033` on `main`
+- **Summary:** Set light-mode `.inputWrap` background to `var(--surface-popup-control)` (`3%` black over `--neutral-white`) so light-mode checkout inputs have the same subtle surface tint as dark mode (`#101010` over `#080808`).
+
 ## 2027-01-02 — Update Free checkout footer copy to encourage upgrading
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `TASKS.md`, `CHANGELOG.md`

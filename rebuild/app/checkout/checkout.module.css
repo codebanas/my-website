@@ -236,6 +236,10 @@
     --field-focus: var(--brand-blue);
     --field-error: var(--color-feedback-ink);
   }
+
+  .inputWrap {
+    background: var(--surface-popup-control);
+  }
 }
 
 .inputWrap {
