@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Keep `/checkout` plan pill hues on hover (shade shift only, both themes) and rotate Plus icon `-20deg` so it's an upright `+` on top of ChatGPT's `473f376`.
+
 - [x] ChatGPT on `main` (2027-01-02) — Keep expiration and CVC side by side on small screens. Country and ZIP still stack.
 
 - [x] ChatGPT on `main` (2027-01-02) — Limit checkout logo matching to 640px and below. Restore four logos above 640px. Both themes tested.

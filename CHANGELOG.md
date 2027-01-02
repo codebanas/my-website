@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Keep `/checkout` pill hue on hover and straighten Plus icon to `+`
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `473f376` on `main`
+- **Summary:** Reconciled with ChatGPT's `f6aeba0` and `473f376`. Fixed `.planBadge:hover` / `:focus-visible` so Free stays neutral, Plus shifts to a richer shade of `--brand-blue`, and Pro shifts to a richer shade of `--brand-pro` (instead of turning dark/black) in both light and dark modes. Changed Plus icon rotation from `rotate(24deg)` (which looked like an X) to `rotate(-20deg)` so it sits upright as a true `+`.
+
 ## 2027-01-02 — Mobile checkout card details
 - **Responsible AI** ChatGPT
 - **Affected Files** rebuild/app/checkout/CheckoutForm.jsx, rebuild/app/checkout/checkout.module.css, TASKS.md, CHANGELOG.md

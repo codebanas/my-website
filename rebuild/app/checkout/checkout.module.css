@@ -89,7 +89,7 @@
 }
 
 .planBadgeIcon[data-plan="plus"] {
-  transform: rotate(24deg);
+  transform: rotate(-20deg);
 }
 
 .planBadgeIcon[data-plan="pro"] {
@@ -147,9 +147,39 @@
 
 .planBadge:hover,
 .planBadge:focus-visible {
-  background: color-mix(in srgb, var(--brand-blue) 12%, var(--surface-popup-control));
-  border-color: var(--color-secondary-text);
+  background: var(--surface-popup-control-hover);
+  border-color: var(--neutral-focus);
   color: var(--color-text);
+}
+
+.planBadge[data-plan="plus"]:hover,
+.planBadge[data-plan="plus"]:focus-visible {
+  color: var(--brand-blue-light);
+  background: color-mix(in srgb, var(--brand-blue) 34%, transparent);
+  border-color: color-mix(in srgb, var(--brand-blue) 70%, transparent);
+}
+
+.planBadge[data-plan="pro"]:hover,
+.planBadge[data-plan="pro"]:focus-visible {
+  color: var(--brand-pro);
+  background: color-mix(in srgb, var(--brand-pro) 28%, transparent);
+  border-color: color-mix(in srgb, var(--brand-pro) 65%, transparent);
+}
+
+@media (prefers-color-scheme: light) {
+  .planBadge[data-plan="plus"]:hover,
+  .planBadge[data-plan="plus"]:focus-visible {
+    color: var(--brand-blue);
+    background: color-mix(in srgb, var(--brand-blue) 22%, transparent);
+    border-color: color-mix(in srgb, var(--brand-blue) 56%, transparent);
+  }
+
+  .planBadge[data-plan="pro"]:hover,
+  .planBadge[data-plan="pro"]:focus-visible {
+    color: var(--color-feedback-ink);
+    background: color-mix(in srgb, var(--brand-pro) 28%, transparent);
+    border-color: color-mix(in srgb, var(--brand-pro) 68%, transparent);
+  }
 }
 
 .planBadge:focus-visible {
