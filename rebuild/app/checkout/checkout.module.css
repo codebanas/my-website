@@ -271,7 +271,7 @@
 
 .cardLogo {
   flex: none;
-  margin-right: 16px;
+  margin-right: 4px;
   pointer-events: none;
   display: block;
   width: 32px;
@@ -281,6 +281,10 @@
   border: 1px solid var(--neutral-border-strong);
   box-sizing: border-box;
   border-radius: 4px;
+}
+
+.cardLogo:last-child {
+  margin-right: 12px;
 }
 
 .cvcIcon {
@@ -357,6 +361,14 @@
 }
 
 @media (max-width: 640px) {
+  .cardLogo[data-match="false"] {
+    display: none;
+  }
+
+  .cardLogo[data-match="true"] {
+    margin-right: 16px;
+  }
+
   .page {
     padding-top: 80px;
     padding-bottom: 48px;

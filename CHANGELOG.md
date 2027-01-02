@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Responsive checkout logos
+- **Responsible AI** ChatGPT
+- **Affected Files** rebuild/app/checkout/CheckoutForm.jsx, rebuild/app/checkout/checkout.module.css, TASKS.md, CHANGELOG.md
+- **Commit Reference** This commit after f977d22
+- **Summary** Limit matching to the checkout mobile breakpoint. Wider screens always display all four logos. Chromium passed light and dark mode checks at 320, 375, 640, 641 and 1280px, including resizing while typing.
+
 ## 2027-01-02 — Style `/checkout` title and plan pills with straightened Plus/Crown icons
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/CheckoutForm.jsx`, `rebuild/app/checkout/checkout.module.css`, `TASKS.md`, `CHANGELOG.md`

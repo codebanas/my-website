@@ -270,15 +270,17 @@ export default function CheckoutForm({ plan, initialName = "", initialEmail = ""
                 aria-invalid={Boolean(errors.cardNumber)}
                 aria-describedby={errors.cardNumber ? "checkout-card-error" : undefined}
               />
-              {network && (
+              {NETWORKS.map((brand) => (
                 <img
+                  key={brand.id}
                   className={styles.cardLogo}
-                  src={`/cards/${network.id}.svg`}
-                  alt={network.name}
+                  data-match={network === brand}
+                  src={`/cards/${brand.id}.svg`}
+                  alt={brand.name}
                   width="32"
                   height="22"
                 />
-              )}
+              ))}
             </div>
             {errors.cardNumber && (
               <p id="checkout-card-error" className={styles.errorText} role="alert">

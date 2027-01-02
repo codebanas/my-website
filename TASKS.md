@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] ChatGPT on `main` (2027-01-02) — Limit checkout logo matching to 640px and below. Restore four logos above 640px. Both themes tested.
+
 - [x] Antigravity on `main` (2027-01-02) — Update `/checkout` heading to `var(--text-size-32)` matching `Pricing Plans` style; add theme-aware grey (Free), blue (Plus), and amber (Pro) pills with straightened Plus/Crown 3D icons (`8px` gap) on top of ChatGPT's `3d2b71c`. Build passed; visual check pending.
 
 - [x] ChatGPT on `main` (2027-01-02) — Show one matching checkout logo inline. Chromium checks passed in both modes, including narrow overflow.
