@@ -11,6 +11,12 @@ Each entry records:
 - **Commit Reference**
 - **Summary**
 
+## 2027-01-02 — Add foot/fur padding so `/checkout` Banas feet never clip
+- **Responsible AI:** Antigravity
+- **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `rebuild/app/checkout/checkout-dancer.mjs`, `TASKS.md`, `CHANGELOG.md`
+- **Commit Reference:** Follow-up to `6ce6302` on `main`
+- **Summary:** Added `footPad = size.y * 0.08` below `y = 0` inside the `/checkout` dancer camera and expanded `.dancerHost` bottom inset to `-32px` so Banas's feet, fur, and forward dance steps never get clipped at the bottom edge while sitting visually `~16px` below the 3rd `CHECKOUT` row.
+
 ## 2027-01-02 — Anchor `/checkout` Banas feet exactly 16px below `CHECKOUT` stack
 - **Responsible AI:** Antigravity
 - **Affected Files:** `rebuild/app/checkout/checkout.module.css`, `rebuild/app/checkout/checkout-dancer.mjs`, `TASKS.md`, `CHANGELOG.md`

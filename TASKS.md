@@ -12,6 +12,8 @@ Shared task tracker for **Codebanas** (`codebanas/my-website`), maintained by **
 
 ## Ongoing Work
 
+- [x] Antigravity on `main` (2027-01-02) — Add bottom fur/step padding (`footPad = size.y * 0.08`, `bottom: -32px`) so `/checkout` Banas feet never clip during dances.
+
 - [x] Antigravity on `main` (2027-01-02) — Anchor `/checkout` Banas feet exactly `16px` below the 3rd `CHECKOUT` baseline (`camera.y = halfWorldH`, `bottom: -16px`).
 
 - [x] Antigravity on `main` (2027-01-02) — Increase `/checkout` two-column gap from `32px` to `96px`.
